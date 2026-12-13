@@ -53,6 +53,7 @@ def fmt_action(game, a):
         elif len(a) > 3 and a[3] == "zoo_skip":
             s += " [Zootopia: no draw]"
         return s
+    if k == "play_discard": return f"Play {a[1]} from discard (Remember Me, enters exerted)"
     if k == "sing": return f"Sing {a[1]}"
     if k == "sing_together": return f"Sing Together {a[1]}"
     if k == "play":
@@ -79,7 +80,7 @@ def show_board(game, viewer):
     for p in (0, 1):
         pl = game.players[p]
         tag = "YOU" if p == viewer else "OPP"
-        print(f"\n[{tag}] P{p}  lore {pl.lore}/20  ink {pl.ink_ready}/{pl.ink_total}  "
+        print(f"\n[{tag}] P{p}  lore {pl.lore}/20  ink {pl.ink_well}/{pl.ink_total}" + (f" +{pl.ink_drops} drop(s)" if pl.ink_drops else "") + "  "
               f"hand {len(pl.hand)}  deck {len(pl.deck)}  discard {len(pl.discard)}")
         for loc in game.my_locs(p):
             occupants = [c.card.base_name for c in game.chars.values() if c.location == loc.uid]

@@ -1203,11 +1203,9 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 10	18	Scrooge McDuck - Cavern Prospector	Amber	Character	Whenever you play a character or location with Boost you may put the top card of your deck facedown under them
 10	20	Simba - King in the Making	Amber	Character	Boost 3 Ink Whenever you put a card under this character you may reveal the top card of your deck If it's a character card you may play that character for free and they enter play exerted Otherwise put it on the bottom of your deck
 10	22	Della Duck - Returning Mother	Amber	Character	When you play this character you may ready chosen character with Boost If you do they can't quest or challenge for the rest of this turn
-10	23	Mickey Mouse - Amber Champion	Amber	Character	Your other Amber characters get 2 Willpower While you have 2 or more other Amber characters in play this character gains Singer 8
 10	24	Goofy - Galumphing Gumshoe	Amber	Character	When you play this character and whenever he quests each opposing character gets 1 Strength until the start of your next turn
 10	25	Gazelle - Ballad Singer	Amber	Character	When you play this character you may put a song card from your discard on the top of your deck
 10	26	Search for Clues	Amber	Action	The player or players with the most cards in their hands choose and discard 2 cards If you have a Detective character in play gain 1 lore
-10	27	Or Rewrite History!	Amber	Action	Return a character card from your discard to your hand
 10	33	Munchings and Crunchings	Amber	Item	— Remove up to 2 damage from chosen character You pay 1 Ink less to play characters named Gurgi
 10	34	Duckburg - Funso's Funzone	Amber	Location	Whenever a character quests while here you pay 2 less for the next character you play this turn
 10	35	Minnie Mouse - Amethyst Champion	Amethyst	Character	Whenever one of your other Amethyst characters is banished in a challenge you may draw a card
@@ -1239,19 +1237,16 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 10	162	Promising Lead	Sapphire	Action	Chosen character gets 1 Lore and gains Support this turn
 10	163	Might Solve a Mystery	Sapphire	Action	Look at the top 4 cards of your deck You may reveal up to 1 character card and up to 1 item card and put them into your hand Put the rest on the bottom of your deck in any order
 10	164	Sudden Scare	Sapphire	Action	Put chosen opposing character into their player's inkwell facedown That player puts the top card of their deck into their inkwell facedown
-10	165	Spooky Sight	Sapphire	Action	Put all characters with cost 3 or less into their players' inkwells facedown and exerted
 10	166	Detective's Badge	Sapphire	Item	1 Ink — Chosen character gains Resist 1 and the Detective classification until the start of your next turn
 10	167	Ink Amplifier	Sapphire	Item	Whenever an opponent draws a card during their turn if it's the second card they've drawn this turn you may put the top card of your deck into your inkwell facedown and exerted
 10	168	Fairy Godmother's Wand	Sapphire	Item	During your turn whenever you put a card into your inkwell chosen Princess character of yours gains Ward until the start of your next turn
 10	170	Castle of the Horned King - Bastion of Evil	Sapphire	Location	Once during your turn whenever a character quests while here you may ready chosen item
-10	173	Goliath - Clan Leader	Steel	Character	At the end of each player's turn if they have more than 2 cards in their hand they choose and discard cards until they have 2 If they have fewer than 2 cards in their hand they draw until they have 2 If you have 3 or more cards in your hand this character can't ready
 10	174	The Headless Horseman - Cursed Rider	Steel	Character	When you play this character each player draws 3 cards then discards 3 cards at random Choose an opposing character and deal 2 damage to them for each action card discarded this way
 10	186	The Twins - Lost Boys	Steel	Character	When you play this character if you have a location in play you may deal 2 damage to chosen character
 10	192	Fairy Godmother - Magical Benefactor	Steel	Character	Boost 3 Ink Whenever you put a card under this character you may banish chosen opposing character If you do their player may reveal the top card of their deck If that card is a character or item card they may play it for free Otherwise they put it on the bottom of their deck
 10	198	The Game's Afoot!	Steel	Action	Move up to 2 of your characters to the same location for free That location gains Resist 2 until the start of your next turn
 10	200	The Sword of Hercules	Steel	Item	When you play this item banish chosen opposing Deity character During your turn whenever one of your characters banishes another character in a challenge gain 1 lore
 10	201	Ingenious Device	Steel	Item	2 Ink Banish this item — Draw a card then choose and discard a card During your turn when this item is banished deal 3 damage to chosen character or location
-11	3	Pudge - Controls the Weather	Amber	Character	If you have a character named Lilo in play you can play this character for free
 11	14	Cobra Bubbles - Dedicated Official	Amber	Character	Whenever this character quests chosen opposing character can't challenge and must quest during their next turn if able
 11	15	John Smith - Snow Tracker	Amber	Character	At the end of your turn if this character is exerted and none of your characters challenged this turn gain 1 lore
 11	16	Timon - Snowball Swiper	Amber	Character	When you play this character chosen opponent reveals their hand and discards a non character card of your choice
@@ -1267,7 +1262,6 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 11	33	John Smith's Compass	Amber	Item	At the end of your turn if a character of yours challenged this turn banish this item At the end of your turn if none of your characters challenged this turn reveal the top card of your deck If it's a character card with cost 3 or less or named Pocahontas you may put it into your hand Otherwise put it on the bottom of your deck
 11	36	Alice - Well-Read Whisper	Amethyst	Character	Boost 2 Ink Whenever this character quests put all cards from under her into your hand
 11	39	Flit - Reflective Hummingbird	Amethyst	Character	When you play this character move up to 1 damage from chosen character to chosen opposing character
-11	44	Taran - Magically Armed	Amethyst	Character	WEAKEN THE CAULDRON When you play this character put up to 2 cards from chosen player's discard on the bottom of their deck in any order
 11	45	Eeyore - In the Way	Amethyst	Character	For each exerted character in play you pay 1 Ink less to play this character When you play this character for each opposing player you may choose a character of theirs They can't ready at the start of their next turn
 11	47	Morgana Macawber - Reformed Spellcaster	Amethyst	Character	When you play this character you may choose an opposing character and move 1 damage from each other character to them
 11	48	Tinker Bell - Snowflake Collector	Amethyst	Character	While you have 4 or more cards in your hand this character gains Evasive While you have 7 or more cards in your hand this character gets 3 Lore
@@ -1282,7 +1276,6 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 11	66	Mystical Inkcaster	Amethyst	Item	3 Ink — Play a character with cost 5 or less for free They gain Rush At the end of your turn banish them
 11	67	Pot of Honey	Amethyst	Item	Banish this item — Chosen exerted character can't ready at the start of their next turn
 11	68	The Frozen Vine - Monstrous Plant	Amethyst	Location	When this location is banished if there was an exerted character here return this card from your discard to your hand
-11	94	Strike a Good Match	Emerald	Action	Draw 2 cards then choose and discard a card
 11	137	Roo - Little Helper	Sapphire	Character	— Put this character facedown under one of your characters or locations with Boost
 11	146	Jiminy Cricket - Ghost of Christmas Past	Sapphire	Character	Boost 2 Ink Whenever you put a card under this character you may put a card from your discard into your inkwell facedown and exerted
 11	147	Piglet - Cocoa Maker	Sapphire	Character	At the end of your turn remove up to 2 damage from each of your characters
@@ -1301,7 +1294,6 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 11	170	Hidden Trap	Sapphire	Item	This item enters play exerted Banish this item — Choose one * Banish chosen item * Chosen opposing character gets 2 Strength this turn
 11	171	Rapunzel - Ethereal Protector	Steel	Character	Boost 2 Ink Whenever this character quests if there's a card under her chosen opposing character can't challenge until the start of your next turn
 11	182	Duke Weaselton - Surly Crook	Steel	Character	When this character is banished you may play a character with cost 2 or less for free
-11	187	Angela - Night Warrior	Steel	Character	When you play this character you may give chosen character Challenger 2 and Resist 2 until the start of your next turn Your Gargoyle characters lose the Stone by Day ability
 11	188	Darkwing Duck - Darkwarrior	Steel	Character	During your turn whenever an item is banished this character gains Resist 1 until the start of your next turn
 11	196	Keep the Ancient Ways	Steel	Action	Opponents can't play actions or items until the start of your next turn
 11	198	Let's Get Dangerous	Steel	Action	Each player shuffles their deck and then reveals the top card Each player who reveals a character card may play that character for free Otherwise put the revealed cards on the bottom of their player's deck
@@ -1403,7 +1395,6 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 13	53	Grandma Wu - Wise Grandmother	Amethyst	Character	When you shift a character on top of this character gain 1 lore
 13	54	Heihei - Created by the Vine	Amethyst	Character	Whenever one of your Floodborn characters quests you may move 1 damage from chosen character to chosen opposing character
 13	57	Morph - Little Imitator	Amethyst	Character	You can shift any character on top of this character
-13	59	Aladdin & Genie - Mischievous Pals	Amethyst;Emerald	Character	When you play this character you may put any number of cards from your hand on the bottom of your deck in any order If you do draw that number of cards plus 1
 13	62	Winnie the Pooh & Piglet - Hunny Mages	Amethyst;Sapphire	Character	This character gets 1 Lore for each different ink type of characters you have in play
 13	63	Maleficent & Diablo - Evil Incarnate	Amethyst;Steel	Character	You may put 5 character cards from your discard on the bottom of your deck in any order to shift this character for free During your turn whenever this character exerts draw a card
 13	64	You've Got Some Punch	Amethyst	Action	Chosen character gains Rush and Challenger 2 this turn
@@ -1448,52 +1439,35 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 13	207	Vine Entrance - Ominous Passageway	Steel	Location	The first time a Floodborn character moves here each turn you may deal 1 damage to chosen character
 14	3	Max Goof - Music Lover	Amber	Character	While you have another character with Singer in play this character gets 1 Lore
 14	7	Priya Mangal - Immovable Fan	Amber	Character	When you play this character you may give chosen character 2 Strength until the start of your next turn
-14	9	Judy Hopps - Helpful Officer	Amber	Character	When you play this character remove up to 2 damage from chosen character
 14	10	Miguel Rivera - Promising Musician	Amber	Character	Whenever this character sings a song gain 1 lore
 14	11	Nick Wilde - Inquisitive Harbormaster	Amber	Character	Whenever this character quests you may give chosen character Adventurous until the start of your next turn
 14	12	P.J. Pete - Devoted Fan	Amber	Character	While you have a character with Singer in play this character gets 1 Lore
 14	13	Mr. Manchas - Service with a Smile	Amber	Character	Whenever this character quests you pay 1Ink less for the next character you play this turn
-14	14	Nick Wilde - Toy Drive Officer	Amber	Character	At the end of your turn if you played 2 or more characters this turn draw a card
 14	15	Clawhauser - Safety Officer	Amber	Character	You can't play this character unless you played another character this turn
-14	16	Elisa Maza - Hardworking Detective	Amber	Character	When you play this character if you have another Detective character in play chosen opponent reveals their hand and discards a non character card of your choice
 14	17	Powerline - Megastar	Amber	Character	Once during your turn whenever you play a song return a character card with Singer from your discard to your hand This character gets 1 Lore for each other character with Singer you have in play
-14	18	Lionheart - Incumbent Mayor	Amber	Character	When you play this character up to 2 chosen characters get 1 Lore this turn
-14	19	Aurora - Delightful Musician	Amber	Character	When you play this character return a song card you played this turn with cost 3 or less from your discard to your hand At the end of your turn if you played a song this turn gain 1 lore
 14	20	Russel - Finding Adventure	Amber	Character	— Reveal the top 2 cards of your deck Put revealed character cards into your hand Put the rest on the bottom of your deck in any order
 14	21	Miguel Rivera - Street Musician	Amber	Character	While you have a song card in your discard this character gets 1 Lore and gains Singer 3
 14	22	Goofy - Knows the Band	Amber	Character	When you play this character if you have a character with Singer in play draw a card
-14	23	Mickey Mouse - Best in Town	Amber	Character	Adventurous At the end of your turn if this character is exerted each player gets 1 ink drop
-14	24	Judy Hopps - Always Vigilant	Amber	Character	When you play this character if you played another character this turn you may banish chosen character with 5 Strength or more
-14	25	Nick Wilde - Providing Backup	Amber	Character	While you have another Detective character in play this character gains Support
-14	26	Miguel Rivera - Accomplished Musician	Amber	Character	When you play this character return a character card from your discard to your hand
 14	27	Shed Your Weary Load	Amber	Action	Chosen opponent reveals their hand and discards each non character card revealed this way
 14	28	Never Too Far Apart	Amber	Action	Look at the top 9 cards of your deck Reveal up to 3 character cards with Singer and put them into your hand Put the rest on the bottom of your deck in any order
-14	29	Remember Me	Amber	Action	For the rest of this turn you may play characters from your discard If you do they enter play exerted and you can't play characters with the same name as characters you played this way this turn
 14	30	Never Gonna Let You Cry	Amber	Action	Return up to 2 character cards with cost 2 or less each from your discard to your hand
-14	31	Ancestral Guitar	Amber	Item	When you play this item draw a card 1 Ink — Chosen character gains Singer and counts as having 2 cost to sing songs this turn
 14	32	Speaker Stack	Amber	Item	Your characters with Singer get 1 Strength and 1 Willpower
 14	33	Mamá Imelda's Blessing	Amber	Item	1 Ink — Chosen character gets 1 Strength and can't to sing songs until the start of your next turn
 14	34	Port Authority - Center Hub	Amber	Location	Once during your turn whenever a character moves here each player gets 1 ink drop and gains 1 lore
-14	35	Owen Burnett - Xanatos's Assistant	Amethyst	Character	When you play this character you may return chosen character item or location with cost 2 or less to their player's hand
 14	38	Lexington - Fearless Flier	Amethyst	Character	If you have 3 or more cards in your hand this character can't ready
 14	39	Merlin - Bauble Expert	Amethyst	Character	When you play this character if you have a character named Arthur in play get 1 ink drop
 14	42	Tia Victoria - Disapproving Ancestor	Amethyst	Character	When you play this character chosen opposing character can't ready at the start of their next turn
 14	43	Dante - Enthusiastic Stray	Amethyst	Character	When you play this character chosen character gains Challenger 2 this turn
 14	44	Mamá Coco - Visiting the Park	Amethyst	Character	Whenever you put 1 or more cards into your discard from your deck this character gets 1 Lore this turn
 14	46	Madam Mim - Bauble Chaser	Amethyst	Character	While you have an ink drop this character gains Evasive
-14	47	Peter Pan's Shadow - Elusive Prankster	Amethyst	Character	When you play this character you may exert chosen opposing character
 14	48	Dante - Strange and Endearing	Amethyst	Character	While you have 10 or more cards in your discard this character gets 1 Lore
 14	50	Brooklyn - Full Throttle	Amethyst	Character	Ink — Gain 1 lore If you have 3 or more cards in your hand this character can't ready
 14	51	Mama Imelda - No-Nonsense Ancestor	Amethyst	Character	When you play this character put 3 cards from your discard on the bottom of your deck in any order or banish her
 14	52	Merlin - Ink Drop Tinkerer	Amethyst	Character	When you play this character get 1 ink drop If you used Shift to play him get 2 ink drops instead
-14	53	Goliath - Transformed Warrior	Amethyst	Character	Once during your turn you may choose and discard a card If you do move up to 2 damage from this character to chosen opposing character If you have 3 or more cards in your hand this character can't ready
 14	54	Dante - Loyal Alebrije	Amethyst	Character	While you have 10 or more cards in your discard this character gets 2 Lore
 14	55	Rapunzel - Outgoing Artist	Amethyst	Character	Whenever this character quests you may choose another character and reveal a character card in your hand If they have the same name draw a card
-14	56	Demona - Imperious Spellcaster	Amethyst	Character	Choose and discard a card — Chosen Gargoyle character gains Rush and Evasive until the start of your next turn If you have 3 or more cards in your hand this character can't ready
-14	57	Merlin - Profoundly Curious	Amethyst	Character	When you play this character get 1 ink drop Whenever this character quests draw a card
 14	58	Archimedes - Messenger Owl	Amethyst	Character	When this character is banished in a challenge get 1 ink drop
 14	59	Madam Mim - Resourceful Trickster	Amethyst	Character	When you play this character if you removed an ink drop to play her draw 2 cards Once during your turn whenever you remove an ink drop draw a card
-14	60	Everyone Knows Juanita	Amethyst	Action	Draw 2 cards If you have 10 or more cards in your discard draw 3 cards instead
 14	61	Mim's Malice	Amethyst	Action	Move up to 3 damage from chosen character to chosen opposing character
 14	62	Higitus Figitus	Amethyst	Action	Get 3 ink drops
 14	63	Un Poco Loco	Amethyst	Action	Choose 2 characters of yours If one of them is cost 3 or less return both to your hand
@@ -1501,7 +1475,6 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 14	65	Creative Inspiration	Amethyst	Action	Draw 4 cards
 14	66	Merlin's Wand	Amethyst	Item	Reveal 2 cards with the same name in your hand — You pay 1 Ink less for the next card you play with that name this turn
 14	67	Inkcaster Skates	Amethyst	Item	— If a character quested this turn get 1 ink drop
-14	68	Merlin's Shop and Smithy - Magical Market	Amethyst	Location	Once during your turn whenever a character moves here draw a card and gain 1 lore
 14	71	Hiro Hamada - Versatile Inventor	Emerald	Character	When you play this character you may pay 1 Ink to give chosen character of yours Evasive until the start of your next turn
 14	72	Go Go Tomago - Extreme Tester	Emerald	Character	Whenever this character is challenged get 1 ink drop
 14	73	Molly Cunningham - Remembers to Share	Emerald	Character	When you play this character you and another chosen player each get 1 ink drop
@@ -1516,15 +1489,11 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 14	85	Baymax - Lab Assistant	Emerald	Character	When you play this character if you have 2 or more items in play get 2 ink drops
 14	86	Fred - Awesome Boss	Emerald	Character	Whenever you play this or another Super character get 1 ink drop
 14	87	Lester the Possum - Park Mascot	Emerald	Character	When this character is challenged and banished each opponent loses 2 lore Ink — Chosen opposing character gains Reckless until the start of your next turn
-14	88	Don Karnage - Debonair Pirate	Emerald	Character	When you play this character deal 1 damage to each opposing character This damage can't be reduced by Resist While this character is exerted each opposing damaged character gets 1 Lore
-14	89	Max Goof - Karaoke Star	Emerald	Character	When you play this character you may choose and discard a song card If you do draw 2 cards While you have 5 or more song cards in your discard this character gets 3 Lore
 14	90	Belle - Exceptional Writer	Emerald	Character	During your turn whenever this character exerts you pay 2 Ink less for the next action you play this turn During your turn whenever you play a third action gain 3 lore
 14	91	Fred - Big Stomper	Emerald	Character	When you play this character you may banish chosen location
 14	92	Minnie Mouse - Busy Go-Getter	Emerald	Character	During each opponent's turn this character gains Resist 2
 14	93	Honey Lemon - Testing the Limits	Emerald	Character	When you play this character and whenever she quests you may banish chosen item of yours If you do draw a card and get 1 ink drop
 14	94	Air Drop	Emerald	Action	Deal 3 damage to chosen character If that character has damage deal 5 damage instead
-14	95	Above the Crowd	Emerald	Action	Put chosen opposing character with 3 Strength or less on the bottom of their player's deck
-14	96	Another Tale to Spin	Emerald	Action	Draw a card You and another chosen player each get 1 ink drop
 14	97	This Is Business	Emerald	Action	Chosen opponent chooses one • They reveal their hand and discard a card of your choice They get 2 ink drops • You draw a card and get 2 ink drops
 14	98	Flippant Taunt	Emerald	Action	Until the start of your next turn chosen opposing character gains Reckless and if you have 2 or more opponents can't challenge your characters or locations
 14	99	Chemical Reaction	Emerald	Action	Draw a card You may banish chosen item of yours If you do chosen opponent chooses and discards a card
@@ -1547,15 +1516,10 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 14	122	Tramp - Quick on His Feet	Ruby	Character	When you play this character choose one • Exert chosen character with 1 Strength or less • This character gains Rush this turn
 14	123	Meilin Lee - Ecstatic Fan	Ruby	Character	Once during your turn whenever you play a song get 1 ink drop
 14	124	Roxanne - Concert Lover	Ruby	Character	When you play this character you may move her and one of your other characters to the same location for free If you do the other character gets 1 Lore this turn
-14	125	Wasabi - Called into Battle	Ruby	Character	During your turn whenever this character deals damage to another character in a challenge deal damage equal to this character's Strength to another chosen character While you have an ink drop this character gets 2 Strength
 14	126	Lady Tremaine - Scornful Snob	Ruby	Character	Once during your turn whenever you play a song you may deal 1 damage to this character If you do draw a card Opposing characters with Singer enter play with 1 damage
-14	127	Mulan - Martial Arts Master	Ruby	Character	When you play this character chosen character gets 2 Strength and gains "Whenever this character challenges another character draw a card" this turn Whenever this character quests chosen character gains Rush this turn
-14	128	Intimidation Tactics	Ruby	Action	Banish chosen character with 2 Strength or less
 14	129	Pushing Boundaries	Ruby	Action	Chosen character of yours takes no damage while challenging this turn Get 1 ink drop
 14	130	If She Doesn't Scare You	Ruby	Action	Banish chosen character of yours to banish chosen character
 14	131	Though I Have to Say Goodbye	Ruby	Action	Put the top 3 cards of your deck into your discard Chosen character gets 1 Strength this turn for each song card in your discard
-14	132	Rivera Family Photo	Ruby	Item	1 Ink — Choose one • Put the top 2 cards of your deck into your discard • If you have 10 or more cards in your discard gain 1 lore
-14	133	The Torn Corner	Ruby	Item	1 Ink — If you have 10 or more cards in your discard draw a card When this card is put into your discard from your deck if you have an item named Rivera Family Photo in play you may play this card from your discard for free
 14	134	Jukebox	Ruby	Item	Once during your turn whenever you play a song if it has the same name as a card in your discard you may ready chosen character If you do they can't quest for the rest of this turn
 14	135	Land of the Dead - Marigold Bridge	Ruby	Location	While you have 10 or more cards in your discard this location gets 2 Lore
 14	136	Khan Stadium - State of the Art	Ruby	Location	Characters get 2 Strength while here
@@ -1565,16 +1529,12 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 14	144	Honey Lemon - Ingenious Researcher	Sapphire	Character	Whenever this character quests you may return an item card from your discard to your hand If you do get 1 ink drop
 14	146	Madam Mim - Nosy Neighbor	Sapphire	Character	When you play this character look at chosen opponent's hand
 14	147	Lionheart - Cleaning Up the City	Sapphire	Character	Ink — Remove all damage from chosen character or location
-14	148	Priscilla - Efficient Clerk	Sapphire	Character	This character enters play exerted Whenever this character quests you may look at the top 2 cards of your deck Put one into your hand and the other into your inkwell facedown and exerted
 14	149	Daisy Duck - Savvy Investor	Sapphire	Character	When you play this character you may put a card from your hand into your inkwell facedown and exerted
 14	150	Hiro Hamada - Pioneering Inventor	Sapphire	Character	While you have an item in play this character gets 1 Lore
 14	151	Honey Lemon - Endlessly Curious	Sapphire	Character	Whenever this character quests you pay 1 Ink less for the next item you play this turn
 14	152	Thomas O'Malley - Savvy Vagabond	Sapphire	Character	Whenever this character quests each player reveals the top card of their deck Put the card with the highest cost revealed this way or each card tied for highest cost into its player's hand Put the rest on the bottom of their players' decks
 14	153	Duchess - Cosmopolitan Cat	Sapphire	Character	While you have a character in play with the highest cost or tied for highest cost this character gets 1 Lore Whenever this character quests look at the top card of your deck Put that card on either the top or the bottom of your deck
-14	154	Judy Hopps - Day Camp Instructor	Sapphire	Character	When you play this character if you played another character this turn you may put the top card of your deck into your inkwell facedown and exerted
-14	155	Minnie Mouse - Urban Visionary	Sapphire	Character	At the end of your turn if this character is exerted you may look at the cards in your inkwell and then you may return one to your hand If you do either exert all cards in your inkwell
 14	156	Ariel - Collector of Oddities	Sapphire	Character	Whenever you play an item if the item you played has a different name than each other item you have in play draw a card For each item with a different name you have in play this character gets 1 Lore
-14	157	Cinderella - Unintentional Icon	Sapphire	Character	At the end of your turn you may look at the top 2 cards of your deck Put one on either the top or the bottom of your deck and the other into your inkwell facedown and exerted
 14	158	Baymax - Amped Up	Sapphire	Character	Shift Remove 2 ink drops If you would get an ink drop you may put the top card of your deck into your inkwell facedown and exerted instead
 14	159	Bellwether - Highly Qualified	Sapphire	Character	When you play this character you may put chosen opposing character with cost 2 or less into their player's inkwell facedown and exerted
 14	160	Clarabelle - Out for a Stroll	Sapphire	Character	When you play this character you may banish chosen item If you do its player puts the top card of their deck into their inkwell facedown and exerted
@@ -1587,14 +1547,11 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 14	168	Spyglass Hat	Sapphire	Item	Whenever you play this or another item if the item you played has a different name than each other item you have in play you may put a card from your hand into your inkwell facedown and exerted
 14	169	Upgraded Chem Purse	Sapphire	Item	1 Ink Banish one of your other items — Look at the top 4 cards of your deck You may reveal an item card and put it into your hand Put the rest on the bottom of your deck in any order
 14	170	Institute of Technology - Honey Lemon's Lab	Sapphire	Location	Once during your turn whenever a Super character quests while here return an item card from your discard to your hand
-14	171	Flash - Efficient Clerk	Steel	Character	All characters lose Rush and can't gain Rush
 14	172	Arthur - Merlin's Assistant	Steel	Character	When you play this character you may move him to a location for free Once during your turn whenever this character moves to a location get 1 ink drop
 14	173	Edgar Balthazar - Long-Suffering Butler	Steel	Character	While this character has no damage he gains Resist 2
 14	176	Tiana - Restauranteur	Steel	Character	When you play this character you may draw a card then choose and discard a card
 14	177	Raya - Determined Explorer	Steel	Character	This character gets 1 Lore for each location you have in play
-14	180	Wildcat - Unconventional Mechanic	Steel	Character	When you play this character you may banish chosen item
 14	181	Sir Kay - Determined to Win	Steel	Character	While you have an ink drop this character gains Challenger 3
-14	182	Toulouse - Rough and Tumble	Steel	Character	When you play this character opponents can't play actions until the start of your next turn
 14	183	Chief Bogo - Police Commissioner	Steel	Character	Whenever this character quests you may move him to a Hyperia City location for free Ink — Chosen opposing character can't challenge until the start of your next turn
 14	184	Sir Pellinore - Tougher Than He Looks	Steel	Character	During your turn whenever this character banishes another character in a challenge get 1 ink drop
 14	185	Arthur - Novice Blacksmith	Steel	Character	When you play this character you may pay 1 Ink to get 1 ink drop
@@ -1605,13 +1562,11 @@ Set	Collector #	Name	Ink	Type	Unhandled text
 14	192	Kit Cloudkicker - Sure Shot	Steel	Character	Whenever this character quests choose one • Get 1 ink drop • Deal 1 damage to chosen character
 14	193	Arthur - Jousting Knight	Steel	Character	During your turn whenever this character banishes another character in a challenge draw a card and get 1 ink drop
 14	194	Mr. Big - Distribution Magnate	Steel	Character	At the end of your turn if all cards in your inkwell are exerted chosen opposing character can't challenge until the start of your next turn
-14	195	Shere Khan - Khan Industries CEO	Steel	Character	When you play this character chosen character can challenge ready characters this turn Once during your turn whenever one of your other characters banishes another character in a challenge get 1 ink drop
 14	196	Tiana - Party Hostess	Steel	Character	When you play this character you may draw 2 cards then choose and discard a card If you discarded a location card this way you may play it from your discard for free
 14	197	Jousting Match	Steel	Action	Deal 2 damage to chosen character If you removed an ink drop to play this action deal 5 damage instead
 14	198	Ink Explosion	Steel	Action	Deal 4 damage to chosen character Get 1 ink drop
 14	199	Khan Transport Delivery	Steel	Action	Draw a card Get 1 ink drop
 14	200	People Gonna Come Here	Steel	Action	Play a location from your hand or discard for free If a character sang this song you may move them to that location for free
-14	201	Hyperia City Express	Steel	Item	— Move a character of yours to a location for free Your Hyperia City locations get 2 Willpower
 14	202	Pirate Plane	Steel	Item	When you play this item you may deal 1 damage to chosen character 1 Ink — Chosen character gains Alert this turn
 14	203	Central Station - Transportation Hub	Steel	Location	Once during your turn whenever a character moves here get 1 ink drop
 14	204	Khan Industries - Greenway Landmark	Steel	Location	Characters can't be challenged while here

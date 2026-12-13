@@ -92,5 +92,789 @@
    },
    "source": "Sudden Chill: Each opponent chooses and discards a card. (Singable.)"
   }
+ ],
+ "Merlin's Shop and Smithy - Magical Market": [
+  {
+   "trigger": "on_move_here",
+   "once_per_turn": true,
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "gain_lore",
+      "amount": 1
+     }
+    ]
+   },
+   "source": "[OPEN FOR BUSINESS] Once during your turn, whenever a character moves here, draw a card and gain 1 lore."
+  }
+ ],
+ "Mickey Mouse - Best in Town": [
+  {
+   "trigger": "on_turn_end",
+   "condition": {
+    "type": "self_exerted"
+   },
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "each"
+   },
+   "source": "Adventurous (engine keyword). [HOT DOG!] At the end of your turn, if this character is exerted, each player gets 1 ink drop."
+  }
+ ],
+ "Strike a Good Match": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 2,
+    "discard": 1
+   },
+   "source": "Draw 2 cards, then choose and discard a card."
+  }
+ ],
+ "Demona - Imperious Spellcaster": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "discard": 1
+   },
+   "condition": {
+    "type": "classification_lacks_keyword",
+    "classification": "Gargoyle",
+    "keywords": [
+     "rush",
+     "evasive"
+    ]
+   },
+   "effect": {
+    "type": "grant_keywords_classification",
+    "classification": "Gargoyle",
+    "keywords": [
+     "rush",
+     "evasive"
+    ],
+    "duration": "until_your_next"
+   },
+   "source": "[IMPETUS IMPROVISUS] Choose and discard a card - Chosen Gargoyle character gains Rush and Evasive until the start of your next turn."
+  },
+  {
+   "trigger": "static",
+   "stone_by_day": true,
+   "condition": {
+    "type": "hand_size_at_least",
+    "count": 3
+   },
+   "effect": {
+    "type": "static_no_ready"
+   },
+   "source": "[STONE BY DAY] If you have 3 or more cards in your hand, this character can't ready."
+  }
+ ],
+ "Lionheart - Incumbent Mayor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod_multi",
+    "stat": "lore",
+    "amount": 1,
+    "count": 2
+   },
+   "source": "Bodyguard (keyword). [APPROVAL RATING] When you play this character, up to 2 chosen characters get +1 Lore this turn."
+  }
+ ],
+ "Flash - Efficient Clerk": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "global_lose_rush"
+   },
+   "source": "Resist +1 (keyword). [TAKE . . . YOUR . . . TIME] All characters lose Rush and can't gain Rush."
+  }
+ ],
+ "Angela - Night Warrior": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "grant_keyword",
+      "keyword": "challenger",
+      "amount": 2,
+      "target": "chosen_character",
+      "duration": "until_your_next"
+     },
+     {
+      "type": "grant_keyword",
+      "keyword": "resist",
+      "amount": 2,
+      "target": "chosen_character",
+      "duration": "until_your_next"
+     }
+    ]
+   },
+   "source": "[SHADOW POWER] When you play this character, you may give chosen character Challenger +2 and Resist +2 until the start of your next turn."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "suppress_stone_by_day"
+   },
+   "source": "[ETERNAL NIGHT] Your Gargoyle characters lose the Stone by Day ability."
+  }
+ ],
+ "Peter Pan's Shadow - Elusive Prankster": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "Evasive (keyword). [FAVORITE TRICK] When you play this character, you may exert chosen opposing character."
+  }
+ ],
+ "Minnie Mouse - Urban Visionary": [
+  {
+   "trigger": "on_turn_end",
+   "condition": {
+    "type": "self_exerted"
+   },
+   "effect": {
+    "type": "return_from_inkwell"
+   },
+   "source": "Ward (keyword). [ALL BY DESIGN] At the end of your turn, if this character is exerted, you may look at the cards in your inkwell and then you may return one to your hand. If you do either, exert all cards in your inkwell."
+  }
+ ],
+ "Toulouse - Rough and Tumble": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opp_no_actions"
+   },
+   "source": "[UNBECOMING BEHAVIOR] When you play this character, opponents can't play actions until the start of your next turn."
+  }
+ ],
+ "Mickey Mouse - Amber Champion": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "will",
+    "amount": 2,
+    "ink": "Amber"
+   },
+   "source": "[LEADING THE WAY] Your other Amber characters get +2 Willpower."
+  },
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_other_ink_count",
+    "ink": "Amber",
+    "min": 2
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "singer",
+    "amount": 8
+   },
+   "source": "[FRIENDLY CHORUS] While you have 2 or more other Amber characters in play, this character gains Singer 8."
+  }
+ ],
+ "Remember Me": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "allow_play_from_discard"
+   },
+   "source": "Sing Together 6 (keyword). For the rest of this turn, you may play characters from your discard. If you do, they enter play exerted and you can't play characters with the same name as characters you played this way this turn."
+  }
+ ],
+ "Max Goof - Karaoke Star": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "discard_type_then_draw",
+    "filter": {
+     "card_type": "song"
+    },
+    "amount": 2
+   },
+   "source": "[SWEET REMIX] When you play this character, you may choose and discard a song card. If you do, draw 2 cards."
+  },
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 5,
+    "filter": {
+     "card_type": "song"
+    }
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 3
+   },
+   "source": "[BRAND-NEW PLAYLIST] While you have 5 or more song cards in your discard, this character gets +3 Lore."
+  }
+ ],
+ "Shere Khan - Khan Industries CEO": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "challenge_ready_chosen"
+   },
+   "source": "[NEW INCENTIVE] When you play this character, chosen character can challenge ready characters this turn."
+  },
+  {
+   "trigger": "on_ally_banishes_in_challenge",
+   "once_per_turn": true,
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1
+   },
+   "source": "[CORNER THE MARKET] Once during your turn, whenever one of your other characters banishes another character in a challenge, get 1 ink drop."
+  }
+ ],
+ "Goliath - Clan Leader": [
+  {
+   "trigger": "on_any_turn_end",
+   "effect": {
+    "type": "hand_to_n",
+    "count": 2
+   },
+   "source": "[DUSK TO DAWN] At the end of each player's turn, if they have more than 2 cards in their hand, they choose and discard cards until they have 2. If they have fewer than 2 cards in their hand, they draw until they have 2."
+  },
+  {
+   "trigger": "static",
+   "stone_by_day": true,
+   "condition": {
+    "type": "hand_size_at_least",
+    "count": 3
+   },
+   "effect": {
+    "type": "static_no_ready"
+   },
+   "source": "[STONE BY DAY] If you have 3 or more cards in your hand, this character can't ready."
+  }
+ ],
+ "Rivera Family Photo": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "gain_lore",
+      "amount": 1,
+      "condition": {
+       "type": "discard_count_at_least",
+       "count": 10
+      }
+     },
+     {
+      "type": "mill_self",
+      "amount": 2
+     }
+    ]
+   },
+   "source": "[HONOR THE PAST] [Exert], 1 Ink - Choose one: put the top 2 cards of your deck into your discard; or, if you have 10 or more cards in your discard, gain 1 lore. (Heuristic: gain lore whenever legal, else mill.)"
+  }
+ ],
+ "The Torn Corner": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 10
+   },
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[FOND MEMORIES] [Exert], 1 Ink - If you have 10 or more cards in your discard, draw a card."
+  },
+  {
+   "trigger": "on_milled_self",
+   "condition": {
+    "type": "you_have_item_named",
+    "name": "Rivera Family Photo"
+   },
+   "effect": {
+    "type": "on_milled_play_self"
+   },
+   "source": "[MEND THE PHOTO] When this card is put into your discard from your deck, if you have an item named Rivera Family Photo in play, you may play this card from your discard for free."
+  }
+ ],
+ "Goliath - Transformed Warrior": [
+  {
+   "trigger": "activated",
+   "once_per_turn": true,
+   "cost": {
+    "discard": 1
+   },
+   "condition": {
+    "type": "self_damaged"
+   },
+   "effect": {
+    "type": "move_own_damage_to_opposing",
+    "amount": 2
+   },
+   "source": "[WHEN NIGHT FALLS] Once during your turn, you may choose and discard a card. If you do, move up to 2 damage from this character to chosen opposing character."
+  },
+  {
+   "trigger": "static",
+   "stone_by_day": true,
+   "condition": {
+    "type": "hand_size_at_least",
+    "count": 3
+   },
+   "effect": {
+    "type": "static_no_ready"
+   },
+   "source": "[STONE BY DAY] If you have 3 or more cards in your hand, this character can't ready."
+  }
+ ],
+ "Pudge - Controls the Weather": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Lilo"
+   },
+   "effect": {
+    "type": "play_free_if"
+   },
+   "source": "[GOOD FRIEND] If you have a character named Lilo in play, you can play this character for free."
+  }
+ ],
+ "Aladdin & Genie - Mischievous Pals": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "cycle_hand",
+    "plus": 1
+   },
+   "source": "Shift 3 (keyword). [SLEIGHT OF HAND] When you play this character, you may put any number of cards from your hand on the bottom of your deck in any order. If you do, draw that number of cards plus 1."
+  }
+ ],
+ "Taran - Magically Armed": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opp_discard_to_bottom",
+    "count": 2
+   },
+   "source": "Rush (keyword). WEAKEN THE CAULDRON When you play this character, put up to 2 cards from chosen player's discard on the bottom of their deck in any order."
+  }
+ ],
+ "Above the Crowd": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "bottom_chosen",
+    "filter": {
+     "max_strength": 3
+    }
+   },
+   "source": "Put chosen opposing character with 3 Strength or less on the bottom of their player's deck."
+  }
+ ],
+ "Everyone Knows Juanita": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 2,
+    "amount_if": 3,
+    "if": {
+     "type": "discard_count_at_least",
+     "count": 10
+    }
+   },
+   "source": "Draw 2 cards. If you have 10 or more cards in your discard, draw 3 cards instead."
+  }
+ ],
+ "Mulan - Martial Arts Master": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_trigger_to_chosen",
+    "stat": "str",
+    "amount": 2,
+    "trigger": "on_challenges",
+    "effect": {
+     "type": "draw",
+     "amount": 1
+    }
+   },
+   "source": "[WAY OF THE HERO] When you play this character, chosen character gets +2 Strength and gains \"Whenever this character challenges another character, draw a card\" this turn."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "grant_keyword_wet",
+    "keyword": "rush"
+   },
+   "source": "[WARRIOR SPIRIT] Whenever this character quests, chosen character gains Rush this turn."
+  }
+ ],
+ "Wasabi - Called into Battle": [
+  {
+   "trigger": "on_challenge_damage_dealt",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "deal_damage",
+    "amount": "source_strength"
+   },
+   "source": "[TWIN BLADES] During your turn, whenever this character deals damage to another character in a challenge, deal damage equal to this character's Strength to another chosen character."
+  },
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "has_ink_drop",
+    "min": 1
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "source": "[BRING THE HEAT] While you have an ink drop, this character gets +2 Strength."
+  }
+ ],
+ "Merlin - Profoundly Curious": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1
+   },
+   "source": "[UNTAPPED POTENTIAL] When you play this character, get 1 ink drop."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[THRILLING DISCOVERY] Whenever this character quests, draw a card."
+  }
+ ],
+ "Aurora - Delightful Musician": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_song_played",
+    "max_cost": 3
+   },
+   "source": "[MELODIC REFRAIN] When you play this character, return a song card you played this turn with cost 3 or less from your discard to your hand."
+  },
+  {
+   "trigger": "on_turn_end",
+   "condition": {
+    "type": "song_played_this_turn"
+   },
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[JOYOUS RECEPTION] At the end of your turn, if you played a song this turn, gain 1 lore."
+  }
+ ],
+ "Don Karnage - Debonair Pirate": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "damage_each",
+    "amount": 1,
+    "ignore_resist": true
+   },
+   "source": "Shift 4 (keyword). [LASTING IMPRESSION] When you play this character, deal 1 damage to each opposing character. This damage can't be reduced by Resist."
+  },
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_exerted"
+   },
+   "effect": {
+    "type": "opposing_aura_stat",
+    "stat": "lore",
+    "amount": -1,
+    "filter": {
+     "damaged": true
+    }
+   },
+   "source": "[SO SUAVE] While this character is exerted, each opposing damaged character gets -1 Lore."
+  }
+ ],
+ "Ancestral Guitar": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[MUSICAL LEGACY] When you play this item, draw a card."
+  },
+  {
+   "trigger": "activated",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "condition": {
+    "type": "guitar_useful",
+    "bonus": 2
+   },
+   "effect": {
+    "type": "grant_sing_bonus",
+    "amount": 2
+   },
+   "source": "[FROM THE HEART] [Exert], 1 Ink - Chosen character gains Singer and counts as having +2 cost to sing songs this turn. (Offered only when it lets a ready character sing a song in hand it otherwise couldn't.)"
+  }
+ ],
+ "Judy Hopps - Helpful Officer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 2
+   },
+   "source": "[TO THE RESCUE] When you play this character, remove up to 2 damage from chosen character."
+  }
+ ],
+ "Judy Hopps - Day Camp Instructor": [
+  {
+   "trigger": "on_play",
+   "condition": {
+    "type": "played_another_character"
+   },
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "Support (keyword). [LEND A PAW] When you play this character, if you played another character this turn, you may put the top card of your deck into your inkwell facedown and exerted."
+  }
+ ],
+ "Nick Wilde - Providing Backup": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_other_classification_count",
+    "classification": "Detective",
+    "min": 1
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "support"
+   },
+   "source": "[I'VE GOT THIS] While you have another Detective character in play, this character gains Support."
+  }
+ ],
+ "Priscilla - Efficient Clerk": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "source": "[NOT-SO-SECRET CRUSH] This character enters play exerted."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "look_top_hand_ink"
+   },
+   "source": "[FILING SYSTEM] Whenever this character quests, you may look at the top 2 cards of your deck. Put one into your hand and the other into your inkwell facedown and exerted."
+  }
+ ],
+ "Elisa Maza - Hardworking Detective": [
+  {
+   "trigger": "on_play",
+   "condition": {
+    "type": "your_other_classification_count",
+    "classification": "Detective",
+    "min": 1
+   },
+   "effect": {
+    "type": "reveal_hand_discard_type",
+    "filter": {
+     "card_type": "non_character"
+    }
+   },
+   "source": "[FOLLOW THE TRAIL] When you play this character, if you have another Detective character in play, chosen opponent reveals their hand and discards a non-character card of your choice."
+  }
+ ],
+ "Judy Hopps - Always Vigilant": [
+  {
+   "trigger": "on_play",
+   "condition": {
+    "type": "played_another_character"
+   },
+   "effect": {
+    "type": "banish_chosen",
+    "filter": {
+     "min_strength": 5
+    }
+   },
+   "source": "Shift 2 (keyword). [GOT YOU NOW] When you play this character, if you played another character this turn, you may banish chosen character with 5 Strength or more."
+  }
+ ],
+ "Nick Wilde - Toy Drive Officer": [
+  {
+   "trigger": "on_turn_end",
+   "condition": {
+    "type": "chars_played_this_turn_at_least",
+    "count": 2
+   },
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "Support (keyword). [COMMUNITY OUTREACH] At the end of your turn, if you played 2 or more characters this turn, draw a card."
+  }
+ ],
+ "Owen Burnett - Xanatos's Assistant": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_to_hand",
+    "side": "opposing",
+    "zones": [
+     "character",
+     "item",
+     "location"
+    ],
+    "filter": {
+     "max_cost": 2
+    }
+   },
+   "source": "[CUT YOUR LOSSES] When you play this character, you may return chosen character, item, or location with cost 2 or less to their player's hand."
+  }
+ ],
+ "Miguel Rivera - Accomplished Musician": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "Shift 3 (keyword). [TRANSCENDENT PERFORMANCE] When you play this character, return a character card from your discard to your hand."
+  }
+ ],
+ "Intimidation Tactics": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_chosen",
+    "filter": {
+     "max_strength": 2
+    }
+   },
+   "source": "Banish chosen character with 2 Strength or less."
+  }
+ ],
+ "Or Rewrite History!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "Return a character card from your discard to your hand."
+  }
+ ],
+ "Another Tale to Spin": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "gain_ink_drop",
+      "amount": 1,
+      "who": "you_and_opponent"
+     }
+    ]
+   },
+   "source": "Draw a card. You and another chosen player each get 1 ink drop."
+  }
+ ],
+ "Wildcat - Unconventional Mechanic": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item"
+   },
+   "source": "[WELL, THAT'S BROKEN] When you play this character, you may banish chosen item."
+  }
+ ],
+ "Hyperia City Express": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "has_movable_char"
+   },
+   "effect": {
+    "type": "free_move_to_location"
+   },
+   "source": "[EASY COMMUTE] [Exert] - Move a character of yours to a location for free."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_will_aura",
+    "classification": "Hyperia City",
+    "amount": 2
+   },
+   "source": "[STYLISH CONVENIENCE] Your Hyperia City locations get +2 Willpower."
+  }
+ ],
+ "Cinderella - Unintentional Icon": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "look_top_ink_and_place"
+   },
+   "source": "Shift 5 (keyword). [BESPOKE DESIGN] At the end of your turn, you may look at the top 2 cards of your deck. Put one on either the top or the bottom of your deck and the other into your inkwell facedown and exerted."
+  }
+ ],
+ "Spooky Sight": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ink_all_cheap",
+    "max_cost": 3
+   },
+   "source": "Put all characters with cost 3 or less into their players' inkwells facedown and exerted."
+  }
  ]
 }
