@@ -3082,7 +3082,7 @@
    "text": "(A character with cost 3 or more can [Exert] to sing this song for free.)\nYou and another chosen player each draw 2 cards."
   }
  ],
- "I’m Never Not By Your Side": [
+ "I'm Never Not by Your Side": [
   {
    "impl": "unimplemented",
    "text": "Sing Together 5 (Any number of your or your teammates’ characters with total cost 5 or more may {} to sing this song for free.)\n\nRemove up to 4 damage total from any number of your characters. You gain 1 lore for each 1 damage removed this way."
@@ -3244,7 +3244,7 @@
    "text": "(A character with cost 2 or more can exert to sing this song for free.)\nChosen character gains rush and Challenger +2 this turn. (They can challenge the turn they're played. They get +2 strength while challenging.)"
   }
  ],
- "With A Few Good Friends": [
+ "With a Few Good Friends": [
   {
    "impl": "unimplemented",
    "text": "Sing Together 6 (Any number of your or your teammates’ characters with total cost 6 or more may {} to sing this song for free.)\n\nChosen player draws a card for each different ink type of characters you have in play."
@@ -3256,7 +3256,7 @@
    "text": "Exert chosen opposing character."
   }
  ],
- "One And Only": [
+ "One and Only": [
   {
    "impl": "unimplemented",
    "text": "Choose a character. Banish all other characters with the same name as that character."
@@ -3274,7 +3274,7 @@
    "text": "Return up to 2 chosen characters, items, or locations with cost 2 or less each to their player’s hand."
   }
  ],
- "Source Of The Vine": [
+ "Source of the Vine": [
   {
    "impl": "unimplemented",
    "text": "[SIPHON] Whenever an opposing character quests, you gain 1 lore unless their player pays 1 {}.\nRADIANT BLOOM {}, 2 {} — Gain 1 lore."
@@ -3470,7 +3470,7 @@
    "source": "Shift 4 {}[OUTDOOR SKILLS] While this character is at a location, all characters at that location get +1 {} and gain Evasive."
   }
  ],
- "To Wither A Flower": [
+ "To Wither a Flower": [
   {
    "trigger": "on_play",
    "effect": {
@@ -3774,7 +3774,7 @@
    "text": "Combo Shift 6 {}\nEvasive, Resist +1[INCREDIBLE TACTICS] Whenever this character quests or challenges, draw a card for each card under them."
   }
  ],
- "Rahr!": [
+ "RAHR!": [
   {
    "trigger": "on_play",
    "effect": {
@@ -3850,7 +3850,7 @@
    "source": "ERRATIC SCREAMS {}, 2 {} - Exert all cards in your inkwell. Exert chosen opposing character with 2 {} or less."
   }
  ],
- "Bunch Of Balloons": [
+ "Bunch of Balloons": [
   {
    "trigger": "on_play",
    "effect": {
@@ -3977,13 +3977,13 @@
    "text": "[USEFUL GEAR] Whenever you play an item, look at the top card of your deck. Put it on either the top or the bottom of your deck.\n[FIND THAT BIRD!] Whenever this character quests, look at the top card of your deck. If it's a character card named Kevin, you may reveal it and put it into your hand to gain 3 lore. Otherwise, put it on either the top or the bottom of your deck."
   }
  ],
- "Henry J. Waternoose Iii - Chief Executive Officer": [
+ "Henry J. Waternoose III - Chief Executive Officer": [
   {
    "impl": "unimplemented",
    "text": "[THE BOTTOM LINE] While you have more cards in your inkwell than each opposing player, this character gets +2 {} and gains Ward. (Opponents can’t choose them except to challenge.)"
   }
  ],
- "Darkwing Duck & Launchpad - St. Canard’s Finest": [
+ "Darkwing Duck & Launchpad - St. Canard's Finest": [
   {
    "trigger": "on_banishes_in_challenge",
    "effect": {
@@ -4006,7 +4006,7 @@
    "text": "Look at the top 4 cards of your deck. You may reveal a character card named Kevin or an item card and put it into your hand. Put the rest on the bottom of your deck in any order."
   }
  ],
- "We've Got A Lot To Do!": [
+ "We've Got a Lot to Do!": [
   {
    "impl": "unimplemented",
    "text": "(A character with cost 3 or more can [Exert] to sing this song for free.)\n\nPut chosen item or location into its player’s inkwell facedown and exerted."
@@ -4069,7 +4069,7 @@
    "quester_classification": "Floodborn"
   }
  ],
- "Willie The Giant - Created by the Vine": [
+ "Willie the Giant - Created by the Vine": [
   {
    "trigger": "static",
    "effect": {
@@ -4224,7 +4224,7 @@
    "source": "Up to 2 chosen opposing characters can't challenge during their next turn."
   }
  ],
- "Attack Of The Vine!": [
+ "Attack of the Vine!": [
   {
    "impl": "unimplemented",
    "text": "Your Floodborn characters gain Resist +2 and can challenge ready characters this turn. (Damage dealt to them is reduced by 2.)"
@@ -4276,12 +4276,6 @@
   {
    "impl": "unimplemented",
    "text": "[BOOT OF POWER] The first time a Floodbon character moves here each turn, you may deal 1 damage to chosen character."
-  }
- ],
- "Rapunzel & Flynn Rider - Unequal Pair": [
-  {
-   "impl": "unimplemented",
-   "text": "Shift 3 {}[CLEVER TRADE] Once per turn, whenever this character quests, you may draw 1 card, then choose and discard 1 card from your hand.[NEW BEGINNING] Whenever you discard 1 character card during your turn, you may play that character from your discard pile."
   }
  ],
  "Gaston - Frightful Bully": [
@@ -5880,12 +5874,6 @@
   {
    "impl": "unimplemented",
    "text": "SURPRISE PACKAGE [Exert], 2 Ink, Banish this item — Draw a card, then choose and discard a card.[TIME GROWS SHORT] During your turn, when this item is banished, deal 3 damage to chosen character or location."
-  }
- ],
- "Can't Hold it Back Anymore": [
-  {
-   "impl": "unimplemented",
-   "text": "Exert chosen opposing character. Move all damage counters from all other characters to that character."
   }
  ],
  "Bruno Madrigal - Undetected Uncle": [
