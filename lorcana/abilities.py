@@ -406,6 +406,8 @@ def has_evasive(g, ch):
             return True
     if schema.static_self_keyword(g, ch, "evasive"):
         return True
+    if schema.location_aura_keyword(g, ch, "evasive"):   # The Beanstalk
+        return True
     return any(e["kind"] == "evasive" and e["target"] == ch.uid for e in g.effects)
 
 
@@ -673,6 +675,8 @@ def discount_applies(d, card):
         return card.is_action or card.is_item
     if f == "location":
         return card.is_location
+    if isinstance(f, str) and f.startswith("name:"):
+        return card.name == f[5:]          # Merlin's Wand
     if f == "princess_queen":
         return card.is_character and (
             "Princess" in card.classifications or "Queen" in card.classifications)
@@ -1702,7 +1706,7 @@ def on_play(g, p, card, obj, params):
             g.emit(f"EASY TARGET discards {target.name}")
 
     # Phase 2: data-driven abilities
-    schema.dispatch_play_type(g, p, card)
+    schema.dispatch_play_type(g, p, card, obj)
     if getattr(card, "is_song", False):
         # Recorded before the watchers run, so a watcher that reads
         # "you've played a song this turn" sees this song too.
@@ -1713,7 +1717,7 @@ def on_play(g, p, card, obj, params):
         # "Whenever an opponent plays a song" watchers (Signed Contract).
         schema.dispatch_opponent_song(g, 1 - p)
         # ...and the same on your own side (P.J. Pete).
-        schema.dispatch_own_song(g, p)
+        schema.dispatch_own_song(g, p, card)
     if card.is_action:
         # Mark that an action is resolving so "whenever one of your actions
         # deals damage" watchers can attribute the damage (Merida STEADY AIM).
@@ -2377,6 +2381,8 @@ def on_discard_leave(g, p, count=1):
 
 def on_item_banished(g, item):
     """Fired when an item in play is banished."""
+    from . import schema
+    schema.dispatch_item_banished(g, item)
     # Darkwing TAKE THAT!: during your turn, whenever an item is banished,
     # you may pay 1 Ink to deal 2 damage to chosen character.
     p = g.active
@@ -3222,6 +3228,11 @@ def play_param_options(g, p, card):
     else:
         opts.append(())
 
+    if card.name == "Baymax - Amped Up" and g.players[p].ink_drops >= 2:
+        # "Shift: Remove 2 ink drops" -- an alternative Shift cost
+        for c in g.my_chars(p):
+            if c.card.base_name == "Baymax":
+                opts.append((("shift", c.uid), ("drop_shift", True)))
     # Shift variants (generic, Phase 1): any card with printed 'Shift N' may be
     # played onto one of your characters sharing its base name.
     if card.shift_ink is not None:

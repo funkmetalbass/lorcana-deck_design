@@ -887,5 +887,2120 @@
    },
    "source": "Put all characters with cost 3 or less into their players' inkwells facedown and exerted."
   }
+ ],
+ "Max Goof - Music Lover": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "source": "Singer 5 (keyword). [BEST NIGHT EVER] While you have another character with Singer in play, this character gets +1 Lore.",
+   "condition": {
+    "type": "you_have_singer",
+    "other": true
+   }
+  }
+ ],
+ "Priya Mangal - Immovable Fan": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "strongest_opposing",
+    "duration": "until_your_next"
+   },
+   "source": "[BACK OFF!] When you play this character, you may give chosen character -2 Strength until the start of your next turn.",
+   "optional": true
+  }
+ ],
+ "Miguel Rivera - Promising Musician": [
+  {
+   "trigger": "on_sing",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[CROWD PLEASER] Whenever this character sings a song, gain 1 lore."
+  }
+ ],
+ "Nick Wilde - Inquisitive Harbormaster": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "grant_keyword_opposing",
+    "keyword": "adventurous",
+    "duration": "until_your_next"
+   },
+   "source": "Shift 4 (keyword). [RESTRICTED ROUTE] Whenever this character quests, you may give chosen character Adventurous until the start of your next turn.",
+   "optional": true
+  }
+ ],
+ "P.J. Pete - Devoted Fan": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "source": "[KNOWS ALL THE WORDS] While you have a character with Singer in play, this character gets +1 Lore.",
+   "condition": {
+    "type": "you_have_singer"
+   }
+  }
+ ],
+ "Mr. Manchas - Service with a Smile": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 1,
+    "filter": "character"
+   },
+   "source": "[ALWAYS ON TIME] Whenever this character quests, you pay 1 Ink less for the next character you play this turn."
+  }
+ ],
+ "Clawhauser - Safety Officer": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_only_if"
+   },
+   "source": "Bodyguard (keyword). [EVERYONE'S BUDDY] You can't play this character unless you played another character this turn.",
+   "condition": {
+    "type": "played_another_character"
+   }
+  }
+ ],
+ "Powerline - Megastar": [
+  {
+   "trigger": "on_song_played",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character",
+     "keyword": "Singer"
+    }
+   },
+   "source": "Singer 9 (keyword). [BACKUP SINGERS] Once during your turn, whenever you play a song, return a character card with Singer from your discard to your hand.",
+   "once_per_turn": true
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1,
+    "per": "other_singers"
+   },
+   "source": "[PERFECT HARMONY] This character gets +1 Lore for each other character with Singer you have in play."
+  }
+ ],
+ "Russel - Finding Adventure": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "reveal_top_take_type",
+    "count": 2,
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "[HIDE AND SEEK] [Exert] - Reveal the top 2 cards of your deck. Put revealed character cards into your hand. Put the rest on the bottom of your deck in any order.",
+   "cost": {
+    "exert": true
+   }
+  }
+ ],
+ "Miguel Rivera - Street Musician": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "source": "[SHARE THE MUSIC] While you have a song card in your discard, this character gets +1 Lore and gains Singer 3.",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 1,
+    "filter": {
+     "card_type": "song"
+    }
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "singer",
+    "amount": 3
+   },
+   "source": "(Singer 3 half of SHARE THE MUSIC)",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 1,
+    "filter": {
+     "card_type": "song"
+    }
+   }
+  }
+ ],
+ "Goofy - Knows the Band": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[VIP ACCESS] When you play this character, if you have a character with Singer in play, draw a card.",
+   "condition": {
+    "type": "you_have_singer"
+   }
+  }
+ ],
+ "Shed Your Weary Load": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opp_discard_all_type",
+    "filter": {
+     "card_type": "non_character"
+    }
+   },
+   "source": "Chosen opponent reveals their hand and discards each non-character card revealed this way."
+  }
+ ],
+ "Never Too Far Apart": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_at_top",
+    "count": 9,
+    "take": 3,
+    "filter": {
+     "card_type": "character",
+     "keyword": "Singer"
+    }
+   },
+   "source": "Sing Together 9 (keyword). Look at the top 9 cards of your deck. Reveal up to 3 character cards with Singer and put them into your hand. Put the rest on the bottom of your deck in any order."
+  }
+ ],
+ "Never Gonna Let You Cry": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_from_discard",
+    "count": 2,
+    "filter": {
+     "card_type": "character",
+     "max_cost": 2
+    }
+   },
+   "source": "Sing Together 5 (keyword). Return up to 2 character cards with cost 2 or less each from your discard to your hand."
+  }
+ ],
+ "Speaker Stack": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "str",
+    "amount": 1,
+    "singer": true
+   },
+   "source": "[PUMP IT UP] Your characters with Singer get +1 Strength and +1 Willpower."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "will",
+    "amount": 1,
+    "singer": true
+   },
+   "source": "(Willpower half of PUMP IT UP)"
+  }
+ ],
+ "Mamá Imelda's Blessing": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "debuff_no_sing",
+    "amount": 1
+   },
+   "source": "[FAMILIAL DUTY] [Exert], 1 Ink - Chosen character gets -1 Strength and can't [Exert] to sing songs until the start of your next turn.",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "condition": {
+    "type": "opposing_char_present"
+   }
+  }
+ ],
+ "Port Authority - Center Hub": [
+  {
+   "trigger": "on_move_here",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "gain_ink_drop",
+      "amount": 1,
+      "who": "each"
+     },
+     {
+      "type": "each_player_gain_lore",
+      "amount": 1
+     }
+    ]
+   },
+   "source": "[WELCOME TO TOWN] Once during your turn, whenever a character moves here, each player gets 1 ink drop and gains 1 lore.",
+   "once_per_turn": true
+  }
+ ],
+ "Lexington - Fearless Flier": [
+  {
+   "trigger": "static",
+   "stone_by_day": true,
+   "condition": {
+    "type": "hand_size_at_least",
+    "count": 3
+   },
+   "effect": {
+    "type": "static_no_ready"
+   },
+   "source": "[STONE BY DAY] If you have 3 or more cards in your hand, this character can't ready."
+  }
+ ],
+ "Merlin - Bauble Expert": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "[RAW MATERIAL] When you play this character, if you have a character named Arthur in play, get 1 ink drop.",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Arthur"
+   }
+  }
+ ],
+ "Tia Victoria - Disapproving Ancestor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "no_ready_chosen"
+   },
+   "source": "[WITHERING GLARE] When you play this character, chosen opposing character can't ready at the start of their next turn."
+  }
+ ],
+ "Dante - Enthusiastic Stray": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "amount": 2,
+    "target": "chosen_character",
+    "duration": "eot"
+   },
+   "source": "[ANYTHING FOR YOU] When you play this character, chosen character gains Challenger +2 this turn."
+  }
+ ],
+ "Mamá Coco - Visiting the Park": [
+  {
+   "trigger": "on_self_mill",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "lore",
+    "amount": 1,
+    "target": "self",
+    "duration": "eot"
+   },
+   "source": "[DISTANT MEMORY] Whenever you put 1 or more cards into your discard from your deck, this character gets +1 Lore this turn."
+  }
+ ],
+ "Madam Mim - Bauble Chaser": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "source": "[HARD TO HANDLE] While you have an ink drop, this character gains Evasive.",
+   "condition": {
+    "type": "has_ink_drop"
+   }
+  }
+ ],
+ "Dante - Strange and Endearing": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "source": "Evasive (keyword). [DIGGING IN THE TRASH] While you have 10 or more cards in your discard, this character gets +1 Lore.",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 10
+   }
+  }
+ ],
+ "Brooklyn - Full Throttle": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[WILD RIDE] 6 Ink - Gain 1 lore.",
+   "cost": {
+    "ink": 6
+   }
+  },
+  {
+   "trigger": "static",
+   "stone_by_day": true,
+   "condition": {
+    "type": "hand_size_at_least",
+    "count": 3
+   },
+   "effect": {
+    "type": "static_no_ready"
+   },
+   "source": "[STONE BY DAY] If you have 3 or more cards in your hand, this character can't ready."
+  }
+ ],
+ "Mama Imelda - No-Nonsense Ancestor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "bottom_from_discard_or_banish_self",
+    "count": 3
+   },
+   "source": "[LET ME THROUGH] When you play this character, put 3 cards from your discard on the bottom of your deck in any order or banish her."
+  }
+ ],
+ "Merlin - Ink Drop Tinkerer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "shift_amount": 2
+   },
+   "source": "Shift 5 (keyword). [WHAT A DISCOVERY!] When you play this character, get 1 ink drop. If you used Shift to play him, get 2 ink drops instead."
+  }
+ ],
+ "Dante - Loyal Alebrije": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 2
+   },
+   "source": "Shift 4, Evasive (keywords). [TRASH TO TREASURE] While you have 10 or more cards in your discard, this character gets +2 Lore.",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 10
+   }
+  }
+ ],
+ "Rapunzel - Outgoing Artist": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "draw_if_name_match"
+   },
+   "source": "[PICTURE PERFECT] Whenever this character quests, you may choose another character and reveal a character card in your hand. If they have the same name, draw a card."
+  }
+ ],
+ "Archimedes - Messenger Owl": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "Rush (keyword). [THE INDIGNITY!] When this character is banished in a challenge, get 1 ink drop.",
+   "condition": {
+    "type": "self_banished_in_challenge"
+   }
+  }
+ ],
+ "Madam Mim - Resourceful Trickster": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 2
+   },
+   "source": "[UPPER HAND] When you play this character, if you removed an ink drop to play her, draw 2 cards.",
+   "condition": {
+    "type": "paid_with_ink_drop"
+   }
+  },
+  {
+   "trigger": "on_drop_removed",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[BAUBLE GAME] Once during your turn, whenever you remove an ink drop, draw a card.",
+   "once_per_turn": true,
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Mim's Malice": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 3
+   },
+   "source": "Move up to 3 damage from chosen character to chosen opposing character."
+  }
+ ],
+ "Higitus Figitus": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 3,
+    "who": "you"
+   },
+   "source": "Get 3 ink drops."
+  }
+ ],
+ "Un Poco Loco": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_two_if_cheap",
+    "max_cost": 3
+   },
+   "source": "Sing Together 3 (keyword). Choose 2 characters of yours. If one of them is cost 3 or less, return both to your hand."
+  }
+ ],
+ "Magnificent, Marvelous": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "gain_lore",
+      "amount": 2
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ]
+   },
+   "source": "Gain 2 lore. Draw a card."
+  }
+ ],
+ "Creative Inspiration": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 4
+   },
+   "source": "Draw 4 cards."
+  }
+ ],
+ "Merlin's Wand": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "cost_reduce_name_pair",
+    "amount": 1
+   },
+   "source": "[MAGIC TOUCH] [Exert], Reveal 2 cards with the same name in your hand - You pay 1 Ink less for the next card you play with that name this turn.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "has_same_name_pair"
+   }
+  }
+ ],
+ "Inkcaster Skates": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "[THE LATEST TREND] [Exert] - If a character quested this turn, get 1 ink drop.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "char_quested_this_turn"
+   }
+  }
+ ],
+ "Hiro Hamada - Versatile Inventor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "evasive",
+    "target": "best_quester",
+    "duration": "until_your_next"
+   },
+   "source": "Evasive (keyword). [TURBO THRUSTERS] When you play this character, you may pay 1 Ink to give chosen character of yours Evasive until the start of your next turn.",
+   "cost": {
+    "ink": 1
+   },
+   "optional": true
+  }
+ ],
+ "Go Go Tomago - Extreme Tester": [
+  {
+   "trigger": "on_challenged",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "[GATHERING DATA] Whenever this character is challenged, get 1 ink drop."
+  }
+ ],
+ "Molly Cunningham - Remembers to Share": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you_and_opponent"
+   },
+   "source": "[SO FUN!] When you play this character, you and another chosen player each get 1 ink drop."
+  }
+ ],
+ "Kit Cloudkicker - Irrepressible Bear": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you_and_opponent"
+   },
+   "source": "[LUCKY DAY] When you play this character, you and another chosen player each get 1 ink drop."
+  }
+ ],
+ "Belle - Reflective Writer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "reveal_top_maybe_hand",
+    "filter": {
+     "any_of": [
+      {
+       "card_type": "item",
+       "name": "Belle's City Guide"
+      },
+      {
+       "card_type": "action"
+      }
+     ]
+    }
+   },
+   "source": "[CITY ADVENTURES] When you play this character, reveal the top card of your deck. If it's an item card named Belle's City Guide or an action card, you may put it into your hand. Otherwise, put it on the bottom of your deck."
+  }
+ ],
+ "Fred - Assembling the Team": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_at_top",
+    "count": 4,
+    "filter": {
+     "any_of": [
+      {
+       "card_type": "character",
+       "classification": "Super"
+      },
+      {
+       "card_type": "item"
+      }
+     ]
+    }
+   },
+   "source": "[BRAIN TRUST] When you play this character, look at the top 4 cards of your deck. You may reveal a Super character card or an item card and put it into your hand. Put the rest on the bottom of your deck in any order."
+  }
+ ],
+ "Rebecca Cunningham - Savvy Manager": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1,
+    "discard": 1
+   },
+   "source": "[DUE DILIGENCE] When you play this character, you may draw a card, then choose and discard a card.",
+   "optional": true
+  }
+ ],
+ "Shere Khan - Opportunistic Tycoon": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_discard_or_drop",
+    "amount": 1
+   },
+   "source": "[ONE-SIDED DEAL] When you play this character, each opponent may choose and discard a card. For each opponent who doesn't, get 1 ink drop."
+  }
+ ],
+ "Horace - Clumsy Clod": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1,
+    "filter": {
+     "damaged": true
+    }
+   },
+   "source": "[BUNGLED IT] When you play this character, deal 1 damage to chosen opposing damaged character."
+  }
+ ],
+ "Shere Khan - Ruthless Entrepreneur": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "bottom_chosen",
+    "filter": {
+     "max_strength": 3
+    }
+   },
+   "source": "[QUIETLY RELEASED] When you play this character, put chosen opposing character with 3 Strength or less on the bottom of their player's deck."
+  }
+ ],
+ "Bobby Zimuruski - Soundboard Whiz": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "grants_via_other_card"
+   },
+   "source": "Ward (keyword). [SCRUMPTIOUS!] Your items named Leaning Tower of Cheese-a gain \"[Exert], 1 Ink - Get 1 ink drop.\" (Implemented as a conditional activated entry on Leaning Tower of Cheese-a.)"
+  }
+ ],
+ "Baymax - Lab Assistant": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 2,
+    "who": "you"
+   },
+   "source": "[RESUPPLY] When you play this character, if you have 2 or more items in play, get 2 ink drops.",
+   "condition": {
+    "type": "items_in_play_at_least",
+    "count": 2
+   }
+  }
+ ],
+ "Fred - Awesome Boss": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "Shift 4 (keyword). [RADICAL RESOURCES] Whenever you play this or another Super character, get 1 ink drop.",
+   "include_self": true,
+   "played_classification": [
+    "Super"
+   ]
+  }
+ ],
+ "Lester the Possum - Park Mascot": [
+  {
+   "trigger": "on_challenged_banished",
+   "effect": {
+    "type": "opponent_lose_lore",
+    "amount": 2
+   },
+   "source": "[BEAT IT, DOOFUS!] When this character is challenged and banished, each opponent loses 2 lore."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "grant_keyword_opposing",
+    "keyword": "reckless",
+    "duration": "until_your_next"
+   },
+   "source": "[MAXIMUM CRINGE] 6 Ink - Chosen opposing character gains Reckless until the start of your next turn.",
+   "cost": {
+    "ink": 6
+   },
+   "condition": {
+    "type": "opposing_char_present"
+   }
+  }
+ ],
+ "Belle - Exceptional Writer": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 2,
+    "filter": "action"
+   },
+   "source": "Shift 3 (keyword). [HYPERIA CITY TIPS] During your turn, whenever this character exerts, you pay 2 Ink less for the next action you play this turn. (Exerting = questing, challenging or singing.)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 2,
+    "filter": "action"
+   },
+   "source": "(HYPERIA CITY TIPS, on challenge)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_sing",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 2,
+    "filter": "action"
+   },
+   "source": "(HYPERIA CITY TIPS, on sing)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_play_action",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 3
+   },
+   "source": "[HYPERIA CITY SECRETS] During your turn, whenever you play a third action, gain 3 lore.",
+   "condition": {
+    "type": "actions_played_this_turn",
+    "exactly": 3
+   }
+  }
+ ],
+ "Fred - Big Stomper": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_location"
+   },
+   "source": "[KAIJU CRUSH] When you play this character, you may banish chosen location.",
+   "optional": true
+  }
+ ],
+ "Minnie Mouse - Busy Go-Getter": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "resist",
+    "amount": 2
+   },
+   "source": "[GREAT FIND] During each opponent's turn, this character gains Resist +2.",
+   "condition": {
+    "type": "opponents_turn"
+   }
+  }
+ ],
+ "Honey Lemon - Testing the Limits": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_own_item_then",
+    "then": {
+     "type": "sequence",
+     "effects": [
+      {
+       "type": "draw",
+       "amount": 1
+      },
+      {
+       "type": "gain_ink_drop",
+       "amount": 1,
+       "who": "you"
+      }
+     ]
+    }
+   },
+   "source": "[ADVANCED CHEMISTRY] When you play this character and whenever she quests, you may banish chosen item of yours. If you do, draw a card and get 1 ink drop.",
+   "optional": true
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "banish_own_item_then",
+    "then": {
+     "type": "sequence",
+     "effects": [
+      {
+       "type": "draw",
+       "amount": 1
+      },
+      {
+       "type": "gain_ink_drop",
+       "amount": 1,
+       "who": "you"
+      }
+     ]
+    }
+   },
+   "source": "(ADVANCED CHEMISTRY, on quest)",
+   "optional": true
+  }
+ ],
+ "Air Drop": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "damage_more_if_damaged",
+    "amount": 3,
+    "amount_damaged": 5
+   },
+   "source": "Deal 3 damage to chosen character. If that character has damage, deal 5 damage instead."
+  }
+ ],
+ "This Is Business": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "this_is_business"
+   },
+   "source": "Chosen opponent chooses one: they reveal their hand and discard a card of your choice and get 2 ink drops; or you draw a card and get 2 ink drops."
+  }
+ ],
+ "Flippant Taunt": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword_opposing",
+    "keyword": "reckless",
+    "duration": "until_your_next"
+   },
+   "source": "Until the start of your next turn, chosen opposing character gains Reckless (multiplayer clause n/a)."
+  }
+ ],
+ "Chemical Reaction": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "Draw a card."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_own_item_then",
+    "then": {
+     "type": "opponent_discard",
+     "amount": 1
+    }
+   },
+   "source": "You may banish chosen item of yours. If you do, chosen opponent chooses and discards a card.",
+   "optional": true
+  }
+ ],
+ "Belle's City Guide": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[INSIDER INFO] [Exert] - If you played an action this turn, gain 1 lore.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "actions_played_this_turn",
+    "min": 1
+   }
+  }
+ ],
+ "Leaning Tower of Cheese-a": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1,
+    "discard": 1
+   },
+   "source": "[FAIR TRADE] When you play this item, you may draw a card, then choose and discard a card.",
+   "optional": true
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "items_ward_if_count",
+    "name": "Leaning Tower of Cheese-a",
+    "count": 4
+   },
+   "source": "[EXTRA CHEESY] While you have 4 items named Leaning Tower of Cheese-a in play, your items gain Ward."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "Granted by Bobby Zimuruski - Soundboard Whiz SCRUMPTIOUS!: [Exert], 1 Ink - Get 1 ink drop.",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "condition": {
+    "type": "you_have_named",
+    "name": "Bobby Zimuruski"
+   }
+  }
+ ],
+ "The Beanstalk - Onward and Upward": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_stat",
+    "stat": "str",
+    "amount": 1
+   },
+   "source": "[THE DISTANT REACHES] Characters get +1 Strength and gain Evasive while here."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_keyword",
+    "keyword": "evasive"
+   },
+   "source": "(Evasive half of THE DISTANT REACHES)"
+  }
+ ],
+ "Heihei - At the Crosswalk": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "move_self_free",
+    "then": {
+     "type": "gain_lore",
+     "amount": 1
+    }
+   },
+   "source": "[AIMLESS WANDERING] Once during your turn, if this character is at a location, you may move him to another location for free. If you do, gain 1 lore.",
+   "once_per_turn": true,
+   "condition": {
+    "type": "another_location_free"
+   }
+  }
+ ],
+ "Abby Park - Intense Fan": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "reveal_top_maybe_hand",
+    "filter": {
+     "any_of": [
+      {
+       "card_type": "character",
+       "keyword": "Singer"
+      },
+      {
+       "card_type": "song"
+      }
+     ]
+    }
+   },
+   "source": "[DREAM COME TRUE] When you play this character, reveal the top card of your deck. If it's a character card with Singer or a song card, you may put it into your hand. Otherwise, put it on the bottom of your deck."
+  }
+ ],
+ "Goofy - Dancing Superstar": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_your_filtered",
+    "stat": "lore",
+    "amount": 1,
+    "singer": true,
+    "exclude_self": true
+   },
+   "source": "Shift 3, Singer 6 (keywords). [IN THE GROOVE] Whenever this character quests, your other characters with Singer get +1 Lore this turn."
+  }
+ ],
+ "Héctor Rivera - Worldwide Sensation": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "look_top_take_rest_discard",
+    "count": 3,
+    "filter": {
+     "card_type": "song"
+    }
+   },
+   "source": "Shift 4 (keyword). [BIG HIT] Whenever this character quests and whenever he sings a song for the first time each turn, look at the top 3 cards of your deck. You may reveal a song card and put it into your hand. Put the rest into your discard."
+  },
+  {
+   "trigger": "on_sing",
+   "effect": {
+    "type": "look_top_take_rest_discard",
+    "count": 3,
+    "filter": {
+     "card_type": "song"
+    }
+   },
+   "source": "(BIG HIT, first song each turn)",
+   "once_per_turn": true
+  }
+ ],
+ "Yama - Notorious Criminal": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "grant_triggered_ability",
+    "trigger": "on_challenges",
+    "effect": {
+     "type": "gain_ink_drop",
+     "amount": 1,
+     "who": "you"
+    },
+    "duration": "eot"
+   },
+   "source": "[KEEP 'EM COMING] 6 Ink - Whenever one of your characters challenges another character this turn, get 1 ink drop.",
+   "cost": {
+    "ink": 6
+   }
+  }
+ ],
+ "Donald Duck - Taxi Driver": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword_wet",
+    "keyword": "rush"
+   },
+   "source": "[RUSH HOUR] When you play this character, chosen character gains Rush this turn."
+  }
+ ],
+ "Goofy - Enthusiastic Tourist": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 3
+   },
+   "source": "[CAPTURE THE MOMENT] While you have a character with Singer in play, this character gets +3 Strength.",
+   "condition": {
+    "type": "you_have_singer"
+   }
+  }
+ ],
+ "Tadashi Hamada - Making Waves": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 2,
+    "who": "you"
+   },
+   "source": "[URGENT DELIVERY] When this character is banished, get 2 ink drops."
+  }
+ ],
+ "Héctor Rivera - Street Musician": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "mill_self",
+    "amount": 1
+   },
+   "source": "Singer 2 (keyword). [STRIKE A CHORD] When you play this character, you may put the top card of your deck into your discard.",
+   "optional": true
+  }
+ ],
+ "Ernesto de la Cruz - Idol of Millions": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "source": "Singer 5 (keyword). [TOP THE CHARTS] While an opponent has a song card in their discard, this character gets +1 Lore.",
+   "condition": {
+    "type": "opponent_discard_has",
+    "filter": {
+     "card_type": "song"
+    }
+   }
+  }
+ ],
+ "Pepita - Imelda's Right Hand": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 2
+   },
+   "source": "Shift 3 (keyword). [ANCESTRAL WISDOM] While you have 10 or more cards in your discard, this character gets +2 Strength and +2 Lore.",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 10
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "source": "(Strength half of ANCESTRAL WISDOM)",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 10
+   }
+  }
+ ],
+ "Ernesto de la Cruz - Ruthless Musician": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_chosen",
+    "filter": {
+     "singer": true
+    }
+   },
+   "source": "Singer 8 (keyword). [WHATEVER IT TAKES] When you play this character, you may banish chosen character with Singer.",
+   "optional": true
+  }
+ ],
+ "Héctor Rivera - Gone to Pieces": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "source": "Singer 6 (keyword). [FEEL THE MUSIC] While you have a song card in your discard, this character gets +1 Lore and gains Evasive.",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 1,
+    "filter": {
+     "card_type": "song"
+    }
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "source": "(Evasive half of FEEL THE MUSIC)",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 1,
+    "filter": {
+     "card_type": "song"
+    }
+   }
+  }
+ ],
+ "Tramp - Quick on His Feet": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "exert_chosen",
+      "filter": {
+       "max_strength": 1
+      }
+     },
+     {
+      "type": "grant_keyword",
+      "keyword": "rush",
+      "target": "self",
+      "duration": "eot"
+     }
+    ]
+   },
+   "source": "[GIVE CHASE] When you play this character, choose one: exert chosen character with 1 Strength or less; or this character gains Rush this turn. (Modes are separate play actions searched by MCTS.)"
+  }
+ ],
+ "Meilin Lee - Ecstatic Fan": [
+  {
+   "trigger": "on_song_played",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "Singer 5 (keyword). [SUPER STOKED] Once during your turn, whenever you play a song, get 1 ink drop.",
+   "once_per_turn": true
+  }
+ ],
+ "Roxanne - Concert Lover": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "roxanne_move"
+   },
+   "source": "[TODAY'S THE DAY] When you play this character, you may move her and one of your other characters to the same location for free. If you do, the other character gets +1 Lore this turn.",
+   "optional": true
+  }
+ ],
+ "Lady Tremaine - Scornful Snob": [
+  {
+   "trigger": "on_song_played",
+   "effect": {
+    "type": "self_ping_draw"
+   },
+   "source": "[DELICATE SENSIBILITIES] Once during your turn, whenever you play a song, you may deal 1 damage to this character. If you do, draw a card. (Heuristic: only if she survives.)",
+   "once_per_turn": true
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "opposing_enters_damage",
+    "singer": true,
+    "amount": 1
+   },
+   "source": "[HARSH CRITIQUE] Opposing characters with Singer enter play with 1 damage."
+  }
+ ],
+ "Pushing Boundaries": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "no_challenge_damage_chosen"
+     },
+     {
+      "type": "gain_ink_drop",
+      "amount": 1,
+      "who": "you"
+     }
+    ]
+   },
+   "source": "Chosen character of yours takes no damage while challenging this turn. Get 1 ink drop."
+  }
+ ],
+ "If She Doesn't Scare You": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_own_then",
+    "then": {
+     "type": "banish_chosen"
+    }
+   },
+   "source": "Banish chosen character of yours to banish chosen character.",
+   "condition": {
+    "type": "opposing_char_present"
+   }
+  }
+ ],
+ "Though I Have to Say Goodbye": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "mill_self",
+      "amount": 3
+     },
+     {
+      "type": "stat_mod",
+      "stat": "str",
+      "amount": 1,
+      "per": "songs_in_discard",
+      "target": "chosen_character",
+      "duration": "eot"
+     }
+    ]
+   },
+   "source": "Put the top 3 cards of your deck into your discard. Chosen character gets +1 Strength this turn for each song card in your discard."
+  }
+ ],
+ "Jukebox": [
+  {
+   "trigger": "on_song_played",
+   "effect": {
+    "type": "ready_chosen",
+    "no_quest": true
+   },
+   "source": "[ON REPEAT] Once during your turn, whenever you play a song, if it has the same name as a card in your discard, you may ready chosen character. If you do, they can't quest for the rest of this turn.",
+   "once_per_turn": true,
+   "condition": {
+    "type": "song_name_in_discard"
+   }
+  }
+ ],
+ "Land of the Dead - Marigold Bridge": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_location_lore",
+    "amount": 2
+   },
+   "source": "[HONORED OFFERINGS] While you have 10 or more cards in your discard, this location gets +2 Lore.",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 10
+   }
+  }
+ ],
+ "Khan Stadium - State of the Art": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "source": "[BIG SHOW] Characters get +2 Strength while here."
+  }
+ ],
+ "Cinderella - Homespun Dressmaker": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "scry_one"
+   },
+   "source": "[DISCERNING EYE] When you play this character, look at the top card of your deck. Put it on either the top or the bottom of your deck."
+  }
+ ],
+ "Wasabi - Future Thinker": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "mass_grant",
+    "exclude_self": true,
+    "keywords": {
+     "resist": 1,
+     "ward": 0
+    }
+   },
+   "source": "[SAFETY FIRST] When you play this character, if you removed an ink drop to play him, your other characters gain Resist +1 and Ward until the start of your next turn.",
+   "condition": {
+    "type": "paid_with_ink_drop"
+   }
+  }
+ ],
+ "Baymax - Qualified Physician": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 2
+   },
+   "source": "[MEDICAL ASSISTANCE] Whenever this character quests, remove up to 2 damage from chosen character."
+  }
+ ],
+ "Honey Lemon - Ingenious Researcher": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "return_from_discard_then",
+    "filter": {
+     "card_type": "item"
+    },
+    "then": {
+     "type": "gain_ink_drop",
+     "amount": 1,
+     "who": "you"
+    }
+   },
+   "source": "Shift 5 (keyword). [SYNTHESIZE] Whenever this character quests, you may return an item card from your discard to your hand. If you do, get 1 ink drop.",
+   "optional": true
+  }
+ ],
+ "Madam Mim - Nosy Neighbor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "reveal_hand"
+   },
+   "source": "[NO HIDING] When you play this character, look at chosen opponent's hand. (No mechanical effect: the engine has perfect information.)"
+  }
+ ],
+ "Lionheart - Cleaning Up the City": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 99
+   },
+   "source": "Alert (keyword). [CIVIC DUTY] 6 Ink - Remove all damage from chosen character or location. (Characters only.)",
+   "cost": {
+    "ink": 6
+   },
+   "condition": {
+    "type": "you_have_damaged_character"
+   }
+  }
+ ],
+ "Daisy Duck - Savvy Investor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ink_from_hand"
+   },
+   "source": "[SAVE FOR THE FUTURE] When you play this character, you may put a card from your hand into your inkwell facedown and exerted.",
+   "optional": true
+  }
+ ],
+ "Hiro Hamada - Pioneering Inventor": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "source": "[NIFTY TECH] While you have an item in play, this character gets +1 Lore.",
+   "condition": {
+    "type": "items_in_play_at_least",
+    "count": 1
+   }
+  }
+ ],
+ "Honey Lemon - Endlessly Curious": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 1,
+    "filter": "item"
+   },
+   "source": "[SHOCKING BREAKTHROUGH] Whenever this character quests, you pay 1 Ink less for the next item you play this turn."
+  }
+ ],
+ "Thomas O'Malley - Savvy Vagabond": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "each_reveal_highest"
+   },
+   "source": "[LUCKY BREAK] Whenever this character quests, each player reveals the top card of their deck. Put the card with the highest cost revealed this way, or each card tied for highest cost, into its player's hand. Put the rest on the bottom of their players' decks."
+  }
+ ],
+ "Duchess - Cosmopolitan Cat": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "source": "[UPPER CRUST] While you have a character in play with the highest cost, or tied for highest cost, this character gets +1 Lore.",
+   "condition": {
+    "type": "you_have_highest_cost_char"
+   }
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "scry_one"
+   },
+   "source": "[PROPER ETIQUETTE] Whenever this character quests, look at the top card of your deck. Put that card on either the top or the bottom of your deck."
+  }
+ ],
+ "Ariel - Collector of Oddities": [
+  {
+   "trigger": "on_play_item",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[ONE OF A KIND] Whenever you play an item, if the item you played has a different name than each other item you have in play, draw a card.",
+   "condition": {
+    "type": "played_item_unique_name"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1,
+    "per": "distinct_items"
+   },
+   "source": "[PERSONAL COLLECTION] For each item with a different name you have in play, this character gets +1 Lore."
+  }
+ ],
+ "Baymax - Amped Up": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "engine_hook"
+   },
+   "source": "Shift: Remove 2 ink drops (engine: play_param_options drop_shift). [SUPERCHARGE] If you would get an ink drop, you may put the top card of your deck into your inkwell facedown and exerted instead (engine: Game.gain_ink_drop; heuristic: always while the deck has 6+ cards)."
+  }
+ ],
+ "Bellwether - Highly Qualified": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ink_chosen",
+    "filter": {
+     "max_cost": 2
+    }
+   },
+   "source": "[CLEVER PLAN] When you play this character, you may put chosen opposing character with cost 2 or less into their player's inkwell facedown and exerted.",
+   "optional": true
+  }
+ ],
+ "Clarabelle - Out for a Stroll": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item_then_ink"
+   },
+   "source": "[IMPROVE THE VIEW] When you play this character, you may banish chosen item. If you do, its player puts the top card of their deck into their inkwell facedown and exerted.",
+   "optional": true
+  }
+ ],
+ "A Dark Age No More": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "put_top_into_inkwell"
+     },
+     {
+      "type": "gain_ink_drop",
+      "amount": 1,
+      "who": "you"
+     }
+    ]
+   },
+   "source": "Put the top card of your deck into your inkwell facedown and exerted. Get 1 ink drop."
+  }
+ ],
+ "Everything Else Is Obsolete": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look3_ink_top_bottom"
+   },
+   "source": "Look at the top 3 cards of your deck. Put one into your inkwell facedown and exerted, one on the top of your deck, and one on the bottom of your deck."
+  }
+ ],
+ "Intense Research": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_at_top",
+    "count": 2,
+    "count_if": {
+     "type": "paid_with_ink_drop"
+    },
+    "count_upgraded": 5
+   },
+   "source": "Look at the top 2 cards of your deck, then put one into your hand and the rest on the bottom of your deck in any order. If you removed an ink drop to play this action, look at the top 5 cards of your deck instead."
+  }
+ ],
+ "Scram!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ink_chosen",
+    "filter": {
+     "max_cost": 2
+    }
+   },
+   "source": "Put chosen opposing character with cost 2 or less into their player's inkwell facedown and exerted."
+  }
+ ],
+ "Blinding Chem Ball": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "sequence",
+    "effects": []
+   },
+   "source": "[DESTABILIZE] [Exert], 2 Ink - Banish this item.",
+   "cost": {
+    "exert": true,
+    "ink": 2,
+    "banish_self": true
+   }
+  },
+  {
+   "trigger": "on_banish_item",
+   "effect": {
+    "type": "chem_ball",
+    "then": {
+     "type": "stat_mod",
+     "stat": "str",
+     "amount": -2,
+     "target": "strongest_opposing",
+     "duration": "eot"
+    }
+   },
+   "source": "[BRILLIANT BURST] During your turn, when this item is banished, you may get 1 ink drop. If you do, chosen character gets -2 Strength this turn.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Prototype Chem Ball": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "sequence",
+    "effects": []
+   },
+   "source": "[DESTABILIZE] [Exert], 2 Ink - Banish this item.",
+   "cost": {
+    "exert": true,
+    "ink": 2,
+    "banish_self": true
+   }
+  },
+  {
+   "trigger": "on_banish_item",
+   "effect": {
+    "type": "chem_ball",
+    "then": {
+     "type": "grant_keyword_best",
+     "keyword": "resist",
+     "amount": 1,
+     "duration": "until_your_next"
+    }
+   },
+   "source": "[ENIGMA BURST] During your turn, when this item is banished, you may get 1 ink drop. If you do, chosen character of yours gains Resist +1 until the start of your next turn.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Spyglass Hat": [
+  {
+   "trigger": "on_play_item",
+   "effect": {
+    "type": "ink_from_hand",
+    "min_hand": 2
+   },
+   "source": "[HAT COUTURE] Whenever you play this or another item, if the item you played has a different name than each other item you have in play, you may put a card from your hand into your inkwell facedown and exerted. (Heuristic: with 2+ cards in hand.)",
+   "include_self": true,
+   "condition": {
+    "type": "played_item_unique_name"
+   }
+  }
+ ],
+ "Upgraded Chem Purse": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "look_at_top",
+    "count": 4,
+    "filter": {
+     "card_type": "item"
+    }
+   },
+   "source": "[IT'S GOT POCKETS!] [Exert], 1 Ink, Banish one of your other items - Look at the top 4 cards of your deck. You may reveal an item card and put it into your hand. Put the rest on the bottom of your deck in any order.",
+   "cost": {
+    "exert": true,
+    "ink": 1,
+    "banish_own_item": true
+   }
+  }
+ ],
+ "Institute of Technology - Honey Lemon's Lab": [
+  {
+   "trigger": "on_quest_here",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "item"
+    }
+   },
+   "source": "[BREAK TIME] Once during your turn, whenever a Super character quests while here, return an item card from your discard to your hand.",
+   "once_per_turn": true,
+   "quester_classification": "Super"
+  }
+ ],
+ "Arthur - Merlin's Assistant": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "move_self_free"
+   },
+   "source": "[MAGICAL TRAVEL] When you play this character, you may move him to a location for free.",
+   "optional": true
+  },
+  {
+   "trigger": "on_move_self",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "[ARCANE DELIVERIES] Once during your turn, whenever this character moves to a location, get 1 ink drop.",
+   "once_per_turn": true,
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Edgar Balthazar - Long-Suffering Butler": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "resist",
+    "amount": 2
+   },
+   "source": "[TRUSTY UMBRELLA] While this character has no damage, he gains Resist +2.",
+   "condition": {
+    "type": "self_undamaged"
+   }
+  }
+ ],
+ "Tiana - Restauranteur": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1,
+    "discard": 1
+   },
+   "source": "[HANDPICKED] When you play this character, you may draw a card, then choose and discard a card.",
+   "optional": true
+  }
+ ],
+ "Raya - Determined Explorer": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1,
+    "per": "your_locations"
+   },
+   "source": "[TO THE ENDS OF THE REALM] This character gets +1 Lore for each location you have in play."
+  }
+ ],
+ "Sir Kay - Determined to Win": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "challenger",
+    "amount": 3
+   },
+   "source": "[COMPETITIVE EDGE] While you have an ink drop, this character gains Challenger +3.",
+   "condition": {
+    "type": "has_ink_drop"
+   }
+  }
+ ],
+ "Chief Bogo - Police Commissioner": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "move_self_free",
+    "classification": "Hyperia City"
+   },
+   "source": "[I KNOW THESE STREETS] Whenever this character quests, you may move him to a Hyperia City location for free.",
+   "optional": true
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "no_challenge_chosen"
+   },
+   "source": "[STOP RIGHT THERE] 6 Ink - Chosen opposing character can't challenge until the start of your next turn.",
+   "cost": {
+    "ink": 6
+   },
+   "condition": {
+    "type": "opposing_char_present"
+   }
+  }
+ ],
+ "Sir Pellinore - Tougher Than He Looks": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "Challenger +2 (keyword). [SPOILS OF VICTORY] During your turn, whenever this character banishes another character in a challenge, get 1 ink drop.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Arthur - Novice Blacksmith": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "[CAREFUL CRAFTING] When you play this character, you may pay 1 Ink to get 1 ink drop.",
+   "cost": {
+    "ink": 1
+   },
+   "optional": true
+  }
+ ],
+ "Berlioz - Tiny Rascal": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1
+   },
+   "source": "[SHARP LITTLE CLAWS] When you play this character, you may deal 1 damage to chosen character.",
+   "optional": true
+  }
+ ],
+ "Marie - Caught in the Act": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "[A LITTLE TREAT] Whenever this character quests, if an opposing character took damage this turn, get 1 ink drop.",
+   "condition": {
+    "type": "opposing_damaged_this_turn"
+   }
+  }
+ ],
+ "Baloo - Delivery Pilot": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "no_quest_or_challenge_unless"
+   },
+   "source": "[PAYMENT UP FRONT] This character can't quest or challenge unless you got an ink drop this turn.",
+   "condition": {
+    "type": "got_drop_this_turn"
+   }
+  }
+ ],
+ "Sir Ector - Blustery Knight": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[WELL DESERVED] During your turn, whenever this character banishes another character in a challenge, draw a card.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Kit Cloudkicker - Sure Shot": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "kit_choice"
+   },
+   "source": "Shift 3 (keyword). [AERIAL ACROBATICS] Whenever this character quests, choose one: get 1 ink drop; or deal 1 damage to chosen character. (Heuristic: damage only when it banishes.)"
+  }
+ ],
+ "Arthur - Jousting Knight": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "gain_ink_drop",
+      "amount": 1,
+      "who": "you"
+     }
+    ]
+   },
+   "source": "Shift 4, Challenger +2 (keywords). [VICTORY PURSE] During your turn, whenever this character banishes another character in a challenge, draw a card and get 1 ink drop.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Mr. Big - Distribution Magnate": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "no_challenge_chosen"
+   },
+   "source": "[ICE OUT] At the end of your turn, if all cards in your inkwell are exerted, chosen opposing character can't challenge until the start of your next turn.",
+   "condition": {
+    "type": "inkwell_all_exerted"
+   }
+  }
+ ],
+ "Tiana - Party Hostess": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw2_discard_play_location"
+   },
+   "source": "Shift 5 (keyword). [IDEAL VENUE] When you play this character, you may draw 2 cards, then choose and discard a card. If you discarded a location card this way, you may play it from your discard for free.",
+   "optional": true
+  }
+ ],
+ "Jousting Match": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "damage_conditional",
+    "amount": 2,
+    "upgraded_amount": 5,
+    "upgrade_if": {
+     "type": "paid_with_ink_drop"
+    }
+   },
+   "source": "Deal 2 damage to chosen character. If you removed an ink drop to play this action, deal 5 damage instead."
+  }
+ ],
+ "Ink Explosion": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "deal_damage",
+      "amount": 4
+     },
+     {
+      "type": "gain_ink_drop",
+      "amount": 1,
+      "who": "you"
+     }
+    ]
+   },
+   "source": "Deal 4 damage to chosen character. Get 1 ink drop."
+  }
+ ],
+ "Khan Transport Delivery": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "gain_ink_drop",
+      "amount": 1,
+      "who": "you"
+     }
+    ]
+   },
+   "source": "Draw a card. Get 1 ink drop."
+  }
+ ],
+ "People Gonna Come Here": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "play_location_free"
+   },
+   "source": "Play a location from your hand or discard for free. If a character sang this song, you may move them to that location for free."
+  }
+ ],
+ "Pirate Plane": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1
+   },
+   "source": "[DODGE THIS!] When you play this item, you may deal 1 damage to chosen character.",
+   "optional": true
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "grant_keyword_best",
+    "keyword": "alert",
+    "duration": "eot"
+   },
+   "source": "[BARREL ROLL] [Exert], 1 Ink - Chosen character gains Alert this turn.",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "condition": {
+    "type": "opposing_evasive_present"
+   }
+  }
+ ],
+ "Central Station - Transportation Hub": [
+  {
+   "trigger": "on_move_here",
+   "effect": {
+    "type": "gain_ink_drop",
+    "amount": 1,
+    "who": "you"
+   },
+   "source": "[FREE SOUVENIR] Once during your turn, whenever a character moves here, get 1 ink drop.",
+   "once_per_turn": true
+  }
+ ],
+ "Khan Industries - Greenway Landmark": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "protect_here"
+   },
+   "source": "[HIGH SECURITY] Characters can't be challenged while here."
+  }
  ]
 }
