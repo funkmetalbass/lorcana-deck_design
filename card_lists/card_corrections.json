@@ -1,0 +1,44 @@
+{
+  "_doc": {
+    "purpose": "Card-specific fixes applied to raw Lorcast data by card_fixes.py, AFTER generic normalization (curly quotes are already straight, cost separators are already ' — ').",
+    "match": "Every key must equal the card's field. Use any raw Lorcast field (name, version, collector_number, rarity, ...), plus 'set' (set code, e.g. \"6\") and 'key' (the engine key 'Name - Version'). Include 'set' to limit a fix to one printing.",
+    "set": "Overwrite fields with these values, e.g. {\"ink\": \"Steel\", \"inks\": [\"Steel\"]} or {\"name\": \"Heihei\"}.",
+    "replace": "Substring edits per field: {\"text\": [[\"find\", \"replace\"], ...]}. A warning is logged if the find text is missing.",
+    "drop": "true removes the card entirely.",
+    "note": "Free text, shown in fix_log.txt.",
+    "stale": "Corrections that match nothing are reported at the end of the run, so you know when Lorcast has fixed something upstream.",
+    "example_ink_fix": {"match": {"set": "14", "name": "Some Card", "version": "Some Version"}, "set": {"ink": "Steel", "inks": ["Steel"]}, "note": "Lorcast lists it as Ruby"}
+  },
+  "corrections": [
+    {
+      "match": {"name": "HeiHei"},
+      "set": {"name": "Heihei"},
+      "note": "Sets 2 and 4 spell it 'HeiHei'; reprints and abilities_auto.json use 'Heihei'"
+    },
+    {
+      "match": {"name": "Strike A Good Match"},
+      "set": {"name": "Strike a Good Match"},
+      "note": "Set 11 reprint capitalizes 'A'; set 3 original uses 'a'"
+    },
+    {
+      "match": {"name": "Can't Hold it Back Anymore"},
+      "set": {"name": "Can't Hold It Back Anymore"},
+      "note": "Enchanted printing capitalization"
+    },
+    {
+      "match": {"name": "The Islands I Pulled From the Sea"},
+      "set": {"name": "The Islands I Pulled from the Sea"},
+      "note": "Enchanted printing capitalization"
+    },
+    {
+      "match": {"set": "6", "name": "Pixie Dust"},
+      "replace": {"text": [["+2 {1}.", "+2 {S}."]]},
+      "note": "Challenger reminder text: '{1}' should be the strength symbol"
+    },
+    {
+      "match": {"set": "6", "name": "Hiro Hamada", "version": "Robotics Prodigy"},
+      "replace": {"text": [["SWEET TECH {2} {E}", "SWEET TECH {E}, 2 {I}"]]},
+      "note": "Printed cost is 'exert, 2 ink'"
+    }
+  ]
+}
