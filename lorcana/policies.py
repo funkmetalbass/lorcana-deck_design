@@ -29,6 +29,10 @@ def greedy_policy(game, rng, epsilon=0.10):
     if rng.random() < epsilon:
         return rng.choice(acts)
     p = game.active
+    # Decline variants of "you may" abilities are for search to weigh; the
+    # rollout heuristic always accepts (the undecorated action).
+    acts = [a for a in acts
+            if not (isinstance(a[-1], tuple) and a[-1] and a[-1][0] == "decline")]
 
     # Bucket once instead of rescanning `acts` for every tier below. act_of()
     # plus the per-key "activate" loops walked the whole action list ~14 times
@@ -241,10 +245,14 @@ def greedy_policy(game, rng, epsilon=0.10):
             return best_b
 
     # 4. play the most expensive playable card (prefer characters)
-    plays = act_of("play") + act_of("sing") + act_of("sing_together")
+    plays = act_of("play") + act_of("sing") + act_of("sing_together") \
+        + act_of("play_discard")
     if plays:
         def play_val(a):
-            for c in game.players[p].hand:
+            # Remember Me plays come from the discard, everything else from hand
+            zone = game.players[p].discard if a[0] == "play_discard" \
+                else game.players[p].hand
+            for c in zone:
                 if c.name == a[1]:
                     return (c.cost + (0.5 if c.is_character else 0)
                             + (2 if a[0].startswith("sing") else 0))
@@ -253,8 +261,36 @@ def greedy_policy(game, rng, epsilon=0.10):
         if play_val(best) > 0:
             return best
 
+    # 4b. cheap item activations once nothing is left to play (Rivera Family
+    #     Photo, The Torn Corner, Ancestral Guitar): an item's exert is free
+    #     and the 1 ink would otherwise float. Entries guarded by a condition
+    #     are only offered when they do something.
+    for a in _activates:
+        if a[1] != "schema":
+            continue
+        obj = next((x for x in game.items[p] if x.uid == a[2]), None)
+        if obj is None:
+            continue
+        ents = schema.activated_entries(obj.card.name)
+        if a[3] >= len(ents):
+            continue
+        cost = ents[a[3]].get("cost") or {}
+        if cost.get("ink", 0) <= 1 and not cost.get("discard") \
+                and not cost.get("banish_self") \
+                and not cost.get("banish_own_char"):
+            return a
+
     # 5. value-generating location moves (before questing, so Sleepy Hollow /
     #    Elsa lore bonuses apply to this turn's quests)
+    for a in act_of("move"):
+        # a location whose "whenever a character moves here" payoff is still
+        # unused this turn (Merlin's Shop and Smithy: draw + 1 lore)
+        loc = game.locs[a[2]]
+        if schema.entries_for(loc.card.name, "on_move_here") and not any(
+                isinstance(k, tuple) and len(k) == 3
+                and k[0] == "once" and k[2] == loc.uid
+                for k in (getattr(game, "use_counts", {}) or {})):
+            return a
     for a in act_of("move"):
         ch, loc = game.chars[a[1]], game.locs[a[2]]
         if ch.card.name == "Elsa - Ice Artisan" and ch.location is None:

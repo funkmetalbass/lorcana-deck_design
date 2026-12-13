@@ -194,6 +194,8 @@ def willpower(g, ch):
     w = ch.card.willpower or 0
     w += schema.static_self_stat(g, ch, "will")
     w += schema.location_aura_stat(g, ch, "will")
+    # team-granted Willpower (Mickey Mouse - Amber Champion LEADING THE WAY)
+    w += schema.team_static_stat(g, ch, "will")
     if ch.location is not None:
         loc = g.locs.get(ch.location)
         if loc and loc.card.name == "Hundred Acre Wood - Hunny Campsite":
@@ -250,10 +252,12 @@ def lore(g, ch):
     # team-granted Lore (Donald Duck - Ruby Champion POWERFUL REWARD). This
     # was wired into strength() and willpower() but not lore().
     l += schema.team_static_stat(g, ch, "lore")
+    # opposing auras (Don Karnage - Debonair Pirate SO SUAVE)
+    l += schema.opposing_aura_stat(g, ch, "lore")
     for e in g.effects:
         if e["kind"] == "lore" and e["target"] == ch.uid:
             l += e["amount"]
-    return l
+    return max(0, l)
 
 
 def resist(g, ch):
@@ -428,9 +432,13 @@ def can_challenge_evasive(g, ch):
 
 
 def has_rush(g, ch):
+    from . import schema
+    # Flash - Efficient Clerk TAKE... YOUR... TIME: all characters lose Rush
+    # and can't gain Rush, printed or granted.
+    if schema.global_no_rush(g):
+        return False
     if ch.card.kw("Rush"):
         return True
-    from . import schema
     if schema.static_self_keyword(g, ch, "rush") \
             or schema.team_static_keyword(g, ch, "rush"):
         return True
@@ -491,9 +499,21 @@ def cant_challenge(g, ch):
     CALMING WORDS)."""
     if ch.card.name == "Chief Powhatan - Protective Leader":
         return True
+    # Adventurous (CR 8.16): this character can't challenge.
+    if has_adventurous(g, ch):
+        return True
     if any(e.get("kind") == "challenge_lock" for e in g.effects):
         return True
     return False
+
+
+def has_adventurous(g, ch):
+    """Adventurous: can't challenge; must quest each turn if able. Printed
+    (Mickey Mouse - Best in Town) or granted through g.effects."""
+    if ch.card.kw("Adventurous"):
+        return True
+    return any(e["kind"] == "adventurous" and e["target"] == ch.uid
+               for e in g.effects)
 
 
 def has_reckless(g, ch):
@@ -509,8 +529,30 @@ def has_reckless(g, ch):
                for e in g.effects)
 
 
+def singer_value(g, ch):
+    """Cost this character counts as when singing. Printed Singer N, a
+    conditional Singer from its own static (Mickey Mouse - Amber Champion
+    FRIENDLY CHORUS), or a timed grant (Ancestral Guitar FROM THE HEART:
+    "gains Singer and counts as having +2 cost to sing songs this turn")."""
+    v = ch.card.singer_value
+    from . import schema
+    sv = schema.static_self_keyword_amount(g, ch, "singer")
+    if sv:
+        v = max(v, sv)
+    bonus = sum(e["amount"] for e in g.effects
+                if e["kind"] == "sing_bonus" and e["target"] == ch.uid)
+    if bonus:
+        v = max(v, ch.card.cost + bonus)
+    return v
+
+
 def has_support(g, ch):
     if ch.card.kw("Support"):
+        return True
+    from . import schema
+    # conditional Support from the character's own static
+    # (Nick Wilde - Providing Backup I'VE GOT THIS)
+    if schema.static_self_keyword(g, ch, "support"):
         return True
     # Alice - Growing Girl GOOD ADVICE: your OTHER characters gain Support.
     for c in g.my_chars(ch.owner):
@@ -572,6 +614,8 @@ def location_willpower(g, loc):
     w = loc.card.willpower or 0
     if loc.card.name == "Scrooge's Counting House - Ebenezer's Office":
         w += len(loc.under)
+    from . import schema
+    w += schema.item_location_will_aura(g, loc)
     return w
 
 
@@ -1663,6 +1707,9 @@ def on_play(g, p, card, obj, params):
         # Recorded before the watchers run, so a watcher that reads
         # "you've played a song this turn" sees this song too.
         g.turn_flags.add(("song_played", p))
+        # which songs (Aurora - Delightful Musician MELODIC REFRAIN returns
+        # "a song card you played this turn")
+        g.turn_flags.add(("song_played_name", p, card.name))
         # "Whenever an opponent plays a song" watchers (Signed Contract).
         schema.dispatch_opponent_song(g, 1 - p)
         # ...and the same on your own side (P.J. Pete).

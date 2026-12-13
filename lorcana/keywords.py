@@ -30,6 +30,8 @@ _PATTERNS = {
     "Reckless":      re.compile(r"\bReckless\b"),
     "Support":       re.compile(r"\bSupport\b"),
     "Vanish":        re.compile(r"\bVanish\b"),
+    # Hyperia City (CR 8.16): can't challenge; must quest each turn if able.
+    "Adventurous":   re.compile(r"\bAdventurous\b"),
     "Resist":        re.compile(r"\bResist\b\s*\+?(\d+)"),
     "Challenger":    re.compile(r"\bChallenger\b\s*\+?(\d+)"),
     "Singer":        re.compile(r"\bSinger\b\s*(\d+)"),

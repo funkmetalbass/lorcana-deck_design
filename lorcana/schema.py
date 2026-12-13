@@ -44,6 +44,14 @@ def registry():
         if os.path.exists(MANUAL_PATH):
             with open(MANUAL_PATH) as f:
                 merged.update(json.load(f))
+        # "You may" entries (optional: true) get a stable id so the engine
+        # can offer accept / decline as separate actions for MCTS to search.
+        for name, ents in merged.items():
+            if not isinstance(ents, list):
+                continue
+            for i, e in enumerate(ents):
+                if isinstance(e, dict) and e.get("optional"):
+                    e.setdefault("may_id", f"{name}#{i}")
         _REGISTRY = merged
     return _REGISTRY
 
@@ -154,7 +162,7 @@ def _cond_named_banished_this_turn(g, p, ctx, cond):
 def _cond_inkwell_all_exerted(g, p, ctx, cond):
     """All cards in your inkwell are exerted (Randall Boggs). ink_ready is the
     unexerted count, so this is simply having spent everything."""
-    return g.players[p].ink_total > 0 and g.players[p].ink_ready == 0
+    return g.players[p].ink_total > 0 and g.players[p].ink_well == 0
 
 
 def _cond_has_card_under(g, p, ctx, cond):
@@ -541,7 +549,12 @@ def check_condition(g, p, ctx, cond):
 # Effects. Each takes (g, p, ctx, eff).
 # ---------------------------------------------------------------------
 def _eff_draw(g, p, ctx, eff):
-    g.draw(p, eff.get("amount", 1))
+    """Draw N. "amount_if" + "if" swap in a larger amount when a condition
+    holds (Everyone Knows Juanita: 3 instead of 2 with 10+ in discard)."""
+    n = eff.get("amount", 1)
+    if eff.get("if") is not None and check_condition(g, p, ctx, eff["if"]):
+        n = eff.get("amount_if", n)
+    g.draw(p, n)
 
 
 def _eff_gain_lore(g, p, ctx, eff):
@@ -615,8 +628,19 @@ def _eff_deal_damage(g, p, ctx, eff):
     filt = eff.get("filter")
     # "another chosen character" must differ from one already hit by an
     # earlier clause of the same ability (Three Arrows).
-    seen = ctx.get("damaged_uids") or set()
+    seen = set(ctx.get("damaged_uids") or set())
     excl = eff.get("exclude_previous")
+    amount = eff.get("amount", 1)
+    if amount == "source_strength":
+        # Wasabi - Called into Battle TWIN BLADES: damage equal to this
+        # character's Strength, to ANOTHER character than the one it hit.
+        src = ctx.get("source")
+        if src is None or not _obj_is_char(src):
+            return
+        amount = g.eff_strength(src)
+        if ctx.get("char") is not None:
+            seen.add(ctx["char"].uid)
+        excl = True
     if filt or excl:
         def _ok(gg, c):
             if excl and c.uid in seen:
@@ -625,9 +649,9 @@ def _eff_deal_damage(g, p, ctx, eff):
         tgt = abilities._best_opp_char(g, p, cond=_ok)
     else:
         tgt = _resolve_target(g, p, ctx, eff.get("target", "chosen_opposing"))
-    if tgt is not None:
+    if tgt is not None and amount > 0:
         ctx.setdefault("damaged_uids", set()).add(tgt.uid)
-        g.deal_damage(tgt, eff.get("amount", 1),
+        g.deal_damage(tgt, amount,
                       apply_resist=not eff.get("ignore_resist", False))
 
 
@@ -738,6 +762,9 @@ def _char_matches(g, ch, filt):
         return False
     if filt.get("max_strength") is not None \
             and g.eff_strength(ch) > filt["max_strength"]:
+        return False
+    if filt.get("min_strength") is not None \
+            and g.eff_strength(ch) < filt["min_strength"]:
         return False
     if filt.get("max_cost") is not None and ch.card.cost > filt["max_cost"]:
         return False
@@ -1073,7 +1100,7 @@ def _eff_put_top_into_inkwell(g, p, ctx, eff):
     pl = g.players[p]
     if not pl.deck:
         return
-    pl.deck.pop()
+    pl.ink_cards.append(pl.deck.pop())
     pl.ink_total += 1
     g.emit("schema: puts the top card into the inkwell (exerted)")
 
@@ -1081,9 +1108,10 @@ def _eff_put_top_into_inkwell(g, p, ctx, eff):
 def _eff_exert_all_inkwell(g, p, ctx, eff):
     """Exert every card in your inkwell (Sulley, Scream Canister)."""
     pl = g.players[p]
-    if pl.ink_ready:
-        g.emit(f"schema: exerts {pl.ink_ready} inkwell card(s)")
-        pl.ink_ready = 0
+    if pl.ink_well:
+        # Ink drops are counters, not cards: they are not exerted.
+        g.emit(f"schema: exerts {pl.ink_well} inkwell card(s)")
+        pl.ink_well = 0
 
 
 def _eff_discard_to_bottom(g, p, ctx, eff):
@@ -1240,10 +1268,17 @@ def _eff_mill_self(g, p, ctx, eff):
     (Preston Whitmore PRICE OF PROGRESS)."""
     pl = g.players[p]
     n = min(eff.get("amount", 1), len(pl.deck))
+    milled = []
     for _ in range(n):
-        pl.discard.append(pl.deck.pop())
+        c = pl.deck.pop()
+        pl.discard.append(c)
+        milled.append(c)
     if n:
         g.emit(f"schema: mills {n} card(s)")
+    for c in milled:
+        dispatch_milled(g, p, c)
+        if g.winner is not None:
+            return
 
 
 def _eff_ready_chosen(g, p, ctx, eff):
@@ -1540,7 +1575,8 @@ def _eff_damage_each(g, p, ctx, eff):
     n = eff.get("amount", 1)
     for c in list(g.my_chars(1 - p)):
         if c.uid in g.chars and _char_matches(g, c, eff.get("filter")):
-            g.deal_damage(c, n)
+            g.deal_damage(c, n,
+                          apply_resist=not eff.get("ignore_resist", False))
             if g.winner is not None:
                 return
 
@@ -2390,6 +2426,723 @@ _EFFECTS = {
 }
 
 
+# ---------------------------------------------------------------------
+# Hyperia City (Set 14) and Core meta-deck support: ink drops, Stone by Day
+# suppression, "each player's turn" triggers, discard-count payoffs, and
+# the handful of new one-off effects the meta decks use. Choices that the
+# printed card leaves to a player are made by documented heuristics, in the
+# same spirit as the rest of this module.
+# ---------------------------------------------------------------------
+def _cond_has_ink_drop(g, p, ctx, cond):
+    """You have N or more ink drops (Wasabi - Called into Battle)."""
+    return g.players[p].ink_drops >= cond.get("min", 1)
+
+
+def _cond_discard_count_at_least(g, p, ctx, cond):
+    """You have N or more cards (optionally of a type) in your discard
+    (Rivera Family Photo, Max Goof - Karaoke Star)."""
+    filt = cond.get("filter")
+    pile = g.players[p].discard
+    n = len(pile) if not filt else sum(1 for c in pile
+                                       if _card_matches(c, filt))
+    return n >= cond.get("count", 1)
+
+
+def _cond_chars_played_this_turn_at_least(g, p, ctx, cond):
+    """You played N or more characters this turn (Nick Wilde - Toy Drive
+    Officer). The engine records one ("played_char_n", p, k) flag per play."""
+    n = sum(1 for f in g.turn_flags
+            if isinstance(f, tuple) and len(f) == 3
+            and f[0] == "played_char_n" and f[1] == p)
+    return n >= cond.get("count", 2)
+
+
+def _cond_your_other_ink_count(g, p, ctx, cond):
+    """You have N or more OTHER characters of an ink in play
+    (Mickey Mouse - Amber Champion FRIENDLY CHORUS)."""
+    me = ctx.get("char")
+    ink = cond.get("ink")
+    n = sum(1 for c in g.my_chars(p)
+            if (me is None or c.uid != me.uid)
+            and ink in str(c.card.ink_type))
+    return n >= cond.get("min", 1)
+
+
+def _cond_you_have_item_named(g, p, ctx, cond):
+    """You have an item with this name in play (The Torn Corner)."""
+    return any(i.card.name == cond.get("name")
+               or i.card.base_name == cond.get("name") for i in g.items[p])
+
+
+def _cond_classification_lacks_keyword(g, p, ctx, cond):
+    """Some character of yours with this classification does not yet have
+    every listed keyword. Stops an activated grant (Demona - Imperious
+    Spellcaster) from being offered when it would change nothing."""
+    want = cond.get("classification")
+    kws = cond.get("keywords") or []
+    for c in g.my_chars(p):
+        if want and not has_classification(g, c, want):
+            continue
+        for kw in kws:
+            if not any(e["kind"] == kw and e["target"] == c.uid
+                       for e in g.effects):
+                return True
+    return False
+
+
+def _cond_guitar_useful(g, p, ctx, cond):
+    """A song in hand that some ready, dry character could sing only with
+    the Ancestral Guitar bonus (+2 to its singing cost)."""
+    songs = [c for c in g.players[p].hand if getattr(c, "is_song", False)]
+    if not songs:
+        return False
+    return _guitar_target(g, p, cond.get("bonus", 2), songs) is not None
+
+
+def _guitar_target(g, p, bonus, songs):
+    best = None
+    for ch in g.my_chars(p):
+        if ch.exerted or not g.is_dry(ch):
+            continue
+        now = abilities.singer_value(g, ch)
+        after = max(now, ch.card.cost + bonus)
+        gain = [s for s in songs if now < s.cost <= after]
+        if not gain:
+            continue
+        key = (max(s.cost for s in gain), -g.eff_lore(ch))
+        if best is None or key > best[0]:
+            best = (key, ch)
+    return best[1] if best else None
+
+
+def _cond_has_movable_char(g, p, ctx, cond):
+    """You have a location and a character not already at it (Hyperia City
+    Express EASY COMMUTE has something to do)."""
+    locs = list(g.my_locs(p))
+    return any(c.location != l.uid for l in locs for c in g.my_chars(p))
+
+
+_CONDITIONS.update({
+    "has_movable_char": _cond_has_movable_char,
+    "has_ink_drop": _cond_has_ink_drop,
+    "discard_count_at_least": _cond_discard_count_at_least,
+    "chars_played_this_turn_at_least": _cond_chars_played_this_turn_at_least,
+    "your_other_ink_count": _cond_your_other_ink_count,
+    "you_have_item_named": _cond_you_have_item_named,
+    "classification_lacks_keyword": _cond_classification_lacks_keyword,
+    "guitar_useful": _cond_guitar_useful,
+})
+
+
+def _eff_gain_ink_drop(g, p, ctx, eff):
+    """Get ink drops. who: you (default) | each (each player) |
+    you_and_opponent ("you and another chosen player" in a 2-player game)."""
+    n = eff.get("amount", 1)
+    who = eff.get("who", "you")
+    why = ctx.get("card").base_name if ctx.get("card") else ""
+    if who in ("each", "you_and_opponent"):
+        for q in (p, 1 - p):
+            g.gain_ink_drop(q, n, why)
+    else:
+        g.gain_ink_drop(p, n, why)
+
+
+def _playable_now(g, ch, p):
+    """Ready character that can still quest or challenge this turn."""
+    return not ch.exerted and g.is_dry(ch)
+
+
+def _eff_stat_mod_multi(g, p, ctx, eff):
+    """Up to N chosen characters get +X to a stat this turn (Lionheart -
+    Incumbent Mayor APPROVAL RATING). Heuristic: the characters that can
+    still quest this turn, highest Lore first; fall back to anyone."""
+    n = eff.get("count", 2)
+    mine = list(g.my_chars(p))
+    ready = [c for c in mine if _playable_now(g, c, p)]
+    pool = sorted(ready, key=lambda c: (g.eff_lore(c), g.eff_strength(c)),
+                  reverse=True)
+    if len(pool) < n:
+        rest = [c for c in mine if c not in pool]
+        pool += sorted(rest, key=lambda c: g.eff_lore(c), reverse=True)
+    stat = eff.get("stat", "lore")
+    until = "eot" if eff.get("duration", "eot") == "eot" else p
+    for c in pool[:n]:
+        g.effects.append({"kind": stat, "target": c.uid,
+                          "amount": eff.get("amount", 1), "until": until})
+        g.emit(f"schema: {c.card.base_name} {eff.get('amount', 1):+d} {stat}")
+
+
+def _eff_discard_type_then_draw(g, p, ctx, eff):
+    """'You may choose and discard a <type> card. If you do, draw N.'
+    (Max Goof - Karaoke Star SWEET REMIX). Heuristic: always, pitching the
+    cheapest matching card -- in a song deck the discarded song also feeds
+    the discard-count payoffs."""
+    pl = g.players[p]
+    pool = [c for c in pl.hand if _card_matches(c, eff.get("filter"))]
+    if not pool:
+        return
+    card = min(pool, key=lambda c: c.cost)
+    pl.hand.remove(card)
+    g.discard_card(p, card)
+    g.emit(f"schema: discards {card.name}")
+    g.draw(p, eff.get("amount", 2))
+
+
+def _eff_hand_to_n(g, p, ctx, eff):
+    """Goliath - Clan Leader DUSK TO DAWN, for the player whose turn just
+    ended: above N cards they choose and discard down to N; below N they draw
+    up to N. ctx["turn_player"] names that player (defaults to p)."""
+    q = ctx.get("turn_player", p)
+    n = eff.get("count", 2)
+    pl = g.players[q]
+    if len(pl.hand) > n:
+        while len(pl.hand) > n:
+            card = abilities._worst_hand_card(g, q)
+            pl.hand.remove(card)
+            g.discard_card(q, card)
+            g.emit(f"schema: P{q} discards {card.name} (down to {n})")
+    elif len(pl.hand) < n:
+        g.draw(q, n - len(pl.hand))
+
+
+def _eff_grant_trigger_to_chosen(g, p, ctx, eff):
+    """Chosen character of yours gets an optional stat change and a granted
+    triggered ability this turn (Mulan - Martial Arts Master WAY OF THE HERO:
+    +2 Strength and 'whenever this character challenges, draw a card').
+    Heuristic: your strongest character that can still challenge."""
+    mine = [c for c in g.my_chars(p)
+            if not c.exerted and (g.is_dry(c) or g.has_rush(c))]
+    if not mine:
+        mine = list(g.my_chars(p))
+    if not mine:
+        return
+    tgt = max(mine, key=lambda c: (g.eff_strength(c), g.eff_lore(c)))
+    until = "eot" if eff.get("duration", "eot") == "eot" else p
+    if eff.get("stat"):
+        g.effects.append({"kind": eff["stat"], "target": tgt.uid,
+                          "amount": eff.get("amount", 0), "until": until})
+    g.effects.append({
+        "kind": "granted_trigger", "target": None, "amount": 0, "owner": p,
+        "classification": None, "granted_target": tgt.uid,
+        "granted_once": False, "granted_trigger": eff.get("trigger"),
+        "granted_effect": eff.get("effect"), "until": until})
+    g.emit(f"schema: {tgt.card.base_name} gets "
+           + (f"{eff.get('amount', 0):+d} {eff['stat']} and " if eff.get("stat") else "")
+           + f"a {eff.get('trigger')} ability")
+
+
+def _eff_grant_keyword_wet(g, p, ctx, eff):
+    """Chosen character gains a keyword this turn, aimed where it matters:
+    for Rush, a ready character played this turn (Mulan - Martial Arts Master
+    WARRIOR SPIRIT). With no such character the grant is wasted, so skip."""
+    kw = eff.get("keyword", "rush")
+    pool = [c for c in g.my_chars(p) if not c.exerted and not g.is_dry(c)
+            and not g.has_rush(c)]
+    if not pool:
+        return
+    tgt = max(pool, key=lambda c: (g.eff_strength(c), g.eff_lore(c)))
+    until = "eot" if eff.get("duration", "eot") == "eot" else p
+    g.effects.append({"kind": kw, "target": tgt.uid, "amount": 0,
+                      "until": until})
+    g.emit(f"schema: {tgt.card.base_name} gains {kw}")
+
+
+def _eff_grant_keywords_classification(g, p, ctx, eff):
+    """Chosen character of a classification gains several keywords
+    (Demona - Imperious Spellcaster: chosen Gargoyle gains Rush and Evasive
+    until the start of your next turn). Heuristic: a ready Gargoyle played
+    this turn first (Rush lets it challenge now), else the best quester that
+    still lacks a keyword."""
+    want = eff.get("classification")
+    kws = eff.get("keywords") or []
+    pool = [c for c in g.my_chars(p)
+            if (not want or has_classification(g, c, want))
+            and any(not any(e["kind"] == k and e["target"] == c.uid
+                            for e in g.effects) for k in kws)]
+    if not pool:
+        return
+    wet = [c for c in pool if not c.exerted and not g.is_dry(c)]
+    tgt = max(wet or pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c)))
+    until = "eot" if eff.get("duration", "eot") == "eot" else p
+    for k in kws:
+        g.effects.append({"kind": k, "target": tgt.uid, "amount": 0,
+                          "until": until})
+    g.emit(f"schema: {tgt.card.base_name} gains {', '.join(kws)}")
+
+
+def _eff_challenge_ready_chosen(g, p, ctx, eff):
+    """Chosen character can challenge ready characters this turn
+    (Shere Khan - Khan Industries CEO NEW INCENTIVE). Heuristic: your
+    strongest character able to challenge now."""
+    pool = [c for c in g.my_chars(p)
+            if not c.exerted and (g.is_dry(c) or g.has_rush(c))
+            and not abilities.cant_challenge(g, c)]
+    if not pool:
+        return
+    tgt = max(pool, key=lambda c: (g.eff_strength(c), g.eff_willpower(c)))
+    g.effects.append({"kind": "challenge_ready", "target": tgt.uid,
+                      "amount": 0, "until": "eot"})
+    g.emit(f"schema: {tgt.card.base_name} can challenge ready characters")
+
+
+def _eff_opp_no_actions(g, p, ctx, eff):
+    """Opponents can't play actions until the start of your next turn
+    (Toulouse - Rough and Tumble). Songs are actions, so singing is blocked
+    too. Read by blocks_opponent_play."""
+    g.effects.append({"kind": "opp_no_actions", "target": None, "amount": 0,
+                      "owner": p, "until": p})
+    g.emit("schema: opponents can't play actions until your next turn")
+
+
+def _eff_move_own_damage_to_opposing(g, p, ctx, eff):
+    """Move up to N damage from this character to chosen opposing character
+    (Goliath - Transformed Warrior WHEN NIGHT FALLS). Moving damage is not
+    dealing it, so Resist does not apply."""
+    me = ctx.get("char") or ctx.get("source")
+    if me is None or not _obj_is_char(me) or me.damage <= 0:
+        return
+    n = min(eff.get("amount", 2), me.damage)
+    tgt = abilities._best_opp_char(
+        g, p, key=lambda c: (g.eff_willpower(c) - c.damage <= n,
+                             g.eff_lore(c), g.eff_strength(c)))
+    if tgt is None:
+        return
+    me.damage -= n
+    tgt.damage += n
+    g.emit(f"schema: moves {n} damage {me.card.base_name} -> "
+           f"{tgt.card.base_name}(P{tgt.owner})")
+    g.check_banish(tgt)
+
+
+def _eff_heal_chosen(g, p, ctx, eff):
+    """Remove up to N damage from chosen character (Judy Hopps - Helpful
+    Officer). Heuristic: your most-damaged character."""
+    pool = [c for c in g.my_chars(p) if c.damage > 0]
+    if not pool:
+        return
+    tgt = max(pool, key=lambda c: (c.damage, g.eff_lore(c)))
+    n = min(eff.get("amount", 2), tgt.damage)
+    tgt.damage -= n
+    g.emit(f"schema: removes {n} damage from {tgt.card.base_name}")
+
+
+def _ink_facedown(g, q, card):
+    """Put a card into player q's inkwell facedown and exerted."""
+    pl = g.players[q]
+    pl.ink_cards.append(card)
+    pl.ink_total += 1
+
+
+def _card_value(g, p, c):
+    """Rough keep-value of a card for dig choices: castable characters and
+    expensive cards are worth more; prefer to ink what we can't use soon."""
+    ink = g.players[p].ink_total
+    v = c.cost
+    if c.cost > ink + 2:
+        v -= 3                  # far off the curve -> better as ink
+    if c.is_character:
+        v += 1
+    return v
+
+
+def _eff_look_top_hand_ink(g, p, ctx, eff):
+    """Look at the top 2; one into your hand, the other into your inkwell
+    facedown and exerted (Priscilla - Efficient Clerk FILING SYSTEM)."""
+    pl = g.players[p]
+    if not pl.deck:
+        return
+    looked = [pl.deck.pop() for _ in range(min(2, len(pl.deck)))]
+    keep = max(looked, key=lambda c: _card_value(g, p, c))
+    looked.remove(keep)
+    pl.hand.append(keep)
+    for c in looked:
+        _ink_facedown(g, p, c)
+    g.emit(f"schema: takes {keep.name}"
+           + (f", inks {looked[0].name}" if looked else ""))
+
+
+def _eff_look_top_ink_and_place(g, p, ctx, eff):
+    """Look at the top 2; one into your inkwell facedown and exerted, the
+    other on the top or bottom of your deck (Cinderella - Unintentional Icon
+    BESPOKE DESIGN). Heuristic: ink the lower-value card; keep the other on
+    top if it is worth drawing, else bottom it."""
+    pl = g.players[p]
+    if not pl.deck:
+        return
+    looked = [pl.deck.pop() for _ in range(min(2, len(pl.deck)))]
+    looked.sort(key=lambda c: _card_value(g, p, c))
+    ink = looked.pop(0)
+    _ink_facedown(g, p, ink)
+    where = ""
+    if looked:
+        other = looked[0]
+        if _card_value(g, p, other) >= 2:
+            pl.deck.append(other)
+            where = f", keeps {other.name} on top"
+        else:
+            pl.deck.insert(0, other)
+            where = f", bottoms {other.name}"
+    g.emit(f"schema: inks {ink.name}{where}")
+
+
+def _eff_return_from_inkwell(g, p, ctx, eff):
+    """Minnie Mouse - Urban Visionary ALL BY DESIGN: return a card from your
+    inkwell to your hand, then exert all cards in your inkwell. Whether to
+    do it at all is a search decision (the entry is optional); when taken,
+    the best known card comes back. Only cards the engine tracked as inked
+    can be returned."""
+    pl = g.players[p]
+    if not pl.ink_cards:
+        return
+    pick = max(pl.ink_cards, key=lambda c: (c.is_character, c.cost))
+    pl.ink_cards.remove(pick)
+    pl.ink_total -= 1
+    pl.ink_well = 0
+    pl.hand.append(pick)
+    g.emit(f"schema: returns {pick.name} from inkwell to hand")
+
+
+def _eff_ink_all_cheap(g, p, ctx, eff):
+    """Put all characters with cost N or less into their players' inkwells
+    facedown and exerted (Spooky Sight). Mass, so Ward does not apply."""
+    cap = eff.get("max_cost", 3)
+    victims = [c for c in list(g.chars.values()) if c.card.cost <= cap]
+    for c in victims:
+        g.chars.pop(c.uid, None)
+        _ink_facedown(g, c.owner, c.card)
+        for u in list(c.under) + list(c.boosted):
+            g.players[c.owner].discard.append(u)
+    if victims:
+        g.emit(f"schema: inks {len(victims)} character(s) with cost <= {cap}")
+
+
+def _eff_bottom_chosen(g, p, ctx, eff):
+    """Put chosen opposing character on the bottom of their player's deck
+    (Above the Crowd)."""
+    tgt = abilities._best_opp_char(
+        g, p, cond=lambda gg, c: _char_matches(gg, c, eff.get("filter")))
+    if tgt is None:
+        return
+    g.chars.pop(tgt.uid, None)
+    g.players[tgt.owner].deck.insert(0, tgt.card)
+    for u in list(tgt.under) + list(tgt.boosted):
+        g.players[tgt.owner].discard.append(u)
+    g.emit(f"schema: puts {tgt.card.base_name}(P{tgt.owner}) on the bottom")
+
+
+def _eff_opp_discard_to_bottom(g, p, ctx, eff):
+    """Put up to N cards from chosen player's discard on the bottom of their
+    deck (Taran - Magically Armed). Heuristic: the opponent, removing their
+    costliest characters and songs first (recursion targets)."""
+    opp = 1 - p
+    pile = g.players[opp].discard
+    if not pile:
+        return
+    ranked = sorted(pile, key=lambda c: (c.is_character or
+                                         getattr(c, "is_song", False), c.cost),
+                    reverse=True)
+    picks = ranked[:eff.get("count", 2)]
+    for c in picks:
+        pile.remove(c)
+        g.players[opp].deck.insert(0, c)
+    g.emit(f"schema: bottoms {len(picks)} card(s) from P{opp}'s discard")
+
+
+def _eff_cycle_hand(g, p, ctx, eff):
+    """Put any number of cards from hand on the bottom, then draw that many
+    plus 1 (Aladdin & Genie - Mischievous Pals SLEIGHT OF HAND). Heuristic:
+    bottom cards far above your ink (cost > ink + 2); always take the +1."""
+    pl = g.players[p]
+    ink = pl.ink_total
+    bad = [c for c in pl.hand if c.cost > ink + 2]
+    for c in bad:
+        pl.hand.remove(c)
+        pl.deck.insert(0, c)
+    g.emit(f"schema: bottoms {len(bad)} card(s), draws {len(bad) + 1}")
+    g.draw(p, len(bad) + eff.get("plus", 1))
+
+
+def _eff_return_song_played(g, p, ctx, eff):
+    """Return a song card you played this turn (cost <= N) from your discard
+    to your hand (Aurora - Delightful Musician MELODIC REFRAIN)."""
+    pl = g.players[p]
+    names = {f[2] for f in g.turn_flags
+             if isinstance(f, tuple) and len(f) == 3
+             and f[0] == "song_played_name" and f[1] == p}
+    cap = eff.get("max_cost", 3)
+    pool = [c for c in pl.discard if getattr(c, "is_song", False)
+            and c.name in names and c.cost <= cap]
+    if not pool:
+        return
+    pick = max(pool, key=lambda c: c.cost)
+    pl.discard.remove(pick)
+    pl.hand.append(pick)
+    g.emit(f"schema: returns {pick.name} from discard to hand")
+
+
+def _eff_allow_play_from_discard(g, p, ctx, eff):
+    """Remember Me: for the rest of this turn you may play characters from
+    your discard (engine.legal_actions exposes them as "play_discard")."""
+    g.turn_flags.add(("play_from_discard", p))
+    g.emit("schema: may play characters from discard this turn")
+
+
+def _eff_grant_sing_bonus(g, p, ctx, eff):
+    """Ancestral Guitar FROM THE HEART: chosen character gains Singer and
+    counts as having +N cost to sing songs this turn."""
+    songs = [c for c in g.players[p].hand if getattr(c, "is_song", False)]
+    tgt = _guitar_target(g, p, eff.get("amount", 2), songs)
+    if tgt is None:
+        return
+    g.effects.append({"kind": "sing_bonus", "target": tgt.uid,
+                      "amount": eff.get("amount", 2), "until": "eot"})
+    g.emit(f"schema: {tgt.card.base_name} sings as cost "
+           f"{abilities.singer_value(g, tgt)} this turn")
+
+
+def _eff_free_move_to_location(g, p, ctx, eff):
+    """Move a character of yours to a location for free (Hyperia City
+    Express EASY COMMUTE). Heuristic: prefer a location whose move trigger
+    is still unused this turn (Merlin's Shop), then the highest-lore one; the
+    mover is a character not already there, preferring one at no location."""
+    locs = list(g.my_locs(p))
+    if not locs:
+        return
+
+    def _loc_key(l):
+        fresh = bool(entries_for(l.card.name, "on_move_here")) and \
+            not any(isinstance(k, tuple) and len(k) == 3
+                and k[0] == "once" and k[2] == l.uid
+                    for k in (getattr(g, "use_counts", {}) or {}))
+        return (fresh, g.loc_lore(l), g.eff_loc_willpower(l))
+    for loc in sorted(locs, key=_loc_key, reverse=True):
+        movers = [c for c in g.my_chars(p) if c.location != loc.uid]
+        if not movers:
+            continue
+        ch = max(movers, key=lambda c: (c.location is None, c.exerted,
+                                        g.eff_lore(c)))
+        ch.location = loc.uid
+        g.emit(f"schema: {ch.card.base_name} moves to {loc.card.base_name} "
+               f"(free)")
+        abilities.on_move(g, ch, loc)
+        return
+
+
+def _eff_on_milled_play_self(g, p, ctx, eff):
+    """The Torn Corner MEND THE PHOTO: when this card is put into your
+    discard from your deck while you have Rivera Family Photo in play, you
+    may play it from your discard for free (always: a free item)."""
+    card = ctx.get("card")
+    pl = g.players[p]
+    if card is None or card not in pl.discard:
+        return
+    pl.discard.remove(card)
+    g.emit(f"schema: plays {card.name} from discard (free)")
+    g._play_card(p, card, {}, free=True)
+
+
+_EFFECTS.update({
+    "gain_ink_drop": _eff_gain_ink_drop,
+    "stat_mod_multi": _eff_stat_mod_multi,
+    "discard_type_then_draw": _eff_discard_type_then_draw,
+    "hand_to_n": _eff_hand_to_n,
+    "grant_trigger_to_chosen": _eff_grant_trigger_to_chosen,
+    "grant_keyword_wet": _eff_grant_keyword_wet,
+    "grant_keywords_classification": _eff_grant_keywords_classification,
+    "challenge_ready_chosen": _eff_challenge_ready_chosen,
+    "opp_no_actions": _eff_opp_no_actions,
+    "move_own_damage_to_opposing": _eff_move_own_damage_to_opposing,
+    "heal_chosen": _eff_heal_chosen,
+    "look_top_hand_ink": _eff_look_top_hand_ink,
+    "look_top_ink_and_place": _eff_look_top_ink_and_place,
+    "return_from_inkwell": _eff_return_from_inkwell,
+    "ink_all_cheap": _eff_ink_all_cheap,
+    "bottom_chosen": _eff_bottom_chosen,
+    "opp_discard_to_bottom": _eff_opp_discard_to_bottom,
+    "cycle_hand": _eff_cycle_hand,
+    "return_song_played": _eff_return_song_played,
+    "allow_play_from_discard": _eff_allow_play_from_discard,
+    "grant_sing_bonus": _eff_grant_sing_bonus,
+    "free_move_to_location": _eff_free_move_to_location,
+    "on_milled_play_self": _eff_on_milled_play_self,
+})
+
+
+# ---------------------------------------------------------------------
+# "You may" choices exposed to search. For each optional entry whose
+# condition holds and which would actually do something, the engine adds a
+# variant of the triggering action that declines it.
+# ---------------------------------------------------------------------
+_TARGETED = {
+    "exert_chosen": lambda g, p, eff: any(
+        not c.exerted and _char_matches(g, c, eff.get("filter"))
+        and not abilities.has_ward(g, c) for c in g.my_chars(1 - p)),
+    "banish_chosen": lambda g, p, eff: any(
+        _char_matches(g, c, eff.get("filter"))
+        and not abilities.has_ward(g, c) for c in g.my_chars(1 - p)),
+    "banish_item": lambda g, p, eff: bool(g.items[0] or g.items[1]),
+    "heal_chosen": lambda g, p, eff: any(c.damage for c in g.my_chars(p)),
+    "discard_type_then_draw": lambda g, p, eff: any(
+        _card_matches(c, eff.get("filter")) for c in g.players[p].hand),
+    "put_top_into_inkwell": lambda g, p, eff: bool(g.players[p].deck),
+    "look_top_hand_ink": lambda g, p, eff: bool(g.players[p].deck),
+    "look_top_ink_and_place": lambda g, p, eff: bool(g.players[p].deck),
+    "return_from_inkwell": lambda g, p, eff: bool(g.players[p].ink_cards),
+    "cycle_hand": lambda g, p, eff: bool(g.players[p].hand),
+}
+
+
+def _optional_live(g, p, e, ctx):
+    try:
+        if not check_condition(g, p, ctx, e.get("condition")):
+            return False
+    except Exception:          # condition needs context we don't have yet
+        return True
+    eff = e.get("effect") or {}
+    t = eff.get("type")
+    if t == "return_to_hand":
+        zones = eff.get("zones") or ["character"]
+        side = [1 - p] if eff.get("side", "opposing") == "opposing" else [p]
+        filt = eff.get("filter")
+        return any(
+            ("character" in zones and any(_char_matches(g, c, filt)
+                                          and not abilities.has_ward(g, c)
+                                          for c in g.my_chars(o)))
+            or ("item" in zones and any(_card_matches(i.card, filt)
+                                        for i in g.items[o]))
+            or ("location" in zones and any(_card_matches(l.card, filt)
+                                            for l in g.my_locs(o)))
+            for o in side)
+    if t == "sequence":
+        return True
+    fn = _TARGETED.get(t)
+    return fn(g, p, eff) if fn else True
+
+
+def optional_play_ids(g, p, card):
+    """may_ids of live optional on_play entries for a card about to be
+    played (no permanent exists yet, so conditions see char=None)."""
+    ctx = {"card": card, "char": None, "source": None}
+    return [e["may_id"] for e in entries_for(card.name, "on_play")
+            if e.get("may_id") and _optional_live(g, p, e, ctx)]
+
+
+def optional_quest_ids(g, ch):
+    ctx = {"card": ch.card, "char": ch}
+    return [e["may_id"] for e in entries_for(ch.card.name, "on_quest")
+            if e.get("may_id") and _optional_live(g, ch.owner, e, ctx)]
+
+
+def optional_turn_end_ids(g, p):
+    """may_id@uid for each live optional end-of-turn entry on p's
+    permanents. Conditions are exact here: the board will not change
+    between passing and the end-of-turn step."""
+    out = []
+    for src in list(g.my_chars(p)) + list(g.items[p]) + list(g.my_locs(p)):
+        ctx = {"card": src.card, "char": src if _obj_is_char(src) else None,
+               "source": src}
+        for e in entries_for(src.card.name, "on_turn_end"):
+            if e.get("may_id") and _optional_live(g, p, e, ctx):
+                out.append(f"{e['may_id']}@{src.uid}")
+    return out
+
+
+def global_no_rush(g):
+    """Is a 'all characters lose Rush and can't gain Rush' static in play
+    (Flash - Efficient Clerk)? Applies to both sides."""
+    for c in g.chars.values():
+        for e in entries_for(c.card.name, "static"):
+            if e.get("effect", {}).get("type") == "global_lose_rush":
+                return True
+    return False
+
+
+def stone_by_day_suppressed(g, ch):
+    """Angela - Night Warrior ETERNAL NIGHT: your Gargoyle characters lose
+    the Stone by Day ability."""
+    if not has_classification(g, ch, "Gargoyle"):
+        return False
+    for c in g.my_chars(ch.owner):
+        for e in entries_for(c.card.name, "static"):
+            if e.get("effect", {}).get("type") == "suppress_stone_by_day":
+                return True
+    return False
+
+
+def opposing_aura_stat(g, ch, stat):
+    """Stat change applied to this character by an OPPOSING permanent
+    (Don Karnage - Debonair Pirate SO SUAVE: while exerted, each opposing
+    damaged character gets -1 Lore)."""
+    total = 0
+    for src in g.my_chars(1 - ch.owner):
+        for e in entries_for(src.card.name, "static"):
+            eff = e.get("effect", {})
+            if eff.get("type") != "opposing_aura_stat" \
+                    or eff.get("stat") != stat:
+                continue
+            if not _char_matches(g, ch, eff.get("filter")):
+                continue
+            if check_condition(g, src.owner, {"card": src.card, "char": src},
+                               e.get("condition")):
+                total += eff.get("amount", 0)
+    return total
+
+
+def item_location_will_aura(g, loc):
+    """Willpower your items give your locations of a classification
+    (Hyperia City Express STYLISH CONVENIENCE: your Hyperia City locations
+    get +2 Willpower)."""
+    total = 0
+    for it in g.items[loc.owner]:
+        for e in entries_for(it.card.name, "static"):
+            eff = e.get("effect", {})
+            if eff.get("type") != "location_will_aura":
+                continue
+            want = eff.get("classification")
+            if want and want not in loc.card.classifications:
+                continue
+            total += eff.get("amount", 0)
+    return total
+
+
+def dispatch_ally_banishes_in_challenge(g, attacker, defender):
+    """'Whenever one of your other characters banishes another character in
+    a challenge' watchers (Shere Khan - Khan Industries CEO)."""
+    p = attacker.owner
+    for src in list(g.my_chars(p)):
+        if src.uid == attacker.uid:
+            continue
+        ents = entries_for(src.card.name, "on_ally_banishes_in_challenge")
+        if ents:
+            _run(g, p, {"card": src.card, "char": attacker, "source": src},
+                 ents)
+            if g.winner is not None:
+                return
+
+
+def dispatch_any_turn_end(g, p):
+    """'At the end of each player's turn' triggers on EITHER player's
+    permanents (Goliath - Clan Leader). The effect is controlled by the
+    permanent's owner; ctx["turn_player"] is the player whose turn ended."""
+    for owner in (p, 1 - p):
+        for src in list(g.my_chars(owner)) + list(g.items[owner]) \
+                + list(g.my_locs(owner)):
+            ents = entries_for(src.card.name, "on_any_turn_end")
+            if ents:
+                _run(g, owner, {"card": src.card,
+                                "char": src if _obj_is_char(src) else None,
+                                "source": src, "turn_player": p}, ents)
+                if g.winner is not None:
+                    return
+
+
+def dispatch_milled(g, p, card):
+    """A card was put into your discard from your deck (The Torn Corner)."""
+    ents = entries_for(card.name, "on_milled_self")
+    if ents:
+        _run(g, p, {"card": card, "char": None, "source": None}, ents)
+
+
 def apply_effect(g, p, ctx, eff):
     if eff.get("type") in ("play_free_if", "play_cost_reduction",
                            "shift_alias", "static_no_ready", "enters_exerted",
@@ -2410,7 +3163,9 @@ def apply_effect(g, p, ctx, eff):
                            "challenge_limit",
                            "attached_location_keyword",
                            "move_cost_reduction",
-                           "play_free_via_bottom", "opponent_cant_play"):
+                           "play_free_via_bottom", "opponent_cant_play",
+                           "global_lose_rush", "suppress_stone_by_day",
+                           "opposing_aura_stat", "location_will_aura"):
         return          # consumed by the static hooks, not dispatched
     fn = _EFFECTS.get(eff.get("type"))
     if fn is None:
@@ -2428,10 +3183,30 @@ def _once_key(e, ctx):
             getattr(src, "uid", None))
 
 
+def _declined(g, e, ctx):
+    """Did the action being applied decline this optional ("you may") entry?
+    engine.apply() sets g.declines from the action tuple. Ids are either the
+    entry's may_id (play / quest triggers) or may_id@uid (end-of-turn
+    triggers, where several copies can each be accepted or declined)."""
+    mid = e.get("may_id")
+    if mid is None:
+        return False
+    dec = getattr(g, "declines", None)
+    if not dec:
+        return False
+    if mid in dec:
+        return True
+    src = ctx.get("source") or ctx.get("char")
+    return src is not None and f"{mid}@{getattr(src, 'uid', None)}" in dec
+
+
 def _run(g, p, ctx, ents):
     for e in ents:
         if "effect" not in e:
             continue  # e.g. {"impl": "python"} marker entries
+        if _declined(g, e, ctx):
+            g.emit(f"schema: declines optional ability ({e['may_id']})")
+            continue
         # "Once during your turn, ..." -- one use per source per turn.
         limit = e.get("uses_per_turn") or (1 if e.get("once_per_turn") else 0)
         if limit:
@@ -2801,6 +3576,7 @@ def dispatch_turn_end(g, p):
                         "source": src}, ents)
             if g.winner is not None:
                 return
+    dispatch_any_turn_end(g, p)
 
 
 def dispatch_turn_start(g, p):
@@ -2937,6 +3713,7 @@ def dispatch_banishes_in_challenge(g, attacker, defender):
         _run(g, attacker.owner,
              {"card": attacker.card, "char": defender, "source": attacker},
              ents)
+    dispatch_ally_banishes_in_challenge(g, attacker, defender)
 
 
 def dispatch_challenged_banished(g, defender, attacker):
@@ -3090,6 +3867,10 @@ def static_no_ready(g, ch):
     """
     for e in entries_for(ch.card.name, "static"):
         if e.get("effect", {}).get("type") != "static_no_ready":
+            continue
+        # Stone by Day ("can't ready with 3+ cards in hand") can be removed
+        # from Gargoyles by Angela - Night Warrior ETERNAL NIGHT.
+        if e.get("stone_by_day") and stone_by_day_suppressed(g, ch):
             continue
         if check_condition(g, ch.owner, {"card": ch.card, "char": ch},
                            e.get("condition")):
@@ -3323,7 +4104,11 @@ def note_move_discount_used(g, ch):
 
 def blocks_opponent_play(g, p, card):
     """Is player p forbidden from playing this card by an opposing static
-    (Gizmoduck FAIL-SAFE)?"""
+    (Gizmoduck FAIL-SAFE) or timed effect (Toulouse - Rough and Tumble)?"""
+    if card.is_action and any(e.get("kind") == "opp_no_actions"
+                              and e.get("owner") == 1 - p
+                              for e in g.effects):
+        return True
     for src in list(g.my_chars(1 - p)):
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
@@ -3572,7 +4357,7 @@ def team_static_stat(g, ch, stat):
             if want and not has_classification(g, ch, want):
                 continue
             ink = eff.get("ink")
-            if ink and ch.card.ink_type != ink:
+            if ink and ink not in str(ch.card.ink_type):
                 continue
             minstr = eff.get("min_strength")
             if minstr is not None and g.eff_strength(ch) < minstr:

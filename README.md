@@ -102,6 +102,21 @@ The engine is being generalized to the whole master JSON (see
   `test_phase3.py`. Hand-authored entries in `abilities_manual.json` always
   override the parser and are never regenerated.
 
+## Set 14 (Hyperia City) mechanics
+
+- **Ink drops** are tracked per player (`PlayerState.ink_drops`) and persist
+  across turns. `ink_ready` is the total you can pay with (ready inkwell cards
+  + drops); payments spend ready inkwell cards first, then drops.
+- **Adventurous** is a printed keyword: the character can't challenge, and you
+  can't end your turn while it is ready and able to quest.
+- Every card in `meta_decks/` is implemented (`test_set14_meta.py` holds a
+  forced-scenario test for each one plus a full meta-vs-meta crash smoke).
+- `python3 tools/list_unimplemented.py` regenerates
+  `card_lists/unimplemented_cards.tsv`; add `--db card_lists/master_list-core.json
+  --decks meta_decks/*.txt --check` to gate a set of decklists.
+- Use `--db card_lists/master_list-core.json` for Set 14 decks: the top-level
+  `master_cardlist.json` / `master_legal_cardlist.json` predate Hyperia City.
+
 ## Diagnosing a losing deck (`analyze`)
 
 `analyze` runs many games with the studied deck piloted by the AI and reports
@@ -159,6 +174,17 @@ independently:
 
 The search discounts wins by how long they take, so it will bank the Sleepy
 Hollow banish for lethal but hold it otherwise.
+
+Data-driven abilities work the same way. Mark a schema entry with
+`"optional": true` and, whenever it would trigger and could do something,
+the engine adds a variant of the triggering action (play, quest, or end turn)
+ending in `("decline", ids)`. The plain action accepts; the variant skips that
+ability; MCTS searches both. The greedy rollout policy always accepts. In the
+trainer menu the variant shows as `[decline: <card>]`. The Set 14 meta cards
+with "you may" text use this (Angela, Peter Pan's Shadow, Max Goof - Karaoke
+Star, Aladdin & Genie, Judy Hopps - Day Camp Instructor / Always Vigilant,
+Priscilla, Owen Burnett, Wildcat, Minnie Mouse - Urban Visionary, Cinderella -
+Unintentional Icon).
 
 ## Strength notes
 

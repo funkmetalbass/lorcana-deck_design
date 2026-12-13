@@ -111,21 +111,52 @@ class LocInPlay:
 
 
 class PlayerState:
-    __slots__ = ("deck", "hand", "discard", "ink_total", "ink_ready", "ink_cards", "lore")
+    """Per-player zones and resources.
+
+    Ink comes from two places (Hyperia City, CR 1.13 / 4.3.2.4):
+      ink_well   -- ready (unexerted) cards in the inkwell; refreshed each turn
+      ink_drops  -- one-use counters that persist across turns until removed
+    ``ink_ready`` is the total available to pay with (well + drops), so every
+    existing ``ink_ready >= cost`` check and ``ink_ready -= cost`` payment
+    keeps working. Spending takes ready inkwell cards first and only removes
+    drops for the shortfall: unspent inkwell ink is lost at end of turn while
+    drops carry over, so this order is never worse.
+    """
+    __slots__ = ("deck", "hand", "discard", "ink_total", "ink_well",
+                 "ink_drops", "ink_cards", "lore")
 
     def __init__(self):
         self.deck = []        # list of Card, top of deck = end
         self.hand = []
         self.discard = []
-        self.ink_total = 0
-        self.ink_ready = 0
+        self.ink_total = 0    # cards in inkwell (ready + exerted)
+        self.ink_well = 0     # ready cards in inkwell
+        self.ink_drops = 0    # ink drop counters
         self.ink_cards = []   # identities of inked cards (facedown; approximation: tracked)
         self.lore = 0
+
+    @property
+    def ink_ready(self):
+        return self.ink_well + self.ink_drops
+
+    @ink_ready.setter
+    def ink_ready(self, value):
+        delta = value - (self.ink_well + self.ink_drops)
+        if delta >= 0:
+            self.ink_well += delta
+            return
+        spend = -delta
+        from_well = min(self.ink_well, spend)
+        self.ink_well -= from_well
+        self.ink_drops -= spend - from_well
+        if self.ink_drops < 0:          # defensive: never go negative
+            self.ink_drops = 0
 
     def clone(self):
         p = PlayerState()
         p.deck = list(self.deck); p.hand = list(self.hand); p.discard = list(self.discard)
-        p.ink_total = self.ink_total; p.ink_ready = self.ink_ready
+        p.ink_total = self.ink_total; p.ink_well = self.ink_well
+        p.ink_drops = self.ink_drops
         p.ink_cards = list(self.ink_cards); p.lore = self.lore
         return p
 
@@ -159,6 +190,7 @@ class Game:
         self._in_action_watcher = False
         self.turn_discards = {0: 0, 1: 0}   # cards -> discard this turn (Milo)
         self.discounts = []      # dicts: owner, amount, filt, static(bool)
+        self.declines = frozenset()  # optional ("you may") ids declined by the action being applied
         self.log = log           # list to append log lines, or None
 
     # ---------- infrastructure ----------
@@ -188,6 +220,7 @@ class Game:
         g.turn_flags = set(self.turn_flags)
         g.turn_discards = dict(self.turn_discards)
         g.discounts = [dict(d) for d in self.discounts]
+        g.declines = self.declines
         g.log = None
         return g
 
@@ -292,7 +325,8 @@ class Game:
         self.cards_played = [0, 0]
         self.turn_discards = {0: 0, 1: 0}
         # Ready step
-        self.players[p].ink_ready = self.players[p].ink_total
+        # Readies inkwell cards only; ink drops are counters and persist.
+        self.players[p].ink_well = self.players[p].ink_total
         from . import schema
         # "At the start of your turn" triggers, after ink is available so an
         # effect with a cost can actually pay it.
@@ -357,6 +391,14 @@ class Game:
         self.emit(f"P{p} +{n} lore ({why}) -> {self.players[p].lore}")
         if self.players[p].lore >= LORE_TO_WIN and self.winner is None:
             self.winner = p
+
+    def gain_ink_drop(self, p, n=1, why=""):
+        """Player p gets n ink drops (Hyperia City). Each pays 1 ink once."""
+        if n <= 0:
+            return
+        self.players[p].ink_drops += n
+        self.emit(f"P{p} gets {n} ink drop(s)" + (f" ({why})" if why else "")
+                  + f" [{self.players[p].ink_drops} held]")
 
     def deal_damage(self, ch, amount, apply_resist=True, challenge=False):
         from . import schema as _sch5
@@ -513,6 +555,11 @@ class Game:
             from . import schema as _sch3
             if _sch3.blocks_opponent_play(self, p, card):
                 continue
+            # Remember Me: no characters sharing a name with one played from
+            # the discard this way this turn.
+            if card.is_character and ("remembered", p, card.base_name) \
+                    in self.turn_flags:
+                continue
             key = ("play", card.name)
             if key in seen_names:
                 continue
@@ -523,21 +570,39 @@ class Game:
                 base = abilities.shift_cost(card) if "shift" in pd else cost
                 if pl.ink_ready >= base:
                     acts.append(("play", card.name, params))
+        # Remember Me: "for the rest of this turn, you may play characters
+        # from your discard" (they enter play exerted; no Shift from discard).
+        if ("play_from_discard", p) in self.turn_flags:
+            disc_seen = set()
+            for card in pl.discard:
+                if not card.is_character or card.name in disc_seen:
+                    continue
+                disc_seen.add(card.name)
+                if ("remembered", p, card.base_name) in self.turn_flags:
+                    continue
+                from . import schema as _sch7
+                if _sch7.blocks_opponent_play(self, p, card):
+                    continue
+                if pl.ink_ready >= self.play_cost(p, card):
+                    acts.append(("play_discard", card.name))
         # sing / sing together (generic, Phase 1: Singer N counts as cost N;
         # Sing Together threshold comes from the printed keyword)
         for card in pl.hand:
             if not card.is_song:
                 continue
+            from . import schema as _sch8
+            if _sch8.blocks_opponent_play(self, p, card):
+                continue      # Toulouse: songs are actions
             singers = [c for c in self.my_chars(p)
                        if not c.exerted and self.is_dry(c)
-                       and c.card.singer_value >= card.cost]
+                       and abilities.singer_value(self, c) >= card.cost]
             if singers and ("sing", card.name) not in seen_names:
                 acts.append(("sing", card.name))
                 seen_names.add(("sing", card.name))
             st_cost = card.sing_together_cost
             if st_cost is not None:
                 pool = [c for c in self.my_chars(p) if not c.exerted and self.is_dry(c)]
-                if sum(c.card.singer_value for c in pool) >= st_cost \
+                if sum(abilities.singer_value(self, c) for c in pool) >= st_cost \
                         and ("singt", card.name) not in seen_names:
                     acts.append(("sing_together", card.name))
                     seen_names.add(("singt", card.name))
@@ -588,6 +653,12 @@ class Game:
         # while a ready Reckless character has a legal challenge.
         if reckless_must_challenge:
             acts = [a for a in acts if a[0] != "pass"]
+        # Adventurous (CR 8.16.3): you can't end your turn while an
+        # Adventurous character is ready and able to quest.
+        elif any(a[0] == "quest" and a[1] in self.chars
+                 and abilities.has_adventurous(self, self.chars[a[1]])
+                 for a in acts):
+            acts = [a for a in acts if a[0] != "pass"]
         # Boost N: once during your turn, pay N ink to put the top card of your
         # deck facedown under this character/location. (generic, from printed text)
         for ch in self.my_chars(p):
@@ -623,7 +694,7 @@ class Game:
                         acts.append(("move", ch.uid, loc.uid, "zoo_skip"))
                     else:
                         acts.append(("move", ch.uid, loc.uid))
-        return acts
+        return self._add_may_variants(acts)
 
     def challenge_targets(self, attacker):
         if any(e["kind"] == "no_challenge" and e["target"] == attacker.uid
@@ -674,6 +745,58 @@ class Game:
 
     # ---------- action application ----------
     def apply(self, action):
+        # A trailing ("decline", ids) element marks optional "you may"
+        # abilities this action declines (see _add_may_variants).
+        if len(action) > 1 and isinstance(action[-1], tuple) and action[-1] \
+                and action[-1][0] == "decline":
+            self.declines = frozenset(action[-1][1])
+            try:
+                return self._apply(action[:-1])
+            finally:
+                self.declines = frozenset()
+        return self._apply(action)
+
+    def _add_may_variants(self, acts):
+        """For every action that would trigger an optional ("you may")
+        schema ability, add variants that decline it, so the choice is part
+        of the action space and MCTS searches it rather than a heuristic
+        deciding. The undecorated action accepts everything."""
+        from . import schema as _s
+        p = self.active
+        pl = self.players[p]
+        extra = []
+
+        def subsets(ids):
+            ids = sorted(set(ids))
+            if len(ids) <= 3:
+                out = []
+                for mask in range(1, 1 << len(ids)):
+                    out.append(tuple(i for k, i in enumerate(ids) if mask >> k & 1))
+                return out
+            return [(i,) for i in ids] + [tuple(ids)]
+
+        for a in acts:
+            ids = ()
+            if a[0] == "play":
+                card = next((c for c in pl.hand if c.name == a[1]), None)
+                if card is not None:
+                    ids = _s.optional_play_ids(self, p, card)
+            elif a[0] == "play_discard":
+                card = next((c for c in pl.discard if c.name == a[1]), None)
+                if card is not None:
+                    ids = _s.optional_play_ids(self, p, card)
+            elif a[0] == "quest":
+                ch = self.chars.get(a[1])
+                if ch is not None:
+                    ids = _s.optional_quest_ids(self, ch)
+            elif a[0] == "pass":
+                ids = _s.optional_turn_end_ids(self, p)
+            for sub in (subsets(ids) if ids else ()):
+                extra.append(tuple(a) + (("decline", sub),))
+        acts.extend(extra)
+        return acts
+
+    def _apply(self, action):
         p = self.active
         pl = self.players[p]
         kind = action[0]
@@ -705,11 +828,19 @@ class Game:
             self._play_card(p, card, params)
             return
 
+        if kind == "play_discard":
+            card = next(c for c in pl.discard if c.name == action[1])
+            pl.discard.remove(card)
+            self.turn_flags.add(("remembered", p, card.base_name))
+            self.emit(f"P{p} plays {card.name} from discard (Remember Me)")
+            self._play_card(p, card, {"exerted": True})
+            return
+
         if kind == "sing":
             card = self._hand_card(p, action[1])
             singers = [c for c in self.my_chars(p)
                        if not c.exerted and self.is_dry(c)
-                       and c.card.singer_value >= card.cost]
+                       and abilities.singer_value(self, c) >= card.cost]
             singer = max(singers, key=lambda c: (-self.eff_lore(c), c.card.cost))
             singer.exerted = True
             self.emit(f"{singer.card.base_name} sings {card.name}")
@@ -727,12 +858,12 @@ class Game:
             card = self._hand_card(p, action[1])
             need = card.sing_together_cost or card.cost
             pool = sorted([c for c in self.my_chars(p) if not c.exerted and self.is_dry(c)],
-                          key=lambda c: (self.eff_lore(c), -c.card.singer_value))
+                          key=lambda c: (self.eff_lore(c), -abilities.singer_value(self, c)))
             total, chosen = 0, []
             for c in pool:
                 if total >= need:
                     break
-                chosen.append(c); total += c.card.singer_value
+                chosen.append(c); total += abilities.singer_value(self, c)
             for c in chosen:
                 c.exerted = True
             self.emit(f"Sing Together: {[c.card.base_name for c in chosen]} sing {card.name}")
@@ -951,7 +1082,11 @@ class Game:
                     self.effects.append({"kind": "temp_shift", "target": base.uid,
                                          "amount": 0, "until": "eot"})
             else:
-                exerted = bool(params.get("exerted"))
+                from . import schema as _sch_ex
+                # "This character enters play exerted" (Priscilla -
+                # Efficient Clerk) as well as the optional Bodyguard choice.
+                exerted = bool(params.get("exerted")) \
+                    or _sch_ex.static_enters_exerted(card)
                 obj = CharInPlay(self.next_uid(), card, p, self.turn, exerted)
                 # Characters that arrive already damaged (Zeus - Defiant God).
                 from . import schema as _schema
@@ -977,6 +1112,9 @@ class Game:
             self.turn_flags.add(("played_char", p))
             if obj is not None:
                 self.turn_flags.add(("played_char_uid", obj.uid))
+                # per-player count (Nick Wilde - Toy Drive Officer: "if you
+                # played 2 or more characters this turn")
+                self.turn_flags.add(("played_char_n", p, self.cards_played[p]))
         elif card.is_location:
             self.turn_flags.add(("played_loc", p))
         # "whenever you pay N ink or less to play a card" triggers (free counts as 0)
