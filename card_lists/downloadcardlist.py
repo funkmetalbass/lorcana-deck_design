@@ -30,7 +30,7 @@ import card_fixes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://api.lorcast.com/v0"
-REQUEST_DELAY = 0.1          # Lorcast asks for 50-100 ms between requests
+REQUEST_DELAY = 0.2          # Lorcast asks for 50-100 ms between requests
 DEFAULT_CORE_SETS = "9-14"   # Constructed Core Standard rotation
 
 
