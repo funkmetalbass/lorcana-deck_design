@@ -1,0 +1,54 @@
+
+==============================================================================
+GAUNTLET: candidate cuts vs. a field of opponent decks
+*** PARTIAL RESULTS -- 2112/44000 games (5%) complete ***
+*** Numbers will shift as remaining games finish. ***
+==============================================================================
+
+Baseline Deck A win rate per opponent:
+    vs deck-set_13_amber_amethyst    51%   (n=200)
+    vs deck-set_13_amber_ruby_boost    24%   (n=200)
+    vs deck-set_13_amber_sapphire_princess-aggro    56%   (n=200)
+    vs deck-set_13_amber_sapphire_princess-control    28%   (n=200)
+    vs deck-set_13_amethyst_emerald_stun    16%   (n=200)
+    vs deck-set_13_amethyst_ruby_tink_pan    12%   (n=200)
+    vs deck-set_13_damage_discard    28%   (n=200)
+    vs deck-set_13_emerald_sapphire_mickie_minnie    32%   (n=200)
+    vs deck-set_13_lilo_stitch_amber_steelsong    46%   (n=200)
+    vs deck-set_13_super_detectives    28%   (n=200)
+    vs deck-set_13_toys            23%   (n=112)
+    FIELD MEAN                     31%
+
+CANDIDATE CUTS (delta = win rate WITHOUT the card minus baseline)
+  Positive mean = cutting helps on average. worst = weakest matchup.
+  n = games completed for that candidate (per opponent).
+
+  cut this card                        mean  worst   per-opponent deltas
+  --------------------------------------------------------------------------
+  Powerline - World's Greatest Rock    -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Powerline - Taking the Stage         -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Peter Pan - Vine Duelist             -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Max Goof - Rockin' Teen              -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Meilin Lee - Losing Control          -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Meilin Lee - Popular Red Panda       -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  King Louie - King of Swing           -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Ariel - Adventurous Collector        -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Sisu - Daring Visitor                -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Gaston - Superior Archer             -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Mike Wazowski - Heroic Climber       -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  World's Greatest Criminal Mind       -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Grab Your Bow                        -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  A Pirate's Life                      -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Be King Undisputed                   -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Marching Off to Battle               -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Akood et Emuti                       -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Like A Bird In the Sky               -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+  Red Moon Ritual                      -31%   -56%    -51  -24  -56  -28  -16  -12  -28  -32  -46  -28  -23  n=0/0/0/0/0/0/0/0/0/0/0
+
+  Columns after 'worst' are per-opponent, in this order:
+    1:deck-set_13_amber_amethyst | 2:deck-set_13_amber_ruby_boost | 3:deck-set_13_amber_sapphire_princess-aggro | 4:deck-set_13_amber_sapphire_princess-control | 5:deck-set_13_amethyst_emerald_stun | 6:deck-set_13_amethyst_ruby_tink_pan | 7:deck-set_13_damage_discard | 8:deck-set_13_emerald_sapphire_mickie_minnie | 9:deck-set_13_lilo_stitch_amber_steelsong | 10:deck-set_13_super_detectives | 11:deck-set_13_toys
+
+NOTE: a 'universal cut' helps on average and doesn't badly hurt any single
+matchup. Confirm the top candidates with a larger --games run before
+committing, and remember cuts are tested one at a time (interactions
+between two cuts are not captured).

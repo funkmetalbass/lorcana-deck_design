@@ -1,0 +1,27 @@
+  ...10/200 games (win rate so far 56%)    ...20/200 games (win rate so far 58%)    ...30/200 games (win rate so far 59%)    ...40/200 games (win rate so far 59%)    ...50/200 games (win rate so far 65%)  Analyzing Deck A (mcts) vs Deck B (mcts), 200 games at 150 iters... this can take a while.
+Traceback (most recent call last):
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/run.py", line 2, in <module>
+    main()
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/cli.py", line 620, in main
+    {"manifest": cmd_manifest, "sim": cmd_sim, "watch": cmd_watch,
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/cli.py", line 258, in cmd_analyze
+    R = analyze.analyze_deck(db, deckU, deckO, args.a, args.b,
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/analyze.py", line 184, in analyze_deck
+    won, tr, g, seat = _run_tracked_game(
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/analyze.py", line 137, in _run_tracked_game
+    a = pol(g, rng)
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/mcts.py", line 163, in policy
+    best, _ = search(game, iterations=iterations, rng=rng)
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/mcts.py", line 144, in search
+    val = rollout(g, viewer, rng)
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/mcts.py", line 88, in rollout
+    a = greedy_policy(game, rng, epsilon=ROLLOUT_EPSILON)
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/policies.py", line 28, in greedy_policy
+    acts = game.legal_actions()
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/engine.py", line 476, in legal_actions
+    for params in abilities.play_param_options(self, p, card):
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/abilities.py", line 3077, in play_param_options
+    elif temporary_shift_cost(card) is not None:
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/abilities.py", line 33, in wrapper
+    def wrapper(card):
+KeyboardInterrupt

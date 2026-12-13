@@ -1,0 +1,106 @@
+WARNING: deck has 340 cards (expected 60)
+WARNING: deck has 3 ink colors: ['Amber', 'Emerald', 'Steel']
+WARNING: deck has 337 cards (expected 60)
+WARNING: master_cardlist.json contains duplicate entries differing only by case: 'HeiHei - Bumbling Rooster' and ['Heihei - Bumbling Rooster']. Using 'HeiHei - Bumbling Rooster'; remove the duplicate from the JSON.
+WARNING: master_cardlist.json contains duplicate entries differing only by case: 'Strike A Good Match' and ['Strike a Good Match']. Using 'Strike A Good Match'; remove the duplicate from the JSON.
+
+==============================================================================
+COVERAGE GATE FAILED (limit: 0% of copies unimplemented)
+==============================================================================
+
+  DECK A: ./my_decks/emsteel_pool.txt
+    56/340 copies (16%) have text the engine ignores:
+      2x Scar - Finally King
+      1x Infra-Pink Ultra Scan Specs
+      1x Kronk - Meat Hut Cook
+      1x Goofy - Determined Traveler
+      1x Diablo - Stone Servant
+      1x Syndrome's Remote
+      1x Stitch - High Badness Level
+      1x Keep the Ancient Ways
+      1x Containment Unit
+      1x The Game's Afoot!
+      1x The Sword of Hercules
+      1x Little John - Sir Reginald
+      1x Aladdin - Created by the Vine
+      1x Basil - Tenacious Mouse
+      1x The Twins - Lost Boys
+      1x The Weedwhacker
+      1x Club Door
+      1x Mr. Incredible - Taking Out the Trash
+      1x Darkwing Tower - Icy Headquarters
+      1x I Find 'Em, I Flatten 'Em
+      1x Lord Dingwall - Bullheaded
+      1x Vine Entrance - Ominous Passageway
+      1x Rapunzel - Ethereal Protector
+      1x Duke Weaselton - Surly Crook
+      1x Ingenious Device
+      1x Let's Get Dangerous
+      1x Chief Bogo - Calling the Shots
+      1x Philoctetes - No-Nonsense Instructor
+      1x Sprout - Experiment 509
+      1x Maximus - Relentless Stallion
+      1x Darkwing Duck - Darkwarrior
+      1x Attack Of The Vine!
+      1x Angela - Night Warrior
+      1x Lilo - Best Explorer Ever
+      1x Fairy Godmother - Magical Benefactor
+      1x Mickey Mouse - Trumpeter
+      1x John Smith - Undaunted Protector
+      1x Fergus - Outpost Builder
+      1x The Headless Horseman - Cursed Rider
+      1x The Vine - Towering Stalk
+      1x Scar - Created by the Vine
+      1x Robin Hood - Champion of Sherwood
+      1x Goliath - Clan Leader
+      1x Prince Charming - Protector of the Realm
+      1x Mother Gothel - Evil as Ever
+      1x Madam Mim - Hummingbird
+      1x Buzz Lightyear - Providing Cover
+      1x Tod & Copper - Best of Friends
+      1x Vine Pod
+      1x Russell - Senior Wilderness Explorer
+      1x Posey - Vampire Potato
+      1x Minnie Mouse - Mrs. Cratchit
+      1x Family Fishing Pole
+      1x HeiHei - Bumbling Rooster
+      1x Jasmine - Fearless Princess
+
+  DECK B: ./my_decks/emruby_pool.txt
+    27/337 copies (8%) have text the engine ignores:
+      1x Buzz Lightyear - Providing Cover
+      1x Russell - Senior Wilderness Explorer
+      1x Madam Mim - Hummingbird
+      1x Posey - Vampire Potato
+      1x Mother Gothel - Evil as Ever
+      1x Tod & Copper - Best of Friends
+      1x Vine Pod
+      1x Minnie Mouse - Mrs. Cratchit
+      1x HeiHei - Bumbling Rooster
+      1x Family Fishing Pole
+      1x Sun Yee - Red Panda Spirit
+      1x Grandma Wu - Fierce Red Panda
+      1x Prophetic Vision
+      1x Babyhead - Leader of Sid's Toys
+      1x Bunch Of Balloons
+      1x Carl's House - Flying High
+      1x Wreck-it Ralph - Raging Wrecker
+      1x Mulan - Ready for Battle
+      1x Hero Work
+      1x Graveyard of Christmas Future - Lonely Resting Place
+      1x Donald Duck - Ruby Champion
+      1x Next Stop, Olympus
+      1x Lady Tremaine - Sinister Socialite
+      1x Mulan - Standing Her Ground
+      1x Mulan - Elite Archer
+      1x I2I
+      1x Carl Fredricksen & Russell - Intrepid Explorers
+
+Simulating these decks would silently ignore that text and produce
+win rates that do not reflect the real cards. Implement the abilities
+(abilities.py / abilities_manual.json), or re-run with --allow-unimplemented
+if you understand the results are unreliable.
+
+--allow-unimplemented set: continuing anyway. RESULTS ARE UNRELIABLE.
+
+Analyzing Deck A (mcts) vs Deck B (mcts), 200 games at 150 iters... this can take a while.

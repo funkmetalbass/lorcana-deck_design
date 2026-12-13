@@ -1,0 +1,45 @@
+
+==============================================================================
+GAUNTLET: candidate cuts vs. a field of opponent decks
+==============================================================================
+
+Baseline Deck A win rate per opponent:
+    vs deck-set_13_amber_amethyst_CCQ_winner    55%   (n=40)
+    vs deck-set_13_amber_amethyst_LCQ_winner    85%   (n=40)
+    vs deck-set_13_amber_amethyst_pocahontas    70%   (n=40)
+    vs deck-set_13_amber_amethyst    62%   (n=40)
+    vs deck-set_13_amber_emerald_circle_of_life    80%   (n=40)
+    vs deck-set_13_amber_emerald_elinor    68%   (n=40)
+    vs deck-set_13_amber_emerald_no_char    90%   (n=40)
+    vs deck-set_13_amber_emerald_toys    40%   (n=40)
+    vs deck-set_13_amber_ruby_boost    75%   (n=40)
+    vs deck-set_13_amber_sapphire_princess-aggro    88%   (n=40)
+    vs deck-set_13_amber_sapphire_princess-control    55%   (n=40)
+    vs deck-set_13_amethyst_emerald_stun    48%   (n=40)
+    vs deck-set_13_amethyst_ruby_CCQ_winner    65%   (n=40)
+    vs deck-set_13_amethyst_ruby_RP_pan_archetype    52%   (n=40)
+    vs deck-set_13_amethyst_ruby_tink_pan    52%   (n=40)
+    vs deck-set_13_damage_discard    30%   (n=40)
+    vs deck-set_13_emerald_sapphire_mickie_minnie    55%   (n=40)
+    vs deck-set_13_emerald_steel_gundam    50%   (n=40)
+    vs deck-set_13_lilo_stitch_amber_steelsong    75%   (n=40)
+    vs deck-set_13_super_detectives    48%   (n=40)
+    FIELD MEAN                     62%
+
+CANDIDATE CUTS (delta = win rate WITHOUT the card minus baseline)
+  Positive mean = cutting helps on average. worst = weakest matchup.
+  n = games completed for that candidate (per opponent).
+
+  cut this card                        mean  worst   per-opponent deltas
+  --------------------------------------------------------------------------
+  Jack-Jack Parr - Incredible Potent    +1%   -15%     +0  -15  -10   -7   +0   -8   +5  +20   -5   +0   +7   +5   -3   +3  +10   +5   +5  -10   +7  +15  n=40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40
+  Cetus - Mighty Serpent                -1%   -22%    +10  -22   -2   -7   -5   -5   +5  +20  -20  -10   +0   +5   -8   -8   -3   -2  +15   -5  +10  +22  n=40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40
+  Preston Whitmore - Expedition Fina    -1%   -15%     +5  -15   +8   -7   -3   -5  -10  +17   -5   +3   +2  +10  -12   -8   -5   -2   +2   +7   -5   +8  n=40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40
+
+  Columns after 'worst' are per-opponent, in this order:
+    1:deck-set_13_amber_amethyst_CCQ_winner | 2:deck-set_13_amber_amethyst_LCQ_winner | 3:deck-set_13_amber_amethyst_pocahontas | 4:deck-set_13_amber_amethyst | 5:deck-set_13_amber_emerald_circle_of_life | 6:deck-set_13_amber_emerald_elinor | 7:deck-set_13_amber_emerald_no_char | 8:deck-set_13_amber_emerald_toys | 9:deck-set_13_amber_ruby_boost | 10:deck-set_13_amber_sapphire_princess-aggro | 11:deck-set_13_amber_sapphire_princess-control | 12:deck-set_13_amethyst_emerald_stun | 13:deck-set_13_amethyst_ruby_CCQ_winner | 14:deck-set_13_amethyst_ruby_RP_pan_archetype | 15:deck-set_13_amethyst_ruby_tink_pan | 16:deck-set_13_damage_discard | 17:deck-set_13_emerald_sapphire_mickie_minnie | 18:deck-set_13_emerald_steel_gundam | 19:deck-set_13_lilo_stitch_amber_steelsong | 20:deck-set_13_super_detectives
+
+NOTE: a 'universal cut' helps on average and doesn't badly hurt any single
+matchup. Confirm the top candidates with a larger --games run before
+committing, and remember cuts are tested one at a time (interactions
+between two cuts are not captured).

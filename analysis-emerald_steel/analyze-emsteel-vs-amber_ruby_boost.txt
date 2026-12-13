@@ -1,0 +1,67 @@
+
+==============================================================================
+DECK DIAGNOSTICS: Deck A over 150 games  (win rate 66%)
+==============================================================================
+
+PER-CARD CONTRIBUTION
+  play%/dead%/ink% are among games where the card was drawn.
+  delta = winrate(played) - winrate(never drawn); negative = underperforming.
+
+  card                                   cop  seen  play  dead  ink   wr+   wr0  delta
+  ------------------------------------------------------------------------------------
+  Goofy - Emerald Champion                 3   58%   93%    6%   0%   53%   79%   -26
+  Tinker Bell - Most Helpful               2   46%   59%    0%  52%   49%   72%   -23
+  Maudie - Exasperated Nursemaid           4   74%   76%    1%  56%   64%   74%   -10
+  Max Goof - Chart Topper                  3   49%   41%    1%  77%   67%   77%   -10
+  Strength of a Raging Fire                2   47%   24%    1%  82%   59%   67%    -8
+  Dinky - Has the Brains                   4   67%   84%    0%  29%   64%   71%    -8
+  Winifred - Exasperated Elephant          3   40%   52%    0%  80%   61%   67%    -5
+  Merida - Defiant Daughter                4   71%   74%    1%  46%   65%   70%    -5
+  Strike A Good Match                      2   41%   52%    0%  46%   62%   66%    -4
+  Malicious, Mean, and Scary               4   73%   33%    1%  89%   61%   63%    -2
+  Bobby Zimuruski - Spray Cheese Kid       3   65%   85%    0%  29%   66%   67%    -1
+  Dr. Bushroot - Evil Botanist             4   46%   80%    0%  52%   67%   68%    -1
+  Rapunzel & Flynn Rider - Unlikely Pair   3   43%   62%    2%  68%   72%   66%    +7
+  Chomp!                                   2   43%   34%    2%  50%   73%   65%    +8
+  Shere Khan - Fearsome Tiger              3   58%   83%   13%   0%   69%   60%    +9
+  Cruella De Vil - Judgmental Traveler     4   57%   67%    3%  73%   71%   59%   +11
+  Ariel - Determined Mermaid               4   70%   71%    1%  65%   71%   58%   +13
+  Tinker Bell - Giant Fairy                2   32%   44%    2%  62%   81%   65%   +16
+  Look What You've Done                    4   65%   70%    2%  53%   71%   52%   +19
+
+FLAGS (heuristic cut/keep signals)
+  - Goofy - Emerald Champion: win-rate drag (-26)
+  - Tinker Bell - Most Helpful: win-rate drag (-23)
+  - Maudie - Exasperated Nursemaid: win-rate drag (-10)
+  - Max Goof - Chart Topper: win-rate drag (-10); mostly inked (77%) — may be a filler slot
+  - Strength of a Raging Fire: win-rate drag (-8); mostly inked (82%) — may be a filler slot
+  - Winifred - Exasperated Elephant: mostly inked (80%) — may be a filler slot
+  - Malicious, Mean, and Scary: mostly inked (89%) — may be a filler slot
+  - Chomp!: low utilization (played 34% when drawn)
+
+TEMPO & CURVE
+  Avg ink after your turn:  T1:1.0  T2:1.9  T3:2.9  T4:3.9  T5:4.7  T6:5.4  T7:6.0  T8:6.4  T9:6.8  T10:7.2
+  Avg turn each cost first lands: 1-drop: turn 3.5  2-drop: turn 2.7  3-drop: turn 4.5  4-drop: turn 8.2  5-drop: turn 6.8  6-drop: turn 7.8
+  Opening-hand inkable count distribution: 5:3%  6:23%  7:74%
+
+LOSS PATTERNS
+  Losses: 51   avg length 27.9 half-turns (fast <=14: 0, grind >=24: 36)
+  Avg lore gap in losses: 9.1
+  Losses with 3+ locations stuck in hand (flood): 0  (0% of losses)
+  Losses after a low-ink opening (<=2 inkable): 0  (0% of losses)
+
+READ
+  Most losses are GRINDS — you run out of gas. Consider more card advantage / reach / a resilient late threat.
+
+ABILITY TRIGGERS (studied deck; totals across all games)
+  trigger                                       total  avg/game  games%
+  Bobby: SO CHEESY                                134      0.89     67%
+  Dinky: GET HIM!                                  99      0.66     53%
+  R&F: CLEVER SWAP                                 70      0.47     28%
+  R&F: FRESH START replay                          20      0.13     12%
+  Cruella: OUT OF FASHION banish                   14      0.09      9%
+  MaxGoof: NUMBER ONE HIT                          10      0.07      6%
+  Ariel: I WANT MORE                               10      0.07      5%
+
+NOTE: deltas are correlational, not causal. A high-delta card may just 
+ride along in good draws. Use `--suggest` to A/B test specific swaps.

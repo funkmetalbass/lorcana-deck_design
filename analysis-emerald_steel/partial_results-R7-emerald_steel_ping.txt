@@ -1,0 +1,40 @@
+
+==============================================================================
+GAUNTLET: candidate cuts vs. a field of opponent decks
+*** PARTIAL RESULTS -- 10035/16500 games (61%) complete ***
+*** Numbers will shift as remaining games finish. ***
+==============================================================================
+
+Baseline Deck A win rate per opponent:
+    vs deck-set_13_amber_amethyst    78%   (n=250)
+    vs deck-set_13_amber_ruby_boost    72%   (n=250)
+    vs deck-set_13_amber_sapphire_princess-aggro    82%   (n=250)
+    vs deck-set_13_amber_sapphire_princess-control    80%   (n=250)
+    vs deck-set_13_amethyst_emerald_stun    80%   (n=250)
+    vs deck-set_13_amethyst_ruby_tink_pan    72%   (n=250)
+    vs deck-set_13_damage_discard    72%   (n=250)
+    vs deck-set_13_emerald_sapphire_mickie_minnie    55%   (n=250)
+    vs deck-set_13_lilo_stitch_amber_steelsong    69%   (n=250)
+    vs deck-set_13_super_detectives    72%   (n=250)
+    vs deck-set_13_toys            62%   (n=250)
+    FIELD MEAN                     72%
+
+CANDIDATE CUTS (delta = win rate WITHOUT the card minus baseline)
+  Positive mean = cutting helps on average. worst = weakest matchup.
+  n = games completed for that candidate (per opponent).
+
+  cut this card                        mean  worst   per-opponent deltas
+  --------------------------------------------------------------------------
+  Ariel - Determined Mermaid            +0%    -6%     -0   +4   +5   -3   -3   +1   +2   -1   +6   -2   -6  n=250/250/250/250/250/250/250/250/250/250/250
+  Strike A Good Match                   -1%    -6%     +0   -1   +1   -5   -6   -0   +2   -0   -3   -2   -2  n=250/250/250/250/250/250/250/250/250/250/250
+  Dr. Bushroot - Evil Botanist         -20%   -72%     +2   -1   +5   -2   -1   -2   +0  -18  -69  -72  -62  n=250/250/250/250/250/250/250/35/0/0/0
+  Cruella De Vil - Judgmental Travel   -72%   -82%    -78  -72  -82  -80  -80  -72  -72  -55  -69  -72  -62  n=0/0/0/0/0/0/0/0/0/0/0
+  Malicious, Mean, and Scary           -72%   -82%    -78  -72  -82  -80  -80  -72  -72  -55  -69  -72  -62  n=0/0/0/0/0/0/0/0/0/0/0
+
+  Columns after 'worst' are per-opponent, in this order:
+    1:deck-set_13_amber_amethyst | 2:deck-set_13_amber_ruby_boost | 3:deck-set_13_amber_sapphire_princess-aggro | 4:deck-set_13_amber_sapphire_princess-control | 5:deck-set_13_amethyst_emerald_stun | 6:deck-set_13_amethyst_ruby_tink_pan | 7:deck-set_13_damage_discard | 8:deck-set_13_emerald_sapphire_mickie_minnie | 9:deck-set_13_lilo_stitch_amber_steelsong | 10:deck-set_13_super_detectives | 11:deck-set_13_toys
+
+NOTE: a 'universal cut' helps on average and doesn't badly hurt any single
+matchup. Confirm the top candidates with a larger --games run before
+committing, and remember cuts are tested one at a time (interactions
+between two cuts are not captured).

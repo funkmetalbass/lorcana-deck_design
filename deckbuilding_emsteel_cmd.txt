@@ -1,0 +1,20 @@
+python3.10 run.py \
+  --db master_legal_cardlist.json \
+  --deck-a my_decks/emsteel_pool.txt \
+  --deck-b my_decks/emsteel_pool.txt \
+  deckbuild \
+  --pool my_decks/emsteel_pool.txt \
+  --field opponent_decks/*amber_emerald*txt opponent_decks/*amethyst_ruby*txt \
+  --inks Emerald,Steel \
+  --generations 25 \
+  --games 6 \
+  --pop 56 \
+  --elite 10 \
+  --fitness mcts \
+  --fit-iters 30 \
+  --workers 7 \
+  --verify-games 100 \
+  --verify-iters 150 \
+  --verify-top 6 \
+  --checkpoint emsteel_champion.ck \
+  --out emsteel_champion.txt

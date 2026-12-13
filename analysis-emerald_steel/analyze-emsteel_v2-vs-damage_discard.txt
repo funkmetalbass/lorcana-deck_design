@@ -1,0 +1,58 @@
+
+==============================================================================
+DECK DIAGNOSTICS: Deck A over 250 games  (win rate 76%)
+==============================================================================
+
+PER-CARD CONTRIBUTION
+  play%/dead%/ink% are among games where the card was drawn.
+  delta = winrate(played) - winrate(never drawn); negative = underperforming.
+
+  card                                   cop  seen  play  dead  ink   wr+   wr0  delta
+  ------------------------------------------------------------------------------------
+  Tinker Bell - Giant Fairy                4   56%   43%    5%  79%   75%   85%   -10
+  Mushu - Stealthy Dragon                  3   58%   42%    2%  72%   73%   83%   -10
+  Strike A Good Match                      3   53%   48%    2%  45%   73%   82%    -9
+  Rapunzel - Escaping the Tower            4   60%   42%    1%  59%   71%   77%    -6
+  Bobby Zimuruski - Spray Cheese Kid       4   59%   84%    1%  26%   74%   77%    -3
+  Malicious, Mean, and Scary               4   69%   45%    3%  70%   71%   73%    -2
+  Goofy - Emerald Champion                 3   53%   78%   14%   0%   75%   76%    -2
+  Dinky - Has the Brains                   4   61%   77%    0%  37%   78%   79%    -1
+  Strength of a Raging Fire                3   52%   32%    1%  73%   79%   79%    -0
+  Tinker Bell - Most Helpful               3   63%   36%    4%  73%   79%   78%    +1
+  Maudie - Exasperated Nursemaid           4   68%   64%    1%  64%   79%   75%    +4
+  Merida - Defiant Daughter                4   58%   83%    2%  30%   80%   74%    +6
+  Shere Khan - Fearsome Tiger              3   53%   64%   27%   0%   84%   73%   +11
+  Dr. Bushroot - Evil Botanist             4   40%   71%    2%  49%   85%   74%   +11
+  Tod - Clever Fox                         3   53%   56%    1%  56%   85%   74%   +12
+  Look What You've Done                    4   70%   67%    1%  43%   78%   66%   +13
+  Rapunzel & Flynn Rider - Unlikely Pair   3   46%   28%   11%  67%   88%   73%   +14
+
+FLAGS (heuristic cut/keep signals)
+  - Tinker Bell - Giant Fairy: win-rate drag (-10); mostly inked (79%) — may be a filler slot
+  - Mushu - Stealthy Dragon: win-rate drag (-10)
+  - Strike A Good Match: win-rate drag (-9)
+  - Rapunzel - Escaping the Tower: low utilization (played 42% when drawn)
+
+TEMPO & CURVE
+  Avg ink after your turn:  T1:1.0  T2:2.0  T3:2.9  T4:3.7  T5:4.6  T6:5.2  T7:5.7  T8:6.2  T9:6.5  T10:6.9
+  Avg turn each cost first lands: 1-drop: turn 2.8  2-drop: turn 2.4  3-drop: turn 4.5  4-drop: turn 7.6  5-drop: turn 6.8  6-drop: turn 8.3
+  Opening-hand inkable count distribution: 5:1%  6:18%  7:81%
+
+LOSS PATTERNS
+  Losses: 60   avg length 20.8 half-turns (fast <=14: 6, grind >=24: 16)
+  Avg lore gap in losses: 12.7
+  Losses with 3+ locations stuck in hand (flood): 0  (0% of losses)
+  Losses after a low-ink opening (<=2 inkable): 0  (0% of losses)
+
+READ
+  Losses are mixed in length — no single tempo problem dominates; lean on the per-card deltas and flood/screw rates below.
+
+ABILITY TRIGGERS (studied deck; totals across all games)
+  trigger                                       total  avg/game  games%
+  Bobby: SO CHEESY                                204      0.82     66%
+  Dinky: GET HIM!                                 137      0.55     46%
+  R&F: CLEVER SWAP                                 38      0.15     10%
+  R&F: FRESH START replay                          10      0.04      4%
+
+NOTE: deltas are correlational, not causal. A high-delta card may just 
+ride along in good draws. Use `--suggest` to A/B test specific swaps.

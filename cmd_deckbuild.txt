@@ -1,0 +1,42 @@
+What's the estimated run time on 
+
+python3.10 ./run.py --db ./master_legal_cardlist.json \
+--deck-a ./my_decks/emsteel_pool.txt \ 
+--deck-b ./my_decks/emsteel_pool.txt \ 
+deckbuild 
+--pool ./my_decks/emsteel_pool.txt 
+--field \
+./opponent_decks/deck-set_13_amber_amethyst.txt \
+./opponent_decks/deck-set_13_amber_emerald_circle_of_life.txt \
+./opponent_decks/deck-set_13_amber_emerald_elinor.txt \
+./opponent_decks/deck-set_13_amber_emerald_no_char.txt \
+./opponent_decks/deck-set_13_amber_emerald_toys.txt \
+./opponent_decks/deck-set_13_amethyst_ruby_CCQ_winner.txt \
+./opponent_decks/deck-set_13_amethyst_ruby_RP_pan_archetype.txt \
+./opponent_decks/deck-set_13_amethyst_ruby_tink_pan.txt \
+./opponent_decks/deck-set_13_emerald_sapphire_mickie_minnie.txt \
+./opponent_decks/deck-set_13_lilo_stitch_amber_steelsong.txt \
+./opponent_decks/deck-set_13_super_detectives.txt \
+--inks Emerald,Steel \
+--generations 28 \
+--games 6 \
+--pop 56 \
+--elite 10 \
+--fitness mcts \
+--fit-iters 30 \ 
+--workers 96 \ 
+--verify-games 100 \ 
+--verify-iters 150 \ 
+--verify-top 8 \ 
+--checkpoint ./emsteel_deckbuild_db_v3.ck \ 
+--out ./emsteel_deckbuilder_v3_champion.txt
+
+
+
+
+
+
+
+
+
+

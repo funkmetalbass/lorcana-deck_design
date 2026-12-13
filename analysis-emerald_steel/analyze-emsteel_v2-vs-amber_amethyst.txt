@@ -1,0 +1,57 @@
+
+==============================================================================
+DECK DIAGNOSTICS: Deck A over 250 games  (win rate 82%)
+==============================================================================
+
+PER-CARD CONTRIBUTION
+  play%/dead%/ink% are among games where the card was drawn.
+  delta = winrate(played) - winrate(never drawn); negative = underperforming.
+
+  card                                   cop  seen  play  dead  ink   wr+   wr0  delta
+  ------------------------------------------------------------------------------------
+  Mushu - Stealthy Dragon                  3   57%   64%    1%  55%   77%   88%   -11
+  Strength of a Raging Fire                3   51%   38%    0%  81%   77%   84%    -7
+  Strike A Good Match                      3   52%   37%    3%  65%   77%   84%    -7
+  Tinker Bell - Most Helpful               3   60%   56%    4%  54%   82%   88%    -6
+  Goofy - Emerald Champion                 3   54%   84%   14%   0%   81%   84%    -2
+  Rapunzel & Flynn Rider - Unlikely Pair   3   38%   35%    3%  74%   82%   83%    -1
+  Dr. Bushroot - Evil Botanist             4   44%   64%    4%  59%   83%   83%    -0
+  Merida - Defiant Daughter                4   58%   75%    3%  40%   81%   81%    -0
+  Bobby Zimuruski - Spray Cheese Kid       4   60%   95%    1%  19%   81%   81%    +0
+  Tod - Clever Fox                         3   50%   58%    2%  57%   81%   79%    +1
+  Tinker Bell - Giant Fairy                4   53%   49%    4%  68%   85%   81%    +3
+  Dinky - Has the Brains                   4   60%   75%    5%  36%   86%   82%    +4
+  Rapunzel - Escaping the Tower            4   64%   33%    3%  67%   81%   76%    +5
+  Maudie - Exasperated Nursemaid           4   67%   76%    2%  58%   83%   77%    +6
+  Malicious, Mean, and Scary               4   62%   45%    4%  73%   86%   78%    +8
+  Shere Khan - Fearsome Tiger              3   54%   56%   40%   0%   95%   78%   +16
+  Look What You've Done                    4   69%   72%    2%  48%   90%   70%   +19
+
+FLAGS (heuristic cut/keep signals)
+  - Mushu - Stealthy Dragon: win-rate drag (-11)
+  - Strength of a Raging Fire: mostly inked (81%) — may be a filler slot
+  - Shere Khan - Fearsome Tiger: often dead in hand (40%)
+
+TEMPO & CURVE
+  Avg ink after your turn:  T1:1.0  T2:2.0  T3:3.0  T4:3.9  T5:4.8  T6:5.5  T7:6.0  T8:6.5  T9:6.8  T10:7.2
+  Avg turn each cost first lands: 1-drop: turn 2.7  2-drop: turn 2.3  3-drop: turn 3.8  4-drop: turn 5.5  5-drop: turn 6.5  6-drop: turn 7.3
+  Opening-hand inkable count distribution: 5:1%  6:18%  7:81%
+
+LOSS PATTERNS
+  Losses: 46   avg length 16.1 half-turns (fast <=14: 14, grind >=24: 1)
+  Avg lore gap in losses: 12.5
+  Losses with 3+ locations stuck in hand (flood): 0  (0% of losses)
+  Losses after a low-ink opening (<=2 inkable): 0  (0% of losses)
+
+READ
+  Losses are mixed in length — no single tempo problem dominates; lean on the per-card deltas and flood/screw rates below.
+
+ABILITY TRIGGERS (studied deck; totals across all games)
+  trigger                                       total  avg/game  games%
+  Bobby: SO CHEESY                                224      0.90     71%
+  Dinky: GET HIM!                                 177      0.71     54%
+  R&F: CLEVER SWAP                                 74      0.30     18%
+  R&F: FRESH START replay                          17      0.07      7%
+
+NOTE: deltas are correlational, not causal. A high-delta card may just 
+ride along in good draws. Use `--suggest` to A/B test specific swaps.

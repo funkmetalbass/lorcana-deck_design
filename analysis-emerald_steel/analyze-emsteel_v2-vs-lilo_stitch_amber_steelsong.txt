@@ -1,0 +1,56 @@
+
+==============================================================================
+DECK DIAGNOSTICS: Deck A over 250 games  (win rate 80%)
+==============================================================================
+
+PER-CARD CONTRIBUTION
+  play%/dead%/ink% are among games where the card was drawn.
+  delta = winrate(played) - winrate(never drawn); negative = underperforming.
+
+  card                                   cop  seen  play  dead  ink   wr+   wr0  delta
+  ------------------------------------------------------------------------------------
+  Rapunzel & Flynn Rider - Unlikely Pair   3   43%   44%    2%  65%   75%   82%    -7
+  Strength of a Raging Fire                3   53%   36%    2%  80%   79%   84%    -5
+  Rapunzel - Escaping the Tower            4   63%   44%    2%  63%   78%   83%    -4
+  Dr. Bushroot - Evil Botanist             4   42%   65%    1%  62%   78%   82%    -4
+  Strike A Good Match                      3   50%   54%    0%  52%   78%   81%    -4
+  Dinky - Has the Brains                   4   62%   68%    1%  38%   81%   83%    -2
+  Bobby Zimuruski - Spray Cheese Kid       4   57%   92%    1%  26%   79%   80%    -2
+  Tinker Bell - Most Helpful               3   65%   44%    1%  72%   82%   80%    +2
+  Malicious, Mean, and Scary               4   67%   38%    2%  80%   81%   78%    +3
+  Goofy - Emerald Champion                 3   52%   96%    4%   0%   82%   78%    +3
+  Maudie - Exasperated Nursemaid           4   67%   84%    2%  44%   81%   77%    +4
+  Mushu - Stealthy Dragon                  3   58%   43%    3%  72%   84%   80%    +4
+  Tinker Bell - Giant Fairy                4   56%   53%    2%  72%   81%   77%    +4
+  Tod - Clever Fox                         3   52%   58%    1%  60%   84%   79%    +5
+  Merida - Defiant Daughter                4   57%   87%    3%  35%   84%   74%   +10
+  Shere Khan - Fearsome Tiger              3   56%   75%   23%   0%   88%   77%   +11
+  Look What You've Done                    4   70%   76%    2%  41%   86%   62%   +24
+
+FLAGS (heuristic cut/keep signals)
+  - Strength of a Raging Fire: mostly inked (80%) — may be a filler slot
+  - Malicious, Mean, and Scary: mostly inked (80%) — may be a filler slot
+
+TEMPO & CURVE
+  Avg ink after your turn:  T1:1.0  T2:2.0  T3:2.9  T4:3.9  T5:4.8  T6:5.5  T7:6.0  T8:6.4  T9:6.8  T10:7.0
+  Avg turn each cost first lands: 1-drop: turn 3.0  2-drop: turn 2.6  3-drop: turn 4.2  4-drop: turn 7.7  5-drop: turn 6.6  6-drop: turn 7.9
+  Opening-hand inkable count distribution: 5:1%  6:18%  7:81%
+
+LOSS PATTERNS
+  Losses: 51   avg length 19.6 half-turns (fast <=14: 4, grind >=24: 9)
+  Avg lore gap in losses: 13.7
+  Losses with 3+ locations stuck in hand (flood): 0  (0% of losses)
+  Losses after a low-ink opening (<=2 inkable): 0  (0% of losses)
+
+READ
+  Losses are mixed in length — no single tempo problem dominates; lean on the per-card deltas and flood/screw rates below.
+
+ABILITY TRIGGERS (studied deck; totals across all games)
+  trigger                                       total  avg/game  games%
+  Bobby: SO CHEESY                                228      0.91     70%
+  Dinky: GET HIM!                                 176      0.70     52%
+  R&F: CLEVER SWAP                                 85      0.34     22%
+  R&F: FRESH START replay                          20      0.08      6%
+
+NOTE: deltas are correlational, not causal. A high-delta card may just 
+ride along in good draws. Use `--suggest` to A/B test specific swaps.

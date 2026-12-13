@@ -1,0 +1,31 @@
+  ...10/200 games (win rate so far 89%)    ...20/200 games (win rate so far 84%)    ...30/200 games (win rate so far 79%)    ...40/200 games (win rate so far 85%)    ...50/200 games (win rate so far 86%)    ...60/200 games (win rate so far 86%)    ...70/200 games (win rate so far 83%)    ...80/200 games (win rate so far 84%)    ...90/200 games (win rate so far 84%)    ...100/200 games (win rate so far 82%)    ...110/200 games (win rate so far 83%)    ...120/200 games (win rate so far 82%)    ...130/200 games (win rate so far 81%)    ...140/200 games (win rate so far 81%)    ...150/200 games (win rate so far 81%)    ...160/200 games (win rate so far 81%)    ...170/200 games (win rate so far 80%)    ...180/200 games (win rate so far 79%)  Analyzing Deck A (mcts) vs Deck B (mcts), 200 games at 150 iters... this can take a while.
+Traceback (most recent call last):
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/run.py", line 2, in <module>
+    main()
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/cli.py", line 620, in main
+    {"manifest": cmd_manifest, "sim": cmd_sim, "watch": cmd_watch,
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/cli.py", line 258, in cmd_analyze
+    R = analyze.analyze_deck(db, deckU, deckO, args.a, args.b,
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/analyze.py", line 184, in analyze_deck
+    won, tr, g, seat = _run_tracked_game(
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/analyze.py", line 137, in _run_tracked_game
+    a = pol(g, rng)
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/mcts.py", line 163, in policy
+    best, _ = search(game, iterations=iterations, rng=rng)
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/mcts.py", line 144, in search
+    val = rollout(g, viewer, rng)
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/mcts.py", line 89, in rollout
+    game.apply(a)
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/engine.py", line 686, in apply
+    self._challenge(atk, action[2], action[3])
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/engine.py", line 768, in _challenge
+    self.banish_char(defender, cause="challenge")
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/engine.py", line 380, in banish_char
+    abilities.on_banish(self, ch, cause)
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/abilities.py", line 1954, in on_banish
+    schema.dispatch_banish(g, ch, cause)
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/schema.py", line 1073, in dispatch_banish
+    ents = entries_for(ch.card.name, "on_banish")
+  File "/home/funkmetalbass/git-repos/lorcana_trainer/lorcana/schema.py", line 66, in entries_for
+    def entries_for(card_name, trigger):
+KeyboardInterrupt

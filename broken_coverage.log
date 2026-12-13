@@ -1,0 +1,40 @@
+==============================================================================
+COVERAGE GATE FAILED (limit: 0% of copies unimplemented)
+==============================================================================
+
+
+  DECK B: ./my_decks/emruby_pool.txt
+    27/337 copies (8%) have text the engine ignores:
+      1x Buzz Lightyear - Providing Cover
+      1x Russell - Senior Wilderness Explorer
+      1x Madam Mim - Hummingbird
+      1x Posey - Vampire Potato
+      1x Mother Gothel - Evil as Ever
+      1x Tod & Copper - Best of Friends
+      1x Vine Pod
+      1x Minnie Mouse - Mrs. Cratchit
+      1x HeiHei - Bumbling Rooster
+      1x Family Fishing Pole
+      1x Sun Yee - Red Panda Spirit
+      1x Grandma Wu - Fierce Red Panda
+      1x Prophetic Vision
+      1x Babyhead - Leader of Sid's Toys
+      1x Bunch Of Balloons
+      1x Carl's House - Flying High
+      1x Wreck-it Ralph - Raging Wrecker
+      1x Mulan - Ready for Battle
+      1x Hero Work
+      1x Graveyard of Christmas Future - Lonely Resting Place
+      1x Donald Duck - Ruby Champion
+      1x Next Stop, Olympus
+      1x Lady Tremaine - Sinister Socialite
+      1x Mulan - Standing Her Ground
+      1x Mulan - Elite Archer
+      1x I2I
+      1x Carl Fredricksen & Russell - Intrepid Explorers
+
+Simulating these decks would silently ignore that text and produce
+win rates that do not reflect the real cards. Implement the abilities
+(abilities.py / abilities_manual.json), or re-run with --allow-unimplemented
+if you understand the results are unreliable.
+
