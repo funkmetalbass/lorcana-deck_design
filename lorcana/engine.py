@@ -190,6 +190,7 @@ class Game:
         self._in_action_watcher = False
         self.turn_discards = {0: 0, 1: 0}   # cards -> discard this turn (Milo)
         self.discounts = []      # dicts: owner, amount, filt, static(bool)
+        self.declines = frozenset()  # optional ("you may") ids declined by the action being applied
         self.log = log           # list to append log lines, or None
 
     # ---------- infrastructure ----------
@@ -219,6 +220,7 @@ class Game:
         g.turn_flags = set(self.turn_flags)
         g.turn_discards = dict(self.turn_discards)
         g.discounts = [dict(d) for d in self.discounts]
+        g.declines = self.declines
         g.log = None
         return g
 
@@ -692,7 +694,7 @@ class Game:
                         acts.append(("move", ch.uid, loc.uid, "zoo_skip"))
                     else:
                         acts.append(("move", ch.uid, loc.uid))
-        return acts
+        return self._add_may_variants(acts)
 
     def challenge_targets(self, attacker):
         if any(e["kind"] == "no_challenge" and e["target"] == attacker.uid
@@ -743,6 +745,58 @@ class Game:
 
     # ---------- action application ----------
     def apply(self, action):
+        # A trailing ("decline", ids) element marks optional "you may"
+        # abilities this action declines (see _add_may_variants).
+        if len(action) > 1 and isinstance(action[-1], tuple) and action[-1] \
+                and action[-1][0] == "decline":
+            self.declines = frozenset(action[-1][1])
+            try:
+                return self._apply(action[:-1])
+            finally:
+                self.declines = frozenset()
+        return self._apply(action)
+
+    def _add_may_variants(self, acts):
+        """For every action that would trigger an optional ("you may")
+        schema ability, add variants that decline it, so the choice is part
+        of the action space and MCTS searches it rather than a heuristic
+        deciding. The undecorated action accepts everything."""
+        from . import schema as _s
+        p = self.active
+        pl = self.players[p]
+        extra = []
+
+        def subsets(ids):
+            ids = sorted(set(ids))
+            if len(ids) <= 3:
+                out = []
+                for mask in range(1, 1 << len(ids)):
+                    out.append(tuple(i for k, i in enumerate(ids) if mask >> k & 1))
+                return out
+            return [(i,) for i in ids] + [tuple(ids)]
+
+        for a in acts:
+            ids = ()
+            if a[0] == "play":
+                card = next((c for c in pl.hand if c.name == a[1]), None)
+                if card is not None:
+                    ids = _s.optional_play_ids(self, p, card)
+            elif a[0] == "play_discard":
+                card = next((c for c in pl.discard if c.name == a[1]), None)
+                if card is not None:
+                    ids = _s.optional_play_ids(self, p, card)
+            elif a[0] == "quest":
+                ch = self.chars.get(a[1])
+                if ch is not None:
+                    ids = _s.optional_quest_ids(self, ch)
+            elif a[0] == "pass":
+                ids = _s.optional_turn_end_ids(self, p)
+            for sub in (subsets(ids) if ids else ()):
+                extra.append(tuple(a) + (("decline", sub),))
+        acts.extend(extra)
+        return acts
+
+    def _apply(self, action):
         p = self.active
         pl = self.players[p]
         kind = action[0]

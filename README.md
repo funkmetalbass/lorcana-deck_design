@@ -175,6 +175,17 @@ independently:
 The search discounts wins by how long they take, so it will bank the Sleepy
 Hollow banish for lethal but hold it otherwise.
 
+Data-driven abilities work the same way. Mark a schema entry with
+`"optional": true` and, whenever it would trigger and could do something,
+the engine adds a variant of the triggering action (play, quest, or end turn)
+ending in `("decline", ids)`. The plain action accepts; the variant skips that
+ability; MCTS searches both. The greedy rollout policy always accepts. In the
+trainer menu the variant shows as `[decline: <card>]`. The Set 14 meta cards
+with "you may" text use this (Angela, Peter Pan's Shadow, Max Goof - Karaoke
+Star, Aladdin & Genie, Judy Hopps - Day Camp Instructor / Always Vigilant,
+Priscilla, Owen Burnett, Wildcat, Minnie Mouse - Urban Visionary, Cinderella -
+Unintentional Icon).
+
 ## Strength notes
 
 - `random` and `greedy` are shakedown baselines. At 150 iterations MCTS beats

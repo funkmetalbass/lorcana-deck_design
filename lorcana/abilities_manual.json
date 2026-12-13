@@ -219,7 +219,8 @@
      }
     ]
    },
-   "source": "[SHADOW POWER] When you play this character, you may give chosen character Challenger +2 and Resist +2 until the start of your next turn."
+   "source": "[SHADOW POWER] When you play this character, you may give chosen character Challenger +2 and Resist +2 until the start of your next turn.",
+   "optional": true
   },
   {
    "trigger": "static",
@@ -235,7 +236,8 @@
    "effect": {
     "type": "exert_chosen"
    },
-   "source": "Evasive (keyword). [FAVORITE TRICK] When you play this character, you may exert chosen opposing character."
+   "source": "Evasive (keyword). [FAVORITE TRICK] When you play this character, you may exert chosen opposing character.",
+   "optional": true
   }
  ],
  "Minnie Mouse - Urban Visionary": [
@@ -247,7 +249,8 @@
    "effect": {
     "type": "return_from_inkwell"
    },
-   "source": "Ward (keyword). [ALL BY DESIGN] At the end of your turn, if this character is exerted, you may look at the cards in your inkwell and then you may return one to your hand. If you do either, exert all cards in your inkwell."
+   "source": "Ward (keyword). [ALL BY DESIGN] At the end of your turn, if this character is exerted, you may look at the cards in your inkwell and then you may return one to your hand. If you do either, exert all cards in your inkwell.",
+   "optional": true
   }
  ],
  "Toulouse - Rough and Tumble": [
@@ -304,7 +307,8 @@
     },
     "amount": 2
    },
-   "source": "[SWEET REMIX] When you play this character, you may choose and discard a song card. If you do, draw 2 cards."
+   "source": "[SWEET REMIX] When you play this character, you may choose and discard a song card. If you do, draw 2 cards.",
+   "optional": true
   },
   {
    "trigger": "static",
@@ -471,7 +475,8 @@
     "type": "cycle_hand",
     "plus": 1
    },
-   "source": "Shift 3 (keyword). [SLEIGHT OF HAND] When you play this character, you may put any number of cards from your hand on the bottom of your deck in any order. If you do, draw that number of cards plus 1."
+   "source": "Shift 3 (keyword). [SLEIGHT OF HAND] When you play this character, you may put any number of cards from your hand on the bottom of your deck in any order. If you do, draw that number of cards plus 1.",
+   "optional": true
   }
  ],
  "Taran - Magically Armed": [
@@ -671,7 +676,8 @@
    "effect": {
     "type": "put_top_into_inkwell"
    },
-   "source": "Support (keyword). [LEND A PAW] When you play this character, if you played another character this turn, you may put the top card of your deck into your inkwell facedown and exerted."
+   "source": "Support (keyword). [LEND A PAW] When you play this character, if you played another character this turn, you may put the top card of your deck into your inkwell facedown and exerted.",
+   "optional": true
   }
  ],
  "Nick Wilde - Providing Backup": [
@@ -702,7 +708,8 @@
    "effect": {
     "type": "look_top_hand_ink"
    },
-   "source": "[FILING SYSTEM] Whenever this character quests, you may look at the top 2 cards of your deck. Put one into your hand and the other into your inkwell facedown and exerted."
+   "source": "[FILING SYSTEM] Whenever this character quests, you may look at the top 2 cards of your deck. Put one into your hand and the other into your inkwell facedown and exerted.",
+   "optional": true
   }
  ],
  "Elisa Maza - Hardworking Detective": [
@@ -734,7 +741,8 @@
      "min_strength": 5
     }
    },
-   "source": "Shift 2 (keyword). [GOT YOU NOW] When you play this character, if you played another character this turn, you may banish chosen character with 5 Strength or more."
+   "source": "Shift 2 (keyword). [GOT YOU NOW] When you play this character, if you played another character this turn, you may banish chosen character with 5 Strength or more.",
+   "optional": true
   }
  ],
  "Nick Wilde - Toy Drive Officer": [
@@ -766,7 +774,8 @@
      "max_cost": 2
     }
    },
-   "source": "[CUT YOUR LOSSES] When you play this character, you may return chosen character, item, or location with cost 2 or less to their player's hand."
+   "source": "[CUT YOUR LOSSES] When you play this character, you may return chosen character, item, or location with cost 2 or less to their player's hand.",
+   "optional": true
   }
  ],
  "Miguel Rivera - Accomplished Musician": [
@@ -831,7 +840,8 @@
    "effect": {
     "type": "banish_item"
    },
-   "source": "[WELL, THAT'S BROKEN] When you play this character, you may banish chosen item."
+   "source": "[WELL, THAT'S BROKEN] When you play this character, you may banish chosen item.",
+   "optional": true
   }
  ],
  "Hyperia City Express": [
@@ -864,7 +874,8 @@
    "effect": {
     "type": "look_top_ink_and_place"
    },
-   "source": "Shift 5 (keyword). [BESPOKE DESIGN] At the end of your turn, you may look at the top 2 cards of your deck. Put one on either the top or the bottom of your deck and the other into your inkwell facedown and exerted."
+   "source": "Shift 5 (keyword). [BESPOKE DESIGN] At the end of your turn, you may look at the top 2 cards of your deck. Put one on either the top or the bottom of your deck and the other into your inkwell facedown and exerted.",
+   "optional": true
   }
  ],
  "Spooky Sight": [

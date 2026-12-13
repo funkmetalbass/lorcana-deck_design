@@ -504,6 +504,63 @@ g.apply(("pass",))
 check("Cinderella UI: one of top 2 into inkwell", g.players[0].ink_total == t + 1
       and len(g.players[0].deck) == d - 1)
 
+# --- "you may" abilities are search decisions --------------------------------
+def is_decline(a):
+    return bool(isinstance(a[-1], tuple) and a[-1] and a[-1][0] == "decline")
+
+g = fresh(); ink(g, 0, 3)
+g.players[0].hand = [C("Peter Pan's Shadow - Elusive Prankster")]
+check("may: no decline variant without a target",
+      not any(is_decline(a) for a in g.legal_actions()))
+foe = put(g, "Tod - Clever Fox", 1)
+plays = [a for a in g.legal_actions() if a[0] == "play"]
+check("may: accept + decline offered", len(plays) == 2 and sum(map(is_decline, plays)) == 1)
+g.apply([a for a in plays if is_decline(a)][0])
+check("may: declined exert does nothing", not foe.exerted
+      and any(c.card.base_name == "Peter Pan's Shadow" for c in g.my_chars(0)))
+check("may: declines cleared after apply", g.declines == frozenset())
+
+g = fresh(); ink(g, 0, 8)
+g.players[0].hand = [C("Judy Hopps - Always Vigilant")]
+put(g, "Prince Phillip - Vanquisher of Foes", 1)
+check("may: condition gates the variant (no other play yet)",
+      not any(is_decline(a) for a in g.legal_actions()))
+
+g = fresh()
+pr = put(g, "Priscilla - Efficient Clerk", 0)
+qs = [a for a in g.legal_actions() if a[0] == "quest" and a[1] == pr.uid]
+check("may: quest accept + decline", len(qs) == 2)
+h, t = len(g.players[0].hand), g.players[0].ink_total
+g.apply([a for a in qs if is_decline(a)][0])
+check("may: declined quest trigger skipped", len(g.players[0].hand) == h
+      and g.players[0].ink_total == t and pr.exerted)
+
+g = fresh(); ink(g, 0, 8)
+g.players[0].ink_cards = [C("Prince Phillip - Vanquisher of Foes")] * 8
+mn = put(g, "Minnie Mouse - Urban Visionary", 0)
+check("may: no end-of-turn variant while condition fails (ready Minnie)",
+      [a for a in g.legal_actions() if a[0] == "pass"] == [("pass",)])
+mn.exerted = True
+passes = [a for a in g.legal_actions() if a[0] == "pass"]
+check("may: end-of-turn accept + decline", len(passes) == 2)
+g.apply([a for a in passes if is_decline(a)][0])
+check("may: declined end-of-turn trigger skipped", g.players[0].ink_total == 8)
+
+g = fresh(); ink(g, 0, 3)
+g.players[0].hand = [C("Peter Pan's Shadow - Elusive Prankster")]
+put(g, "Tod - Clever Fox", 1)
+import random as _r
+from lorcana.policies import greedy_policy
+check("greedy never declines", all(not is_decline(greedy_policy(g, _r.Random(i), epsilon=0))
+                                    for i in range(20)))
+from lorcana.mcts import search
+try:
+    search(g, iterations=30, rng=_r.Random(0))
+    ok = True
+except Exception as e:  # noqa: BLE001
+    ok = False; print(e)
+check("mcts searches decline variants without error", ok)
+
 # --- full-game smoke: every meta deck vs every meta deck, greedy + random ----
 import itertools, random
 from lorcana.cli import run_game, make_policy

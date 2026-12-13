@@ -44,6 +44,14 @@ def registry():
         if os.path.exists(MANUAL_PATH):
             with open(MANUAL_PATH) as f:
                 merged.update(json.load(f))
+        # "You may" entries (optional: true) get a stable id so the engine
+        # can offer accept / decline as separate actions for MCTS to search.
+        for name, ents in merged.items():
+            if not isinstance(ents, list):
+                continue
+            for i, e in enumerate(ents):
+                if isinstance(e, dict) and e.get("optional"):
+                    e.setdefault("may_id", f"{name}#{i}")
         _REGISTRY = merged
     return _REGISTRY
 
@@ -2779,15 +2787,12 @@ def _eff_look_top_ink_and_place(g, p, ctx, eff):
 
 def _eff_return_from_inkwell(g, p, ctx, eff):
     """Minnie Mouse - Urban Visionary ALL BY DESIGN: return a card from your
-    inkwell to your hand, then exert all cards in your inkwell. Heuristic:
-    only when the inkwell already covers your hand (ink_total >= 6 and more
-    than the costliest card in hand + 1), taking the best known card. Only
-    cards the engine tracked as inked can be returned."""
+    inkwell to your hand, then exert all cards in your inkwell. Whether to
+    do it at all is a search decision (the entry is optional); when taken,
+    the best known card comes back. Only cards the engine tracked as inked
+    can be returned."""
     pl = g.players[p]
     if not pl.ink_cards:
-        return
-    need = max([c.cost for c in pl.hand] or [0])
-    if pl.ink_total < max(6, need + 2):
         return
     pick = max(pl.ink_cards, key=lambda c: (c.is_character, c.cost))
     pl.ink_cards.remove(pick)
@@ -2963,6 +2968,85 @@ _EFFECTS.update({
 })
 
 
+# ---------------------------------------------------------------------
+# "You may" choices exposed to search. For each optional entry whose
+# condition holds and which would actually do something, the engine adds a
+# variant of the triggering action that declines it.
+# ---------------------------------------------------------------------
+_TARGETED = {
+    "exert_chosen": lambda g, p, eff: any(
+        not c.exerted and _char_matches(g, c, eff.get("filter"))
+        and not abilities.has_ward(g, c) for c in g.my_chars(1 - p)),
+    "banish_chosen": lambda g, p, eff: any(
+        _char_matches(g, c, eff.get("filter"))
+        and not abilities.has_ward(g, c) for c in g.my_chars(1 - p)),
+    "banish_item": lambda g, p, eff: bool(g.items[0] or g.items[1]),
+    "heal_chosen": lambda g, p, eff: any(c.damage for c in g.my_chars(p)),
+    "discard_type_then_draw": lambda g, p, eff: any(
+        _card_matches(c, eff.get("filter")) for c in g.players[p].hand),
+    "put_top_into_inkwell": lambda g, p, eff: bool(g.players[p].deck),
+    "look_top_hand_ink": lambda g, p, eff: bool(g.players[p].deck),
+    "look_top_ink_and_place": lambda g, p, eff: bool(g.players[p].deck),
+    "return_from_inkwell": lambda g, p, eff: bool(g.players[p].ink_cards),
+    "cycle_hand": lambda g, p, eff: bool(g.players[p].hand),
+}
+
+
+def _optional_live(g, p, e, ctx):
+    try:
+        if not check_condition(g, p, ctx, e.get("condition")):
+            return False
+    except Exception:          # condition needs context we don't have yet
+        return True
+    eff = e.get("effect") or {}
+    t = eff.get("type")
+    if t == "return_to_hand":
+        zones = eff.get("zones") or ["character"]
+        side = [1 - p] if eff.get("side", "opposing") == "opposing" else [p]
+        filt = eff.get("filter")
+        return any(
+            ("character" in zones and any(_char_matches(g, c, filt)
+                                          and not abilities.has_ward(g, c)
+                                          for c in g.my_chars(o)))
+            or ("item" in zones and any(_card_matches(i.card, filt)
+                                        for i in g.items[o]))
+            or ("location" in zones and any(_card_matches(l.card, filt)
+                                            for l in g.my_locs(o)))
+            for o in side)
+    if t == "sequence":
+        return True
+    fn = _TARGETED.get(t)
+    return fn(g, p, eff) if fn else True
+
+
+def optional_play_ids(g, p, card):
+    """may_ids of live optional on_play entries for a card about to be
+    played (no permanent exists yet, so conditions see char=None)."""
+    ctx = {"card": card, "char": None, "source": None}
+    return [e["may_id"] for e in entries_for(card.name, "on_play")
+            if e.get("may_id") and _optional_live(g, p, e, ctx)]
+
+
+def optional_quest_ids(g, ch):
+    ctx = {"card": ch.card, "char": ch}
+    return [e["may_id"] for e in entries_for(ch.card.name, "on_quest")
+            if e.get("may_id") and _optional_live(g, ch.owner, e, ctx)]
+
+
+def optional_turn_end_ids(g, p):
+    """may_id@uid for each live optional end-of-turn entry on p's
+    permanents. Conditions are exact here: the board will not change
+    between passing and the end-of-turn step."""
+    out = []
+    for src in list(g.my_chars(p)) + list(g.items[p]) + list(g.my_locs(p)):
+        ctx = {"card": src.card, "char": src if _obj_is_char(src) else None,
+               "source": src}
+        for e in entries_for(src.card.name, "on_turn_end"):
+            if e.get("may_id") and _optional_live(g, p, e, ctx):
+                out.append(f"{e['may_id']}@{src.uid}")
+    return out
+
+
 def global_no_rush(g):
     """Is a 'all characters lose Rush and can't gain Rush' static in play
     (Flash - Efficient Clerk)? Applies to both sides."""
@@ -3099,10 +3183,30 @@ def _once_key(e, ctx):
             getattr(src, "uid", None))
 
 
+def _declined(g, e, ctx):
+    """Did the action being applied decline this optional ("you may") entry?
+    engine.apply() sets g.declines from the action tuple. Ids are either the
+    entry's may_id (play / quest triggers) or may_id@uid (end-of-turn
+    triggers, where several copies can each be accepted or declined)."""
+    mid = e.get("may_id")
+    if mid is None:
+        return False
+    dec = getattr(g, "declines", None)
+    if not dec:
+        return False
+    if mid in dec:
+        return True
+    src = ctx.get("source") or ctx.get("char")
+    return src is not None and f"{mid}@{getattr(src, 'uid', None)}" in dec
+
+
 def _run(g, p, ctx, ents):
     for e in ents:
         if "effect" not in e:
             continue  # e.g. {"impl": "python"} marker entries
+        if _declined(g, e, ctx):
+            g.emit(f"schema: declines optional ability ({e['may_id']})")
+            continue
         # "Once during your turn, ..." -- one use per source per turn.
         limit = e.get("uses_per_turn") or (1 if e.get("once_per_turn") else 0)
         if limit:

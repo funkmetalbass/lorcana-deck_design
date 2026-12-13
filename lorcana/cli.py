@@ -31,6 +31,13 @@ def load(db_path, a_path, b_path):
 
 
 def fmt_action(game, a):
+    if len(a) > 1 and isinstance(a[-1], tuple) and a[-1] and a[-1][0] == "decline":
+        names = sorted({i.split("#")[0] for i in a[-1][1]})
+        return _fmt_action(game, a[:-1]) + f" [decline: {'; '.join(names)}]"
+    return _fmt_action(game, a)
+
+
+def _fmt_action(game, a):
     k = a[0]
     if k == "pass": return "End turn"
     if k == "ink": return f"Ink {a[1]}"
