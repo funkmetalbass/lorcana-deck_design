@@ -18,6 +18,12 @@ python3 run.py gauntlet --field deckB1.txt deckB2.txt deckB3.txt --games 100 --i
 ```
 
 All commands accept `--db`, `--deck-a`, `--deck-b` to point at other files.
+`--db` defaults to `card_lists/master_list-infinity.json`, which covers every
+format (pass `card_lists/master_list-core.json` to restrict to Core). The deck
+options default to the built-in sample decks `sample:A` (Ruby/Steel
+Locations) and `sample:B` (Amber/Emerald Toys) from `lorcana/sample_decks.py`;
+`sample:A` / `sample:B` work anywhere a decklist path does, and the test
+suite uses them, so no deck files are needed on disk.
 
 ## Finding universally-good cuts (`gauntlet`)
 
@@ -121,8 +127,8 @@ The engine is being generalized to the whole master JSON (see
 - `python3 tools/list_unimplemented.py` regenerates
   `card_lists/unimplemented_cards.tsv`; add `--db card_lists/master_list-core.json
   --decks meta_decks/*.txt --check` to gate a set of decklists.
-- Use `--db card_lists/master_list-core.json` for Set 14 decks: the top-level
-  `master_cardlist.json` / `master_legal_cardlist.json` predate Hyperia City.
+- The top-level `master_cardlist.json` / `master_legal_cardlist.json` predate
+  Hyperia City; nothing uses them by default any more.
 
 ## Diagnosing a losing deck (`analyze`)
 

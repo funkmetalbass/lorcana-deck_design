@@ -16,7 +16,7 @@ that contains nothing except keyword tokens. This prevents false positives:
                                                      ('Puppy' residue rejects)
 
 Run directly for a pool coverage report:
-    python3 -m lorcana.keywords master_legal_cardlist.json
+    python3 -m lorcana.keywords card_lists/master_list-infinity.json
 """
 import re
 
@@ -151,7 +151,7 @@ residual_text = residual_prose
 if __name__ == "__main__":
     import json, sys
     from collections import Counter
-    path = sys.argv[1] if len(sys.argv) > 1 else "master_legal_cardlist.json"
+    path = sys.argv[1] if len(sys.argv) > 1 else "card_lists/master_list-infinity.json"
     db = json.load(open(path))
     kw_count = Counter()
     vanilla = kw_only = needs_logic = 0

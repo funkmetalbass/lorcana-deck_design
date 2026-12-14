@@ -516,9 +516,13 @@ def cmd_deckbuild(args):
 
 def main():
     ap = argparse.ArgumentParser(prog="lorcana-trainer")
-    ap.add_argument("--db", default="master_legal_cardlist.json")
-    ap.add_argument("--deck-a", default="deckA.txt")
-    ap.add_argument("--deck-b", default="deckB.txt")
+    # The Infinity list is a superset of Core (and of future rotations), so
+    # one default serves every format; a format-specific list can still be
+    # passed with --db.
+    ap.add_argument("--db", default="card_lists/master_list-infinity.json")
+    # built-in sample decks (lorcana/sample_decks.py); pass any decklist path
+    ap.add_argument("--deck-a", default="sample:A")
+    ap.add_argument("--deck-b", default="sample:B")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("manifest")
