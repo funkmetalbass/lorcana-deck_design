@@ -115,10 +115,15 @@ The engine is being generalized to the whole master JSON (see
   + drops); payments spend ready inkwell cards first, then drops.
 - **Adventurous** is a printed keyword: the character can't challenge, and you
   can't end your turn while it is ready and able to quest.
-- Every card in `meta_decks/` and every Set 10-14 card is implemented
-  (`test_set14_meta.py`, `test_set14_full.py`, `test_set13.py`,
-  `test_set12.py`, `test_set11.py` and `test_set10.py` hold forced-scenario
-  tests plus crash smokes).
+- Every card in `meta_decks/` and every Set 9-14 card (all of Core) is
+  implemented (`test_set14_meta.py`, `test_set14_full.py`, `test_set13.py`,
+  `test_set12.py`, `test_set11.py`, `test_set10.py` and `test_set9.py` hold
+  forced-scenario tests plus crash smokes).
+- Locations can change singing cost (Atlantica) and grant Resist (Maui's
+  Place of Exile) to characters there, and can react to a character being
+  banished while there (Motunui). Items can grant a keyword that lasts only
+  while the item stays in play (The Magic Feather). Opposing Strength auras
+  apply (Cruella De Vil - Style Icon).
 - Effects exert characters through `Game.exert`, which fires "whenever an
   opposing character becomes exerted" (Grimorum Arcanorum).
 - `Game.card_inked(p)` fires after every card that enters an inkwell (inking

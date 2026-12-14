@@ -1701,6 +1701,8 @@ def _eff_banish_item(g, p, ctx, eff):
     tgt = max(items, key=lambda i: i.card.cost)
     g.emit(f"schema: banishes item {tgt.card.base_name}(P{1 - p})")
     g.banish_item(tgt)
+    if eff.get("then_owner_draws"):
+        g.draw(1 - p, eff["then_owner_draws"])
 
 
 def _eff_deal_damage_multi(g, p, ctx, eff):
@@ -2762,7 +2764,8 @@ def _eff_move_own_damage_to_opposing(g, p, ctx, eff):
 def _eff_heal_chosen(g, p, ctx, eff):
     """Remove up to N damage from chosen character (Judy Hopps - Helpful
     Officer). Heuristic: your most-damaged character."""
-    pool = [c for c in g.my_chars(p) if c.damage > 0]
+    pool = [c for c in g.my_chars(p) if c.damage > 0
+            and _char_matches(g, c, eff.get("filter"))]
     if not pool:
         return
     tgt = max(pool, key=lambda c: (c.damage, g.eff_lore(c)))
@@ -3708,7 +3711,7 @@ def _eff_mass_grant(g, p, ctx, eff):
             continue
         for kw, amt in (eff.get("keywords") or {}).items():
             g.effects.append({"kind": kw, "target": c.uid, "amount": amt,
-                              "until": p})
+                              "until": "eot" if eff.get("duration") == "eot" else p})
         n += 1
     g.emit(f"schema: {n} character(s) gain {', '.join(eff.get('keywords') or {})}")
 
@@ -4606,7 +4609,7 @@ def _eff_permanent_to_inkwell(g, p, ctx, eff):
     """Put chosen item or location into its player's inkwell facedown and
     exerted (We've Got a Lot to Do!). Heuristic: the opponent's costliest."""
     cands = [(i, "item") for i in g.items[1 - p] if not item_has_ward(g, i)] + \
-            [(l, "loc") for l in g.my_locs(1 - p)]
+            ([] if eff.get("items_only") else [(l, "loc") for l in g.my_locs(1 - p)])
     if not cands:
         return
     obj, kind = max(cands, key=lambda t: t[0].card.cost)
@@ -5959,6 +5962,271 @@ _EFFECTS.update({
 })
 
 
+# ---------------------------------------------------------------------
+# Set 9 support.
+# ---------------------------------------------------------------------
+def item_granted_keyword(g, ch, kw):
+    """A keyword granted to this character while a specific item stays in
+    play (The Magic Feather NOW YOU CAN FLY!)."""
+    for e in g.effects:
+        if e["kind"] == "item_keyword" and e["target"] == ch.uid \
+                and e.get("keyword") == kw:
+            if any(i.uid == e.get("source_uid") for q in (0, 1) for i in g.items[q]):
+                return True
+    return False
+
+
+def _cond_opponent_has_exerted(g, p, ctx, cond):
+    return any(c.exerted for c in g.my_chars(1 - p))
+
+
+def _cond_named_all_in_play(g, p, ctx, cond):
+    have = {c.card.base_name for c in g.my_chars(p)}
+    return all(n in have for n in cond.get("names") or [])
+
+
+def _cond_opponent_more_cards(g, p, ctx, cond):
+    return len(g.players[1 - p].hand) > len(g.players[p].hand)
+
+
+def _cond_char_here(g, p, ctx, cond):
+    loc = ctx.get("source")
+    return loc is not None and any(c.location == getattr(loc, "uid", None)
+                                   for c in g.my_chars(p))
+
+
+def _cond_hand_has(g, p, ctx, cond):
+    return any(_card_matches(c, cond.get("filter")) for c in g.players[p].hand)
+
+
+_CONDITIONS.update({
+    "hand_has": _cond_hand_has,
+    "opponent_has_exerted": _cond_opponent_has_exerted,
+    "named_all_in_play": _cond_named_all_in_play,
+    "opponent_more_cards": _cond_opponent_more_cards,
+    "char_here": _cond_char_here,
+})
+
+
+def _eff_name_and_reveal(g, p, ctx, eff):
+    """Name a card, then reveal the top card; if it's the named card, put it
+    into your hand and gain N lore, else leave it on top (Bruno Madrigal -
+    Undetected Uncle). The player names the card with the most copies left
+    in their deck -- the best guess with what they know."""
+    pl = g.players[p]
+    if not pl.deck:
+        return
+    counts = {}
+    for c in pl.deck:
+        counts[c.name] = counts.get(c.name, 0) + 1
+    named = max(counts, key=lambda n: counts[n])
+    if pl.deck[-1].name == named:
+        pl.hand.append(pl.deck.pop())
+        g.gain_lore(p, eff.get("lore", 3), "YOU JUST HAVE TO SEE IT")
+    g.emit(f"schema: names {named}")
+
+
+def _eff_exert_played_draw(g, p, ctx, eff):
+    """You may exert the character just played to draw a card (Stitch - Rock
+    Star ADORING FANS). Always: a fresh character can't quest yet."""
+    ch = ctx.get("char")
+    if ch is None or ch.exerted or ch.uid not in g.chars:
+        return
+    ch.exerted = True
+    g.draw(p, 1)
+
+
+def _eff_ready_class_no_quest(g, p, ctx, eff):
+    """Ready your other exerted characters of a classification; they can't
+    quest for the rest of this turn (Moana - Of Motunui)."""
+    me = ctx.get("char")
+    for c in g.my_chars(p):
+        if c.exerted and (me is None or c.uid != me.uid) \
+                and has_classification(g, c, eff.get("classification")):
+            c.exerted = False
+            g.turn_flags.add(("no_quest", c.uid))
+
+
+def _eff_exert_many_no_ready(g, p, ctx, eff):
+    """Exert up to N chosen opposing characters; they can't ready at the
+    start of their next turn (Elsa - Spirit of Winter)."""
+    for _ in range(eff.get("count", 2)):
+        tgt = abilities._best_opp_char(
+            g, p, cond=lambda gg, c: not any(e["kind"] == "no_ready" and e["target"] == c.uid
+                                             for e in gg.effects))
+        if tgt is None:
+            return
+        g.exert(tgt)
+        g.effects.append({"kind": "no_ready", "target": tgt.uid, "amount": 0,
+                          "until": None})
+
+
+def _eff_voice_stealer(g, p, ctx, eff):
+    """Exert chosen opposing ready character, then you may play a song with
+    cost <= that character's cost for free (Ursula - Voice Stealer).
+    Heuristic: the target that unlocks your best song, else the best one."""
+    songs = [c for c in g.players[p].hand if getattr(c, "is_song", False)]
+
+    def best_song(cost):
+        ok = [s for s in songs if s.cost <= cost]
+        return max(ok, key=lambda s: s.cost) if ok else None
+    tgt = abilities._best_opp_char(
+        g, p, cond=lambda gg, c: not c.exerted,
+        key=lambda c: ((best_song(c.card.cost).cost if best_song(c.card.cost) else -1),
+                       g.eff_lore(c)))
+    if tgt is None:
+        return
+    g.exert(tgt)
+    s = best_song(tgt.card.cost)
+    if s is not None:
+        g._play_card(p, s, {}, free=True)
+
+
+def _eff_camilo(g, p, ctx, eff):
+    """Camilo Madrigal MANY FORMS: at the start of your turn choose +1 Lore or
+    Challenger +2 this turn. Heuristic: Challenger when it lets him banish an
+    exerted opposing character and survive; otherwise Lore."""
+    me = ctx.get("source")
+    if me is None or me.uid not in g.chars:
+        return
+    s = g.eff_strength(me) + 2
+    kill = any(c.exerted and c.damage + max(0, s - g.eff_resist(c)) >= g.eff_willpower(c)
+               and me.damage + max(0, g.eff_strength(c) - g.eff_resist(me)) < g.eff_willpower(me)
+               for c in g.my_chars(1 - p))
+    if kill:
+        g.effects.append({"kind": "challenger", "target": me.uid, "amount": 2, "until": "eot"})
+    else:
+        g.effects.append({"kind": "lore", "target": me.uid, "amount": 1, "until": "eot"})
+
+
+def _eff_shuffle_self_draw(g, p, ctx, eff):
+    """Shuffle this character into your deck to draw N (Genie - Supportive
+    Friend THREE WISHES)."""
+    me = ctx.get("char")
+    if me is None or me.uid not in g.chars:
+        return
+    g.chars.pop(me.uid, None)
+    pl = g.players[p]
+    pl.deck.append(me.card)
+    pl.discard.extend(list(me.under) + list(me.boosted))
+    g.rng.shuffle(pl.deck)
+    g.draw(p, eff.get("amount", 3))
+
+
+def _eff_exert_and_pump(g, p, ctx, eff):
+    """Exert chosen opposing character; chosen character of yours gains
+    Challenger +N this turn (Last-Ditch Effort)."""
+    tgt = abilities._best_opp_char(g, p, cond=lambda gg, c: not c.exerted)
+    if tgt is not None:
+        g.exert(tgt)
+    pool = [c for c in g.my_chars(p) if not c.exerted and (g.is_dry(c) or g.has_rush(c))]
+    if pool:
+        me = max(pool, key=lambda c: g.eff_strength(c))
+        g.effects.append({"kind": "challenger", "target": me.uid,
+                          "amount": eff.get("amount", 2), "until": "eot"})
+
+
+def _eff_feather(g, p, ctx, eff):
+    """Choose a character of yours; while this item is in play it gains
+    Evasive (The Magic Feather). Heuristic: your best quester without it."""
+    src = ctx.get("source")
+    pool = [c for c in g.my_chars(p) if not g.has_evasive(c)] or list(g.my_chars(p))
+    if src is None or not pool:
+        return
+    tgt = max(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c)))
+    g.effects.append({"kind": "item_keyword", "keyword": "evasive",
+                      "target": tgt.uid, "amount": 0, "source_uid": src.uid,
+                      "until": None})
+
+
+def _eff_item_to_hand(g, p, ctx, eff):
+    """Return this item to your hand (The Magic Feather GROUNDED)."""
+    src = ctx.get("source")
+    if src is not None and src in g.items[p]:
+        g.items[p].remove(src)
+        g.players[p].hand.append(src.card)
+
+
+def _eff_reorder_top(g, p, ctx, eff):
+    """Look at the top N and put them back in any order (The Queen - Mirror
+    Seeker). Castable cards first, costliest first."""
+    pl = g.players[p]
+    n = min(eff.get("count", 3), len(pl.deck))
+    looked = [pl.deck.pop() for _ in range(n)]
+    looked.sort(key=lambda c: (c.cost <= pl.ink_total + 1, c.cost))
+    pl.deck.extend(looked)           # best ends on top (end of list)
+
+
+def _eff_play_char_free(g, p, ctx, eff):
+    """Play a character from hand for free (Mickey Mouse - Trumpeter).
+    The costliest one."""
+    _eff_play_from_hand_free(g, p, ctx, {"filter": {"card_type": "character"}})
+
+
+def _eff_lilo_alien(g, p, ctx, eff):
+    """Chosen Alien character gains Challenger +2 and can challenge ready
+    characters this turn (Lilo - Best Explorer Ever GO GET 'EM)."""
+    pool = [c for c in g.my_chars(p) if has_classification(g, c, "Alien")
+            and not c.exerted]
+    if not pool:
+        return
+    tgt = max(pool, key=lambda c: g.eff_strength(c))
+    for kw, amt in (("challenger", 2), ("challenge_ready", 0)):
+        g.effects.append({"kind": kw, "target": tgt.uid, "amount": amt, "until": "eot"})
+
+
+def _eff_scar_draw(g, p, ctx, eff):
+    """Scar - Finally King STICK WITH ME: you may draw cards equal to the
+    Strength of chosen Ally of yours; then discard 2 and banish that Ally.
+    Heuristic: only with an Ally of 4+ Strength (net 2+ cards for a body)."""
+    allies = [c for c in g.my_chars(p) if has_classification(g, c, "Ally")]
+    if not allies:
+        return
+    a = max(allies, key=lambda c: (g.eff_strength(c), -g.eff_lore(c)))
+    n = g.eff_strength(a)
+    if n < 4:
+        return
+    g.draw(p, n)
+    pl = g.players[p]
+    for _ in range(2):
+        if pl.hand:
+            c = abilities._worst_hand_card(g, p)
+            pl.hand.remove(c)
+            g.discard_card(p, c)
+    g.banish_char(a, cause="effect")
+
+
+def _eff_banished_card_to_inkwell(g, p, ctx, eff):
+    """Put the banished character's card into its owner's inkwell (Motunui -
+    Island Paradise REINCARNATION). Always: free ink."""
+    ch = ctx.get("char")
+    if ch is None:
+        return
+    q = ch.owner
+    if ch.card in g.players[q].discard:
+        g.players[q].discard.remove(ch.card)
+        _ink_facedown(g, q, ch.card)
+
+
+_EFFECTS.update({
+    "name_and_reveal": _eff_name_and_reveal,
+    "exert_played_draw": _eff_exert_played_draw,
+    "ready_class_no_quest": _eff_ready_class_no_quest,
+    "exert_many_no_ready": _eff_exert_many_no_ready,
+    "voice_stealer": _eff_voice_stealer,
+    "camilo": _eff_camilo,
+    "shuffle_self_draw": _eff_shuffle_self_draw,
+    "exert_and_pump": _eff_exert_and_pump,
+    "feather": _eff_feather,
+    "item_to_hand": _eff_item_to_hand,
+    "reorder_top": _eff_reorder_top,
+    "play_char_free": _eff_play_char_free,
+    "lilo_alien": _eff_lilo_alien,
+    "scar_draw": _eff_scar_draw,
+    "banished_card_to_inkwell": _eff_banished_card_to_inkwell,
+})
+
+
 def apply_effect(g, p, ctx, eff):
     if eff.get("type") in ("play_free_if", "play_cost_reduction",
                            "shift_alias", "static_no_ready", "enters_exerted",
@@ -6113,6 +6381,9 @@ def dispatch_play_character(g, p, card, obj):
                 if obj is None or g.eff_strength(obj) < minstr:
                     continue
             if e.get("played_has_boost") and abilities.boost_cost(card) is None:
+                continue
+            pmc = e.get("played_max_cost")              # Stitch - Rock Star
+            if pmc is not None and card.cost > pmc:
                 continue
             _run(g, p, {"card": src.card, "char": obj, "source": src,
                         "played_obj": obj}, [e])
@@ -6690,6 +6961,8 @@ def static_self_stat(g, ch, stat):
             continue
         if eff.get("per") == "cards_in_opponent_hands":
             total += eff.get("amount", 0) * len(g.players[1 - ch.owner].hand)
+        elif eff.get("per") == "cards_in_your_hand":      # Jafar - Keeper of Secrets
+            total += eff.get("amount", 0) * len(g.players[ch.owner].hand)
         elif eff.get("per") == "other_singers":
             total += eff.get("amount", 0) * sum(
                 1 for c in g.my_chars(ch.owner)
@@ -6854,6 +7127,18 @@ def note_card_under(g, p, obj):
         g.turn_flags.add(("under_this_turn", uid))
 
 
+def dispatch_banished_here(g, ch):
+    """'Whenever a character is banished while here' on the location the
+    character was at (Motunui - Island Paradise)."""
+    loc = g.locs.get(getattr(ch, "location", None))
+    if loc is None:
+        return
+    ents = entries_for(loc.card.name, "on_banished_here")
+    if ents:
+        _run(g, loc.owner, {"card": loc.card, "char": ch, "source": loc,
+                            "loc": loc}, ents)
+
+
 def dispatch_ally_banished(g, ch, cause="damage"):
     """'Whenever one of your OTHER characters is banished' watchers
     (Donald Duck - Fred Honeywell WELL WISHES). ctx["char"] is the banished
@@ -6879,6 +7164,9 @@ def dispatch_ally_banished(g, ch, cause="damage"):
             wink = e.get("banished_ink")
             if wink and wink not in ch.card.ink_types:
                 continue
+            mc = e.get("banished_max_cost")
+            if mc is not None and ch.card.cost > mc:
+                continue
             _run(g, p, {"card": src.card, "char": ch, "source": src,
                         "cause": cause}, [e])
             if g.winner is not None:
@@ -6890,6 +7178,9 @@ def dispatch_ally_banished(g, ch, cause="damage"):
         for e in ents:
             want = e.get("banished_classification")
             if want and want not in ch.card.classifications:
+                continue
+            mc = e.get("banished_max_cost")
+            if mc is not None and ch.card.cost > mc:
                 continue
             _run(g, opp, {"card": src.card, "char": ch, "source": src}, [e])
             if g.winner is not None:
@@ -7197,6 +7488,8 @@ def team_static_keyword_amount(g, ch, kw):
                 continue
             ink = eff.get("ink")          # Daisy Duck - Sapphire Champion
             if ink and ink not in ch.card.ink_types:
+                continue
+            if eff.get("rush_only") and not abilities.has_rush(g, ch):
                 continue
             if eff.get("exerted_only") and not ch.exerted:
                 continue

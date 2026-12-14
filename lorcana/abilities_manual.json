@@ -6840,5 +6840,840 @@
     "type": "your_turn"
    }
   }
+ ],
+ "Bruno Madrigal - Undetected Uncle": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "name_and_reveal",
+    "lore": 3
+   },
+   "source": "Evasive (keyword). [YOU JUST HAVE TO SEE IT] [Exert] - Name a card, then reveal the top card of your deck. If it's the named card, put it into your hand and gain 3 lore. Otherwise, put it on the top of your deck. (Names the card with the most copies left in the deck.)",
+   "cost": {
+    "exert": true
+   }
+  }
+ ],
+ "Stitch - Rock Star": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "exert_played_draw"
+   },
+   "source": "Shift 4 (keyword). [ADORING FANS] Whenever you play a character with cost 2 or less, you may exert them to draw a card. (Always.)",
+   "played_max_cost": 2
+  }
+ ],
+ "Beast - Gracious Prince": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "str",
+    "amount": 1,
+    "classification": "Princess"
+   },
+   "source": "[FULL DANCE CARD] Your Princess characters get +1 Strength and +1 Willpower."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "will",
+    "amount": 1,
+    "classification": "Princess"
+   },
+   "source": "(Willpower half of FULL DANCE CARD)"
+  }
+ ],
+ "Rapunzel - Sunshine": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 2
+   },
+   "source": "[MAGIC HAIR] [Exert] - Remove up to 2 damage from chosen character.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "you_have_damaged_character"
+   }
+  }
+ ],
+ "Pluto - Determined Defender": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "heal_self_or_chosen",
+    "target": "self",
+    "amount": 3
+   },
+   "source": "Shift 5, Bodyguard (keywords). [GUARD DOG] At the start of your turn, remove up to 3 damage from this character."
+  }
+ ],
+ "Pluto - Rescue Dog": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 3
+   },
+   "source": "[TO THE RESCUE] When you play this character, you may remove up to 3 damage from chosen character of yours.",
+   "optional": true
+  }
+ ],
+ "Julieta Madrigal - Excellent Cook": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_then",
+    "amount": 2,
+    "then": {
+     "type": "draw",
+     "amount": 1
+    }
+   },
+   "source": "[SIGNATURE RECIPE] When you play this character, you may remove up to 2 damage from chosen character. If you removed damage this way, you may draw a card.",
+   "optional": true
+  }
+ ],
+ "Cinderella - Gentle and Kind": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 3,
+    "filter": {
+     "classification": "Princess"
+    }
+   },
+   "source": "Singer 5 (keyword). [A WONDERFUL DREAM] [Exert] - Remove up to 3 damage from chosen Princess character.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "you_have_damaged_character"
+     },
+     {
+      "type": "you_have_classification",
+      "name": "Princess"
+     }
+    ]
+   }
+  }
+ ],
+ "Moana - Of Motunui": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "ready_class_no_quest",
+    "classification": "Princess"
+   },
+   "source": "[WE CAN FIX IT] Whenever this character quests, you may ready your other exerted Princess characters. If you do, they can't quest for the rest of this turn.",
+   "optional": true
+  }
+ ],
+ "Queen of Hearts - Wonderland Empress": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_your_filtered",
+    "stat": "lore",
+    "amount": 1,
+    "classification": "Villain",
+    "exclude_self": true
+   },
+   "source": "[ALL WAYS HERE ARE MY WAYS] Whenever this character quests, your other Villain characters get +1 Lore this turn."
+  }
+ ],
+ "Heal What Has Been Hurt": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "heal_chosen",
+      "amount": 3
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ]
+   },
+   "source": "Remove up to 3 damage from chosen character. Draw a card."
+  }
+ ],
+ "Lost in the Woods": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "debuff_all_opposing",
+    "stat": "str",
+    "amount": 2,
+    "duration": "until_your_next"
+   },
+   "source": "All opposing characters get -2 Strength until the start of your next turn."
+  }
+ ],
+ "Bruno's Return": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "return_from_discard",
+      "filter": {
+       "card_type": "character"
+      }
+     },
+     {
+      "type": "heal_chosen",
+      "amount": 2
+     }
+    ]
+   },
+   "source": "Return a character card from your discard to your hand. You may remove up to 2 damage from chosen character."
+  }
+ ],
+ "Atlantica - Concert Hall": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_stat",
+    "stat": "sing",
+    "amount": 2
+   },
+   "source": "[UNDERWATER ACOUSTICS] Characters count as having +2 cost to sing songs while here."
+  }
+ ],
+ "Ursula - Sea Witch": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "no_ready_chosen"
+   },
+   "source": "[YOU'RE TOO LATE] Whenever this character quests, chosen opposing character can't ready at the start of their next turn."
+  }
+ ],
+ "Jafar - Keeper of Secrets": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 1,
+    "per": "cards_in_your_hand"
+   },
+   "source": "[HIDDEN WONDERS] This character gets +1 Strength for each card in your hand."
+  }
+ ],
+ "Belle - Untrained Mystic": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 1
+   },
+   "source": "[HERE NOW, DON'T DO THAT] When you play this character, move up to 1 damage counter from chosen character to chosen opposing character."
+  }
+ ],
+ "Belle - Accomplished Mystic": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 3
+   },
+   "source": "Shift 3 (keyword). [ENHANCED HEALING] When you play this character, move up to 3 damage counters from chosen character to chosen opposing character."
+  }
+ ],
+ "Peter Pan's Shadow - Not Sewn On": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "evasive",
+    "rush_only": true
+   },
+   "source": "Rush, Evasive (keywords). [TIPTOE] Your other characters with Rush gain Evasive."
+  }
+ ],
+ "Elsa - Spirit of Winter": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_many_no_ready",
+    "count": 2
+   },
+   "source": "Shift 6 (keyword). [DEEP FREEZE] When you play this character, exert up to 2 chosen characters. They can't ready at the start of their next turn."
+  }
+ ],
+ "Ursula - Voice Stealer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "voice_stealer"
+   },
+   "source": "[SING FOR ME] When you play this character, exert chosen opposing ready character. Then, you may play a song with cost equal to or less than the exerted character's cost for free."
+  }
+ ],
+ "Dolores Madrigal - Easy Listener": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[MAGICAL INFORMANT] When you play this character, if an opponent has an exerted character in play, you may draw a card.",
+   "condition": {
+    "type": "opponent_has_exerted"
+   }
+  }
+ ],
+ "Camilo Madrigal - Prankster": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "camilo"
+   },
+   "source": "[MANY FORMS] At the start of your turn, you may choose one: this character gets +1 Lore this turn; or this character gains Challenger +2 this turn. (Challenger when it sets up a winning challenge, else Lore.)"
+  }
+ ],
+ "Elsa - Snow Queen": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "[FREEZE] [Exert] - Exert chosen opposing character.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "opposing_matching_present",
+    "filter": {}
+   }
+  }
+ ],
+ "Genie - Supportive Friend": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "shuffle_self_draw",
+    "amount": 3
+   },
+   "source": "[THREE WISHES] Whenever this character quests, you may shuffle this card into your deck to draw 3 cards.",
+   "optional": true
+  }
+ ],
+ "Mama Odie - Voice of Wisdom": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 2
+   },
+   "source": "[LISTEN TO YOUR MAMA NOW] Whenever this character quests, you may move up to 2 damage counters from chosen character to chosen opposing character.",
+   "optional": true
+  }
+ ],
+ "Jafar - Lamp Thief": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look2_top_bottom"
+   },
+   "source": "[I AM YOUR MASTER NOW] When you play this character, look at the top 2 cards of your deck. Put one on the top of your deck and the other on the bottom."
+  }
+ ],
+ "Second Star to the Right": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 5
+   },
+   "source": "Sing Together 10 (keyword). Chosen player draws 5 cards. (Chosen player: you.)"
+  }
+ ],
+ "Last-Ditch Effort": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_and_pump",
+    "amount": 2
+   },
+   "source": "Exert chosen opposing character. Chosen character of yours gains Challenger +2 this turn."
+  }
+ ],
+ "I'm Stuck!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "no_ready_exerted_opposing"
+   },
+   "source": "Chosen exerted character can't ready at the start of their next turn."
+  }
+ ],
+ "The Magic Feather": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "feather"
+   },
+   "source": "[NOW YOU CAN FLY!] When you play this item, choose a character of yours. While this item is in play, that character gains Evasive."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "item_to_hand"
+   },
+   "source": "[GROUNDED] 3 Ink - Return this item to your hand.",
+   "cost": {
+    "ink": 3
+   }
+  }
+ ],
+ "Rose Lantern": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 1
+   },
+   "source": "[MYSTICAL PETALS] [Exert], 2 Ink - Move 1 damage counter from chosen character to chosen opposing character.",
+   "cost": {
+    "exert": true,
+    "ink": 2
+   },
+   "condition": {
+    "type": "you_have_damaged_character"
+   }
+  }
+ ],
+ "Casa Madrigal - Casita": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[OUR HOME] At the start of your turn, if you have a character here, gain 1 lore.",
+   "condition": {
+    "type": "char_here"
+   }
+  }
+ ],
+ "Anna - True-Hearted": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_your_filtered",
+    "stat": "lore",
+    "amount": 1,
+    "classification": "Hero",
+    "exclude_self": true
+   },
+   "source": "[LET ME HELP YOU] Whenever this character quests, your other Hero characters get +1 Lore this turn."
+  }
+ ],
+ "Huey - Savvy Nephew": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "draw",
+    "amount": 3
+   },
+   "source": "Support (keyword). [THREE NEPHEWS] Whenever this character quests, if you have characters named Dewey and Louie in play, you may draw 3 cards.",
+   "condition": {
+    "type": "named_all_in_play",
+    "names": [
+     "Dewey",
+     "Louie"
+    ]
+   }
+  }
+ ],
+ "Alice - Accidentally Adrift": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "permanent_to_inkwell",
+    "items_only": true
+   },
+   "source": "[WASHED AWAY] When you play this character, you may put chosen item into its player's inkwell facedown and exerted.",
+   "condition": {
+    "type": "opponent_has_item"
+   },
+   "optional": true
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "source": "[MAKING WAVES] Whenever this character quests, chosen opposing character gets -2 Strength this turn."
+  }
+ ],
+ "Cruella De Vil - Style Icon": [
+  {
+   "trigger": "on_ally_banished",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "[OUT OF SEASON] Once during your turn, whenever a character with cost 2 or less is banished, put the top card of your deck into your inkwell facedown and exerted.",
+   "banished_max_cost": 2,
+   "include_self": true,
+   "once_per_turn": true,
+   "once_id": "cruella_out_of_season",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_opposing_banished",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "(OUT OF SEASON, opposing characters)",
+   "banished_max_cost": 2,
+   "once_per_turn": true,
+   "once_id": "cruella_out_of_season",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "opposing_aura_stat",
+    "stat": "str",
+    "amount": -1,
+    "filter": {
+     "max_cost": 2
+    }
+   },
+   "source": "[INSULTING REMARK] During your turn, each opposing character with cost 2 or less gets -1 Strength.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "The Queen - Mirror Seeker": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "reorder_top",
+    "count": 3
+   },
+   "source": "[CALCULATING AND VAIN] Whenever this character quests, you may look at the top 3 cards of your deck and put them back in any order."
+  }
+ ],
+ "Grand Pabbie - Oldest and Wisest": [
+  {
+   "trigger": "on_damage_removed",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "source": "[ANCIENT INSIGHT] Whenever you remove 1 or more damage from one of your characters, gain 2 lore."
+  }
+ ],
+ "Jasmine - Heir of Agrabah": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 1
+   },
+   "source": "[I'M A FAST LEARNER] When you play this character, remove up to 1 damage from chosen character of yours."
+  }
+ ],
+ "Judy Hopps - Optimistic Officer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item",
+    "then_owner_draws": 1
+   },
+   "source": "[DON'T CALL ME CUTE] When you play this character, you may banish chosen item. If you do, its player draws a card.",
+   "optional": true
+  }
+ ],
+ "Maid Marian - Delightful Dreamer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "source": "[HIGHBORN LADY] When you play this character, chosen character gets -2 Strength this turn."
+  }
+ ],
+ "Robin Hood - Unrivaled Archer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[FEED THE POOR] When you play this character, if an opponent has more cards in their hand than you, you may draw a card.",
+   "condition": {
+    "type": "opponent_more_cards"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "source": "[GOOD SHOT] During your turn, this character gains Evasive.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Four Dozen Eggs": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "mass_grant",
+    "keywords": {
+     "resist": 2
+    }
+   },
+   "source": "Your characters gain Resist +2 until the start of your next turn."
+  }
+ ],
+ "One Jump Ahead": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "Put the top card of your deck into your inkwell facedown and exerted."
+  }
+ ],
+ "Dig a Little Deeper": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_at_top",
+    "count": 7,
+    "take": 2
+   },
+   "source": "Sing Together 8 (keyword). Look at the top 7 cards of your deck. Put 2 into your hand and the rest on the bottom of your deck in any order."
+  }
+ ],
+ "Aurelian Gyrosensor": [
+  {
+   "trigger": "on_ally_quest",
+   "effect": {
+    "type": "scry_one"
+   },
+   "source": "[SEEKING KNOWLEDGE] Whenever one of your characters quests, you may look at the top card of your deck. Put it on either the top or the bottom of your deck."
+  }
+ ],
+ "Heart of Te Fiti": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "[CREATE LIFE] [Exert], 2 Ink - Put the top card of your deck into your inkwell facedown and exerted.",
+   "cost": {
+    "exert": true,
+    "ink": 2
+   }
+  }
+ ],
+ "Coconut Basket": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 2
+   },
+   "source": "[CONSIDER THE COCONUT] Whenever you play a character, you may remove up to 2 damage from chosen character."
+  }
+ ],
+ "Motunui - Island Paradise": [
+  {
+   "trigger": "on_banished_here",
+   "effect": {
+    "type": "banished_card_to_inkwell"
+   },
+   "source": "[REINCARNATION] Whenever a character is banished while here, you may put that card into your inkwell facedown and exerted."
+  }
+ ],
+ "Mickey Mouse - Trumpeter": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "play_char_free"
+   },
+   "source": "[SOUND THE CALL] [Exert], 2 Ink - Play a character for free.",
+   "cost": {
+    "exert": true,
+    "ink": 2
+   },
+   "condition": {
+    "type": "hand_has",
+    "filter": {
+     "card_type": "character"
+    }
+   }
+  }
+ ],
+ "Lilo - Best Explorer Ever": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "mass_grant",
+    "exclude_self": true,
+    "keywords": {
+     "challenger": 2
+    },
+    "duration": "eot"
+   },
+   "source": "[COME ON, PEOPLE, LET'S MOVE] When you play this character, your other characters gain Challenger +2 this turn."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "lilo_alien"
+   },
+   "source": "[GO GET 'EM] Whenever this character quests, chosen Alien character gains Challenger +2 and \"This character can challenge ready characters\" this turn."
+  }
+ ],
+ "Scar - Finally King": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "str",
+    "amount": 1,
+    "classification": "Ally",
+    "include_self": true
+   },
+   "source": "[BE GRATEFUL] Your Ally characters get +1 Strength."
+  },
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "scar_draw"
+   },
+   "source": "[STICK WITH ME] At the end of your turn, if this character is exerted, you may draw cards equal to the Strength of chosen Ally character of yours. If you do, choose and discard 2 cards and banish that character. (With a 4+ Strength Ally.)",
+   "condition": {
+    "type": "self_exerted"
+   }
+  }
+ ],
+ "Little John - Sir Reginald": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "grant_keyword_best",
+      "keyword": "resist",
+      "amount": 2,
+      "duration": "eot",
+      "condition": {
+       "type": "you_have_classification",
+       "name": "Hero"
+      }
+     },
+     {
+      "type": "deal_damage",
+      "amount": 2,
+      "filter": {
+       "classification": "Villain"
+      }
+     }
+    ]
+   },
+   "source": "[WHAT A BEAUTIFUL BRAWL!] When you play this character, choose one: chosen Hero character gains Resist +2 this turn; or deal 2 damage to chosen Villain character. (Modes are separate play actions.)"
+  }
+ ],
+ "Robin Hood - Champion of Sherwood": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "source": "Shift 3 (keyword). [SKILLED COMBATANT] During your turn, whenever this character banishes another character in a challenge, gain 2 lore.",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[THE GOOD OF OTHERS] When this character is banished in a challenge, you may draw a card.",
+   "condition": {
+    "type": "self_banished_in_challenge"
+   }
+  }
+ ],
+ "Jasmine - Fearless Princess": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "source": "[TAKE THE LEAP] During your turn, this character gains Evasive.",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "amount": 3,
+    "target": "self",
+    "duration": "eot"
+   },
+   "source": "[NOW'S MY CHANCE] Choose and discard a card - This character gains Challenger +3 this turn.",
+   "cost": {
+    "discard": 1
+   },
+   "once_per_turn": true
+  }
+ ],
+ "Maui's Place of Exile - Hidden Island": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_stat",
+    "stat": "resist",
+    "amount": 1
+   },
+   "source": "[ISOLATED] Characters gain Resist +1 while here."
+  }
  ]
 }
