@@ -2,9 +2,9 @@
 from lorcana.cards import CardDB, parse_decklist
 from lorcana.engine import Game, CharInPlay, LocInPlay
 
-db = CardDB("master_legal_cardlist.json")
-deckA, _, _ = parse_decklist("deckA.txt", db)
-deckB, _, _ = parse_decklist("deckB.txt", db)
+db = CardDB("card_lists/master_list-infinity.json")
+deckA, _, _ = parse_decklist("sample:A", db)
+deckB, _, _ = parse_decklist("sample:B", db)
 C = lambda n: db.get(n)
 PASS, FAIL = 0, []
 

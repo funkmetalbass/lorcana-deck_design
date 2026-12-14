@@ -15,8 +15,8 @@ def ck(name, cond):
     if cond: P += 1
     else: F.append(name)
 
-db = CardDB("master_legal_cardlist.json")
-deck, _, _ = parse_decklist("deckA.txt", db)
+db = CardDB("card_lists/master_list-infinity.json")
+deck, _, _ = parse_decklist("sample:A", db)
 
 
 def illegal(d):

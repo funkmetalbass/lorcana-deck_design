@@ -16,9 +16,9 @@ Design rules (non-negotiable, because a wrong parse silently poisons win rates):
   4. Idempotent. Re-running reproduces the same file; safe to regenerate.
 
 Usage:
-    python3 tools/parse_abilities.py master_legal_cardlist.json \
+    python3 tools/parse_abilities.py card_lists/master_list-infinity.json \
             --out lorcana/abilities_auto.json
-    python3 tools/parse_abilities.py master_legal_cardlist.json --stats
+    python3 tools/parse_abilities.py card_lists/master_list-infinity.json --stats
 """
 import argparse, json, os, re, sys
 

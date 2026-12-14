@@ -13,9 +13,9 @@ from lorcana.engine import Game, CharInPlay
 from lorcana.abilities import HAND_IMPLEMENTED
 from tools.parse_abilities import parse_card, core_prose
 
-db = CardDB("master_legal_cardlist.json")
-dA, _, _ = parse_decklist("deckA.txt", db)
-dB, _, _ = parse_decklist("deckB.txt", db)
+db = CardDB("card_lists/master_list-infinity.json")
+dA, _, _ = parse_decklist("sample:A", db)
+dB, _, _ = parse_decklist("sample:B", db)
 C = lambda n: db.get(n)
 P, F = 0, []
 
@@ -110,8 +110,8 @@ if chips:
 
 # ---- determinism: re-parsing produces identical output ----
 from tools.parse_abilities import build
-o1, _ = build("master_legal_cardlist.json", os.path.join("lorcana", "abilities_manual.json"))
-o2, _ = build("master_legal_cardlist.json", os.path.join("lorcana", "abilities_manual.json"))
+o1, _ = build("card_lists/master_list-infinity.json", os.path.join("lorcana", "abilities_manual.json"))
+o2, _ = build("card_lists/master_list-infinity.json", os.path.join("lorcana", "abilities_manual.json"))
 ck("parser deterministic", json.dumps(o1, sort_keys=True) == json.dumps(o2, sort_keys=True))
 
 print(f"PASS {P}  FAIL {len(F)}")

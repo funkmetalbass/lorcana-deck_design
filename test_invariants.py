@@ -21,11 +21,11 @@ from lorcana.cards import CardDB, parse_decklist
 from lorcana.engine import Game, CharInPlay, ItemInPlay, LocInPlay
 from lorcana import schema
 
-db = CardDB("master_legal_cardlist.json")
-RAW = json.load(open("master_legal_cardlist.json"))
+db = CardDB("card_lists/master_list-infinity.json")
+RAW = json.load(open("card_lists/master_list-infinity.json"))
 AUTO = json.load(open("lorcana/abilities_auto.json"))
-deckA, _, _ = parse_decklist("deckA.txt", db)
-deckB, _, _ = parse_decklist("deckB.txt", db)
+deckA, _, _ = parse_decklist("sample:A", db)
+deckB, _, _ = parse_decklist("sample:B", db)
 PASS, FAIL = 0, []
 
 

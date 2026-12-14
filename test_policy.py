@@ -28,9 +28,9 @@ from lorcana.engine import Game, CharInPlay
 from lorcana.policies import greedy_policy, default_mulligan
 from lorcana import mcts
 
-db = CardDB("master_legal_cardlist.json")
-deckA, _, _ = parse_decklist("deckA.txt", db)
-deckB, _, _ = parse_decklist("deckB.txt", db)
+db = CardDB("card_lists/master_list-infinity.json")
+deckA, _, _ = parse_decklist("sample:A", db)
+deckB, _, _ = parse_decklist("sample:B", db)
 C = lambda n: db.get(n)
 RNG = random.Random(0)
 PASS, FAIL = 0, []

@@ -9,7 +9,7 @@ Run against whichever card list your decks actually use.
 """
 import json, sys, collections, os
 
-PATHS = [p for p in ("master_cardlist.json", "master_legal_cardlist.json")
+PATHS = [p for p in ("card_lists/master_list-infinity.json", "card_lists/master_list-core.json")
          if os.path.exists(p)]
 AUTO = json.load(open("lorcana/abilities_auto.json"))
 PASS, FAIL = 0, []

@@ -13,7 +13,7 @@ CANDS = ["Winterspell", "John Silver - Greedy Treasure Seeker"]
 KW = dict(games=8, iters=1, a_pol="greedy", b_pol="greedy", workers=1, seed0=0)
 
 # reference: uninterrupted, no checkpoint
-ref = G.run_gauntlet("master_legal_cardlist.json", "deckA.txt", ["deckB.txt"],
+ref = G.run_gauntlet("card_lists/master_list-infinity.json", "sample:A", ["sample:B"],
                      CANDS, checkpoint=None, **KW)
 
 # crash midway, then resume from checkpoint
@@ -32,7 +32,7 @@ def crashing(*a, **k):
 G._play = crashing
 crashed = False
 try:
-    G.run_gauntlet("master_legal_cardlist.json", "deckA.txt", ["deckB.txt"],
+    G.run_gauntlet("card_lists/master_list-infinity.json", "sample:A", ["sample:B"],
                    CANDS, checkpoint=ckpath, **KW)
 except RuntimeError:
     crashed = True
@@ -40,7 +40,7 @@ G._play = orig
 ck("crash interrupted the run", crashed)
 ck("checkpoint file was written", os.path.exists(ckpath))
 
-resumed = G.run_gauntlet("master_legal_cardlist.json", "deckA.txt", ["deckB.txt"],
+resumed = G.run_gauntlet("card_lists/master_list-infinity.json", "sample:A", ["sample:B"],
                          CANDS, checkpoint=ckpath, **KW)
 ck("resumed baseline matches uninterrupted", resumed["baseline"] == ref["baseline"])
 ck("resumed cuts match uninterrupted", resumed["cut"] == ref["cut"])
@@ -48,18 +48,18 @@ ck("resumed cuts match uninterrupted", resumed["cut"] == ref["cut"])
 # signature guard: different params must not reuse the checkpoint
 import io
 err = io.StringIO(); old = sys.stderr; sys.stderr = err
-G.run_gauntlet("master_legal_cardlist.json", "deckA.txt", ["deckB.txt"],
+G.run_gauntlet("card_lists/master_list-infinity.json", "sample:A", ["sample:B"],
                CANDS, checkpoint=ckpath, **{**KW, "games": 6})
 sys.stderr = old
 ck("signature mismatch is detected", "does not match" in err.getvalue())
 
 # resume=False starts fresh
-G.run_gauntlet("master_legal_cardlist.json", "deckA.txt", ["deckB.txt"],
+G.run_gauntlet("card_lists/master_list-infinity.json", "sample:A", ["sample:B"],
                CANDS, checkpoint=ckpath, resume=False, **KW)
 ck("no-resume produced a fresh valid file", os.path.exists(ckpath))
 
 # a fully-completed checkpoint re-run skips everything and still matches
-again = G.run_gauntlet("master_legal_cardlist.json", "deckA.txt", ["deckB.txt"],
+again = G.run_gauntlet("card_lists/master_list-infinity.json", "sample:A", ["sample:B"],
                        CANDS, checkpoint=ckpath, **KW)
 ck("re-run of complete checkpoint matches", again["cut"] == ref["cut"])
 
@@ -75,7 +75,7 @@ def crashing2(*a, **k):
     return orig(*a, **k)
 G._play = crashing2
 try:
-    G.run_gauntlet("master_legal_cardlist.json", "deckA.txt", ["deckB.txt"],
+    G.run_gauntlet("card_lists/master_list-infinity.json", "sample:A", ["sample:B"],
                    CANDS, checkpoint=None, partial_out=ppath,
                    field_labels=["deckB"], **KW)
 except RuntimeError:

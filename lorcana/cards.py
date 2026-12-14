@@ -122,28 +122,40 @@ class CardDB:
 
 
 def parse_decklist(path, db):
-    """Returns (list_of_Card_with_duplicates, errors, warnings)."""
+    """Returns (list_of_Card_with_duplicates, errors, warnings).
+
+    ``path`` may also name a built-in deck: ``sample:A`` / ``sample:B``
+    (see lorcana/sample_decks.py)."""
+    from . import sample_decks
+    if sample_decks.is_sample(path):
+        lines = sample_decks.sample_text(path).splitlines()
+    else:
+        with open(path) as f:
+            lines = f.read().splitlines()
+    return _parse_lines(lines, db)
+
+
+def _parse_lines(lines, db):
     cards, errors, warnings = [], [], []
-    with open(path) as f:
-        for ln, line in enumerate(f, 1):
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            try:
-                qty_s, name = line.split(" ", 1)
-                qty = int(qty_s)
-            except ValueError:
-                errors.append(f"line {ln}: cannot parse '{line}'")
-                continue
-            card = db.get(name)
-            if card is None:
-                errors.append(f"line {ln}: card not found in DB: '{name}'")
-                continue
-            if card.placeholder:
-                warnings.append(f"'{card.name}' uses PLACEHOLDER stats -- results unreliable until real data supplied")
-            if qty > 4:
-                warnings.append(f"line {ln}: {qty} copies of '{name}' exceeds the 4-copy limit")
-            cards.extend([card] * qty)
+    for ln, line in enumerate(lines, 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        try:
+            qty_s, name = line.split(" ", 1)
+            qty = int(qty_s)
+        except ValueError:
+            errors.append(f"line {ln}: cannot parse '{line}'")
+            continue
+        card = db.get(name)
+        if card is None:
+            errors.append(f"line {ln}: card not found in DB: '{name}'")
+            continue
+        if card.placeholder:
+            warnings.append(f"'{card.name}' uses PLACEHOLDER stats -- results unreliable until real data supplied")
+        if qty > 4:
+            warnings.append(f"line {ln}: {qty} copies of '{name}' exceeds the 4-copy limit")
+        cards.extend([card] * qty)
     total = len(cards)
     if total != 60:
         warnings.append(f"deck has {total} cards (expected 60)")
