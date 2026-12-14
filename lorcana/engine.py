@@ -303,6 +303,12 @@ class Game:
         return any(e["kind"] == "no_sing" and e["target"] == ch.uid
                    for e in self.effects)
 
+    def _no_solo_sing(self, ch):
+        """Can't sing songs without Sing Together (Meilin Lee - Lead
+        Vocalist BAND LOYALTY)."""
+        from . import schema as _s
+        return _s.static_self_keyword(self, ch, "no_solo_sing")
+
     # ---------- setup ----------
     def start(self, mulligan_fn=None):
         for i, p in enumerate(self.players):
@@ -460,6 +466,19 @@ class Game:
         if ch.uid in self.chars and ch.damage >= self.eff_willpower(ch):
             self.banish_char(ch)
 
+    def remove_damage(self, ch, n):
+        """Remove up to n damage from a character; returns how much was
+        removed and fires "whenever you remove damage" watchers (Mirabel
+        Madrigal - Family Guardian, The Madrigal Family)."""
+        n = min(n, ch.damage)
+        if n <= 0:
+            return 0
+        ch.damage -= n
+        self.emit(f"{ch.card.base_name} heals {n}")
+        from . import schema as _s
+        _s.dispatch_damage_removed(self, ch, n)
+        return n
+
     def banish_char(self, ch, cause="damage"):
         if ch.uid not in self.chars:
             return
@@ -504,6 +523,9 @@ class Game:
         discard triggers (Look What You've Done)."""
         self.players[p].discard.append(card)
         self.turn_discards[p] = self.turn_discards.get(p, 0) + 1
+        # "if you discarded a card this turn" (Maximus) -- discards only,
+        # unlike turn_discards, which also counts banished cards
+        self.turn_flags.add(("discarded", p))
         abilities.on_discard(self, p, card)
 
     def damage_loc(self, loc, dmg):
@@ -534,6 +556,19 @@ class Game:
         for d in self.discounts:
             if d["owner"] == p and not d.get("static") and abilities.discount_applies(d, card):
                 cost -= d["amount"]
+        return max(0, cost)
+
+    def shift_price(self, p, card, pd):
+        """Shift cost for this play, after target-aware discounts: Belle -
+        Always Reading (1 less to shift onto her) and "the next character
+        you shift this turn" discounts (Mrs. Incredible - Created by the
+        Vine)."""
+        from . import schema as _s
+        base_obj = self.chars.get(pd.get("shift")) if "shift" in pd else None
+        cost = abilities.shift_cost(card) or 0
+        cost -= _s.shift_onto_discount(self, base_obj)
+        cost -= sum(d["amount"] for d in self.discounts
+                    if d["owner"] == p and d.get("filt") == "shift")
         return max(0, cost)
 
     def consume_discounts(self, p, card):
@@ -612,7 +647,13 @@ class Game:
                     if pl.ink_drops >= 2:
                         acts.append(("play", card.name, params))
                     continue
-                base = abilities.shift_cost(card) if "shift" in pd else cost
+                if pd.get("alt_shift"):
+                    acts.append(("play", card.name, params))   # free
+                    continue
+                if "shift" in pd or "shift_item" in pd:
+                    base = self.shift_price(p, card, pd)
+                else:
+                    base = cost
                 if pl.ink_ready >= base:
                     acts.append(("play", card.name, params))
                     # "If you removed an ink drop to play this": when ready
@@ -625,7 +666,8 @@ class Game:
                                      tuple(params) + (("use_drop", True),)))
         # Remember Me: "for the rest of this turn, you may play characters
         # from your discard" (they enter play exerted; no Shift from discard).
-        if ("play_from_discard", p) in self.turn_flags:
+        if ("play_from_discard", p) in self.turn_flags \
+                or _sch3_any_discard_play(self, p):
             disc_seen = set()
             for card in pl.discard:
                 if not card.is_character or card.name in disc_seen:
@@ -648,7 +690,7 @@ class Game:
                 continue      # Toulouse: songs are actions
             singers = [c for c in self.my_chars(p)
                        if not c.exerted and self.is_dry(c)
-                       and not self._no_sing(c)
+                       and not self._no_sing(c) and not self._no_solo_sing(c)
                        and abilities.singer_value(self, c) >= card.cost]
             if singers and ("sing", card.name) not in seen_names:
                 acts.append(("sing", card.name))
@@ -886,8 +928,11 @@ class Game:
         if kind == "play_discard":
             card = next(c for c in pl.discard if c.name == action[1])
             pl.discard.remove(card)
-            self.turn_flags.add(("remembered", p, card.base_name))
-            self.emit(f"P{p} plays {card.name} from discard (Remember Me)")
+            # Remember Me's same-name lock; The Horned King has none
+            if ("play_from_discard", p) in self.turn_flags \
+                    and not _sch3_any_discard_play(self, p):
+                self.turn_flags.add(("remembered", p, card.base_name))
+            self.emit(f"P{p} plays {card.name} from discard")
             self._play_card(p, card, {"exerted": True})
             return
 
@@ -895,7 +940,7 @@ class Game:
             card = self._hand_card(p, action[1])
             singers = [c for c in self.my_chars(p)
                        if not c.exerted and self.is_dry(c)
-                       and not self._no_sing(c)
+                       and not self._no_sing(c) and not self._no_solo_sing(c)
                        and abilities.singer_value(self, c) >= card.cost]
             singer = max(singers, key=lambda c: (-self.eff_lore(c), c.card.cost))
             singer.exerted = True
@@ -942,7 +987,7 @@ class Game:
             from . import schema as _s9
             for c in chosen:
                 if c.uid in self.chars:
-                    _s9.dispatch_sing(self, p, c, card)
+                    _s9.dispatch_sing(self, p, c, card, together=True)
             return
 
         if kind == "quest":
@@ -1116,9 +1161,17 @@ class Game:
             # Baymax - Amped Up: "Shift: Remove 2 ink drops"
             free = True
             self.remove_ink_drops(p, 2)
+        if params.get("alt_shift"):
+            # Maleficent & Diablo FOOLS!: bottom 5 character cards from discard
+            free = True
+            from . import schema as _sa
+            _sa.pay_alt_shift(self, p, card)
         if not free:
-            if shift_uid is not None:
-                paid = abilities.shift_cost(card)
+            if shift_uid is not None or params.get("shift_item") is not None:
+                paid = self.shift_price(p, card, params)
+                # spend "next character you shift" discounts
+                self.discounts = [d for d in self.discounts
+                                  if not (d["owner"] == p and d.get("filt") == "shift")]
             else:
                 paid = self.play_cost(p, card)
                 self.consume_discounts(p, card)
@@ -1149,8 +1202,23 @@ class Game:
 
         obj = None
         if card.is_character:
-            if shift_uid is not None and shift_uid in self.chars:
+            shifted_from = None
+            if params.get("shift_item") is not None:
+                # Posey - Vampire Potato: Potato Shift onto an item. The item
+                # goes under the new character, which enters play normally.
+                it = next((i for i in self.items[p]
+                           if i.uid == params["shift_item"]), None)
+                if it is not None:
+                    self.items[p].remove(it)
+                obj = CharInPlay(self.next_uid(), card, p, self.turn, False)
+                if it is not None:
+                    obj.under.append(it.card)
+                    obj.under.extend(it.under)
+                self.chars[obj.uid] = obj
+                params["shift"] = obj.uid          # it was played via Shift
+            elif shift_uid is not None and shift_uid in self.chars:
                 base = self.chars[shift_uid]
+                shifted_from = base.card
                 # Duo Shift: the second character is also absorbed
                 other_uid = params.get("duo_other")
                 if other_uid is not None and other_uid in self.chars:
@@ -1172,7 +1240,15 @@ class Game:
                 # Efficient Clerk) as well as the optional Bodyguard choice.
                 exerted = bool(params.get("exerted")) \
                     or _sch_ex.static_enters_exerted(card)
+                staff = ("staff_next", p) in self.turn_flags
+                if staff:
+                    self.turn_flags.discard(("staff_next", p))
+                    exerted = True
                 obj = CharInPlay(self.next_uid(), card, p, self.turn, exerted)
+                if staff:
+                    # Powhatan's Staff STEP FORWARD
+                    self.effects.append({"kind": "bodyguard", "target": obj.uid,
+                                         "amount": 0, "until": p})
                 # Characters that arrive already damaged (Zeus - Defiant God).
                 from . import schema as _schema
                 obj.damage += _schema.static_enters_damage(card) \
@@ -1190,6 +1266,12 @@ class Game:
             self.items[p].append(obj)
         # actions resolve then discard
         abilities.on_play(self, p, card, obj, params)
+        if card.is_character and obj is not None and shifted_from is not None:
+            # "When you shift a character on top of this character" (Grandma
+            # Wu, Ming Lee - Overprotective Parent, Meilin Lee - Superficially
+            # Obedient): the ability of the card that was shifted onto.
+            from . import schema as _sh
+            _sh.dispatch_shifted_onto(self, p, shifted_from, obj)
         if card.is_action:
             pl.discard.append(card)
         # record what type was played this turn (for Pocahontas / Carl triggers).
@@ -1205,6 +1287,11 @@ class Game:
             self.turn_flags.add(("played_loc", p))
         # "whenever you pay N ink or less to play a card" triggers (free counts as 0)
         abilities.on_pay_to_play(self, p, card, paid if not free else 0)
+
+
+def _sch3_any_discard_play(g, p):
+    from . import schema as _s
+    return _s.allows_discard_play(g, p)
 
 
 # Imported at the bottom, not the top: engine <-> abilities is a genuine cycle

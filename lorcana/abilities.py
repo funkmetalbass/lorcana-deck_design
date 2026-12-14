@@ -98,6 +98,22 @@ def temporary_shift_cost(card):
 
 
 _TEMP_CLS_RE = None
+_CLS_SHIFT_RE = None
+
+
+@_memo_by_card
+def classification_shift(card):
+    """'<Word> Shift N' where <Word> names a classification or an item
+    (Madrigal Shift 3, Floodborn Shift 7, Potato Shift 5) -> (word, N), else
+    None. Combo / Duo / Temporary forms have their own parsers."""
+    global _CLS_SHIFT_RE
+    if _CLS_SHIFT_RE is None:
+        import re as _re
+        _CLS_SHIFT_RE = _re.compile(r"\b([A-Z][A-Za-z]+) Shift\s+(\d+)")
+    for m in _CLS_SHIFT_RE.finditer(keywords.clean_text(card.text)):
+        if m.group(1) not in ("Combo", "Duo", "Temporary"):
+            return (m.group(1), int(m.group(2)))
+    return None
 
 
 def temporary_shift_classification(card):
@@ -121,6 +137,9 @@ def shift_cost(card):
         v = fn(card)
         if v is not None:
             return v
+    cs = classification_shift(card)
+    if cs is not None:
+        return cs[1]
     return None
 
 
@@ -148,17 +167,8 @@ def strength(g, ch):
     s += schema.location_aura_stat(g, ch, "str")
     s += schema.colocated_aura_stat(g, ch, "str")
     name = ch.card.name
-    # MAGICAL MIX: +1 for each different ink type among your characters
-    if name == "Winnie The Pooh & Piglet - Hunny Mages":
-        inks = set()
-        for c in g.my_chars(ch.owner):
-            for i in str(c.card.ink_type).split(";"):
-                i = i.strip()
-                if i:
-                    inks.add(i)
-        s += len(inks)
     # COUNTING COINS: +1 str/+1 will for each card under him
-    elif name == "Scrooge McDuck - Ghostly Ebenezer":
+    if name == "Scrooge McDuck - Ghostly Ebenezer":
         s += len(ch.boosted)
     # SUPERHUMAN STRENGTH: +3 while there's a card under him
     elif name == "Hercules - Spectral Demigod" and ch.boosted:
@@ -230,11 +240,22 @@ def lore(g, ch):
                 and is_hunny(g, ch):
             l += 1
     # STICK TOGETHER: while you have 2+ OTHER Hunny characters, +2 lore
-    if name == "Winnie The Pooh - Hunny Archmage" and _hunny_count(g, ch.owner, ch.uid) >= 2:
+    if name == "Winnie the Pooh - Hunny Archmage" and _hunny_count(g, ch.owner, ch.uid) >= 2:
         l += 2
     # Nala DETERMINED DIVERSION: +1 Lore while she has no damage.
     if name == "Nala - Undaunted Lioness" and ch.damage == 0:
         l += 1
+    # MAGICAL MIX (Winnie the Pooh & Piglet - Hunny Mages): +1 Lore for each
+    # different ink type of characters you have in play. (Previously added to
+    # Strength, and under a stale card name, so it never applied.)
+    if name == "Winnie the Pooh & Piglet - Hunny Mages":
+        inks = set()
+        for c in g.my_chars(ch.owner):
+            for i in str(c.card.ink_type).split(";"):
+                i = i.strip()
+                if i:
+                    inks.add(i)
+        l += len(inks)
     # Megara I'LL BE FINE: +1 Lore while there's a card under her.
     if name == "Megara - Secret Keeper" and ch.boosted:
         l += 1
@@ -343,6 +364,10 @@ def can_challenge_ready(g, attacker, defender):
     if attacker.card.name == "Darkwing Duck - Cool Under Pressure" \
             and has_classification(g, defender, "Villain"):
         return True
+    # Maximus - Relentless Stallion NO ESCAPE (conditional static)
+    from . import schema
+    if schema.static_self_keyword(g, attacker, "challenge_ready"):
+        return True
     # One Last Hope: chosen Hero may challenge ready characters this turn
     return any(e["kind"] == "challenge_ready" and e["target"] == attacker.uid
                for e in g.effects)
@@ -419,6 +444,9 @@ def has_alert(g, ch):
     # prose-granted Alert (Angus, Minnie Mouse - Ghost Hunter, ...)
     if any(e["kind"] == "alert" and e["target"] == ch.uid for e in g.effects):
         return True
+    from . import schema
+    if schema.team_static_keyword(g, ch, "alert"):     # Robin Hood KEEN-EYED
+        return True
     # Judy Hopps LATERAL THINKING: during your turn, your Detective characters
     # gain Alert and Resist +2
     if g.active == ch.owner and has_classification(g, ch, "Detective"):
@@ -452,7 +480,11 @@ def has_bodyguard(g, ch):
     if ch.card.kw("Bodyguard"):
         return True
     from . import schema
-    return schema.team_static_keyword(g, ch, "bodyguard")
+    if schema.team_static_keyword(g, ch, "bodyguard"):
+        return True
+    # timed grant (Powhatan's Staff STEP FORWARD)
+    return any(e["kind"] == "bodyguard" and e["target"] == ch.uid
+               for e in g.effects)
 
 
 def _is_emerald(card):
@@ -555,6 +587,9 @@ def has_support(g, ch):
     # conditional Support from the character's own static
     # (Nick Wilde - Providing Backup I'VE GOT THIS)
     if schema.static_self_keyword(g, ch, "support"):
+        return True
+    # timed grant (Translation Collar)
+    if any(e["kind"] == "support" and e["target"] == ch.uid for e in g.effects):
         return True
     # Alice - Growing Girl GOOD ADVICE: your OTHER characters gain Support.
     for c in g.my_chars(ch.owner):
@@ -775,7 +810,7 @@ def on_play(g, p, card, obj, params):
         if nonchars:
             d = min(nonchars, key=lambda c: c.cost)
             g.players[opp].hand.remove(d)
-            g.players[opp].discard.append(d)
+            g.discard_card(opp, d)
             g.emit(f"HAVE A BETTER LOOK: P{opp} discards {d.name}")
 
     # World's Greatest Criminal Mind: banish chosen character with 5 or more
@@ -890,7 +925,7 @@ def on_play(g, p, card, obj, params):
         if g.players[opp].hand:
             d = _worst_hand_card(g, opp)
             g.players[opp].hand.remove(d)
-            g.players[opp].discard.append(d)
+            g.discard_card(opp, d)
             g.emit(f"Snowball Fight: P{opp} discards {d.name}")
         if any(has_evasive(g, c) for c in g.my_chars(p)):
             g.gain_lore(p, 1, "Snowball Fight (Evasive)")
@@ -910,7 +945,7 @@ def on_play(g, p, card, obj, params):
         if g.players[p].hand:
             d = _worst_hand_card(g, p)
             g.players[p].hand.remove(d)
-            g.players[p].discard.append(d)
+            g.discard_card(p, d)
             g.emit(f"BACKUP PLAN: discards {d.name}")
 
     # Ursula - Deceiver YOU'LL NEVER EVEN MISS IT: when played, chosen opponent
@@ -924,7 +959,7 @@ def on_play(g, p, card, obj, params):
                 # heuristic fallback: the most expensive song
                 d = max(songs, key=lambda c: c.cost)
             g.players[opp].hand.remove(d)
-            g.players[opp].discard.append(d)
+            g.discard_card(opp, d)
             g.emit(f"YOU'LL NEVER EVEN MISS IT: P{opp} discards song {d.name}")
 
     # STAY CLOSE: when you play Pocahontas - Guiding the Tribe, you may play a
@@ -1030,7 +1065,7 @@ def on_play(g, p, card, obj, params):
                 if g.players[p].hand:
                     d = _worst_hand_card(g, p)
                     g.players[p].hand.remove(d)
-                    g.players[p].discard.append(d)
+                    g.discard_card(p, d)
                     g.emit(f"I WANT MORE discards {d.name}")
                     g.count("Ariel: I WANT MORE", p)
             # Ariel INSPIRING VOICE: chosen character gains Evasive
@@ -1243,15 +1278,6 @@ def on_play(g, p, card, obj, params):
             g.check_banish(c)
         return
 
-    if name == "Strike A Good Match":
-        g.draw(p, 2)
-        if g.players[p].hand:
-            d = _worst_hand_card(g, p)
-            g.players[p].hand.remove(d)
-            g.discard_card(p, d)
-            g.emit(f"STRIKE A GOOD MATCH discards {d.name}")
-        return
-
     if name == "Windstorm":
         for c in list(g.my_chars(opp)):
             g.deal_damage(c, 3 if has_evasive(g, c) else 1)
@@ -1327,7 +1353,7 @@ def on_play(g, p, card, obj, params):
         if pl.hand and tgt:
             d = _worst_hand_card(g, p)
             pl.hand.remove(d)
-            pl.discard.append(d)
+            g.discard_card(p, d)
             owner = tgt.owner
             del g.chars[tgt.uid]
             g.players[owner].hand.append(tgt.card)
@@ -1589,7 +1615,7 @@ def on_play(g, p, card, obj, params):
         if acts:
             tgt = max(acts, key=lambda c: c.cost)
             g.players[opp].hand.remove(tgt)
-            g.players[opp].discard.append(tgt)
+            g.discard_card(opp, tgt)
             g.emit(f"Lenny discards {tgt.name} from P{opp}'s hand")
 
     elif name == "Elsa - Ice Artisan":
@@ -1702,7 +1728,7 @@ def on_play(g, p, card, obj, params):
             target = _worst_hand_card(g, p)
         if target:
             pl.hand.remove(target)
-            pl.discard.append(target)
+            g.discard_card(p, target)
             g.emit(f"EASY TARGET discards {target.name}")
 
     # Phase 2: data-driven abilities
@@ -2167,7 +2193,7 @@ def on_move(g, ch, loc, zoo_draw=True):
             if g.players[p].hand:
                 c = _worst_hand_card(g, p)
                 g.players[p].hand.remove(c)
-                g.players[p].discard.append(c)
+                g.discard_card(p, c)
                 g.emit(f"NEW INFORMATION discards {c.name}")
 
 
@@ -2292,7 +2318,7 @@ def on_challenge(g, attacker, defender):
         if g.players[opp].hand:
             d = _worst_hand_card(g, opp)
             g.players[opp].hand.remove(d)
-            g.players[opp].discard.append(d)
+            g.discard_card(opp, d)
             g.emit(f"FAIR IS FAIR: P{opp} discards {d.name}")
     # Cursed Merfolk POOR SOULS / Joshua Sweet NO PATIENCE: whenever this
     # character is challenged, each opponent chooses and discards a card.
@@ -2302,7 +2328,7 @@ def on_challenge(g, attacker, defender):
         if g.players[opp].hand:
             d = _worst_hand_card(g, opp)
             g.players[opp].hand.remove(d)
-            g.players[opp].discard.append(d)
+            g.discard_card(opp, d)
             lbl = ("POOR SOULS" if defender.card.name.startswith("Cursed")
                    else "NO PATIENCE")
             g.emit(f"{lbl}: P{opp} discards {d.name}")
@@ -2313,7 +2339,7 @@ def on_challenge(g, attacker, defender):
         if g.players[opp].hand:
             d = _worst_hand_card(g, opp)
             g.players[opp].hand.remove(d)
-            g.players[opp].discard.append(d)
+            g.discard_card(opp, d)
             g.emit(f"I'LL BE FINE: P{opp} discards {d.name}")
     # Tigger PROTECTIVE CHARGE: once during your turn, whenever this character
     # challenges another character, you may ready chosen Hunny character. If
@@ -2547,7 +2573,7 @@ def activated_actions(g, p):
                 ("challenge_banish_this_turn",) in g.turn_flags:
             # LAY OF THE LAND: [Exert] -- +1 lore if a challenge banish happened
             acts.append(("activate", "lay_of_the_land", it.uid))
-        elif n == "Big Book Of Hunny" and g.players[p].ink_ready >= 2 \
+        elif n == "Big Book of Hunny" and g.players[p].ink_ready >= 2 \
                 and g.players[p].deck:
             # INVOKE HUNNY: [Exert], 2 Ink -- reveal top; Hunny -> hand,
             # else bottom of deck.
@@ -2787,7 +2813,7 @@ def apply_activated(g, p, action):
         if ch and g.players[p].hand and ("good_aim", ch.uid) not in g.turn_flags:
             d = _worst_hand_card(g, p)
             g.players[p].hand.remove(d)
-            g.players[p].discard.append(d)
+            g.discard_card(p, d)
             g.turn_flags.add(("good_aim", ch.uid))
             tgt = _best_opp_char(g, p)
             if tgt:
@@ -2892,7 +2918,7 @@ def on_pay_to_play(g, p, card, paid):
                 if g.players[p].hand:
                     d = _worst_hand_card(g, p)
                     g.players[p].hand.remove(d)
-                    g.players[p].discard.append(d)
+                    g.discard_card(p, d)
                     g.emit(f"SECRET MISSION: draw then discard {d.name}")
 
 
@@ -2988,7 +3014,7 @@ def end_of_turn(g, p):
             if g.players[p].hand:
                 worst = _worst_hand_card(g, p)
                 g.players[p].hand.remove(worst)
-                g.players[p].discard.append(worst)
+                g.discard_card(p, worst)
                 g.emit(f"BOTTOMLESS PIT: discards {worst.name}")
             else:
                 g.emit("BOTTOMLESS PIT: no card to discard, banishes Meeko")
@@ -3243,17 +3269,23 @@ def play_param_options(g, p, card):
         onto = set(schema.shift_onto_names(card))
         for c in g.my_chars(p):
             # ...and a card may declare extra names it counts AS for Shift
-            # (Incrediboy SPOILER ALERT counts as Syndrome).
+            # (Incrediboy SPOILER ALERT counts as Syndrome). Morph - Little
+            # Imitator accepts any character shifted onto him.
             if c.card.base_name == base_name \
                     or base_name in schema.shift_aliases(c.card) \
-                    or c.card.base_name in onto:
+                    or c.card.base_name in onto \
+                    or schema.accepts_any_shift(g, c):
                 opts.append((("shift", c.uid),))
+                # Maleficent & Diablo FOOLS!: bottom 5 character cards from
+                # your discard to shift for free
+                if schema.alt_shift_available(g, p, card):
+                    opts.append((("shift", c.uid), ("alt_shift", True)))
     # Combo Shift N: may shift onto a character named after either half of the
     # combo name (e.g. Sulley & Boo -> a 'Sulley' or a 'Boo').
     elif combo_shift_cost(card) is not None:
         targets = combo_shift_names(card)
         for c in g.my_chars(p):
-            if c.card.base_name in targets:
+            if c.card.base_name in targets or schema.accepts_any_shift(g, c):
                 opts.append((("shift", c.uid),))
     # Duo Shift N: needs TWO characters, one named after each half.
     elif duo_shift_cost(card) is not None:
@@ -3273,8 +3305,19 @@ def play_param_options(g, p, card):
         for c in g.my_chars(p):
             ok = (want in c.card.classifications) if want \
                 else (c.card.base_name == card.base_name)
-            if ok:
+            if ok or schema.accepts_any_shift(g, c):
                 opts.append((("shift", c.uid), ("temporary", True)))
+    # <Classification> Shift N (Madrigal Shift, Floodborn Shift) onto any of
+    # your characters with that classification; <Item> Shift N (Posey's
+    # Potato Shift) onto one of your items with that name.
+    elif classification_shift(card) is not None:
+        word = classification_shift(card)[0]
+        for c in g.my_chars(p):
+            if has_classification(g, c, word) or schema.accepts_any_shift(g, c):
+                opts.append((("shift", c.uid),))
+        for it in g.items[p]:
+            if it.card.base_name == word:
+                opts.append((("shift_item", it.uid),))
     return opts
 
 
@@ -3344,7 +3387,7 @@ HAND_IMPLEMENTED = {
     "Cruella De Vil - Judgmental Traveler", "Dinky - Has the Brains",
     "Goofy - Emerald Champion", "Look What You've Done",
     "Malicious, Mean, and Scary", "Max Goof - Chart Topper",
-    "Shere Khan - Fearsome Tiger", "Strike A Good Match",
+    "Shere Khan - Fearsome Tiger",
     "Tinker Bell - Giant Fairy", "Windstorm",
     # --- tink_pan / lilo_stitch / mickie_minnie / ruby_steel_songs ---
     "A Pirate's Life", "Akood et Emuti", "Angel - Experiment 624",
@@ -3372,8 +3415,8 @@ HAND_IMPLEMENTED = {
     "Violet Parr - Learning New Powers", "We'll Save Our Village",
     # --- Hunny deck ---
     "Christopher Robin - Hunny Sage",
-    "Winnie The Pooh - Hunny Archmage",
-    "Winnie The Pooh & Piglet - Hunny Mages",
+    "Winnie the Pooh - Hunny Archmage",
+    "Winnie the Pooh & Piglet - Hunny Mages",
     "Eeyore - Hunny Scholar",
     "Owl - Hunny Ranger",
     "Gopher - Hunny Cook",
@@ -3386,7 +3429,7 @@ HAND_IMPLEMENTED = {
     "Let It Go",
     "Junior Woodchuck Guidebook",
     "Distract", "Come Out and Fight!", "Performance Review",
-    "Big Book Of Hunny", "Magical Hunny Staff",
+    "Big Book of Hunny", "Magical Hunny Staff",
     "Hundred Acre Wood - Hunny Campsite",
     # --- Amber/Ruby boost deck ---
     "Maleficent - Monstrous Dragon",
