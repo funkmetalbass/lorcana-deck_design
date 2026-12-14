@@ -94,7 +94,7 @@ class ItemInPlay:
 
 
 class LocInPlay:
-    __slots__ = ("uid", "card", "owner", "damage", "under")
+    __slots__ = ("uid", "card", "owner", "damage", "under", "had_exerted_here")
 
     def __init__(self, uid, card, owner):
         self.uid = uid
@@ -102,12 +102,43 @@ class LocInPlay:
         self.owner = owner
         self.damage = 0
         self.under = []               # Boost: facedown cards under this location
+        self.had_exerted_here = False  # set when banished (The Frozen Vine)
 
     def clone(self):
         l = LocInPlay(self.uid, self.card, self.owner)
         l.damage = self.damage
         l.under = list(self.under)
+        l.had_exerted_here = self.had_exerted_here
         return l
+
+
+class DiscardPile(list):
+    """A player's discard. Records when any card LEAVES it, for "if a card
+    left a player's discard this turn" (Anna - Soothing Sister). Every way
+    code takes a card out of the list goes through one of these methods."""
+    __slots__ = ("owner_state",)
+
+    def __init__(self, cards=(), owner_state=None):
+        super().__init__(cards)
+        self.owner_state = owner_state
+
+    def _left(self):
+        if self.owner_state is not None:
+            self.owner_state.discard_left = True
+
+    def remove(self, x):
+        super().remove(x); self._left()
+
+    def pop(self, *a):
+        v = super().pop(*a); self._left(); return v
+
+    def clear(self):
+        if self:
+            self._left()
+        super().clear()
+
+    def __delitem__(self, k):
+        super().__delitem__(k); self._left()
 
 
 class PlayerState:
@@ -122,18 +153,27 @@ class PlayerState:
     drops for the shortfall: unspent inkwell ink is lost at end of turn while
     drops carry over, so this order is never worse.
     """
-    __slots__ = ("deck", "hand", "discard", "ink_total", "ink_well",
-                 "ink_drops", "ink_cards", "lore")
+    __slots__ = ("deck", "hand", "_discard", "discard_left", "ink_total",
+                 "ink_well", "ink_drops", "ink_cards", "lore")
 
     def __init__(self):
         self.deck = []        # list of Card, top of deck = end
         self.hand = []
+        self.discard_left = False   # a card left this discard this turn
         self.discard = []
         self.ink_total = 0    # cards in inkwell (ready + exerted)
         self.ink_well = 0     # ready cards in inkwell
         self.ink_drops = 0    # ink drop counters
         self.ink_cards = []   # identities of inked cards (facedown; approximation: tracked)
         self.lore = 0
+
+    @property
+    def discard(self):
+        return self._discard
+
+    @discard.setter
+    def discard(self, cards):
+        self._discard = DiscardPile(cards, self)
 
     @property
     def ink_ready(self):
@@ -158,6 +198,7 @@ class PlayerState:
         p.ink_total = self.ink_total; p.ink_well = self.ink_well
         p.ink_drops = self.ink_drops
         p.ink_cards = list(self.ink_cards); p.lore = self.lore
+        p.discard_left = self.discard_left
         return p
 
 
@@ -338,6 +379,8 @@ class Game:
         self.turn += 1
         p = self.active
         self.turn_flags = set()
+        for _pl in self.players:
+            _pl.discard_left = False
         self.use_counts = {}
         self.cards_played = [0, 0]
         self.turn_discards = {0: 0, 1: 0}
@@ -348,7 +391,21 @@ class Game:
         # "At the start of your turn" triggers, after ink is available so an
         # effect with a cost can actually pay it.
         schema.dispatch_turn_start(self, p)
+        # Marshmallow ICY BLAST: "can't ready more than 1 of their
+        # characters" -- they ready their best one(s), the rest stay exerted
+        _limit = [e for e in self.effects
+                  if e["kind"] == "ready_limit" and e.get("victim") == p]
+        _allowed = None
+        if _limit:
+            self.effects = [e for e in self.effects if e not in _limit]
+            n = min(e["amount"] for e in _limit)
+            ex = sorted([c for c in self.my_chars(p) if c.exerted],
+                        key=lambda c: (self.eff_lore(c), self.eff_strength(c)),
+                        reverse=True)
+            _allowed = {c.uid for c in ex[:n]}
         for ch in self.my_chars(p):
+            if _allowed is not None and ch.exerted and ch.uid not in _allowed:
+                continue
             if any(e["kind"] == "no_ready" and e["target"] == ch.uid
                    for e in self.effects):
                 self.effects = [e for e in self.effects
@@ -383,6 +440,11 @@ class Game:
     def end_turn(self):
         p = self.active
         abilities.end_of_turn(self, p)
+        # "At the end of your turn, banish them" (Mystical Inkcaster)
+        for e in [e for e in self.effects if e["kind"] == "banish_at_eot"]:
+            ch = self.chars.get(e["target"])
+            if ch is not None and self.winner is None:
+                self.banish_char(ch, cause="effect")
         # expire this-turn effects & non-static discounts
         self.effects = [e for e in self.effects if e.get("until") != "eot"]
         self.discounts = [d for d in self.discounts if d.get("static")]
@@ -409,6 +471,13 @@ class Game:
         if self.players[p].lore >= LORE_TO_WIN and self.winner is None:
             self.winner = p
 
+    def card_inked(self, p):
+        """A card was just put into player p's inkwell (by inking from hand
+        or any effect). Fires "whenever a card is put into your inkwell"
+        watchers (Scrooge McDuck - Miserly Ebenezer, Chief Tui)."""
+        from . import schema as _s
+        _s.dispatch_card_inked(self, p)
+
     def gain_ink_drop(self, p, n=1, why=""):
         """Player p gets n ink drops (Hyperia City). Each pays 1 ink once."""
         if n <= 0:
@@ -422,6 +491,7 @@ class Game:
             while n > 0 and len(pl.deck) > 5:
                 pl.ink_cards.append(pl.deck.pop())
                 pl.ink_total += 1
+                self.card_inked(p)
                 n -= 1
                 self.emit(f"P{p} inks the top card instead of an ink drop (SUPERCHARGE)")
             if n <= 0:
@@ -522,6 +592,8 @@ class Game:
         if loc.uid not in self.locs:
             return
         del self.locs[loc.uid]
+        loc.had_exerted_here = any(ch.location == loc.uid and ch.exerted
+                                   for ch in self.chars.values())
         for ch in self.chars.values():
             if ch.location == loc.uid:
                 ch.location = None
@@ -588,7 +660,10 @@ class Game:
         Vine)."""
         from . import schema as _s
         base_obj = self.chars.get(pd.get("shift")) if "shift" in pd else None
-        cost = abilities.shift_cost(card) or 0
+        if pd.get("cond_shift"):
+            cost = _s.conditional_shift(self, p, card) or 0
+        else:
+            cost = abilities.shift_cost(card) or 0
         cost -= _s.shift_onto_discount(self, base_obj)
         cost -= sum(d["amount"] for d in self.discounts
                     if d["owner"] == p and d.get("filt") == "shift")
@@ -705,11 +780,13 @@ class Game:
                 # the discard (an alternate cost that bottoms a discard card,
                 # like Hand-in-the-Box, must not count the card itself).
                 _i = pl.discard.index(card)
+                _was_left = pl.discard_left
                 pl.discard.pop(_i)
                 try:
                     _cost = self.play_cost(p, card)
                 finally:
                     pl.discard.insert(_i, card)
+                    pl.discard_left = _was_left   # a probe, not a real move
                 if pl.ink_ready >= _cost:
                     acts.append(("play_discard", card.name))
         # sing / sing together (generic, Phase 1: Singer N counts as cost N;
@@ -967,6 +1044,7 @@ class Game:
                 pl.hand.remove(card)
             pl.ink_cards.append(card)
             pl.ink_total += 1
+            self.card_inked(p)
             pl.ink_ready += 1
             self.turn_flags.add("inked")
             self.emit(f"P{p} inks {card.name}" + (" (from discard)" if from_discard else "")
