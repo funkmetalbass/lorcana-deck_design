@@ -260,6 +260,7 @@ class Game:
         g._in_chosen_trigger = self._in_chosen_trigger
         g._in_action_watcher = self._in_action_watcher
         g.turn_flags = set(self.turn_flags)
+        g.turn_draws = getattr(self, "turn_draws", 0)
         g.turn_discards = dict(self.turn_discards)
         g.discounts = [dict(d) for d in self.discounts]
         g.declines = self.declines
@@ -379,6 +380,7 @@ class Game:
         self.turn += 1
         p = self.active
         self.turn_flags = set()
+        self.turn_draws = 0
         for _pl in self.players:
             _pl.discard_left = False
         self.use_counts = {}
@@ -462,6 +464,13 @@ class Game:
                     self.emit(f"Player {p} decks out!")
                 return
             pl.hand.append(pl.deck.pop())
+            if p == self.active:
+                # Ink Amplifier: "if it's the second card they've drawn this
+                # turn" -- counted per turn for the active player
+                self.turn_draws = getattr(self, "turn_draws", 0) + 1
+                if self.turn_draws == 2:
+                    from . import schema as _s
+                    _s.dispatch_opponent_second_draw(self, p)
         if n:
             self.emit(f"P{p} draws {n}")
 
@@ -470,6 +479,17 @@ class Game:
         self.emit(f"P{p} +{n} lore ({why}) -> {self.players[p].lore}")
         if self.players[p].lore >= LORE_TO_WIN and self.winner is None:
             self.winner = p
+
+    def exert(self, ch):
+        """Exert a character by an effect. "Whenever an opposing character
+        becomes exerted" watchers of the active player fire when it was
+        ready and belongs to the other player (Grimorum Arcanorum)."""
+        if ch.exerted:
+            return
+        ch.exerted = True
+        if ch.owner != self.active:
+            from . import schema as _s
+            _s.dispatch_opposing_exerted(self, self.active, ch)
 
     def card_inked(self, p):
         """A card was just put into player p's inkwell (by inking from hand
@@ -1045,7 +1065,11 @@ class Game:
             pl.ink_cards.append(card)
             pl.ink_total += 1
             self.card_inked(p)
-            pl.ink_ready += 1
+            from . import schema as _sd
+            # Daisy Duck - Paranormal Investigator STRANGE HAPPENINGS: while
+            # she is exerted, cards enter opponents' inkwells exerted
+            if not _sd.opponent_forces_exerted_ink(self, p):
+                pl.ink_ready += 1
             self.turn_flags.add("inked")
             self.emit(f"P{p} inks {card.name}" + (" (from discard)" if from_discard else "")
                       + f" ({pl.ink_ready}/{pl.ink_total})")
@@ -1420,6 +1444,8 @@ class Game:
                 # "if you played a Hero character this turn" (Super Suit)
                 for _cls in card.classifications:
                     self.turn_flags.add(("played_class", p, _cls))
+                # "if you've played a character with cost 5 or more" (Ichabod)
+                self.turn_flags.add(("played_char_cost", p, card.cost))
         elif card.is_location:
             self.turn_flags.add(("played_loc", p))
         # "whenever you pay N ink or less to play a card" triggers (free counts as 0)

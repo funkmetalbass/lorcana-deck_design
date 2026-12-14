@@ -115,10 +115,12 @@ The engine is being generalized to the whole master JSON (see
   + drops); payments spend ready inkwell cards first, then drops.
 - **Adventurous** is a printed keyword: the character can't challenge, and you
   can't end your turn while it is ready and able to quest.
-- Every card in `meta_decks/` and every Set 11-14 card is implemented
+- Every card in `meta_decks/` and every Set 10-14 card is implemented
   (`test_set14_meta.py`, `test_set14_full.py`, `test_set13.py`,
-  `test_set12.py` and `test_set11.py` hold forced-scenario tests plus crash
-  smokes).
+  `test_set12.py`, `test_set11.py` and `test_set10.py` hold forced-scenario
+  tests plus crash smokes).
+- Effects exert characters through `Game.exert`, which fires "whenever an
+  opposing character becomes exerted" (Grimorum Arcanorum).
 - `Game.card_inked(p)` fires after every card that enters an inkwell (inking
   from hand or any effect), for "whenever a card is put into your inkwell".
 - Each discard pile records when a card leaves it this turn
