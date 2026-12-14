@@ -32,7 +32,8 @@ def greedy_policy(game, rng, epsilon=0.10):
     # Decline variants of "you may" abilities are for search to weigh; the
     # rollout heuristic always accepts (the undecorated action).
     acts = [a for a in acts
-            if not (isinstance(a[-1], tuple) and a[-1] and a[-1][0] == "decline")]
+            if not (isinstance(a[-1], tuple) and a[-1]
+                    and a[-1][0] in ("decline", "siphon"))]
 
     # Bucket once instead of rescanning `acts` for every tier below. act_of()
     # plus the per-key "activate" loops walked the whole action list ~14 times

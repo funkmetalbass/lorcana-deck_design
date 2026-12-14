@@ -3002,5 +3002,1013 @@
    },
    "source": "[HIGH SECURITY] Characters can't be challenged while here."
   }
+ ],
+ "Ming Lee - Proud Parent": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "source": "[BIGGEST FAN] If you have a character named Mei Lee in play, you pay 1 Ink less to play this character. (No card is named \"Mei Lee\"; read as Meilin Lee.)",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Meilin Lee"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "source": "[FOLLOW THE MUSIC] If you played a song this turn, you pay 1 Ink less to play this character.",
+   "condition": {
+    "type": "song_played_this_turn"
+   }
+  }
+ ],
+ "Celia Mae - Friendly Receptionist": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ready_chosen_locked"
+   },
+   "source": "[PLEASE HOLD] When you play this character, you may pay 1 Ink to ready chosen character of yours. They can't quest or challenge for the rest of this turn.",
+   "cost": {
+    "ink": 1
+   },
+   "optional": true
+  }
+ ],
+ "Meilin Lee - Lead Vocalist": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "no_solo_sing"
+   },
+   "source": "Singer 3 (keyword). [BAND LOYALTY] This character can't sing songs without Sing Together."
+  }
+ ],
+ "Priya Mangal - Serious Music Lover": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[THIS IS MY JAM] When you play this character, if there's a song card in your discard, gain 1 lore.",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 1,
+    "filter": {
+     "card_type": "song"
+    }
+   }
+  }
+ ],
+ "Woody - Town Sheriff": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword_opposing",
+    "keyword": "adventurous",
+    "duration": "until_your_next"
+   },
+   "source": "[MOVE ALONG] When you play this character, until the start of your next turn, chosen opposing character can't challenge and must quest if able. (Modelled as Adventurous.)"
+  }
+ ],
+ "Abby Park - Over the Top": [
+  {
+   "trigger": "on_song_played",
+   "effect": {
+    "type": "ready_chosen_locked",
+    "target": "self"
+   },
+   "source": "[ROCK THE MIC] Once during your turn, whenever you play a song, you may ready this character. If you do, she can't quest or challenge for the rest of this turn. (Always, when exerted.)",
+   "once_per_turn": true
+  }
+ ],
+ "4*Town - Hottest Band of the Year": [
+  {
+   "trigger": "on_sing",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "Singer 5 (keyword). [STAR PERFORMANCE] Whenever this character sings a song with Sing Together, draw a card.",
+   "condition": {
+    "type": "sang_together"
+   }
+  }
+ ],
+ "Boo - In Disguise": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "self_protect_from_challenge"
+   },
+   "source": "[YOU'RE SAFE NOW] While you have an exerted character named Sulley in play, this character can't be challenged.",
+   "condition": {
+    "type": "named_exerted_in_play",
+    "name": "Sulley"
+   }
+  }
+ ],
+ "Mike Wazowski - Well-Rounded Entertainer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "aim": "quester",
+    "grants": {
+     "lore": 1
+    }
+   },
+   "source": "[MAKE 'EM LAUGH] When you play this character, you may pay 2 Ink to give chosen character +1 Lore this turn.",
+   "cost": {
+    "ink": 2
+   },
+   "optional": true
+  }
+ ],
+ "The Horned King - Merciless Master": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_from_discard_while_exerted"
+   },
+   "source": "[CAULDRON'S POWER] While this character is exerted, you may play characters from your discard. If you do, they enter play exerted. (You pay all costs.)"
+  }
+ ],
+ "Mirabel Madrigal - Family Guardian": [
+  {
+   "trigger": "on_damage_removed",
+   "effect": {
+    "type": "ready_chosen_locked",
+    "target": "ctx"
+   },
+   "source": "[MIRACULOUS PROTECTION] Whenever you remove damage from one of your characters, you may ready them. If you do, they can't quest or challenge for the rest of this turn. (Always, when exerted.)"
+  }
+ ],
+ "Ursula - Created by the Vine": [
+  {
+   "trigger": "on_ally_quest",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -1,
+    "target": "strongest_opposing",
+    "duration": "until_your_next"
+   },
+   "source": "[ENERGY SAP] Whenever one of your Floodborn characters quests, chosen opposing character gets -1 Strength until the start of your next turn.",
+   "quester_classification": "Floodborn",
+   "include_self": true
+  }
+ ],
+ "The Madrigal Family - Every Generation": [
+  {
+   "trigger": "on_damage_removed",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "Madrigal Shift 3 (engine: classification Shift). [FAMILY BLESSINGS] Once during your turn, whenever you remove 1 or more damage from one of your characters, put the top card of your deck into your inkwell facedown and exerted.",
+   "once_per_turn": true,
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "If I Didn't Have You": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "each_player_draw",
+    "amount": 2
+   },
+   "source": "You and another chosen player each draw 2 cards."
+  }
+ ],
+ "I'm Never Not by Your Side": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_many_for_lore",
+    "amount": 4,
+    "lore_per": 1
+   },
+   "source": "Sing Together 5 (keyword). Remove up to 4 damage total from any number of your characters. You gain 1 lore for each 1 damage removed this way."
+  }
+ ],
+ "Nobody Like U": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "play_from_hand_free",
+    "filter": {
+     "card_type": "character"
+    },
+    "max_cost": 4
+   },
+   "source": "Sing Together 5 (keyword). Play a character with cost 4 or less for free."
+  }
+ ],
+ "Powhatan's Staff": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "staff_next"
+   },
+   "source": "[STEP FORWARD] [Exert], 1 Ink - The next character you play this turn enters play exerted and gains Bodyguard until the start of your next turn.",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   }
+  }
+ ],
+ "Fflewddur Fflam - Luckless Bard": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[CHASING ADVENTURE] When you play this character, if a character of yours quested this turn, draw a card.",
+   "condition": {
+    "type": "char_quested_this_turn"
+   }
+  }
+ ],
+ "Lumpy - Hunny Druid": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 2
+   },
+   "source": "[WELCOME HEALING] When you play this character, you may move up to 2 damage from chosen character to chosen opposing character.",
+   "optional": true
+  }
+ ],
+ "Abu - Wise Sultan": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "banish_self"
+   },
+   "source": "[RULER FOR A DAY] When this character quests, banish him."
+  }
+ ],
+ "Meilin Lee - Superficially Obedient": [
+  {
+   "trigger": "on_shifted_onto",
+   "effect": {
+    "type": "grant_to_merged",
+    "keyword": "evasive",
+    "duration": "until_your_next"
+   },
+   "source": "[NEWFOUND CONFIDENCE] When you shift a character on top of her, this character gains Evasive until the start of your next turn."
+  }
+ ],
+ "Pain - Running with Scissors": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "source": "[MULTIPURPOSE TOOL] When you play this character, if you have a character card named Panic in your discard, gain 2 lore.",
+   "condition": {
+    "type": "named_in_discard",
+    "name": "Panic",
+    "card_type": "character"
+   }
+  }
+ ],
+ "Ming Lee - Overprotective Parent": [
+  {
+   "trigger": "on_shifted_onto",
+   "effect": {
+    "type": "no_ready_exerted_opposing"
+   },
+   "source": "[YOU'RE GROUNDED] When you shift a character on top of this character, chosen opposing exerted character can't ready at the start of their next turn."
+  }
+ ],
+ "Mrs. Incredible - Created by the Vine": [
+  {
+   "trigger": "on_ally_quest",
+   "effect": {
+    "type": "shift_discount",
+    "amount": 1
+   },
+   "source": "[TORRENT] Whenever one of your Floodborn characters quests, you pay 1 Ink less for the next character you shift this turn.",
+   "quester_classification": "Floodborn",
+   "include_self": true
+  }
+ ],
+ "Grandma Wu - Wise Grandmother": [
+  {
+   "trigger": "on_shifted_onto",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "Challenger +2 (keyword). [ANCESTRAL UNDERSTANDING] When you shift a character on top of this character, gain 1 lore."
+  }
+ ],
+ "Heihei - Created by the Vine": [
+  {
+   "trigger": "on_ally_quest",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 1
+   },
+   "source": "[BOTANICAL REMEDY] Whenever one of your Floodborn characters quests, you may move 1 damage from chosen character to chosen opposing character.",
+   "quester_classification": "Floodborn",
+   "include_self": true
+  }
+ ],
+ "Morph - Little Imitator": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "shift_any_onto"
+   },
+   "source": "[ADVANCED MIMICRY] You can shift any character on top of this character. (This includes all Shift variants.)"
+  }
+ ],
+ "Maleficent & Diablo - Evil Incarnate": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "alt_shift_bottom_discard",
+    "count": 5,
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "Shift 5 (keyword). [FOOLS!] You may put 5 character cards from your discard on the bottom of your deck in any order to shift this character for free."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[RAVEN'S CALL] During your turn, whenever this character exerts, draw a card. (Exerting = questing, challenging or singing.)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "(RAVEN'S CALL, on challenge)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_sing",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "(RAVEN'S CALL, on sing)",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "You've Got Some Punch": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "punch"
+   },
+   "source": "Chosen character gains Rush and Challenger +2 this turn."
+  }
+ ],
+ "With a Few Good Friends": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_per_ink"
+   },
+   "source": "Sing Together 6 (keyword). Chosen player draws a card for each different ink type of characters you have in play. (Chosen player: you.)"
+  }
+ ],
+ "Petrify": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "Exert chosen opposing character."
+  }
+ ],
+ "One and Only": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "one_and_only"
+   },
+   "source": "Choose a character. Banish all other characters with the same name as that character."
+  }
+ ],
+ "Protective Aura": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "mass_grant_class",
+    "classification": "Floodborn",
+    "keywords": {
+     "evasive": 0
+    },
+    "duration": "until_your_next"
+   },
+   "source": "Your Floodborn characters gain Evasive until the start of your next turn."
+  }
+ ],
+ "Narrow Escape": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_to_hand_multi",
+    "count": 2,
+    "side": "opposing",
+    "zones": [
+     "character",
+     "item",
+     "location"
+    ],
+    "filter": {
+     "max_cost": 2
+    }
+   },
+   "source": "Return up to 2 chosen characters, items, or locations with cost 2 or less each to their player's hand."
+  }
+ ],
+ "Source of the Vine": [
+  {
+   "trigger": "on_opponent_quest",
+   "effect": {
+    "type": "siphon"
+   },
+   "source": "[SIPHON] Whenever an opposing character quests, you gain 1 lore unless their player pays 1 Ink. (The questing player's pay / refuse choice is searched: their quest action has a refuse variant.)"
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[RADIANT BLOOM] [Exert], 2 Ink - Gain 1 lore.",
+   "cost": {
+    "exert": true,
+    "ink": 2
+   }
+  }
+ ],
+ "Posey - Vampire Potato": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "engine_hook"
+   },
+   "source": "Potato Shift 5 (engine: classification/item Shift onto your item named Potato)."
+  }
+ ],
+ "Belle & Beast - Certain as the Sun": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "ready_inkwell"
+   },
+   "source": "Shift 6 (keyword). [INSPIRING DANCE] Whenever this character quests, ready all cards in your inkwell."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "ready_others_no_quest"
+   },
+   "source": "[APPRECIATIVE AUDIENCE] 6 Ink - Ready your other characters. They can't quest for the rest of this turn.",
+   "cost": {
+    "ink": 6
+   }
+  }
+ ],
+ "Dash Parr & Violet Parr - Super Siblings": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "draw_per_card_under"
+   },
+   "source": "Combo Shift 6, Evasive, Resist +1 (keywords). [INCREDIBLE TACTICS] Whenever this character quests or challenges, draw a card for each card under them."
+  },
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "draw_per_card_under"
+   },
+   "source": "(INCREDIBLE TACTICS, on challenge)"
+  }
+ ],
+ "Dug - Good Boy": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[FETCH!] When you play this character, if you have an item in play, draw a card.",
+   "condition": {
+    "type": "items_in_play_at_least",
+    "count": 1
+   }
+  }
+ ],
+ "Roz - Always Watching": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "opp_top_faceup"
+   },
+   "source": "[ALWAYS] Each opponent plays with the top card of their deck faceup. (The search keeps that card fixed when it resamples hidden cards, for both players.)"
+  }
+ ],
+ "Quackerjack - Loony Toymaker": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "quackerjack",
+    "count": 4
+   },
+   "source": "[EVIL DESIGN] When you play this character and whenever he quests, put the top 4 cards of your deck into your discard. You may deal 1 damage to chosen character for each item card put into your discard this way."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "quackerjack",
+    "count": 4
+   },
+   "source": "(EVIL DESIGN, on quest)"
+  }
+ ],
+ "Belle - Always Reading": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "shift_onto_discount",
+    "amount": 1
+   },
+   "source": "[DREAMING OF MORE] You pay 1 Ink less to shift a character on top of this character."
+  }
+ ],
+ "Ellie Fredricksen - Adventure Partner": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_inkwell"
+   },
+   "source": "[ALWAYS WITH YOU] When this character is banished, you may put this card into your inkwell facedown and exerted."
+  }
+ ],
+ "Alpha - Pack Leader": [
+  {
+   "trigger": "on_play_item",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "grants": {
+     "str": 1,
+     "resist": 1
+    }
+   },
+   "source": "[WHO WANTS A TREAT?] Whenever you play an item, chosen character gets +1 Strength and gains Resist +1 this turn."
+  }
+ ],
+ "Sulley - Strategic Scarer": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "source": "[JUMP SCARE] While you have 5 or more cards in your inkwell, this character gets +2 Strength.",
+   "condition": {
+    "type": "ink_total_at_least",
+    "count": 5
+   }
+  }
+ ],
+ "Randall Boggs - Scary Smart": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ink_own_chosen"
+   },
+   "source": "[GET OUTTA HERE!] When you play this character, put chosen character of yours into your inkwell facedown and exerted."
+  },
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[DEVIOUS PLAN] At the end of your turn, if all cards in your inkwell are exerted, gain 1 lore.",
+   "condition": {
+    "type": "inkwell_all_exerted"
+   }
+  }
+ ],
+ "Antonio Madrigal - Animal Doctor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_then",
+    "amount": 3,
+    "then": {
+     "type": "put_top_into_inkwell"
+    }
+   },
+   "source": "[HEALING HANDS] When you play this character, you may remove up to 3 damage from chosen character of yours. If you removed damage this way, put the top card of your deck into your inkwell facedown and exerted.",
+   "optional": true
+  }
+ ],
+ "Maid Marian - Created by the Vine": [
+  {
+   "trigger": "on_ally_banished",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "[INKFLOW] Whenever one of your Floodborn characters is banished, you may put the top card of your deck into your inkwell facedown and exerted. (Always.)",
+   "banished_classification": "Floodborn",
+   "include_self": true
+  }
+ ],
+ "Robin Hood - Created by the Vine": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "alert",
+    "classification": "Floodborn",
+    "include_self": true
+   },
+   "source": "[KEEN-EYED] Your Floodborn characters gain Alert."
+  }
+ ],
+ "Boo - Human Child": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 2
+   },
+   "source": "[MAKING MEMORIES] While you have 5 or more cards in your inkwell, this character gets +2 Lore.",
+   "condition": {
+    "type": "ink_total_at_least",
+    "count": 5
+   }
+  }
+ ],
+ "Charles Muntz - Obsessive Explorer": [
+  {
+   "trigger": "on_play_item",
+   "effect": {
+    "type": "scry_one"
+   },
+   "source": "[USEFUL GEAR] Whenever you play an item, look at the top card of your deck. Put it on either the top or the bottom of your deck."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "muntz_quest"
+   },
+   "source": "[FIND THAT BIRD!] Whenever this character quests, look at the top card of your deck. If it's a character card named Kevin, you may reveal it and put it into your hand to gain 3 lore. Otherwise, put it on either the top or the bottom of your deck."
+  }
+ ],
+ "Henry J. Waternoose III - Chief Executive Officer": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 2
+   },
+   "source": "[THE BOTTOM LINE] While you have more cards in your inkwell than each opposing player, this character gets +2 Lore and gains Ward.",
+   "condition": {
+    "type": "more_inkwell_than_opponent"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "ward"
+   },
+   "source": "(Ward half of THE BOTTOM LINE)",
+   "condition": {
+    "type": "more_inkwell_than_opponent"
+   }
+  }
+ ],
+ "Power Surge": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "each_player_ink_top",
+    "count": 2
+   },
+   "source": "Each player puts the top 2 cards of their deck into their inkwell facedown and exerted."
+  }
+ ],
+ "Focused Search": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_at_top",
+    "count": 4,
+    "filter": {
+     "any_of": [
+      {
+       "card_type": "character",
+       "name": "Kevin"
+      },
+      {
+       "card_type": "item"
+      }
+     ]
+    }
+   },
+   "source": "Look at the top 4 cards of your deck. You may reveal a character card named Kevin or an item card and put it into your hand. Put the rest on the bottom of your deck in any order."
+  }
+ ],
+ "We've Got a Lot to Do!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "permanent_to_inkwell"
+   },
+   "source": "Put chosen item or location into its player's inkwell facedown and exerted."
+  }
+ ],
+ "Startle": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -3,
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "source": "Chosen character gets -3 Strength this turn."
+  }
+ ],
+ "Closet Door Portal": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "source": "[KNOCK, KNOCK] This item enters play exerted."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "closet_door",
+    "max_cost": 6
+   },
+   "source": "[WHO'S THERE?] [Exert], 2 Ink - Look at the top 3 cards of your deck. You may reveal a character, item, or location card with cost 6 or less and play it for free. Put the rest on the bottom of your deck in any order. Put this card into your inkwell facedown and exerted.",
+   "cost": {
+    "exert": true,
+    "ink": 2
+   }
+  }
+ ],
+ "Hana's Inkcaster": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "heal_then",
+    "amount": 2,
+    "then": {
+     "type": "grant_resist_if_under",
+     "amount": 1
+    }
+   },
+   "source": "[REJUVENATING FLOURISH] [Exert] - Remove up to 2 damage from chosen character. If there's a card under that character, they gain Resist +1 until the start of your next turn.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "you_have_damaged_character"
+   }
+  }
+ ],
+ "Laugh Canister": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "exert": true
+   },
+   "effect": {
+    "type": "laugh_canister"
+   },
+   "source": "[COPYCAT] [Exert] - Put the top card of your deck into your inkwell facedown and exerted. Chosen opponent may put the top card of their deck into their inkwell facedown and exerted. (Opponent declines when near deck-out, when a wanted faceup top card would be lost, when it would switch off one of their catch-up abilities, or when they are flooded on ink.)"
+  }
+ ],
+ "Translation Collar": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "aim": "quester",
+    "grants": {
+     "lore": 1,
+     "support": 0
+    }
+   },
+   "source": "[YOU ARE MY FRIEND] [Exert], 1 Ink - Chosen character gets +1 Lore and gains Support this turn.",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "condition": {
+    "type": "you_have_ready_dry_char"
+   }
+  }
+ ],
+ "Sprout - Experiment 509": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "discard_type_then",
+    "filter": {
+     "any_of": [
+      {
+       "card_type": "character",
+       "classification": "Alien"
+      },
+      {
+       "card_type": "location"
+      }
+     ]
+    },
+    "then": {
+     "type": "deal_damage",
+     "amount": 2
+    }
+   },
+   "source": "Resist +1 (keyword). [BOTANICAL EVIL] When you play this character, you may choose and discard an Alien character card or a location card from your hand. If you do, deal 2 damage to chosen character.",
+   "optional": true
+  }
+ ],
+ "Scar - Created by the Vine": [
+  {
+   "trigger": "on_ally_banishes_in_challenge",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[VICTOR'S REWARD] During your turn, whenever one of your Floodborn characters banishes another character in a challenge, gain 1 lore.",
+   "include_self": true,
+   "banisher_classification": "Floodborn",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_ally_banished",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[FILL THE RANKS] During an opponent's turn, whenever one of your Floodborn characters is banished, draw a card.",
+   "banished_classification": "Floodborn",
+   "include_self": true,
+   "condition": {
+    "type": "opponents_turn"
+   }
+  }
+ ],
+ "Maximus - Relentless Stallion": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "challenger",
+    "amount": 2
+   },
+   "source": "[NO ESCAPE] If you discarded a card this turn, this character gains Challenger +2 and can challenge ready characters this turn.",
+   "condition": {
+    "type": "you_discarded_this_turn"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "challenge_ready"
+   },
+   "source": "(ready-challenge half of NO ESCAPE)",
+   "condition": {
+    "type": "you_discarded_this_turn"
+   }
+  }
+ ],
+ "The Vine - Towering Stalk": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "bodyguard",
+    "classification": "Floodborn",
+    "exerted_only": true
+   },
+   "source": "Floodborn Shift 7 (engine: classification Shift). [SATURATE] Your other exerted Floodborn characters gain Bodyguard."
+  },
+  {
+   "trigger": "on_ally_banished",
+   "effect": {
+    "type": "damage_each",
+    "amount": 1
+   },
+   "source": "[HOSTILE SWARM] During an opponent's turn, whenever one of your Floodborn characters is banished, deal 1 damage to each opposing character.",
+   "banished_classification": "Floodborn",
+   "include_self": true,
+   "condition": {
+    "type": "opponents_turn"
+   }
+  }
+ ],
+ "Attack of the Vine!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "mass_grant_class",
+    "classification": "Floodborn",
+    "keywords": {
+     "resist": 2,
+     "challenge_ready": 0
+    },
+    "duration": "eot"
+   },
+   "source": "Your Floodborn characters gain Resist +2 and can challenge ready characters this turn."
+  }
+ ],
+ "The Weedwhacker": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "grants": {
+     "challenger": 2
+    }
+   },
+   "source": "[FULL POWER] [Exert], 1 Ink - Chosen character gains Challenger +2 this turn.",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "condition": {
+    "type": "you_have_ready_dry_char"
+   }
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "banish_chosen_class",
+    "classification": "Vineling"
+   },
+   "source": "[CLEAR-CUT] 2 Ink, Banish this item - Banish chosen Vineling character.",
+   "cost": {
+    "ink": 2,
+    "banish_self": true
+   },
+   "condition": {
+    "type": "opposing_classification_present",
+    "classification": "Vineling"
+   }
+  }
+ ],
+ "Vine Entrance - Ominous Passageway": [
+  {
+   "trigger": "on_move_here",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1
+   },
+   "source": "[ROOT OF POWER] The first time a Floodborn character moves here each turn, you may deal 1 damage to chosen character.",
+   "once_per_turn": true,
+   "moved_classification": "Floodborn"
+  }
  ]
 }
