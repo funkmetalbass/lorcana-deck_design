@@ -120,8 +120,9 @@ The engine is being generalized to the whole master JSON (see
   and `test_set12.py` hold forced-scenario tests plus crash smokes).
 - All healing goes through `Game.remove_damage`, so "whenever you remove
   damage" abilities (Mirabel, Isabela, Pepa, Bruno, Alma, The Madrigal
-  Family) see every heal, including older hand-coded ones. Moving damage is
-  not removing it and does not trigger them.
+  Family) see every heal, including older hand-coded ones. Moving damage
+  (`Game.move_damage`) counts as removing it from the character it leaves,
+  so moves trigger them too.
 - Shift variants: `<Classification> Shift N` (Madrigal, Floodborn) shifts onto
   any of your characters with that classification, and `Potato Shift` onto an
   item named Potato; Morph accepts any Shift; Shift costs take target-aware

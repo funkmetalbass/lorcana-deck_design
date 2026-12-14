@@ -2314,18 +2314,14 @@ def _eff_move_damage(g, p, ctx, eff):
     donors = [c for c in g.my_chars(p) if c.uid != me.uid and c.damage > 0]
     if donors:
         src = max(donors, key=lambda c: c.damage)
-        moved = min(n, src.damage)
-        src.damage -= moved
-        me.damage += moved
-        g.emit(f"schema: moves {moved} damage {src.card.base_name} -> "
-               f"{me.card.base_name}")
+        g.move_damage(src, me, n)
     # Second clause: if this character is at the threshold, dump it all.
     thresh = eff.get("dump_at")
     if thresh is not None and me.damage >= thresh:
         tgt = abilities._best_opp_char(g, p)
         if tgt is not None:
             amount = me.damage
-            me.damage = 0
+            g.remove_damage(me, amount)     # moved off her = removed
             g.emit(f"schema: dumps {amount} damage onto "
                    f"{tgt.card.base_name}(P{tgt.owner})")
             g.deal_damage(tgt, amount, apply_resist=False)
@@ -2741,11 +2737,7 @@ def _eff_move_own_damage_to_opposing(g, p, ctx, eff):
                              g.eff_lore(c), g.eff_strength(c)))
     if tgt is None:
         return
-    me.damage -= n
-    tgt.damage += n
-    g.emit(f"schema: moves {n} damage {me.card.base_name} -> "
-           f"{tgt.card.base_name}(P{tgt.owner})")
-    g.check_banish(tgt)
+    g.move_damage(me, tgt, n)
 
 
 def _eff_heal_chosen(g, p, ctx, eff):
@@ -3450,10 +3442,7 @@ def _eff_move_damage_to_opposing(g, p, ctx, eff):
                              g.eff_lore(c), g.eff_strength(c)))
     if tgt is None:
         return
-    s.damage -= n
-    tgt.damage += n
-    g.emit(f"schema: moves {n} damage {s.card.base_name} -> {tgt.card.base_name}")
-    g.check_banish(tgt)
+    g.move_damage(s, tgt, n)
 
 
 def _eff_return_two_if_cheap(g, p, ctx, eff):

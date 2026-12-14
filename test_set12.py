@@ -161,6 +161,37 @@ a = put(g, "Tod - Clever Fox", 0)
 play(g, "Pepa Madrigal - Calm Before the Storm")
 check("Pepa: 1 damage to each other character", a.damage == 1)
 
+# --- moving damage off a character counts as removing it -------------------
+g = fresh(); ink(g, 0, 2)
+cult = put(g, "Isabela Madrigal - Caring Cultivator", 0)
+src = put(g, "Prince Phillip - Vanquisher of Foes", 0); src.damage = 3
+foe = put(g, "Higgins - Undercover Officer", 1)
+play(g, "Mim's Malice")
+check("Mim's Malice: move counts as removal (+1 lore per damage)",
+      src.damage == 0 and g.players[0].lore == 3 and foe.uid not in g.chars)
+g = fresh(); ink(g, 0, 6)
+pepa = put(g, "Pepa Madrigal - Calm Before the Storm", 0)
+other = put(g, "Tod - Clever Fox", 0); other.damage = 1
+h = len(g.players[0].hand)
+play(g, "Isabela Madrigal - Perfectly in Control")
+check("Isabela PiC moving damage onto herself fires Pepa's draw",
+      other.damage == 0 and len(g.players[0].hand) == h + 1)
+g = fresh()
+mir = put(g, "Mirabel Madrigal - Family Guardian", 0)
+gol = put(g, "Goliath - Transformed Warrior", 0, exerted=True); gol.damage = 3
+put(g, "Tod - Clever Fox", 1)
+g.players[0].hand = [C("Tod - Clever Fox")]
+activate(g, gol)                     # no exert cost: usable while exerted
+check("Goliath TW: damage moved off him counts (Mirabel readies him)",
+      gol.damage == 1 and not gol.exerted)
+g = fresh()
+cult = put(g, "Isabela Madrigal - Caring Cultivator", 0)
+a1 = put(g, "Tod - Clever Fox", 0); a1.damage = 2
+a2 = put(g, "Prince Phillip - Vanquisher of Foes", 0)
+g.move_damage(a1, a2, 2)
+check("Game.move_damage between your own characters: removal fires, no Resist",
+      a1.damage == 0 and a2.damage == 2 and g.players[0].lore == 2)
+
 # --- other mechanics -----------------------------------------------------------
 g = fresh()
 mj = put(g, "Monterey Jack - Hypnotized by Cheese", 0)

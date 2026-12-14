@@ -486,6 +486,22 @@ class Game:
         _s.dispatch_damage_removed(self, ch, n)
         return n
 
+    def move_damage(self, src, dst, n):
+        """Move up to n damage counters from character src to dst. Moving
+        damage off a character counts as removing damage from it, so the
+        damage-removed watchers fire for src's owner; the counters arriving
+        on dst are placed, not dealt (no Resist), then dst is checked for
+        banishment. Returns how many moved."""
+        n = min(n, src.damage)
+        if n <= 0:
+            return 0
+        self.remove_damage(src, n)
+        dst.damage += n
+        self.emit(f"moves {n} damage {src.card.base_name} -> "
+                  f"{dst.card.base_name}(P{dst.owner})")
+        self.check_banish(dst)
+        return n
+
     def banish_char(self, ch, cause="damage"):
         if ch.uid not in self.chars:
             return

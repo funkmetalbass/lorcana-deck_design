@@ -1310,10 +1310,8 @@ def on_play(g, p, card, obj, params):
         tgt = _best_opp_char(g, p)
         if mine and tgt:
             src = max(mine, key=lambda c: c.damage)
-            src.damage -= 1
-            tgt.damage += 1
-            g.emit(f"DEFLECT moves 1 damage {src.card.base_name} -> {tgt.card.base_name}")
-            g.check_banish(tgt)
+            g.move_damage(src, tgt, 1)
+            g.emit("DEFLECT")
         return
 
     if name == "Sisu - Daring Visitor":
@@ -2444,11 +2442,8 @@ def on_boost(g, p, obj):
         tgt = _best_opp_char(g, p)
         if mine and tgt:
             src = max(mine, key=lambda c: c.damage)
-            n = min(2, src.damage)
-            src.damage -= n
-            tgt.damage += n
-            g.emit(f"IT'S LOADS OF FUN moves {n} damage to {tgt.card.base_name}")
-            g.check_banish(tgt)
+            g.move_damage(src, tgt, 2)
+            g.emit("IT'S LOADS OF FUN")
     # Webby's Diary LATEST ENTRY: whenever you put a card under one of your
     # characters or locations, you may pay 1 ink to draw a card. (Item is in
     # play as neither char nor loc in this engine -- items aren't modelled as
