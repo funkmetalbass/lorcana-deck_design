@@ -192,6 +192,8 @@ def strength(g, ch):
     for e in g.effects:
         if e["kind"] == "str" and e["target"] == ch.uid:
             s += e["amount"]
+    # opposing auras (Cruella De Vil - Style Icon INSULTING REMARK)
+    s += schema.opposing_aura_stat(g, ch, "str")
     # FOREVER STRONG (Elisa Maza - Transformed Gargoyle): Strength may not be
     # reduced below the printed value. Applied last so it clamps every source
     # of reduction, but never caps a bonus.
@@ -286,6 +288,7 @@ def lore(g, ch):
 def resist(g, ch):
     from . import schema
     r = schema.static_self_resist(g, ch)
+    r += schema.location_aura_stat(g, ch, "resist")   # Maui's Place of Exile
     r += schema.team_static_keyword_amount(g, ch, "resist") or 0
     r += schema.static_self_keyword_amount(g, ch, "resist") or 0
     kwv = ch.card.kw("Resist")
@@ -434,6 +437,8 @@ def has_evasive(g, ch):
     if schema.static_self_keyword(g, ch, "evasive"):
         return True
     if schema.location_aura_keyword(g, ch, "evasive"):   # The Beanstalk
+        return True
+    if schema.item_granted_keyword(g, ch, "evasive"):     # The Magic Feather
         return True
     return any(e["kind"] == "evasive" and e["target"] == ch.uid for e in g.effects)
 
@@ -585,6 +590,8 @@ def singer_value(g, ch):
                 if e["kind"] == "sing_bonus" and e["target"] == ch.uid)
     if bonus:
         v = max(v, ch.card.cost + bonus)
+    # Atlantica - Concert Hall: "+2 cost to sing songs while here"
+    v += schema.location_aura_stat(g, ch, "sing")
     return v
 
 
@@ -2138,6 +2145,7 @@ def on_banish(g, ch, cause="damage"):
     # data-driven "when this character is banished" triggers
     schema.dispatch_banish(g, ch, cause)
     schema.dispatch_leave_play(g, ch)
+    schema.dispatch_banished_here(g, ch)       # Motunui - Island Paradise
     schema.dispatch_ally_banished(g, ch, cause)
     # Belle - Snowfield Strategist WINTER STOCKPILE: whenever one of your
     # characters is banished, you may put that card from your discard into your
