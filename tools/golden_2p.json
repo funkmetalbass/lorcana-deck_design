@@ -1,0 +1,506 @@
+{
+ "sample:A|sample:B|100": [
+  0,
+  47,
+  20,
+  8,
+  "e90c899fe05e5a218e5d16c30326549dd1e36ae4"
+ ],
+ "sample:A|sample:B|101": [
+  1,
+  12,
+  4,
+  20,
+  "1caba7a9db90e8a64c1ce0b5eb797517a05e317a"
+ ],
+ "sample:A|meta_decks/set14meta_amber-emerald_circle.txt|107": [
+  0,
+  35,
+  20,
+  0,
+  "3c0ac3d4dc17b0e8e9dc55c0c90901df47e5ce57"
+ ],
+ "sample:A|meta_decks/set14meta_amber-emerald_circle.txt|108": [
+  1,
+  30,
+  11,
+  20,
+  "b8e562298a9f161e233535021f1cf18e7508c77b"
+ ],
+ "sample:B|meta_decks/set14meta_amber-amethyst_merida.txt|114": [
+  0,
+  21,
+  20,
+  15,
+  "c5c944f3c9bf19e3502299501c3c346935698bbf"
+ ],
+ "sample:B|meta_decks/set14meta_amber-amethyst_merida.txt|115": [
+  1,
+  46,
+  17,
+  20,
+  "2084e4d194f812e7419bb675e17101189d469d2d"
+ ],
+ "sample:B|meta_decks/set14meta_amber-ruby_actions.txt|121": [
+  0,
+  13,
+  20,
+  4,
+  "bfea161c2f6a6ecfab35c64f39b94ae659d34c8d"
+ ],
+ "sample:B|meta_decks/set14meta_amber-ruby_actions.txt|122": [
+  0,
+  13,
+  20,
+  10,
+  "699c1bcd11299f27430dbe0a5fbf07b69aaca5a5"
+ ],
+ "meta_decks/set14meta_amber-amethyst_merida.txt|meta_decks/set14meta_amber-amethyst_midrange.txt|128": [
+  1,
+  20,
+  9,
+  20,
+  "5d914d265d70cfb2292d3615d5d9f02e14e876b0"
+ ],
+ "meta_decks/set14meta_amber-amethyst_merida.txt|meta_decks/set14meta_amber-amethyst_midrange.txt|129": [
+  1,
+  30,
+  12,
+  20,
+  "3cffc01ffa888e4c7adb1b34ab1c68d21a73cbb5"
+ ],
+ "meta_decks/set14meta_amber-amethyst_merida.txt|meta_decks/set14meta_amber-sapphire_detectives.txt|135": [
+  0,
+  21,
+  21,
+  6,
+  "1c1076b542d4d782c955033e760ca8c83bb13814"
+ ],
+ "meta_decks/set14meta_amber-amethyst_merida.txt|meta_decks/set14meta_amber-sapphire_detectives.txt|136": [
+  0,
+  41,
+  20,
+  18,
+  "0d2ead3ea29260b35dcdd46c282131ca48e85829"
+ ],
+ "meta_decks/set14meta_amber-amethyst_midrange.txt|meta_decks/set14meta_amber-emerald_aggro.txt|142": [
+  0,
+  19,
+  20,
+  14,
+  "c654a6a2aab6e6079e332d29fec042cc0e567274"
+ ],
+ "meta_decks/set14meta_amber-amethyst_midrange.txt|meta_decks/set14meta_amber-emerald_aggro.txt|143": [
+  1,
+  14,
+  9,
+  21,
+  "cb5afb9de6eb8f2ecbb7c2e4396a52a44ef6df53"
+ ],
+ "meta_decks/set14meta_amber-amethyst_midrange.txt|meta_decks/set14meta_amber-sapphire_princesses.txt|149": [
+  1,
+  24,
+  15,
+  20,
+  "553d1e47db6268cded4216853901293d411558f2"
+ ],
+ "meta_decks/set14meta_amber-amethyst_midrange.txt|meta_decks/set14meta_amber-sapphire_princesses.txt|150": [
+  1,
+  16,
+  14,
+  21,
+  "2ad2cc9f0311c6cd1a804a0fe9d62010b1f86369"
+ ],
+ "meta_decks/set14meta_amber-emerald_aggro.txt|meta_decks/set14meta_amber-emerald_circle.txt|156": [
+  1,
+  22,
+  14,
+  20,
+  "04c41d9edec6d9f5f38996ca934ee6b5c0b8372a"
+ ],
+ "meta_decks/set14meta_amber-emerald_aggro.txt|meta_decks/set14meta_amber-emerald_circle.txt|157": [
+  0,
+  13,
+  20,
+  0,
+  "277bab8c374862a4a686a244b7e331c9683f8e6f"
+ ],
+ "meta_decks/set14meta_amber-emerald_aggro.txt|meta_decks/set14meta_amber-steel_aggro.txt|163": [
+  0,
+  13,
+  20,
+  18,
+  "cada1d541efd436ea1a531a49b23871d4459b938"
+ ],
+ "meta_decks/set14meta_amber-emerald_aggro.txt|meta_decks/set14meta_amber-steel_aggro.txt|164": [
+  1,
+  12,
+  6,
+  20,
+  "80ff37d55fe1cb40e5a45cc487602a48d9ffe7e4"
+ ],
+ "meta_decks/set14meta_amber-emerald_circle.txt|meta_decks/set14meta_amber-ruby_actions.txt|170": [
+  1,
+  66,
+  19,
+  20,
+  "46ba877fcef281fbc29170677e0f01047f269c22"
+ ],
+ "meta_decks/set14meta_amber-emerald_circle.txt|meta_decks/set14meta_amber-ruby_actions.txt|171": [
+  0,
+  33,
+  20,
+  11,
+  "b16a41e2603b38c8428440bd303d4a618633b388"
+ ],
+ "meta_decks/set14meta_amber-emerald_circle.txt|meta_decks/set14meta_amethyst-emerald_retro.txt|177": [
+  1,
+  24,
+  4,
+  20,
+  "58e6455ae79c28c22c0c15d7d72dc471f1b7d2c9"
+ ],
+ "meta_decks/set14meta_amber-emerald_circle.txt|meta_decks/set14meta_amethyst-emerald_retro.txt|178": [
+  1,
+  36,
+  4,
+  20,
+  "5fd5718923b50afcec4d4d53a22693932df6f5fb"
+ ],
+ "meta_decks/set14meta_amber-ruby_actions.txt|meta_decks/set14meta_amber-sapphire_detectives.txt|184": [
+  1,
+  24,
+  6,
+  21,
+  "a5a635f89c9f20a1c4d17d58bd3af7a85c824c43"
+ ],
+ "meta_decks/set14meta_amber-ruby_actions.txt|meta_decks/set14meta_amber-sapphire_detectives.txt|185": [
+  0,
+  37,
+  20,
+  13,
+  "37ee28ea27023d6a9f4bc74bfaa1ed13a49e25b3"
+ ],
+ "meta_decks/set14meta_amber-ruby_actions.txt|meta_decks/set14meta_amethyst-ruby_midrange.txt|191": [
+  1,
+  30,
+  7,
+  21,
+  "a2fd8e154758ddae93867a75d21f0b862a8672e4"
+ ],
+ "meta_decks/set14meta_amber-ruby_actions.txt|meta_decks/set14meta_amethyst-ruby_midrange.txt|192": [
+  0,
+  47,
+  20,
+  18,
+  "33259d6db1b744f130623260cac0e7609e793a12"
+ ],
+ "meta_decks/set14meta_amber-sapphire_detectives.txt|meta_decks/set14meta_amber-sapphire_princesses.txt|198": [
+  1,
+  22,
+  10,
+  20,
+  "66601665738c43bd6015bf0a6b465871879e2889"
+ ],
+ "meta_decks/set14meta_amber-sapphire_detectives.txt|meta_decks/set14meta_amber-sapphire_princesses.txt|199": [
+  1,
+  42,
+  10,
+  20,
+  "6c283ba734b76fed72a44023411805ee79d6e03e"
+ ],
+ "meta_decks/set14meta_amber-sapphire_detectives.txt|meta_decks/set14meta_amethyst-steel_midrange.txt|205": [
+  0,
+  31,
+  20,
+  19,
+  "060a781230db81dac50b80120beee1024b913997"
+ ],
+ "meta_decks/set14meta_amber-sapphire_detectives.txt|meta_decks/set14meta_amethyst-steel_midrange.txt|206": [
+  0,
+  25,
+  21,
+  14,
+  "a64b4b00302b52885494cf517c3e06434b6495d9"
+ ],
+ "meta_decks/set14meta_amber-sapphire_princesses.txt|meta_decks/set14meta_amber-steel_aggro.txt|212": [
+  1,
+  16,
+  7,
+  20,
+  "d9a96c7eea6a04839b2f82ec46222770526141dd"
+ ],
+ "meta_decks/set14meta_amber-sapphire_princesses.txt|meta_decks/set14meta_amber-steel_aggro.txt|213": [
+  0,
+  35,
+  21,
+  18,
+  "af6bb8c4f3b326adf821a29ebe41178a2d107925"
+ ],
+ "meta_decks/set14meta_amber-sapphire_princesses.txt|meta_decks/set14meta_amethyst-steel_shere-khan.txt|219": [
+  0,
+  61,
+  21,
+  13,
+  "e737a6ea5106efc1b4c8819abe1e773e95414666"
+ ],
+ "meta_decks/set14meta_amber-sapphire_princesses.txt|meta_decks/set14meta_amethyst-steel_shere-khan.txt|220": [
+  1,
+  30,
+  0,
+  20,
+  "7a60ac87296953e8ff8a3fabff9f3c90d97f9a8b"
+ ],
+ "meta_decks/set14meta_amber-steel_aggro.txt|meta_decks/set14meta_amethyst-emerald_retro.txt|226": [
+  0,
+  15,
+  20,
+  2,
+  "7b28982d71a84980508421db4a71433e94313c8d"
+ ],
+ "meta_decks/set14meta_amber-steel_aggro.txt|meta_decks/set14meta_amethyst-emerald_retro.txt|227": [
+  0,
+  11,
+  20,
+  1,
+  "b0df89f3f1c4d08715827410e194087ff860ffcc"
+ ],
+ "meta_decks/set14meta_amber-steel_aggro.txt|meta_decks/set14meta_emerald-ruby_actions.txt|233": [
+  1,
+  16,
+  19,
+  22,
+  "507988668aeb864cc03ab735491488f687c971cf"
+ ],
+ "meta_decks/set14meta_amber-steel_aggro.txt|meta_decks/set14meta_emerald-ruby_actions.txt|234": [
+  0,
+  11,
+  20,
+  0,
+  "f9196b2e957000397cb85a14e51c5e5ffa745f5c"
+ ],
+ "meta_decks/set14meta_amethyst-emerald_retro.txt|meta_decks/set14meta_amethyst-ruby_midrange.txt|240": [
+  1,
+  34,
+  2,
+  20,
+  "3d0ac2d4272d6bfc26caef81b5b8cac8387e593f"
+ ],
+ "meta_decks/set14meta_amethyst-emerald_retro.txt|meta_decks/set14meta_amethyst-ruby_midrange.txt|241": [
+  0,
+  21,
+  20,
+  6,
+  "c827e00d28bf73fab985f201f4b50eeb54eddfc3"
+ ],
+ "meta_decks/set14meta_amethyst-emerald_retro.txt|meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt|247": [
+  1,
+  22,
+  6,
+  20,
+  "0b0249f4b51c8189b996690c2ec2038d03a0c2d3"
+ ],
+ "meta_decks/set14meta_amethyst-emerald_retro.txt|meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt|248": [
+  0,
+  25,
+  20,
+  15,
+  "d69bffa43330b5b96bbf377924df3b657fd7bc30"
+ ],
+ "meta_decks/set14meta_amethyst-ruby_midrange.txt|meta_decks/set14meta_amethyst-steel_midrange.txt|254": [
+  0,
+  15,
+  21,
+  0,
+  "a4ad6afe0996e74e9819c149c00e11217ba69b2d"
+ ],
+ "meta_decks/set14meta_amethyst-ruby_midrange.txt|meta_decks/set14meta_amethyst-steel_midrange.txt|255": [
+  0,
+  19,
+  20,
+  12,
+  "d04efcb211dbaa7f6b73944974193dd01f4749d2"
+ ],
+ "meta_decks/set14meta_amethyst-ruby_midrange.txt|meta_decks/set14meta_emerald-steel_evasive.txt|261": [
+  0,
+  53,
+  20,
+  14,
+  "c01f7bed37e206b2b023186e4e78c7855f2a62a3"
+ ],
+ "meta_decks/set14meta_amethyst-ruby_midrange.txt|meta_decks/set14meta_emerald-steel_evasive.txt|262": [
+  0,
+  29,
+  20,
+  16,
+  "900ebf12f7978600c94f6178b67689cd9862b6ff"
+ ],
+ "meta_decks/set14meta_amethyst-steel_midrange.txt|meta_decks/set14meta_amethyst-steel_shere-khan.txt|268": [
+  1,
+  22,
+  15,
+  20,
+  "566345d2d8a5f6c6533822c7204825c67b6a3e53"
+ ],
+ "meta_decks/set14meta_amethyst-steel_midrange.txt|meta_decks/set14meta_amethyst-steel_shere-khan.txt|269": [
+  1,
+  18,
+  10,
+  20,
+  "7e396d6595419dc5b0ba60b7e4e779ee67f7ac2f"
+ ],
+ "meta_decks/set14meta_amethyst-steel_midrange.txt|sample:A|275": [
+  0,
+  19,
+  20,
+  3,
+  "6c270fd4102d18d8364ccdf49e3fea7e10830c61"
+ ],
+ "meta_decks/set14meta_amethyst-steel_midrange.txt|sample:A|276": [
+  0,
+  15,
+  20,
+  3,
+  "fd130c68a0c1e0e14ca5cc5cad22ac74bb54ca59"
+ ],
+ "meta_decks/set14meta_amethyst-steel_shere-khan.txt|meta_decks/set14meta_emerald-ruby_actions.txt|282": [
+  0,
+  17,
+  20,
+  2,
+  "ee020cf96de500932d3ccb34cb9260cee575e704"
+ ],
+ "meta_decks/set14meta_amethyst-steel_shere-khan.txt|meta_decks/set14meta_emerald-ruby_actions.txt|283": [
+  0,
+  13,
+  21,
+  0,
+  "d5fcdc53a1bed1a34dcb42c930e1562d02d4d5ee"
+ ],
+ "meta_decks/set14meta_amethyst-steel_shere-khan.txt|sample:B|289": [
+  0,
+  19,
+  20,
+  7,
+  "bc95b10144c4861ea433046ed4db1ed32990173c"
+ ],
+ "meta_decks/set14meta_amethyst-steel_shere-khan.txt|sample:B|290": [
+  1,
+  20,
+  8,
+  21,
+  "4eb8de4f23086ffa16adcb1b5a196f45f3c86dc0"
+ ],
+ "meta_decks/set14meta_emerald-ruby_actions.txt|meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt|296": [
+  1,
+  16,
+  1,
+  20,
+  "7a8376a0ab9a0de13dd54656bef903dd87966e55"
+ ],
+ "meta_decks/set14meta_emerald-ruby_actions.txt|meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt|297": [
+  1,
+  18,
+  2,
+  21,
+  "fc746fb9408984b4fffc792140dcb165de82218a"
+ ],
+ "meta_decks/set14meta_emerald-ruby_actions.txt|meta_decks/set14meta_amber-amethyst_merida.txt|303": [
+  1,
+  28,
+  8,
+  20,
+  "e36b6a37765e4e2f173347ca3899955a0f944a9b"
+ ],
+ "meta_decks/set14meta_emerald-ruby_actions.txt|meta_decks/set14meta_amber-amethyst_merida.txt|304": [
+  0,
+  25,
+  23,
+  11,
+  "0b9873db88c3d103e3916a4851f629862033c290"
+ ],
+ "meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt|meta_decks/set14meta_emerald-steel_evasive.txt|310": [
+  1,
+  16,
+  6,
+  20,
+  "d96885c198bd51a75bb8c7a2fbb4da8a9b452aa4"
+ ],
+ "meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt|meta_decks/set14meta_emerald-steel_evasive.txt|311": [
+  1,
+  26,
+  7,
+  20,
+  "8e544ab8cb13d348b4660e667ccfccdf07883407"
+ ],
+ "meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt|meta_decks/set14meta_amber-amethyst_midrange.txt|317": [
+  1,
+  24,
+  17,
+  20,
+  "528edfe3a61a9cd37aa238bf6db1a0cd2ad6f995"
+ ],
+ "meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt|meta_decks/set14meta_amber-amethyst_midrange.txt|318": [
+  1,
+  24,
+  3,
+  20,
+  "7e8f5daa951a3045ab2f18beaffc8d322157ba17"
+ ],
+ "meta_decks/set14meta_emerald-steel_evasive.txt|sample:A|324": [
+  1,
+  20,
+  4,
+  20,
+  "2d1ea51052ac9d4d66ec3e25a35f523297e58a10"
+ ],
+ "meta_decks/set14meta_emerald-steel_evasive.txt|sample:A|325": [
+  0,
+  13,
+  20,
+  0,
+  "9ca6b066d3ae9de18650f2447a176a2eb9b43baf"
+ ],
+ "meta_decks/set14meta_emerald-steel_evasive.txt|meta_decks/set14meta_amber-emerald_aggro.txt|331": [
+  0,
+  13,
+  20,
+  6,
+  "49f2a94c1601f77dcc6f1bfe55f391d73661b7c7"
+ ],
+ "meta_decks/set14meta_emerald-steel_evasive.txt|meta_decks/set14meta_amber-emerald_aggro.txt|332": [
+  1,
+  16,
+  10,
+  20,
+  "f7629e708f142efd5895387e9a962ca0f4457b50"
+ ],
+ "mcts|sample:A|sample:B|900": [
+  0,
+  19,
+  21,
+  7,
+  "1f119a7d39bc80531e607f3f3c5e5ccb17e097ef"
+ ],
+ "mcts|sample:A|meta_decks/set14meta_amber-emerald_circle.txt|901": [
+  0,
+  19,
+  20,
+  5,
+  "a79382b9f2af1fa3642fe848d421d9127d5eed86"
+ ],
+ "mcts|sample:B|meta_decks/set14meta_amber-amethyst_merida.txt|902": [
+  0,
+  13,
+  20,
+  13,
+  "08f40c95bb21de0527cc79d38fc7729a63c43b7f"
+ ],
+ "mcts|sample:B|meta_decks/set14meta_amber-ruby_actions.txt|903": [
+  0,
+  15,
+  20,
+  18,
+  "65f31700e427e0f0e61e47701359c37f78f12c60"
+ ]
+}

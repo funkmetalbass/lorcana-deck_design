@@ -1,8 +1,16 @@
-"""Lorcana rules engine, scoped to the two decks in this project.
+"""Lorcana rules engine.
 
 Turn structure: Ready -> Set (locations gain lore, start-of-turn triggers) ->
 Draw (first player skips on turn 1) -> Main (actions until pass) -> end-of-turn
 triggers. Win at 20 lore; a player forced to draw from an empty deck loses.
+
+Multiplayer (2+ players, e.g. Format Coconut): ``Game(d0, d1, d2, d3, ...)``.
+Turns pass to the left (seat p -> p+1), skipping players who have left. With
+3+ players the deck-out rule is CR 1.8.1.2 (a player who ENDS their turn with
+an empty deck loses) and a player who loses leaves the game (CR 9.2.3): all
+their cards and triggered effects go; generated effects with a stated duration
+run out on schedule. The last player remaining wins. 2-player games keep the
+original rules and code paths exactly (see ``Game.opp_chars`` etc.).
 """
 import random
 
@@ -203,11 +211,20 @@ class PlayerState:
 
 
 class Game:
-    def __init__(self, deckA, deckB, seed=None, log=None):
+    def __init__(self, *decks, seed=None, log=None, coconuts=None,
+                 lore_to_win=None):
+        if len(decks) < 2:
+            raise ValueError("a game needs at least 2 decks")
         self.rng = random.Random(seed)
-        self.players = [PlayerState(), PlayerState()]
-        self.players[0].deck = list(deckA)
-        self.players[1].deck = list(deckB)
+        self.n = len(decks)
+        self.players = [PlayerState() for _ in decks]
+        for pl, d in zip(self.players, decks):
+            pl.deck = list(d)
+        self.alive = [True] * self.n
+        self.eliminated = []     # seats in the order they left the game
+        # Format Coconut: one Coconut dict (see coconut.py) or None per seat
+        self.coconuts = list(coconuts) if coconuts is not None else None
+        self.lore_to_win = lore_to_win if lore_to_win is not None else LORE_TO_WIN
         self.active = 0
         self.turn = 0            # global half-turn counter, +1 each player turn
         self.winner = None       # 0, 1, or None
@@ -215,10 +232,10 @@ class Game:
         self.chars = _BoardDict()   # uid -> CharInPlay
         self.locs = _BoardDict()    # uid -> LocInPlay
         self._own_cache = None
-        self.items = {0: [], 1: []}   # player -> list of ItemInPlay
+        self.items = {q: [] for q in range(self.n)}   # player -> list of ItemInPlay
         self.effects = []        # dicts: kind,target,amount,until(player) / 'eot'
         self.turn_flags = set()  # cleared at start of every turn
-        self.cards_played = [0, 0]   # cards played this turn, per player
+        self.cards_played = [0] * self.n   # cards played this turn, per player
         self.action_ctx = None       # (player, card) while an action resolves
         self.challenge_ctx = None    # (attacker_uid, defender_uid) mid-challenge
         self._in_challenge_damage = False
@@ -229,24 +246,26 @@ class Game:
         self.banish_strength = {}    # char uid -> Strength it had in play
         self._in_chosen_trigger = False
         self._in_action_watcher = False
-        self.turn_discards = {0: 0, 1: 0}   # cards -> discard this turn (Milo)
+        self.turn_discards = {q: 0 for q in range(self.n)}   # cards -> discard this turn (Milo)
         self.discounts = []      # dicts: owner, amount, filt, static(bool)
         self.declines = frozenset()  # optional ("you may") ids declined by the action being applied
         self.action_choices = {}     # other trailing choices of that action (siphon)
         self.log = log           # list to append log lines, or None
+        self._src_stack = []     # players whose schema abilities are resolving
 
     # ---------- infrastructure ----------
     def clone(self):
         g = Game.__new__(Game)
         g.rng = random.Random(self.rng.random())
         g.players = [p.clone() for p in self.players]
+        g.n = self.n; g.alive = list(self.alive); g.eliminated = list(self.eliminated)
+        g.coconuts = self.coconuts; g.lore_to_win = self.lore_to_win
         g.active = self.active; g.turn = self.turn; g.winner = self.winner
         g.uid_seq = self.uid_seq
         g.chars = _BoardDict((u, c.clone()) for u, c in self.chars.items())
         g.locs = _BoardDict((u, l.clone()) for u, l in self.locs.items())
         g._own_cache = None
-        g.items = {0: [i.clone() for i in self.items[0]],
-                   1: [i.clone() for i in self.items[1]]}
+        g.items = {q: [i.clone() for i in its] for q, its in self.items.items()}
         g.effects = [dict(e) for e in self.effects]
         g.cards_played = list(self.cards_played)
         g.action_ctx = self.action_ctx
@@ -266,6 +285,7 @@ class Game:
         g.declines = self.declines
         g.action_choices = dict(self.action_choices)
         g.log = None
+        g._src_stack = []
         return g
 
     def emit(self, msg):
@@ -296,17 +316,150 @@ class Game:
         c = self._own_cache
         if c is not None and c[0] == cv and c[1] == lv:
             return c
-        c0, c1, l0, l1 = [], [], [], []
+        cs = [[] for _ in range(self.n)]
+        ls = [[] for _ in range(self.n)]
         for ch in self.chars.values():
-            (c0 if ch.owner == 0 else c1).append(ch)
+            cs[ch.owner].append(ch)
         for lo in self.locs.values():
-            (l0 if lo.owner == 0 else l1).append(lo)
-        c = (cv, lv, c0, c1, l0, l1)
+            ls[lo.owner].append(lo)
+        c = (cv, lv, cs, ls, {})
         self._own_cache = c
         return c
 
-    def my_chars(self, p):   return self._own()[2 + p]
-    def my_locs(self, p):    return self._own()[4 + p]
+    def my_chars(self, p):
+        c = self._own_cache
+        if c is None or c[0] != self.chars.version or c[1] != self.locs.version:
+            c = self._own()
+        return c[2][p]
+
+    def my_locs(self, p):
+        c = self._own_cache
+        if c is None or c[0] != self.chars.version or c[1] != self.locs.version:
+            c = self._own()
+        return c[3][p]
+
+    # ---------- multiplayer helpers ----------
+    # With 2 players each of these returns exactly what the old "1 - p" code
+    # did (often the very same list object), so 2-player games are unchanged.
+    def opponents(self, p):
+        """Living opponents of p, in turn order starting after p."""
+        if self.n == 2:
+            return [1 - p]
+        n = self.n
+        return [q for q in ((p + i) % n for i in range(1, n)) if self.alive[q]]
+
+    def seat_order(self, p):
+        """p, then each living opponent in turn order (replaces (p, 1 - p))."""
+        return [p] + self.opponents(p)
+
+    def opp_chars(self, p):
+        """Every opposing character (all living opponents)."""
+        c = self._own_cache
+        if c is None or c[0] != self.chars.version or c[1] != self.locs.version:
+            c = self._own()
+        if self.n == 2:
+            return c[2][1 - p]
+        cache = c[4]
+        key = ("c", p)
+        if key not in cache:
+            cache[key] = [c for q in self.opponents(p) for c in self.my_chars(q)]
+        return cache[key]
+
+    def opp_locs(self, p):
+        c = self._own_cache
+        if c is None or c[0] != self.chars.version or c[1] != self.locs.version:
+            c = self._own()
+        if self.n == 2:
+            return c[3][1 - p]
+        cache = c[4]
+        key = ("l", p)
+        if key not in cache:
+            cache[key] = [l for q in self.opponents(p) for l in self.my_locs(q)]
+        return cache[key]
+
+    def opp_items(self, p):
+        """Every opposing item. Read-only: a new list with 3+ players."""
+        if self.n == 2:
+            return self.items[1 - p]
+        return [i for q in self.opponents(p) for i in self.items[q]]
+
+    def all_items(self):
+        return [i for q in range(self.n) for i in self.items[q]]
+
+    def target_opponent(self, p):
+        """The single opponent an effect aimed at "an opponent" / "chosen
+        opponent" / "that player" hits.
+
+        SIMPLIFICATION (multiplayer only): the engine doesn't yet expose the
+        choice of opponent as a decision. It aims at the leader -- the
+        opponent with the most lore, ties going to the next player in turn
+        order. With 2 players this is simply the opponent.
+        """
+        if self.n == 2:
+            return 1 - p
+        opps = self.opponents(p)
+        if not opps:
+            return None
+        return max(opps, key=lambda q: (self.players[q].lore, -opps.index(q)))
+
+    def max_opp(self, p, attr):
+        """Largest value of a PlayerState attribute among p's opponents
+        (for "if an opponent has more lore/ink than you" checks)."""
+        get = (lambda pl: len(pl.hand)) if attr == "hand_size" \
+            else (lambda pl: getattr(pl, attr))
+        if self.n == 2:
+            return get(self.players[1 - p])
+        return max((get(self.players[q]) for q in self.opponents(p)), default=0)
+
+    def next_player(self, p):
+        """Seat to the left of p that is still in the game. Effects lasting
+        "until the start of q's next turn" end as play passes a seat q that
+        has left the game (CR 9.2.3, Pete - Games Referee example)."""
+        if self.n == 2:
+            return 1 - p
+        q = p
+        for _ in range(self.n):
+            q = (q + 1) % self.n
+            if self.alive[q]:
+                return q
+            self.effects = [e for e in self.effects if e.get("until") != q]
+        return p
+
+    def eliminate(self, p, why=""):
+        """Player p leaves the game (CR 9.2.3). With 2 players the other
+        player simply wins (original behaviour)."""
+        if not self.alive[p] or self.winner is not None:
+            return
+        if self.n == 2:
+            self.winner = 1 - p
+            return
+        self.emit(f"Player {p} leaves the game ({why})")
+        self.alive[p] = False
+        self.eliminated.append(p)
+        # every card p owns leaves; nothing goes to a discard pile
+        for uid in [u for u, c in self.chars.items() if c.owner == p]:
+            del self.chars[uid]
+        for uid in [u for u, l in self.locs.items() if l.owner == p]:
+            del self.locs[uid]
+            for ch in self.chars.values():
+                if ch.location == uid:
+                    ch.location = None
+        gone = {i.uid for i in self.items[p]}
+        self.items[p] = []
+        self.attachments = {k: v for k, v in self.attachments.items()
+                            if k not in gone and v in self.locs}
+        pl = self.players[p]
+        pl.hand = []; pl.deck = []; pl.discard = []
+        pl.ink_cards = []; pl.ink_total = pl.ink_well = pl.ink_drops = 0
+        # effects that only made sense while p's cards were around; effects
+        # with a stated duration ("until"/"eot") are left to expire
+        self.effects = [e for e in self.effects
+                        if not (e.get("owner") == p and "until" not in e)]
+        self.discounts = [d for d in self.discounts if d.get("owner") != p]
+        left = [q for q in range(self.n) if self.alive[q]]
+        if len(left) == 1:
+            self.winner = left[0]
+            self.emit(f"Player {left[0]} is the last player remaining and wins")
 
     # ---------- derived stats (delegated to abilities) ----------
     def eff_strength(self, ch):
@@ -384,8 +537,8 @@ class Game:
         for _pl in self.players:
             _pl.discard_left = False
         self.use_counts = {}
-        self.cards_played = [0, 0]
-        self.turn_discards = {0: 0, 1: 0}
+        self.cards_played = [0] * self.n
+        self.turn_discards = {q: 0 for q in range(self.n)}
         # Ready step
         # Readies inkwell cards only; ink drops are counters and persist.
         self.players[p].ink_well = self.players[p].ink_total
@@ -450,7 +603,12 @@ class Game:
         # expire this-turn effects & non-static discounts
         self.effects = [e for e in self.effects if e.get("until") != "eot"]
         self.discounts = [d for d in self.discounts if d.get("static")]
-        self.active = 1 - p
+        # CR 1.8.1.2 (multiplayer): ending your turn with an empty deck loses
+        if self.n > 2 and self.winner is None and not self.players[p].deck \
+                and self.alive[p]:
+            self.emit(f"Player {p} ends their turn with an empty deck")
+            self.eliminate(p, "empty deck")
+        self.active = self.next_player(p)
         if self.winner is None:
             self.begin_turn()
 
@@ -459,7 +617,7 @@ class Game:
         pl = self.players[p]
         for _ in range(n):
             if not pl.deck:
-                if forced:
+                if forced and self.n == 2:
                     self.winner = 1 - p
                     self.emit(f"Player {p} decks out!")
                 return
@@ -477,7 +635,7 @@ class Game:
     def gain_lore(self, p, n, why=""):
         self.players[p].lore += n
         self.emit(f"P{p} +{n} lore ({why}) -> {self.players[p].lore}")
-        if self.players[p].lore >= LORE_TO_WIN and self.winner is None:
+        if self.players[p].lore >= self.lore_to_win and self.winner is None:
             self.winner = p
 
     def exert(self, ch):
@@ -522,7 +680,17 @@ class Game:
         self.emit(f"P{p} gets {n} ink drop(s)" + (f" ({why})" if why else "")
                   + f" [{pl.ink_drops} held]")
 
-    def deal_damage(self, ch, amount, apply_resist=True, challenge=False):
+    def deal_damage(self, ch, amount, apply_resist=True, challenge=False,
+                    source_player=None, source_kind=None):
+        """Deal damage from an ability or action. (Challenge damage is
+        applied in _challenge_damage and never comes through here.)
+
+        source_player/source_kind say whose ability or action dealt it, for
+        "whenever one of your abilities or actions deals damage" effects (the
+        Tinker Bell Coconut). When not given: the player whose schema ability
+        is resolving, else the player whose action is resolving, else the
+        active player; kind "action" while an action resolves, else "ability".
+        """
         from . import schema as _sch5
         if _sch5.takes_no_damage(self, ch):
             self.emit(f"{ch.card.base_name} can't be dealt damage")
@@ -550,7 +718,8 @@ class Game:
         # "Whenever one of your actions deals damage to an opposing character"
         # watchers. Guarded against re-entry so a watcher that itself deals
         # damage cannot retrigger itself.
-        if self.action_ctx and not self._in_action_watcher:
+        if self.action_ctx and not self._in_action_watcher \
+                and source_kind in (None, "action"):
             ap, _acard = self.action_ctx
             if ch.owner != ap and ch.damage < self.eff_willpower(ch):
                 from . import schema
@@ -561,6 +730,18 @@ class Game:
                     self._in_action_watcher = False
         if ch.uid in self.chars and ch.damage >= self.eff_willpower(ch):
             self.banish_char(ch)
+        if self.coconuts is not None and source_kind != "coconut":
+            if source_player is None:
+                if self._src_stack:
+                    source_player = self._src_stack[-1]
+                elif self.action_ctx:
+                    source_player = self.action_ctx[0]
+                else:
+                    source_player = self.active
+            if source_kind is None:
+                source_kind = "action" if self.action_ctx else "ability"
+            from . import coconut as _coco
+            _coco.after_damage(self, ch, amount, source_player, source_kind)
 
     def remove_damage(self, ch, n):
         """Remove up to n damage from a character; returns how much was
@@ -863,7 +1044,6 @@ class Game:
                 else:
                     acts.append(("quest", ch.uid))
         # challenges
-        opp = 1 - p
 
         reckless_must_challenge = False
         for ch in self.my_chars(p):
@@ -933,7 +1113,6 @@ class Game:
         if schema.blocks_quest_challenge(self, attacker):
             return []
         p = attacker.owner
-        opp = 1 - p
         # "Each turn, only one character can challenge" applies to both
         # players and is counted per turn.
         cap = schema.challenge_limit(self, p)
@@ -944,7 +1123,7 @@ class Game:
             if len(used) >= cap and attacker.uid not in used:
                 return []
         char_targets = []
-        for dc in self.my_chars(opp):
+        for dc in self.opp_chars(p):
             if schema.cannot_be_challenged(self, dc):
                 continue
             if not dc.exerted and not abilities.can_challenge_ready(self, attacker, dc):
@@ -955,13 +1134,20 @@ class Game:
         forced = schema.must_be_chosen(self, p)
         if forced is not None and forced in char_targets:
             char_targets = [forced]
-        # Bodyguard restriction (characters only)
-        bg = [c for c in char_targets if self.has_bodyguard(c)]
-        if bg:
-            char_targets = bg
+        # Bodyguard restriction (characters only). With several opponents it
+        # applies per opposing player: to challenge one of that player's
+        # characters you must pick one of their Bodyguards if able.
+        if self.n == 2:
+            bg = [c for c in char_targets if self.has_bodyguard(c)]
+            if bg:
+                char_targets = bg
+        else:
+            bg_owners = {c.owner for c in char_targets if self.has_bodyguard(c)}
+            char_targets = [c for c in char_targets
+                            if c.owner not in bg_owners or self.has_bodyguard(c)]
         out = [("char", c.uid) for c in char_targets]
         from . import schema
-        for loc in self.my_locs(opp):
+        for loc in self.opp_locs(p):
             if any(e["kind"] == "no_challenge" and e["target"] == loc.uid for e in self.effects):
                 continue
             # A location may itself gain Evasive (Game Preserve - Protected

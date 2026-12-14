@@ -359,6 +359,72 @@ def enforce_coverage(named_decks, max_pct=None, override=False):
     print("\n--allow-unimplemented set: continuing anyway. RESULTS ARE UNRELIABLE.\n")
 
 
+def load_pod(args):
+    """Parse --decks, read each deck's 'Coconut:' line, check Coconut
+    legality and coverage. Returns (decks, names, coconuts)."""
+    from . import coconut
+    db = CardDB(args.db)
+    decks, names, cocos, problems = [], [], [], []
+    for path in args.decks:
+        cards, errs, _warn = parse_decklist(path, db)
+        for e in errs:
+            print(f"ERROR in {path}: {e}"); sys.exit(1)
+        cname = coconut.read_coconut_header(path)
+        coco = coconut.find_coconut(cname) if cname else None
+        if cname and coco is None:
+            print(f"ERROR in {path}: unknown Coconut '{cname}'"); sys.exit(1)
+        if args.lore == 25 and coco is None:
+            problems.append(f"{path}: no 'Coconut:' line")
+        elif coco is not None:
+            for e in coconut.validate_coconut_deck(cards, coco):
+                problems.append(f"{path}: {e}")
+            if not coco.get("hook"):
+                print(f"NOTE: {coco['name']}'s Coconut effect isn't implemented "
+                      f"yet; {path} plays without it.")
+        decks.append(cards); cocos.append(coco)
+        names.append(os.path.splitext(os.path.basename(path))[0])
+    if problems:
+        print("\nCOCONUT LEGALITY:")
+        for p in problems:
+            print("  " + p)
+        if not args.allow_illegal:
+            print("\nRe-run with --allow-illegal to simulate anyway.")
+            sys.exit(2)
+        print("--allow-illegal set: continuing.\n")
+    enforce_coverage([(f"SEAT DECK {i}", n, d) for i, (n, d) in
+                      enumerate(zip(args.decks, decks))],
+                     override=args.allow_unimplemented)
+    return decks, names, cocos
+
+
+def cmd_pod(args):
+    """Multiplayer (Format Coconut) games: all decks in one game."""
+    from . import pod
+    if len(args.decks) < 3:
+        print("pod needs 3 or more decks (use sim for 2-player games)"); sys.exit(1)
+    decks, names, cocos = load_pod(args)
+    pols = args.policies or ["greedy"] * len(decks)
+    if len(pols) != len(decks):
+        print("--policies needs one entry per deck"); sys.exit(1)
+    policies = [make_policy(p, args.iters, seed=10 + i) for i, p in enumerate(pols)]
+    if args.watch:
+        log = []
+        g = pod.run_pod(decks, policies, seed=args.seed, coconuts=cocos,
+                        lore_to_win=args.lore, log=log)
+        print("\n".join(log))
+        print(f"\nSeats: " + ", ".join(f"P{i}={n}" for i, n in enumerate(names)))
+        print(f"Winner: P{pod.pod_winner(g)}  lore {[pl.lore for pl in g.players]}  "
+              f"turns {g.turn}  left the game: {g.eliminated}")
+        return
+    def prog(done, total, secs):
+        if done % max(1, total // 20) == 0 or done == total:
+            print(f"  {done}/{total} games  {secs:.0f}s", file=sys.stderr)
+    res = pod.simulate_pod(decks, names, policies, args.games, seed=args.seed,
+                           coconuts=cocos, lore_to_win=args.lore,
+                           rotate=not args.no_rotate, progress=prog)
+    print(pod.format_report(res))
+
+
 def cmd_coverage(args):
     """Per-card implementation-source report for both decks; the gate that
     keeps unimplemented cards visible (Phase 2/4 of the generalization)."""
@@ -605,6 +671,22 @@ def main():
     s.add_argument("--partial-out", default=None,
                    help="where to write live partial results (default: --out path)")
 
+    s = sub.add_parser("pod", help="multiplayer / Format Coconut games")
+    s.add_argument("--decks", nargs="+", required=True,
+                   help="3+ deck files; a 'Coconut: <card>' line sets each Coconut")
+    s.add_argument("--policies", nargs="+", default=None,
+                   choices=["random", "greedy", "mcts"],
+                   help="one per deck (default: greedy for all)")
+    s.add_argument("--games", type=int, default=50,
+                   help="seeds; each is played in every seating unless --no-rotate")
+    s.add_argument("--no-rotate", action="store_true")
+    s.add_argument("--iters", type=int, default=100)
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--lore", type=int, default=25, help="lore to win (Coconut: 25)")
+    s.add_argument("--watch", action="store_true", help="print one game's log")
+    s.add_argument("--allow-illegal", action="store_true")
+    s.add_argument("--allow-unimplemented", action="store_true")
+
     s = sub.add_parser("deckbuild")
     s.add_argument("--pool", required=True,
                    help="card pool file (a decklist of any size, e.g. 100 cards)")
@@ -634,7 +716,7 @@ def main():
     {"manifest": cmd_manifest, "sim": cmd_sim, "watch": cmd_watch,
      "play": cmd_play, "analyze": cmd_analyze,
      "coverage": cmd_coverage, "gauntlet": cmd_gauntlet,
-     "deckbuild": cmd_deckbuild}[args.cmd](args)
+     "deckbuild": cmd_deckbuild, "pod": cmd_pod}[args.cmd](args)
 
 
 if __name__ == "__main__":

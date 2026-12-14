@@ -141,6 +141,8 @@ def _parse_lines(lines, db):
         line = line.strip()
         if not line or line.startswith("#"):
             continue
+        if line.lower().startswith("coconut:"):
+            continue   # Format Coconut header; read by coconut.read_coconut_header
         try:
             qty_s, name = line.split(" ", 1)
             qty = int(qty_s)

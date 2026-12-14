@@ -7675,5 +7675,27 @@
    },
    "source": "[ISOLATED] Characters gain Resist +1 while here."
   }
+ ],
+ "Merida - Formidable Archer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "action",
+     "name": "Three Arrows"
+    }
+   },
+   "source": "[FULL QUIVER] When you play this character, you may return an action card named Three Arrows from your discard to your hand.[STEADY AIM] Whenever one of your actions deals damage to an opposing character, deal 2 damage to that character."
+  },
+  {
+   "trigger": "on_action_damage",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 2,
+    "target": "triggering"
+   },
+   "source": "[STEADY AIM] Whenever one of your actions deals damage to an opposing character, deal 2 damage to that character. ('that character' is the damaged character, not Merida: the parser's 'self' hit Merida herself.)"
+  }
  ]
 }

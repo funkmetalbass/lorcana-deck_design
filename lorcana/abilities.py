@@ -225,7 +225,7 @@ def lore(g, ch):
     l = ch.card.lore
     name = ch.card.name
     if name == "The Queen - Devious Disguise":
-        if g.players[1 - ch.owner].lore > g.players[ch.owner].lore:
+        if g.max_opp(ch.owner, "lore") > g.players[ch.owner].lore:
             l += 2
     if name == "John Silver - Greedy Treasure Seeker":
         l += len(g.my_locs(ch.owner))
@@ -400,7 +400,7 @@ def has_classification(g, ch, what):
         return True
     # The Thunderquack VIGILANTE JUSTICE: all opposing characters gain Villain
     if what == "Villain":
-        for it in g.items[1 - ch.owner]:
+        for it in g.opp_items(ch.owner):
             if it.card.name == "The Thunderquack":
                 return True
     return any(e["kind"] == "classification" and e["target"] == ch.uid
@@ -697,7 +697,7 @@ def static_discount(g, p, card):
     d = schema.static_free_discount(g, p, card)
     # Liquidator UNDERDOG: if this is your first turn and you're not the first
     # player, you pay 1 ink less. (Global turn counter: P1's first turn is 2.)
-    if card.name == "Liquidator - Iced Over" and p == 1 and g.turn <= 2:
+    if card.name == "Liquidator - Iced Over" and p != 0 and g.turn <= p + 1:
         d += 1
     if card.is_character:
         # Grandmother Willow SMOOTH THE WAY: once per turn (per copy), the
@@ -750,7 +750,7 @@ def _best_opp_char(g, p, cond=lambda g, c: True, key=None, notify=True):
     Pass it when the call is a hypothetical -- a condition testing whether a
     legal target exists, or a policy scoring a move -- rather than an actual
     choice being made."""
-    opts = [c for c in g.my_chars(1 - p)
+    opts = [c for c in g.opp_chars(p)
             if cond(g, c) and not has_ward(g, c)]
     if not opts:
         return None
@@ -801,7 +801,7 @@ def _find_a_friend(g):
     """Mike Wazowski FIND A FRIEND: each player reveals the top card of their
     deck. If it's a character card they may put it into hand (heuristic:
     always do); otherwise it goes to the bottom of their deck."""
-    for pl in (0, 1):
+    for pl in range(g.n):
         deck = g.players[pl].deck
         if not deck:
             continue
@@ -816,7 +816,12 @@ def _find_a_friend(g):
 
 def on_play(g, p, card, obj, params):
     name = card.name
-    opp = 1 - p
+    # "Chosen opponent"/"that player" effects aim at one opponent (the leader
+    # with 3+ players, see Game.target_opponent). Board-wide "opposing"
+    # effects below read g.opp_chars/opp_locs/opp_items (every opponent), and
+    # "each opponent" player effects loop over `opps`.
+    opp = g.target_opponent(p)
+    opps = g.opponents(p)
 
     # Track Princess plays for Cinderella WHATEVER YOU WISH FOR.
     if card.is_character and "Princess" in card.classifications:
@@ -914,7 +919,7 @@ def on_play(g, p, card, obj, params):
     if name == "Aladdin - Doing His Part":
         target_uid = params.get("clearit")
         if target_uid is not None and g.players[p].ink_ready >= 1:
-            it = next((x for pl in (0, 1) for x in g.items[pl]
+            it = next((x for pl in range(g.n) for x in g.items[pl]
                        if x.uid == target_uid), None)
             if it is not None:
                 g.pay_ink(p, 1)
@@ -943,11 +948,12 @@ def on_play(g, p, card, obj, params):
     # Snowball Fight: each opponent discards a card; if you have an Evasive
     # character in play, gain 1 lore.
     if name == "Snowball Fight":
-        if g.players[opp].hand:
-            d = _worst_hand_card(g, opp)
-            g.players[opp].hand.remove(d)
-            g.discard_card(opp, d)
-            g.emit(f"Snowball Fight: P{opp} discards {d.name}")
+        for q in opps:
+            if g.players[q].hand:
+                d = _worst_hand_card(g, q)
+                g.players[q].hand.remove(d)
+                g.discard_card(q, d)
+                g.emit(f"Snowball Fight: P{q} discards {d.name}")
         if any(has_evasive(g, c) for c in g.my_chars(p)):
             g.gain_lore(p, 1, "Snowball Fight (Evasive)")
 
@@ -1055,10 +1061,10 @@ def on_play(g, p, card, obj, params):
     if name == "Demona - Scourge of the Wyvern Clan":
         # AD SAXUM COMMUTATE: exert all opposing characters, then each player
         # with fewer than 3 cards in hand draws until they have 3.
-        for c in list(g.my_chars(opp)):
+        for c in list(g.opp_chars(p)):
             g.exert(c)
         g.emit("AD SAXUM COMMUTATE exerts all opposing characters")
-        for q in (p, opp):
+        for q in g.seat_order(p):
             need = 3 - len(g.players[q].hand)
             if need > 0:
                 g.draw(q, need)
@@ -1132,14 +1138,14 @@ def on_play(g, p, card, obj, params):
 
     if name == "Come Out and Fight!":
         best, n_under = None, 0
-        for c in g.my_chars(opp):
+        for c in g.opp_chars(p):
             k = len(c.boosted) + len(c.under)
             if k > n_under:
                 best, n_under = ("char", c), k
-        for it in g.items[opp]:
+        for it in g.opp_items(p):
             if len(it.under) > n_under:
                 best, n_under = ("item", it), len(it.under)
-        for l in g.my_locs(opp):
+        for l in g.opp_locs(p):
             if len(l.under) > n_under:
                 best, n_under = ("loc", l), len(l.under)
         if best is not None:
@@ -1162,9 +1168,10 @@ def on_play(g, p, card, obj, params):
     if name == "Hades - Looking for a Deal":
         # WHAT D'YA SAY?: choose an opposing character; draw 2 unless its
         # player bottoms it. Opponent keeps valuable characters (we draw).
-        pool = g.my_chars(opp)
+        pool = g.opp_chars(p)
         if pool:
             tgt = max(pool, key=lambda c: (g.eff_lore(c), c.card.cost))
+            opp = tgt.owner
             keeps = tgt.card.cost >= 4 or g.eff_lore(tgt) >= 2
             if keeps:
                 g.draw(p, 2)
@@ -1205,8 +1212,9 @@ def on_play(g, p, card, obj, params):
         others = [c for c in g.my_chars(p)
                   if has_classification(g, c, "Detective")
                   and (obj is None or c.uid != obj.uid)]
-        if others and g.items[opp]:
-            it = max(g.items[opp], key=lambda i: i.card.cost)
+        if others and g.opp_items(p):
+            it = max(g.opp_items(p), key=lambda i: i.card.cost)
+            opp = it.owner
             g.items[opp].remove(it)
             g.players[opp].ink_cards.append(it.card)
             g.players[opp].ink_total += 1
@@ -1246,8 +1254,8 @@ def on_play(g, p, card, obj, params):
         for c in g.my_chars(p):
             if c.card.name == "Pluto - Steel Champion" and \
                     (obj is None or c.uid != obj.uid):
-                if g.items[opp]:
-                    it = max(g.items[opp], key=lambda i: i.card.cost)
+                if g.opp_items(p):
+                    it = max(g.opp_items(p), key=lambda i: i.card.cost)
                     g.emit(f"MAKE ROOM banishes {it.card.name}")
                     g.banish_item(it)
                 break
@@ -1267,18 +1275,20 @@ def on_play(g, p, card, obj, params):
     if name == "Dinky - Has the Brains":
         # GET HIM!: each opponent chooses one of their characters and deals 1
         # damage to them. The opponent chooses -- pick their least-bad option.
-        pool = g.my_chars(opp)
-        if pool:
-            # opponent picks the character that best survives 1 damage
-            victim = max(pool, key=lambda c: g.eff_willpower(c) - c.damage)
-            g.emit(f"GET HIM!: P{opp} damages {victim.card.base_name}")
-            g.count("Dinky: GET HIM!", p)
-            g.deal_damage(victim, 1)
+        for q in opps:
+            pool = g.my_chars(q)
+            if pool:
+                # opponent picks the character that best survives 1 damage
+                victim = max(pool, key=lambda c: g.eff_willpower(c) - c.damage)
+                g.emit(f"GET HIM!: P{q} damages {victim.card.base_name}")
+                g.count("Dinky: GET HIM!", p)
+                # their own character, their choice: not your ability's damage
+                g.deal_damage(victim, 1, source_player=q)
         return
 
     if name == "Tinker Bell - Giant Fairy":
         # ROCK THE BOAT: deal 1 damage to each opposing character
-        for c in list(g.my_chars(opp)):
+        for c in list(g.opp_chars(p)):
             g.deal_damage(c, 1)
         g.emit("ROCK THE BOAT deals 1 to each opposing character")
         return
@@ -1297,16 +1307,16 @@ def on_play(g, p, card, obj, params):
         return
 
     if name == "Malicious, Mean, and Scary":
-        for c in list(g.my_chars(opp)):
+        for c in list(g.opp_chars(p)):
             c.damage += 1
             g.emit(f"MALICIOUS, MEAN, AND SCARY: 1 damage on {c.card.base_name}")
             g.check_banish(c)
         return
 
     if name == "Windstorm":
-        for c in list(g.my_chars(opp)):
+        for c in list(g.opp_chars(p)):
             g.deal_damage(c, 3 if has_evasive(g, c) else 1)
-        for l in list(g.my_locs(opp)):
+        for l in list(g.opp_locs(p)):
             g.damage_loc(l, 1)
         g.emit("WINDSTORM sweeps the opposing board")
         return
@@ -1447,10 +1457,11 @@ def on_play(g, p, card, obj, params):
         return
 
     if name == "A Pirate's Life":
-        amt = min(2, g.players[opp].lore)
-        if amt:
-            g.players[opp].lore -= amt
-            g.emit("A PIRATE'S LIFE: opponent loses 2 lore")
+        for q in opps:
+            amt = min(2, g.players[q].lore)
+            if amt:
+                g.players[q].lore -= amt
+                g.emit(f"A PIRATE'S LIFE: P{q} loses {amt} lore")
         g.gain_lore(p, 2, "A Pirate's Life")
         return
 
@@ -1487,11 +1498,12 @@ def on_play(g, p, card, obj, params):
 
     if name == "Be King Undisputed":
         # Each opponent chooses and banishes one of their characters.
-        pool = g.my_chars(opp)
-        if pool:
-            victim = min(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c)))
-            g.emit(f"BE KING UNDISPUTED: P{opp} banishes {victim.card.base_name}")
-            g.banish_char(victim)
+        for q in opps:
+            pool = g.my_chars(q)
+            if pool:
+                victim = min(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c)))
+                g.emit(f"BE KING UNDISPUTED: P{q} banishes {victim.card.base_name}")
+                g.banish_char(victim)
         return
 
     if name == "Put That Thing Back":
@@ -1586,7 +1598,7 @@ def on_play(g, p, card, obj, params):
         return
 
     if name == "Raging Storm":
-        for c in list(g.my_chars(p)) + list(g.my_chars(opp)):
+        for c in [c for q in g.seat_order(p) for c in g.my_chars(q)]:
             g.banish_char(c)
         g.emit("RAGING STORM banishes all characters")
         return
@@ -1672,7 +1684,7 @@ def on_play(g, p, card, obj, params):
                     break
 
     elif name == "Woody & Buzz Lightyear - Best Buddies":
-        diff = len(g.players[opp].hand) - len(g.players[p].hand)
+        diff = max(len(g.players[q].hand) for q in opps) - len(g.players[p].hand)
         if diff > 0:
             g.draw(p, diff)
 
@@ -1689,12 +1701,12 @@ def on_play(g, p, card, obj, params):
             pl.deck.insert(0, c)
 
     elif name == "Under the Sea":
-        for ch in list(g.my_chars(opp)):
+        for ch in list(g.opp_chars(p)):
             if g.eff_strength(ch) <= 2:
                 del g.chars[ch.uid]
-                g.players[opp].deck.insert(0, ch.card)
+                g.players[ch.owner].deck.insert(0, ch.card)
                 for u in ch.under:
-                    g.players[opp].deck.insert(0, u)
+                    g.players[ch.owner].deck.insert(0, u)
                 g.emit(f"Under the Sea bottoms {ch.card.name}")
 
     elif name == "Get to Safety!":
@@ -1765,7 +1777,8 @@ def on_play(g, p, card, obj, params):
         # "a song card you played this turn")
         g.turn_flags.add(("song_played_name", p, card.name))
         # "Whenever an opponent plays a song" watchers (Signed Contract).
-        schema.dispatch_opponent_song(g, 1 - p)
+        for _q in g.opponents(p):
+            schema.dispatch_opponent_song(g, _q)
         # ...and the same on your own side (P.J. Pete).
         schema.dispatch_own_song(g, p, card)
     if card.is_action:
@@ -1989,7 +2002,7 @@ def on_quest(g, ch, sh_banish=False, choice=None):
         return
 
     if name == "Mushu - Stealthy Dragon":
-        if len(g.players[1 - g_p].hand) > len(g.players[g_p].hand):
+        if g.max_opp(g_p, "hand_size") > len(g.players[g_p].hand):
             g.draw(g_p, 1)
         return
 
@@ -2524,7 +2537,7 @@ def activated_actions(g, p):
     for c in g.my_chars(p):
         if c.card.name == "Angel - Experiment 624" and g.players[p].hand \
                 and ("good_aim", c.uid) not in g.turn_flags \
-                and g.my_chars(1 - p):
+                and g.opp_chars(p):
             acts.append(("activate", "good_aim", c.uid))
             break
     # Rapunzel THE CALL OF ADVENTURE: once during your turn, you may discard a
@@ -2575,7 +2588,7 @@ def activated_actions(g, p):
     if g.active == p:
         for c in g.players[p].discard:
             if c.name == "Look What You've Done" and \
-                    g.players[p].ink_ready >= c.cost and g.my_chars(1 - p):
+                    g.players[p].ink_ready >= c.cost and g.opp_chars(p):
                 acts.append(("activate", "lwyd_from_discard", 0))
                 break
     # Item activations. Items ready in your ready step like characters; an
@@ -2662,7 +2675,7 @@ def apply_activated(g, p, action):
         it = next((x for x in g.items[p] if x.uid == uid), None)
         if it is None or it.exerted or g.players[p].ink_ready < 1:
             return
-        opp = 1 - p
+        opp = g.target_opponent(p)
         target = opp if g.players[opp].discard else p
         if not g.players[target].discard:
             return
@@ -2986,7 +2999,7 @@ def start_of_turn(g, p):
             # FLEXIBLE THINKING: choose Evasive until your next turn, or +1
             # Lore this turn. Heuristic: take Evasive if the opponent has a
             # non-Evasive board that could otherwise challenge her.
-            opp_can_hit = any(not has_evasive(g, c) for c in g.my_chars(1 - p))
+            opp_can_hit = any(not has_evasive(g, c) for c in g.opp_chars(p))
             if opp_can_hit:
                 g.effects.append({"kind": "evasive", "target": ch.uid,
                                   "amount": 0, "until": p})
@@ -3039,11 +3052,12 @@ def end_of_turn(g, p):
     if g.turn_discards.get(p, 0) >= 2:
         if any(c.card.name == "Lyle Tiberius Rourke - Adventurer for Hire"
                for c in g.my_chars(p)):
-            amt = min(1, g.players[1 - p].lore)
-            if amt:
-                g.players[1 - p].lore -= amt
-                g.emit("DIRTY TRICKS: opponent loses 1 lore")
-                g.count("Lyle: DIRTY TRICKS", p)
+            for q in g.opponents(p):
+                amt = min(1, g.players[q].lore)
+                if amt:
+                    g.players[q].lore -= amt
+                    g.emit(f"DIRTY TRICKS: P{q} loses 1 lore")
+                    g.count("Lyle: DIRTY TRICKS", p)
     # Meeko - Skittish Scrounger BOTTOMLESS PIT: at end of your turn, if he is
     # exerted, choose and discard a card OR banish him. Heuristic: pitch the
     # worst hand card if one is available; otherwise banish Meeko.
@@ -3240,7 +3254,7 @@ def play_param_options(g, p, card):
         # YOU'LL NEVER EVEN MISS IT: chosen opponent reveals their hand and
         # discards a song of your choice. Expose each distinct song in the
         # opponent's hand; no-op option if they hold none.
-        songs = {c.name for c in g.players[1 - p].hand if c.is_song}
+        songs = {c.name for c in g.players[g.target_opponent(p)].hand if c.is_song}
         if songs:
             for n in sorted(songs):
                 opts.append((("song", n),))
@@ -3259,7 +3273,7 @@ def play_param_options(g, p, card):
         # CLEAR IT OUT: may pay 1 Ink to banish chosen item. Expose each item
         # on the board (either player's) plus declining.
         if g.players[p].ink_ready >= 1:
-            for pl in (0, 1):
+            for pl in range(g.n):
                 for it in g.items[pl]:
                     opts.append((("clearit", it.uid),))
         opts.append((("clearit", None),))

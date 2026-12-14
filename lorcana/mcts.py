@@ -44,16 +44,16 @@ def determinize(game, viewer, rng):
     deck faceup") stays where it is -- both players know it."""
     from . import schema
     g = game.clone()
-    opp = 1 - viewer
-    po = g.players[opp]
-    top_o = po.deck.pop() if po.deck and schema.top_card_faceup(g, opp) else None
-    pool = po.hand + po.deck
-    rng.shuffle(pool)
-    hand_n = len(po.hand)
-    po.hand = pool[:hand_n]
-    po.deck = pool[hand_n:]
-    if top_o is not None:
-        po.deck.append(top_o)
+    for opp in g.opponents(viewer):
+        po = g.players[opp]
+        top_o = po.deck.pop() if po.deck and schema.top_card_faceup(g, opp) else None
+        pool = po.hand + po.deck
+        rng.shuffle(pool)
+        hand_n = len(po.hand)
+        po.hand = pool[:hand_n]
+        po.deck = pool[hand_n:]
+        if top_o is not None:
+            po.deck.append(top_o)
     pv = g.players[viewer]
     top_v = pv.deck.pop() if pv.deck and schema.top_card_faceup(g, viewer) else None
     rng.shuffle(pv.deck)
@@ -66,6 +66,8 @@ def evaluate(game, perspective):
     """Terminal or heuristic value in [0,1] for `perspective`."""
     if game.winner is not None:
         return 1.0 if game.winner == perspective else 0.0
+    if game.n > 2:
+        return _evaluate_multi(game, perspective)
     me, op = game.players[perspective], game.players[1 - perspective]
     score = 3.0 * (me.lore - op.lore)
     for ch in game.chars.values():
@@ -76,6 +78,31 @@ def evaluate(game, perspective):
         score += v if loc.owner == perspective else -v
     score += 0.4 * (len(me.hand) - len(op.hand))
     score += 0.3 * (me.ink_total - op.ink_total)
+    return 1.0 / (1.0 + math.exp(-score / 12.0))
+
+
+def _seat_score(game, q):
+    """Heuristic strength of seat q, on the same scale as evaluate()'s
+    2-player score, with lore measured against the game's lore target."""
+    pl = game.players[q]
+    s = 3.0 * pl.lore * 20.0 / game.lore_to_win
+    for ch in game.my_chars(q):
+        s += 2.0 * game.eff_lore(ch) + 0.5 * (game.eff_strength(ch)
+                                              + game.eff_willpower(ch) - ch.damage)
+    for loc in game.my_locs(q):
+        s += 3.0 * game.loc_lore(loc) + 0.3 * (loc.card.willpower - loc.damage)
+    return s + 0.4 * len(pl.hand) + 0.3 * pl.ink_total
+
+
+def _evaluate_multi(game, perspective):
+    """3+ players (paranoid): my score against the strongest living opponent.
+    A per-player value vector (max^n search) is the planned replacement."""
+    if not game.alive[perspective]:
+        return 0.0
+    opps = game.opponents(perspective)
+    if not opps:
+        return 1.0
+    score = _seat_score(game, perspective) - max(_seat_score(game, q) for q in opps)
     return 1.0 / (1.0 + math.exp(-score / 12.0))
 
 
@@ -94,12 +121,14 @@ def rollout(game, perspective, rng):
     half-turns so that faster wins (and slower losses) are preferred. This lets
     the search distinguish a lethal line from one that merely wins eventually."""
     start_turn = game.turn
-    cap_turn = game.turn + ROLLOUT_TURN_CAP
+    # caps and discounts count 2-player half-turns; scale by seats so a
+    # 4-player rollout covers the same number of rounds
+    cap_turn = game.turn + ROLLOUT_TURN_CAP * max(2, game.n) // 2
     while game.winner is None and game.turn < cap_turn:
         a = greedy_policy(game, rng, epsilon=ROLLOUT_EPSILON)
         game.apply(a)
     v = evaluate(game, perspective)
-    return _discount(v, game.turn - start_turn)
+    return _discount(v, (game.turn - start_turn) * 2 // max(2, game.n))
 
 
 def search(game, iterations=400, rng=None, perspective=None):
@@ -154,7 +183,7 @@ def search(game, iterations=400, rng=None, perspective=None):
         if g.winner is None:
             val = rollout(g, viewer, rng)
         else:
-            val = _discount(evaluate(g, viewer), g.turn - root_turn)
+            val = _discount(evaluate(g, viewer), (g.turn - root_turn) * 2 // max(2, g.n))
         for node_, a_ in path:
             e = node_.children[a_]
             e[0] += 1
