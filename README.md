@@ -109,8 +109,11 @@ The engine is being generalized to the whole master JSON (see
   + drops); payments spend ready inkwell cards first, then drops.
 - **Adventurous** is a printed keyword: the character can't challenge, and you
   can't end your turn while it is ready and able to quest.
-- Every card in `meta_decks/` is implemented (`test_set14_meta.py` holds a
-  forced-scenario test for each one plus a full meta-vs-meta crash smoke).
+- Every card in `meta_decks/` and every Set 14 card is implemented
+  (`test_set14_meta.py` and `test_set14_full.py` hold forced-scenario tests
+  plus meta-vs-meta and all-Set-14 crash smokes).
+- Cards that care whether "you removed an ink drop to play this" get an extra
+  play action that pays with a drop on purpose, so search can weigh it.
 - `python3 tools/list_unimplemented.py` regenerates
   `card_lists/unimplemented_cards.tsv`; add `--db card_lists/master_list-core.json
   --decks meta_decks/*.txt --check` to gate a set of decklists.

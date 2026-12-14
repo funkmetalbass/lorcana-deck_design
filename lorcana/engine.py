@@ -298,6 +298,11 @@ class Game:
     def is_dry(self, ch):
         return ch.turn_played < self.turn
 
+    def _no_sing(self, ch):
+        """Can't exert to sing songs (Mamá Imelda's Blessing)."""
+        return any(e["kind"] == "no_sing" and e["target"] == ch.uid
+                   for e in self.effects)
+
     # ---------- setup ----------
     def start(self, mulligan_fn=None):
         for i, p in enumerate(self.players):
@@ -396,9 +401,24 @@ class Game:
         """Player p gets n ink drops (Hyperia City). Each pays 1 ink once."""
         if n <= 0:
             return
-        self.players[p].ink_drops += n
+        pl = self.players[p]
+        # Baymax - Amped Up SUPERCHARGE: "If you would get an ink drop, you may
+        # put the top card of your deck into your inkwell facedown and exerted
+        # instead." Heuristic: always, while the deck can spare it -- a
+        # permanent ink beats a one-shot one.
+        if any(c.card.name == "Baymax - Amped Up" for c in self.my_chars(p)):
+            while n > 0 and len(pl.deck) > 5:
+                pl.ink_cards.append(pl.deck.pop())
+                pl.ink_total += 1
+                n -= 1
+                self.emit(f"P{p} inks the top card instead of an ink drop (SUPERCHARGE)")
+            if n <= 0:
+                return
+        pl.ink_drops += n
+        # "got an ink drop this turn" (Baloo - Delivery Pilot)
+        self.turn_flags.add(("got_drop", p))
         self.emit(f"P{p} gets {n} ink drop(s)" + (f" ({why})" if why else "")
-                  + f" [{self.players[p].ink_drops} held]")
+                  + f" [{pl.ink_drops} held]")
 
     def deal_damage(self, ch, amount, apply_resist=True, challenge=False):
         from . import schema as _sch5
@@ -422,6 +442,7 @@ class Game:
         if amount <= 0:
             return
         ch.damage += amount
+        self.turn_flags.add(("char_damaged", ch.owner))   # Marie A LITTLE TREAT
         self.emit(f"{ch.card.base_name}(P{ch.owner}) takes {amount} dmg "
                   f"({ch.damage}/{self.eff_willpower(ch)})")
         # "Whenever one of your actions deals damage to an opposing character"
@@ -525,7 +546,24 @@ class Game:
 
     def pay_ink(self, p, n):
         assert self.players[p].ink_ready >= n
+        before = self.players[p].ink_drops
         self.players[p].ink_ready -= n
+        removed = before - self.players[p].ink_drops
+        if removed > 0:
+            self._drops_removed(p, removed)
+
+    def remove_ink_drops(self, p, n):
+        """Remove n ink drops as (part of) a payment."""
+        pl = self.players[p]
+        assert pl.ink_drops >= n
+        pl.ink_drops -= n
+        if n > 0:
+            self._drops_removed(p, n)
+
+    def _drops_removed(self, p, n):
+        self.turn_flags.add(("drop_removed", p))
+        from . import schema as _s
+        _s.dispatch_drop_removed(self, p, n)
 
     # ---------- action generation ----------
     def legal_actions(self):
@@ -564,12 +602,27 @@ class Game:
             if key in seen_names:
                 continue
             seen_names.add(key)
+            if not _sch3.play_requirement_met(self, p, card):
+                continue      # Clawhauser EVERYONE'S BUDDY
             cost = self.play_cost(p, card)
             for params in abilities.play_param_options(self, p, card):
                 pd = dict(params)
+                if pd.get("drop_shift"):
+                    # Baymax - Amped Up: Shift by removing 2 ink drops
+                    if pl.ink_drops >= 2:
+                        acts.append(("play", card.name, params))
+                    continue
                 base = abilities.shift_cost(card) if "shift" in pd else cost
                 if pl.ink_ready >= base:
                     acts.append(("play", card.name, params))
+                    # "If you removed an ink drop to play this": when ready
+                    # inkwell ink alone could pay, offer paying with a drop
+                    # on purpose so search can weigh the upgrade.
+                    if "shift" not in pd and base >= 1 and pl.ink_drops >= 1 \
+                            and pl.ink_well >= base \
+                            and _sch3.drop_bonus_card(card):
+                        acts.append(("play", card.name,
+                                     tuple(params) + (("use_drop", True),)))
         # Remember Me: "for the rest of this turn, you may play characters
         # from your discard" (they enter play exerted; no Shift from discard).
         if ("play_from_discard", p) in self.turn_flags:
@@ -595,13 +648,15 @@ class Game:
                 continue      # Toulouse: songs are actions
             singers = [c for c in self.my_chars(p)
                        if not c.exerted and self.is_dry(c)
+                       and not self._no_sing(c)
                        and abilities.singer_value(self, c) >= card.cost]
             if singers and ("sing", card.name) not in seen_names:
                 acts.append(("sing", card.name))
                 seen_names.add(("sing", card.name))
             st_cost = card.sing_together_cost
             if st_cost is not None:
-                pool = [c for c in self.my_chars(p) if not c.exerted and self.is_dry(c)]
+                pool = [c for c in self.my_chars(p) if not c.exerted
+                        and self.is_dry(c) and not self._no_sing(c)]
                 if sum(abilities.singer_value(self, c) for c in pool) >= st_cost \
                         and ("singt", card.name) not in seen_names:
                     acts.append(("sing_together", card.name))
@@ -840,6 +895,7 @@ class Game:
             card = self._hand_card(p, action[1])
             singers = [c for c in self.my_chars(p)
                        if not c.exerted and self.is_dry(c)
+                       and not self._no_sing(c)
                        and abilities.singer_value(self, c) >= card.cost]
             singer = max(singers, key=lambda c: (-self.eff_lore(c), c.card.cost))
             singer.exerted = True
@@ -849,15 +905,24 @@ class Game:
             # song (e.g. Strike A Good Match) discard the still-in-hand sung
             # card, which either crashed _play_card's hand.remove or, with a
             # tolerant remove, duplicated the card into the discard.
-            self._play_card(p, card, {}, free=True, sung=True)
+            # record who sang, as Sing Together does ("if a character sang
+            # this song" -- People Gonna Come Here)
+            self.singers = [singer.uid]
+            try:
+                self._play_card(p, card, {}, free=True, sung=True)
+            finally:
+                self.singers = []
             if singer.uid in self.chars:
                 abilities.on_sing(self, p, singer, card)
+                from . import schema as _s9
+                _s9.dispatch_sing(self, p, singer, card)
             return
 
         if kind == "sing_together":
             card = self._hand_card(p, action[1])
             need = card.sing_together_cost or card.cost
-            pool = sorted([c for c in self.my_chars(p) if not c.exerted and self.is_dry(c)],
+            pool = sorted([c for c in self.my_chars(p) if not c.exerted
+                           and self.is_dry(c) and not self._no_sing(c)],
                           key=lambda c: (self.eff_lore(c), -abilities.singer_value(self, c)))
             total, chosen = 0, []
             for c in pool:
@@ -874,6 +939,10 @@ class Game:
                 self._play_card(p, card, {}, free=True, sung=True)
             finally:
                 self.singers = []
+            from . import schema as _s9
+            for c in chosen:
+                if c.uid in self.chars:
+                    _s9.dispatch_sing(self, p, c, card)
             return
 
         if kind == "quest":
@@ -886,6 +955,7 @@ class Game:
                 self.emit(f"{ch.card.base_name} pays {surcharge} ink to act (LOW BATTERIES)")
             choice = action[2] if len(action) > 2 else None
             ch.exerted = True
+            self.turn_flags.add(("quested", p))      # Inkcaster Skates
             self.gain_lore(p, self.eff_lore(ch), f"{ch.card.base_name} quests")
             if self.winner is None:
                 abilities.on_quest(self, ch, sh_banish=(choice == "sh_banish"),
@@ -1041,6 +1111,11 @@ class Game:
         pl = self.players[p]
         paid = 0
         shift_uid = params.get("shift")
+        drops_before = pl.ink_drops
+        if params.get("drop_shift"):
+            # Baymax - Amped Up: "Shift: Remove 2 ink drops"
+            free = True
+            self.remove_ink_drops(p, 2)
         if not free:
             if shift_uid is not None:
                 paid = abilities.shift_cost(card)
@@ -1048,7 +1123,13 @@ class Game:
                 paid = self.play_cost(p, card)
                 self.consume_discounts(p, card)
                 abilities.consume_static(self, p, card)
-            self.pay_ink(p, paid)
+            if params.get("use_drop") and paid >= 1 and pl.ink_drops >= 1:
+                self.remove_ink_drops(p, 1)
+                self.pay_ink(p, paid - 1)
+            else:
+                self.pay_ink(p, paid)
+        # "if you removed an ink drop to play this" reads this
+        params["_drop_used"] = pl.ink_drops < drops_before
         if card in pl.hand:
             pl.hand.remove(card)
         from . import schema as _sch2
@@ -1056,6 +1137,10 @@ class Game:
         if _alt is not None:
             _sch2.pay_alt_cost(self, p, card, _alt)
         self.cards_played[p] += 1
+        if card.is_action:
+            # count actions this turn (Belle - Exceptional Writer: "whenever
+            # you play a third action"); recorded before the watchers run
+            self.turn_flags.add(("played_action_n", p, self.cards_played[p]))
         # "whenever you pay N Ink or less to play a card" (Babyhead). A free
         # play counts as paying 0.
         _sch2.dispatch_cheap_play(self, p, card, 0 if free else paid)
@@ -1090,7 +1175,8 @@ class Game:
                 obj = CharInPlay(self.next_uid(), card, p, self.turn, exerted)
                 # Characters that arrive already damaged (Zeus - Defiant God).
                 from . import schema as _schema
-                obj.damage += _schema.static_enters_damage(card)
+                obj.damage += _schema.static_enters_damage(card) \
+                    + _schema.opposing_enters_damage(self, p, card)
                 self.chars[obj.uid] = obj
         elif card.is_location:
             obj = LocInPlay(self.next_uid(), card, p)
