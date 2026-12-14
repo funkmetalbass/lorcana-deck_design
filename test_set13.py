@@ -337,6 +337,65 @@ ell = mine(g, "Ellie Fredricksen")[0]
 g.banish_char(ell)
 check("Ellie: banished into inkwell", g.players[0].ink_total == 4 and not g.players[0].discard)
 
+# --- Roz: face-up top card survives determinization ---------------------------
+from lorcana.mcts import determinize
+g = fresh()
+put(g, "Roz - Always Watching", 0)
+g.players[1].deck = list(FILLER[:10]) + [C("Prince Phillip - Vanquisher of Foes")]
+g.players[1].hand = [C("Angel - Siren Singer")] * 3
+rng = random.Random(0)
+check("Roz: opponent's faceup top stays put",
+      all(determinize(g, 0, rng).players[1].deck[-1].name.startswith("Prince Phillip")
+          for _ in range(30)))
+g.players[0].deck = list(FILLER[:10]) + [C("Prince Phillip - Vanquisher of Foes")]
+check("Roz: without Roz on their side, viewer's own top is shuffled",
+      any(not determinize(g, 0, rng).players[0].deck[-1].name.startswith("Prince Phillip")
+          for _ in range(30)))
+g2 = fresh()
+put(g2, "Roz - Always Watching", 1)              # P0's top is faceup
+g2.players[0].deck = list(FILLER[:10]) + [C("Prince Phillip - Vanquisher of Foes")]
+check("Roz: viewer's own faceup top stays put",
+      all(determinize(g2, 0, rng).players[0].deck[-1].name.startswith("Prince Phillip")
+          for _ in range(30)))
+
+# --- Source of the Vine: questing player's choice is searched ------------------
+g = fresh(); ink(g, 1, 2)
+put_item(g, "Source of the Vine", 0)
+g.active = 1
+q = put(g, "Tod - Clever Fox", 1)
+qs = [a for a in g.legal_actions() if a[0] == "quest" and a[1] == q.uid]
+check("Siphon: pay and refuse variants offered", len(qs) == 2)
+g2 = g.clone()
+g2.apply([a for a in qs if a[-1] == ("siphon", "refuse")][0])
+check("Siphon refuse: opponent gains 1 lore, ink kept", g2.players[0].lore == 1
+      and g2.players[1].ink_ready == 2)
+g.apply([a for a in qs if a[-1] != ("siphon", "refuse")][0])
+check("Siphon pay: 1 ink spent, no lore", g.players[0].lore == 0 and g.players[1].ink_ready == 1)
+from lorcana.policies import greedy_policy
+g = fresh(); ink(g, 1, 2)
+put_item(g, "Source of the Vine", 0)
+g.active = 1
+put(g, "Tod - Clever Fox", 1)
+check("Siphon: greedy pays", all(greedy_policy(g, random.Random(i), epsilon=0)[-1] != ("siphon", "refuse")
+                                 for i in range(10)))
+
+# --- Laugh Canister: opponent's choice ---------------------------------------------
+g = fresh()
+lc = put_item(g, "Laugh Canister", 0)
+activate(g, lc)
+check("Laugh Canister: opponent takes the free ink normally", g.players[1].ink_total == 1)
+g = fresh()
+lc = put_item(g, "Laugh Canister", 0)
+g.players[1].deck = list(FILLER[:5])
+activate(g, lc)
+check("Laugh Canister: declines near deck-out", g.players[1].ink_total == 0)
+g = fresh()
+lc = put_item(g, "Laugh Canister", 0)
+put(g, "Roz - Always Watching", 0)
+g.players[1].deck = list(FILLER[:10]) + [C("Prince Phillip - Vanquisher of Foes")]
+activate(g, lc)
+check("Laugh Canister: keeps a wanted faceup top card", g.players[1].ink_total == 0)
+
 # --- full smoke: every Set 13 card in real games ---------------------------------
 from lorcana.cli import run_game, make_policy
 inks = ["Amber", "Amethyst", "Emerald", "Ruby", "Sapphire", "Steel"]

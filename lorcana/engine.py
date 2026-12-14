@@ -191,6 +191,7 @@ class Game:
         self.turn_discards = {0: 0, 1: 0}   # cards -> discard this turn (Milo)
         self.discounts = []      # dicts: owner, amount, filt, static(bool)
         self.declines = frozenset()  # optional ("you may") ids declined by the action being applied
+        self.action_choices = {}     # other trailing choices of that action (siphon)
         self.log = log           # list to append log lines, or None
 
     # ---------- infrastructure ----------
@@ -221,6 +222,7 @@ class Game:
         g.turn_discards = dict(self.turn_discards)
         g.discounts = [dict(d) for d in self.discounts]
         g.declines = self.declines
+        g.action_choices = dict(self.action_choices)
         g.log = None
         return g
 
@@ -841,17 +843,26 @@ class Game:
         return out
 
     # ---------- action application ----------
+    # Trailing choice elements an action may carry; Game.apply strips them.
+    #   ("decline", ids)     -- optional "you may" abilities declined
+    #   ("siphon", "refuse") -- don't pay for an opposing Source of the Vine
+    CHOICE_KINDS = ("decline", "siphon")
+
     def apply(self, action):
-        # A trailing ("decline", ids) element marks optional "you may"
-        # abilities this action declines (see _add_may_variants).
-        if len(action) > 1 and isinstance(action[-1], tuple) and action[-1] \
-                and action[-1][0] == "decline":
-            self.declines = frozenset(action[-1][1])
-            try:
-                return self._apply(action[:-1])
-            finally:
-                self.declines = frozenset()
-        return self._apply(action)
+        choices = {}
+        while len(action) > 1 and isinstance(action[-1], tuple) and action[-1] \
+                and action[-1][0] in self.CHOICE_KINDS:
+            choices[action[-1][0]] = action[-1][1]
+            action = action[:-1]
+        if not choices:
+            return self._apply(action)
+        self.declines = frozenset(choices.get("decline", ()))
+        self.action_choices = choices
+        try:
+            return self._apply(action)
+        finally:
+            self.declines = frozenset()
+            self.action_choices = {}
 
     def _add_may_variants(self, acts):
         """For every action that would trigger an optional ("you may")
@@ -891,6 +902,12 @@ class Game:
             for sub in (subsets(ids) if ids else ()):
                 extra.append(tuple(a) + (("decline", sub),))
         acts.extend(extra)
+        # Source of the Vine SIPHON: the questing player chooses whether to
+        # pay 1 Ink. The plain quest pays (when affordable); the variant
+        # refuses and gives the opponent the lore.
+        if pl.ink_ready >= 1 and _s.opponent_has_siphon(self, p):
+            acts.extend([tuple(a) + (("siphon", "refuse"),)
+                         for a in acts if a[0] == "quest"])
         return acts
 
     def _apply(self, action):

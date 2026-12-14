@@ -39,15 +39,26 @@ class Node:
 
 
 def determinize(game, viewer, rng):
+    """Resample what `viewer` can't see. A deck's top card that is public
+    (Roz - Always Watching: "each opponent plays with the top card of their
+    deck faceup") stays where it is -- both players know it."""
+    from . import schema
     g = game.clone()
     opp = 1 - viewer
     po = g.players[opp]
+    top_o = po.deck.pop() if po.deck and schema.top_card_faceup(g, opp) else None
     pool = po.hand + po.deck
     rng.shuffle(pool)
     hand_n = len(po.hand)
     po.hand = pool[:hand_n]
     po.deck = pool[hand_n:]
-    rng.shuffle(g.players[viewer].deck)
+    if top_o is not None:
+        po.deck.append(top_o)
+    pv = g.players[viewer]
+    top_v = pv.deck.pop() if pv.deck and schema.top_card_faceup(g, viewer) else None
+    rng.shuffle(pv.deck)
+    if top_v is not None:
+        pv.deck.append(top_v)
     return g
 
 

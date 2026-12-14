@@ -3459,7 +3459,7 @@
    "effect": {
     "type": "siphon"
    },
-   "source": "[SIPHON] Whenever an opposing character quests, you gain 1 lore unless their player pays 1 Ink. (They pay when they can.)"
+   "source": "[SIPHON] Whenever an opposing character quests, you gain 1 lore unless their player pays 1 Ink. (The questing player's pay / refuse choice is searched: their quest action has a refuse variant.)"
   },
   {
    "trigger": "activated",
@@ -3536,9 +3536,9 @@
   {
    "trigger": "static",
    "effect": {
-    "type": "engine_hook"
+    "type": "opp_top_faceup"
    },
-   "source": "[ALWAYS] Each opponent plays with the top card of their deck faceup. (No mechanical effect: the engine's search already sees all information.)"
+   "source": "[ALWAYS] Each opponent plays with the top card of their deck faceup. (The search keeps that card fixed when it resamples hidden cards, for both players.)"
   }
  ],
  "Quackerjack - Loony Toymaker": [
@@ -3816,14 +3816,13 @@
  "Laugh Canister": [
   {
    "trigger": "activated",
-   "effect": {
-    "type": "each_player_ink_top",
-    "count": 1
-   },
-   "source": "[COPYCAT] [Exert] - Put the top card of your deck into your inkwell facedown and exerted. Chosen opponent may put the top card of their deck into their inkwell facedown and exerted. (They always do.)",
    "cost": {
     "exert": true
-   }
+   },
+   "effect": {
+    "type": "laugh_canister"
+   },
+   "source": "[COPYCAT] [Exert] - Put the top card of your deck into your inkwell facedown and exerted. Chosen opponent may put the top card of their deck into their inkwell facedown and exerted. (Opponent declines when near deck-out, when a wanted faceup top card would be lost, when it would switch off one of their catch-up abilities, or when they are flooded on ink.)"
   }
  ],
  "Translation Collar": [

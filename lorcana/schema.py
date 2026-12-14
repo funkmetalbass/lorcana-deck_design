@@ -4393,14 +4393,82 @@ def _eff_mass_grant_class(g, p, ctx, eff):
 
 def _eff_siphon(g, p, ctx, eff):
     """Source of the Vine SIPHON: whenever an opposing character quests, you
-    gain 1 lore unless their player pays 1 Ink. Their heuristic: pay when
-    they have the ink."""
+    gain 1 lore unless their player pays 1 Ink. The questing player's choice
+    is part of their quest action (engine adds a ("siphon", "refuse")
+    variant for search); without a choice they pay when they can."""
     opp = 1 - p
-    if g.players[opp].ink_ready >= 1:
+    refuse = (getattr(g, "action_choices", {}) or {}).get("siphon") == "refuse"
+    if not refuse and g.players[opp].ink_ready >= 1:
         g.pay_ink(opp, 1)
         g.emit(f"schema: P{opp} pays 1 ink (SIPHON)")
     else:
         g.gain_lore(p, 1, "SIPHON")
+
+
+def opponent_has_siphon(g, p):
+    """Does p's opponent control a 'whenever an opposing character quests,
+    ... unless their player pays' watcher (Source of the Vine)?"""
+    q = 1 - p
+    for src in list(g.my_chars(q)) + list(g.items[q]) + list(g.my_locs(q)):
+        for e in entries_for(src.card.name, "on_opponent_quest"):
+            if (e.get("effect") or {}).get("type") == "siphon":
+                return True
+    return False
+
+
+def top_card_faceup(g, p):
+    """Does player p play with the top card of their deck faceup (an
+    opposing Roz - Always Watching)?"""
+    for src in g.my_chars(1 - p):
+        for e in entries_for(src.card.name, "static"):
+            if e.get("effect", {}).get("type") == "opp_top_faceup":
+                return True
+    return False
+
+
+def _opponent_wants_ink_top(g, q):
+    """Laugh Canister COPYCAT: chosen opponent MAY put their top card into
+    their inkwell. They decline when it hurts them:
+      - their deck is nearly empty (each card taken brings decking closer),
+      - their top card is faceup (Roz) and is one they want to draw,
+      - a catch-up ability of theirs needs the other player to have more
+        ink, and taking this card would switch it off,
+      - they already have more ink than anything in their hand needs.
+    Otherwise a free card of ink is taken."""
+    pl = g.players[q]
+    if len(pl.deck) <= 6:
+        return False
+    if top_card_faceup(g, q) and pl.deck:
+        top = pl.deck[-1]
+        if top.cost <= pl.ink_total + 2 or top.is_character:
+            return False
+    other = g.players[1 - q]
+    if other.ink_total == pl.ink_total + 1:
+        for src in list(g.my_chars(q)) + list(g.items[q]) + list(g.my_locs(q)):
+            for e in registry().get(src.card.name) or ():
+                if isinstance(e, dict) and "opponent_more_inkwell" in json.dumps(e):
+                    return False
+    need = max([c.cost for c in pl.hand] or [0])
+    if pl.ink_total >= need + 3 and pl.ink_total >= 8:
+        return False
+    return True
+
+
+def _eff_laugh_canister(g, p, ctx, eff):
+    """Laugh Canister COPYCAT: you put your top card into your inkwell; the
+    chosen opponent may do the same (their choice, see
+    _opponent_wants_ink_top)."""
+    if g.players[p].deck:
+        _ink_facedown(g, p, g.players[p].deck.pop())
+    q = 1 - p
+    if g.players[q].deck and _opponent_wants_ink_top(g, q):
+        _ink_facedown(g, q, g.players[q].deck.pop())
+        g.emit(f"schema: P{q} also inks their top card")
+    else:
+        g.emit(f"schema: P{q} declines to ink their top card")
+
+
+_EFFECTS["laugh_canister"] = _eff_laugh_canister
 
 
 def _eff_ready_inkwell(g, p, ctx, eff):
@@ -4645,7 +4713,7 @@ def apply_effect(g, p, ctx, eff):
                            "engine_hook", "shift_any_onto",
                            "shift_onto_discount", "alt_shift_bottom_discard",
                            "play_from_discard_while_exerted",
-                           "self_protect_from_challenge"):
+                           "self_protect_from_challenge", "opp_top_faceup"):
         return          # consumed by the static hooks, not dispatched
     fn = _EFFECTS.get(eff.get("type"))
     if fn is None:
