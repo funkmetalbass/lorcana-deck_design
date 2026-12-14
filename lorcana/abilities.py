@@ -1041,15 +1041,15 @@ def on_play(g, p, card, obj, params):
         # CHILL OUT: exert chosen opposing character
         tgt = _best_opp_char(g, p, cond=lambda g, c: not c.exerted)
         if tgt:
-            tgt.exerted = True
+            g.exert(tgt)
             g.emit(f"CHILL OUT exerts {tgt.card.base_name}")
         return
 
     if name == "Demona - Scourge of the Wyvern Clan":
         # AD SAXUM COMMUTATE: exert all opposing characters, then each player
         # with fewer than 3 cards in hand draws until they have 3.
-        for c in g.my_chars(opp):
-            c.exerted = True
+        for c in list(g.my_chars(opp)):
+            g.exert(c)
         g.emit("AD SAXUM COMMUTATE exerts all opposing characters")
         for q in (p, opp):
             need = 3 - len(g.players[q].hand)
@@ -1824,7 +1824,7 @@ def _endless_winter(g, p):
     tgt = _best_opp_char(g, p, cond=lambda g, c: g.eff_strength(c) <= 3
                          and not c.exerted)
     if tgt:
-        tgt.exerted = True
+        g.exert(tgt)
         g.emit(f"ENDLESS WINTER exerts {tgt.card.base_name}")
 
 
@@ -2138,7 +2138,7 @@ def on_banish(g, ch, cause="damage"):
     # data-driven "when this character is banished" triggers
     schema.dispatch_banish(g, ch, cause)
     schema.dispatch_leave_play(g, ch)
-    schema.dispatch_ally_banished(g, ch)
+    schema.dispatch_ally_banished(g, ch, cause)
     # Belle - Snowfield Strategist WINTER STOCKPILE: whenever one of your
     # characters is banished, you may put that card from your discard into your
     # inkwell facedown and exerted. Belle is deleted from play before this hook
@@ -2482,6 +2482,11 @@ def _schema_activated_actions(g, p):
     are skipped by schema.entries_for(), so there is no double exposure.
     """
     acts = []
+    # activated abilities granted to characters by the location they're at
+    for ch in g.my_chars(p):
+        loc = g.locs.get(ch.location) if ch.location is not None else None
+        if loc is not None and schema.granted_here_usable(g, p, ch, loc):
+            acts.append(("activate", "schema_here", ch.uid, loc.uid))
     objs = list(g.my_chars(p)) + list(g.items[p]) + list(g.my_locs(p))
     for obj in objs:
         ents = schema.activated_entries(obj.card.name)
@@ -2628,6 +2633,13 @@ def activated_actions(g, p):
 
 def apply_activated(g, p, action):
     what, uid = action[1], action[2]
+    if what == "schema_here":
+        # an activated ability a location grants to characters there
+        # (The Great Illuminary STARTLING DISCOVERY); action[3] = location uid
+        ch, loc = g.chars.get(uid), g.locs.get(action[3])
+        if ch is not None and loc is not None:
+            schema.dispatch_granted_here(g, p, ch, loc)
+        return
     if what == "schema":
         obj = g.chars.get(uid) \
             or next((x for x in g.items[p] if x.uid == uid), None) \

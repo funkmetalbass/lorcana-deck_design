@@ -6072,5 +6072,773 @@
     "type": "your_turn"
    }
   }
+ ],
+ "Gaston - Frightful Bully": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "grant_keyword_opposing",
+    "keyword": "adventurous",
+    "duration": "until_your_next"
+   },
+   "source": "Boost 2 (keyword). [TOP THAT!] Whenever this character quests, if there's a card under him, chosen opposing character can't challenge and must quest if able during their next turn. (Modelled as Adventurous.)",
+   "condition": {
+    "type": "has_card_under"
+   }
+  }
+ ],
+ "Scrooge McDuck - On the Right Track": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "lore_to_char_with_under",
+    "amount": 1
+   },
+   "source": "[FABULOUS WEALTH] When you play this character, chosen character with a card under them gets +1 Lore this turn."
+  }
+ ],
+ "Webby Vanderquack - Knowledge Seeker": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "source": "[I'VE READ ABOUT THIS] While you have a character or location in play with a card under them, this character gets +1 Lore.",
+   "condition": {
+    "type": "any_card_under"
+   }
+  }
+ ],
+ "Gurgi - Apple Lover": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 2
+   },
+   "source": "[HAPPY DAY] When you play this character, you may remove up to 2 damage from chosen character.",
+   "optional": true
+  }
+ ],
+ "Flash - Records Specialist": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "source": "[HOLD... YOUR HORSES] This character enters play exerted."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "grants": {
+     "str": 2
+    },
+    "filter_classification": "Detective"
+   },
+   "source": "[DEEP RESEARCH] Whenever this character quests, you may give chosen Detective character +2 Strength this turn.",
+   "condition": {
+    "type": "you_have_classification",
+    "name": "Detective"
+   }
+  }
+ ],
+ "Taran - Pig Keeper": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character",
+     "name": "Hen Wen"
+    }
+   },
+   "source": "Support (keyword). [FOLLOW THE PIG] Whenever this character quests, you may return a character card named Hen Wen from your discard to your hand."
+  }
+ ],
+ "Scrooge McDuck - Cavern Prospector": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "top_under_played"
+   },
+   "source": "Shift 4 (keyword). [SPECULATION] Whenever you play a character or location with Boost, you may put the top card of your deck facedown under them.",
+   "include_self": true,
+   "played_has_boost": true
+  },
+  {
+   "trigger": "on_play_location",
+   "effect": {
+    "type": "top_under_played"
+   },
+   "source": "(SPECULATION, for locations)",
+   "played_has_boost": true
+  }
+ ],
+ "Simba - King in the Making": [
+  {
+   "trigger": "on_card_under_self",
+   "effect": {
+    "type": "reveal_play_exerted"
+   },
+   "source": "Boost 3 (keyword). [TIMELY ALLIANCE] Whenever you put a card under this character, you may reveal the top card of your deck. If it's a character card, you may play that character for free and they enter play exerted. Otherwise, put it on the bottom of your deck."
+  }
+ ],
+ "Della Duck - Returning Mother": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ready_chosen_locked",
+    "filter": {
+     "has_boost": true
+    }
+   },
+   "source": "[HERE TO HELP] When you play this character, you may ready chosen character with Boost. If you do, they can't quest or challenge for the rest of this turn.",
+   "optional": true
+  }
+ ],
+ "Goofy - Galumphing Gumshoe": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "debuff_all_opposing",
+    "stat": "str",
+    "amount": 1,
+    "duration": "until_your_next"
+   },
+   "source": "Shift 5 (keyword). [HOT PURSUIT] When you play this character and whenever he quests, each opposing character gets -1 Strength until the start of your next turn."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "debuff_all_opposing",
+    "stat": "str",
+    "amount": 1,
+    "duration": "until_your_next"
+   },
+   "source": "(HOT PURSUIT, on quest)"
+  }
+ ],
+ "Gazelle - Ballad Singer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "song_to_top"
+   },
+   "source": "Singer 7 (keyword). [CROWD FAVORITE] When you play this character, you may put a song card from your discard on the top of your deck.",
+   "optional": true
+  }
+ ],
+ "Search for Clues": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "most_cards_discard",
+      "count": 2
+     },
+     {
+      "type": "conditional",
+      "if": {
+       "type": "you_have_classification",
+       "name": "Detective"
+      },
+      "then": {
+       "type": "gain_lore",
+       "amount": 1
+      }
+     }
+    ]
+   },
+   "source": "The player or players with the most cards in their hands choose and discard 2 cards. If you have a Detective character in play, gain 1 lore."
+  }
+ ],
+ "Munchings and Crunchings": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 2
+   },
+   "source": "[WHAT A JUICY APPLE] [Exert] - Remove up to 2 damage from chosen character.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "you_have_damaged_character"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_cost_reduction",
+    "name": "Gurgi",
+    "amount": 1
+   },
+   "source": "[COME ON OUT] You pay 1 Ink less to play characters named Gurgi."
+  }
+ ],
+ "Duckburg - Funso's Funzone": [
+  {
+   "trigger": "on_quest_here",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 2,
+    "filter": "character"
+   },
+   "source": "[WHERE FUN IS IN THE ZONE] Whenever a character quests while here, you pay 2 less for the next character you play this turn."
+  }
+ ],
+ "Minnie Mouse - Amethyst Champion": [
+  {
+   "trigger": "on_ally_banished",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[MYSTICAL BALANCE] Whenever one of your other Amethyst characters is banished in a challenge, you may draw a card.",
+   "banished_ink": "Amethyst",
+   "condition": {
+    "type": "ctx_banished_in_challenge"
+   }
+  }
+ ],
+ "The Horned King - Wicked Ruler": [
+  {
+   "trigger": "on_ally_banished",
+   "effect": {
+    "type": "return_banished_then_discard"
+   },
+   "source": "Shift 2 (keyword). [ARISE!] Whenever one of your other characters is banished in a challenge, you may return that card to your hand, then choose and discard a card. (When it beats your worst card in hand.)",
+   "condition": {
+    "type": "ctx_banished_in_challenge"
+   }
+  }
+ ],
+ "Gwythaint - Savage Hunter": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "opp_exerts_one"
+   },
+   "source": "Evasive (keyword). [SWOOPING STRIKE] Whenever this character quests, each opponent chooses and exerts one of their ready characters."
+  }
+ ],
+ "Magica De Spell - Shadowy and Sinister": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "shuffle_from_discard"
+   },
+   "source": "[DARK INCANTATION] When you play this character, you may shuffle a card from chosen player's discard into their deck.",
+   "optional": true
+  }
+ ],
+ "Lena Sabrewing - Mysterious Duck": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[ARCANE CONNECTION] When you play this character, if you have a character or location in play with a card under them, gain 1 lore.",
+   "condition": {
+    "type": "any_card_under"
+   }
+  }
+ ],
+ "Nibs - Lost Boy": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_hand"
+   },
+   "source": "[LOOK WHO'S BACK] When this character is banished in a challenge, return this card to your hand.",
+   "condition": {
+    "type": "self_banished_in_challenge"
+   }
+  }
+ ],
+ "The Horned King - Triumphant Ghoul": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 2
+   },
+   "source": "[GRAND MACHINATIONS] During your turn, if 1 or more cards have left a player's discard this turn, this character gets +2 Lore.",
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "your_turn"
+     },
+     {
+      "type": "discard_left_this_turn"
+     }
+    ]
+   }
+  }
+ ],
+ "Coldstone - Reincarnated Cyborg": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "source": "[THE CANTRIPS HAVE BEEN SPOKEN] When you play this character, if you have 2 or more Gargoyle character cards in your discard, gain 2 lore.",
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 2,
+    "filter": {
+     "card_type": "character",
+     "classification": "Gargoyle"
+    }
+   }
+  }
+ ],
+ "Magica De Spell - Spiteful Sorceress": [
+  {
+   "trigger": "on_any_card_under",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 1
+   },
+   "source": "[MYSTICAL MANIPULATION] Whenever you put a card under one of your characters or locations, you may move 1 damage counter from chosen character to chosen opposing character.",
+   "include_self": true
+  }
+ ],
+ "Nana - Canine Caregiver": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "discard_type_then",
+    "then": {
+     "type": "return_to_hand",
+     "side": "opposing",
+     "filter": {
+      "max_cost": 2
+     }
+    }
+   },
+   "source": "[HELPFUL INSTINCTS] When you play this character, you may choose and discard a card to return chosen character with cost 2 or less to their player's hand.",
+   "optional": true,
+   "condition": {
+    "type": "opposing_matching_present",
+    "filter": {
+     "max_cost": 2
+    }
+   }
+  }
+ ],
+ "Olaf - Helping Hand": [
+  {
+   "trigger": "on_leave_play",
+   "effect": {
+    "type": "return_own_then",
+    "only_exerted": true
+   },
+   "source": "[SECOND CHANCE] When this character leaves play, you may return chosen character of yours to your hand. (Heuristic: an exerted one -- already used this turn -- with the costliest replay.)"
+  }
+ ],
+ "Merlin - Completing His Research": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "draw",
+    "amount": 2
+   },
+   "source": "Boost 2 (keyword). [LEGACY OF LEARNING] When this character is banished in a challenge, if he had a card under him, draw 2 cards.",
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "self_banished_in_challenge"
+     },
+     {
+      "type": "has_card_under"
+     }
+    ]
+   }
+  }
+ ],
+ "Can't Hold It Back Anymore": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "cant_hold_back"
+   },
+   "source": "Exert chosen opposing character. Move all damage counters from all other characters to that character."
+  }
+ ],
+ "Swooping Strike": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opp_exerts_one"
+   },
+   "source": "Each opponent chooses and exerts one of their ready characters."
+  }
+ ],
+ "Fragile as a Flower": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "exert_no_ready",
+      "filter": {
+       "max_cost": 2
+      }
+     }
+    ]
+   },
+   "source": "Draw a card. Exert chosen character with cost 2 or less. They can't ready at the start of their next turn."
+  }
+ ],
+ "Grimorum Arcanorum": [
+  {
+   "trigger": "on_opposing_exerted",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[DOCTRINA ADDUCERE] During your turn, whenever an opposing character becomes exerted, gain 1 lore.",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "rush",
+    "name": "Demona"
+   },
+   "source": "[CELERITAS] Your characters named Demona gain Rush."
+  }
+ ],
+ "The Great Illuminary - Abandoned Laboratory": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "grant_activated_here",
+    "cost": {
+     "exert": true
+    },
+    "effect": {
+     "type": "draw",
+     "amount": 1
+    }
+   },
+   "source": "[STARTLING DISCOVERY] Characters gain \"[Exert] - Draw a card\" while here."
+  }
+ ],
+ "Hen Wen - Prophetic Pig": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "scry_one"
+   },
+   "source": "[FUTURE SIGHT] Whenever this character quests, look at the top card of your deck. Put it on either the top or the bottom of your deck."
+  }
+ ],
+ "Ichabod Crane - Bookish Schoolmaster": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "[WELL-READ] Whenever this character quests, if you've played a character with cost 5 or more this turn, put the top card of your deck into your inkwell facedown and exerted.",
+   "condition": {
+    "type": "played_char_min_cost",
+    "min": 5
+   }
+  }
+ ],
+ "Jasmine - Soothing Princess": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "heal_each_own",
+    "amount": 3
+   },
+   "source": "Boost 2 (keyword). [UPLIFTING AURA] Whenever this character quests, if there's a card under her, remove up to 3 damage from each of your characters.",
+   "condition": {
+    "type": "has_card_under"
+   }
+  }
+ ],
+ "Ichabod Crane - Scared Out of His Mind": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_inkwell"
+   },
+   "source": "[CHILLING TALE] When this character is banished, you may put this card into your inkwell facedown and exerted."
+  }
+ ],
+ "Daisy Duck - Paranormal Investigator": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "opp_ink_enters_exerted"
+   },
+   "source": "Shift 4, Support (keywords). [STRANGE HAPPENINGS] While this character is exerted, cards enter opponents' inkwells exerted.",
+   "condition": {
+    "type": "self_exerted"
+   }
+  }
+ ],
+ "Pluto - Clever Cluefinder": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "item_from_discard_by_detective"
+   },
+   "source": "[ON THE TRAIL] [Exert] - If you have a Detective character in play, return an item card from your discard to your hand. Otherwise, put it on the top of your deck.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "item_in_discard"
+   }
+  }
+ ],
+ "Daisy Duck - Sapphire Champion": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "resist",
+    "amount": 1,
+    "ink": "Sapphire"
+   },
+   "source": "[STAND FAST] Your other Sapphire characters gain Resist +1."
+  },
+  {
+   "trigger": "on_ally_quest",
+   "effect": {
+    "type": "scry_one"
+   },
+   "source": "[LOOK AHEAD] Whenever one of your other Sapphire characters quests, you may look at the top card of your deck. Put it on either the top or the bottom of your deck.",
+   "quester_ink": "Sapphire"
+  }
+ ],
+ "Kristoff - Mining the Ruins": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "Boost 1 (keyword). [WORTH MINING] Whenever this character quests, if there's a card under him, put the top card of your deck into your inkwell facedown and exerted.",
+   "condition": {
+    "type": "has_card_under"
+   }
+  }
+ ],
+ "Hen Wen's Visions": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look4_one_top",
+    "count": 4
+   },
+   "source": "Look at the top 4 cards of your deck. Put 1 on the top of your deck and the rest on the bottom in any order."
+  }
+ ],
+ "Promising Lead": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "aim": "quester",
+    "grants": {
+     "lore": 1,
+     "support": 0
+    }
+   },
+   "source": "Chosen character gets +1 Lore and gains Support this turn."
+  }
+ ],
+ "Might Solve a Mystery": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_take_each",
+    "count": 4,
+    "filters": [
+     {
+      "card_type": "character"
+     },
+     {
+      "card_type": "item"
+     }
+    ]
+   },
+   "source": "Look at the top 4 cards of your deck. You may reveal up to 1 character card and up to 1 item card and put them into your hand. Put the rest on the bottom of your deck in any order."
+  }
+ ],
+ "Sudden Scare": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sudden_scare"
+   },
+   "source": "Put chosen opposing character into their player's inkwell facedown. That player puts the top card of their deck into their inkwell facedown."
+  }
+ ],
+ "Detective's Badge": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "badge"
+   },
+   "source": "[PROTECT AND SERVE] [Exert], 1 Ink - Chosen character gains Resist +1 and the Detective classification until the start of your next turn.",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   }
+  }
+ ],
+ "Ink Amplifier": [
+  {
+   "trigger": "on_opponent_second_draw",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "[ENERGY CAPTURE] Whenever an opponent draws a card during their turn, if it's the second card they've drawn this turn, you may put the top card of your deck into your inkwell facedown and exerted. (Always.)"
+  }
+ ],
+ "Fairy Godmother's Wand": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "ward",
+    "target_filter": {
+     "classification": "Princess"
+    },
+    "duration": "until_your_next"
+   },
+   "source": "[ONLY TILL MIDNIGHT] During your turn, whenever you put a card into your inkwell, chosen Princess character of yours gains Ward until the start of your next turn.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Castle of the Horned King - Bastion of Evil": [
+  {
+   "trigger": "on_quest_here",
+   "effect": {
+    "type": "ready_item"
+   },
+   "source": "[INTO THE GLOOM] Once during your turn, whenever a character quests while here, you may ready chosen item.",
+   "once_per_turn": true
+  }
+ ],
+ "The Headless Horseman - Cursed Rider": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "headless_horseman"
+   },
+   "source": "Shift 5 (keyword). [WITCHING HOUR] When you play this character, each player draws 3 cards, then discards 3 cards at random. Choose an opposing character and deal 2 damage to them for each action card discarded this way."
+  }
+ ],
+ "The Twins - Lost Boys": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 2
+   },
+   "source": "[TWO FOR ONE] When you play this character, if you have a location in play, you may deal 2 damage to chosen character.",
+   "condition": {
+    "type": "you_have_location"
+   },
+   "optional": true
+  }
+ ],
+ "Fairy Godmother - Magical Benefactor": [
+  {
+   "trigger": "on_card_under_self",
+   "effect": {
+    "type": "banish_then_opp_reveal"
+   },
+   "source": "Boost 3 (keyword). [STUNNING TRANSFORMATION] Whenever you put a card under this character, you may banish chosen opposing character. If you do, their player may reveal the top card of their deck. If that card is a character or item card, they may play it for free. Otherwise, they put it on the bottom of their deck. (Always; they always play the replacement.)"
+  }
+ ],
+ "The Game's Afoot!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "games_afoot"
+   },
+   "source": "Move up to 2 of your characters to the same location for free. That location gains Resist +2 until the start of your next turn."
+  }
+ ],
+ "The Sword of Hercules": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_chosen",
+    "filter": {
+     "classification": "Deity"
+    }
+   },
+   "source": "[MIGHTY HIT] When you play this item, banish chosen opposing Deity character."
+  },
+  {
+   "trigger": "on_ally_banishes_in_challenge",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[HAND-TO-HAND] During your turn, whenever one of your characters banishes another character in a challenge, gain 1 lore.",
+   "include_self": true,
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Ingenious Device": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1,
+    "discard": 1
+   },
+   "source": "[SURPRISE PACKAGE] [Exert], 2 Ink, Banish this item - Draw a card, then choose and discard a card.",
+   "cost": {
+    "exert": true,
+    "ink": 2,
+    "banish_self": true
+   }
+  },
+  {
+   "trigger": "on_banish_item",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 3
+   },
+   "source": "[TIME GROWS SHORT] During your turn, when this item is banished, deal 3 damage to chosen character or location. (Characters only.)",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
  ]
 }
