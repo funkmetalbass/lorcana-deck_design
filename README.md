@@ -115,9 +115,14 @@ The engine is being generalized to the whole master JSON (see
   + drops); payments spend ready inkwell cards first, then drops.
 - **Adventurous** is a printed keyword: the character can't challenge, and you
   can't end your turn while it is ready and able to quest.
-- Every card in `meta_decks/` and every Set 12, 13 and 14 card is
-  implemented (`test_set14_meta.py`, `test_set14_full.py`, `test_set13.py`
-  and `test_set12.py` hold forced-scenario tests plus crash smokes).
+- Every card in `meta_decks/` and every Set 11-14 card is implemented
+  (`test_set14_meta.py`, `test_set14_full.py`, `test_set13.py`,
+  `test_set12.py` and `test_set11.py` hold forced-scenario tests plus crash
+  smokes).
+- `Game.card_inked(p)` fires after every card that enters an inkwell (inking
+  from hand or any effect), for "whenever a card is put into your inkwell".
+- Each discard pile records when a card leaves it this turn
+  (`PlayerState.discard_left`), for "if a card left a player's discard".
 - All healing goes through `Game.remove_damage`, so "whenever you remove
   damage" abilities (Mirabel, Isabela, Pepa, Bruno, Alma, The Madrigal
   Family) see every heal, including older hand-coded ones. Moving damage

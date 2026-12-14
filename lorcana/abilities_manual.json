@@ -5275,5 +5275,802 @@
    },
    "source": "[COOL CATS ONLY] Your locations can't be challenged by characters with cost 2 or less."
   }
+ ],
+ "Cobra Bubbles - Dedicated Official": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "grant_keyword_opposing",
+    "keyword": "adventurous",
+    "duration": "until_your_next"
+   },
+   "source": "[AURA OF AUTHORITY] Whenever this character quests, chosen opposing character can't challenge and must quest during their next turn if able. (Modelled as Adventurous.)"
+  }
+ ],
+ "John Smith - Snow Tracker": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[FOLLOW THE TRACKS] At the end of your turn, if this character is exerted and none of your characters challenged this turn, gain 1 lore.",
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "self_exerted"
+     },
+     {
+      "type": "no_challenge_this_turn"
+     }
+    ]
+   }
+  }
+ ],
+ "Timon - Snowball Swiper": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "reveal_hand_discard_type",
+    "filter": {
+     "card_type": "non_character"
+    }
+   },
+   "source": "[GET RID OF THAT] When you play this character, chosen opponent reveals their hand and discards a non-character card of your choice."
+  }
+ ],
+ "Lilo - Rock Star": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "play_from_discard",
+    "filter": {
+     "card_type": "character",
+     "max_cost": 2
+    }
+   },
+   "source": "Shift 4 (keyword). [I'LL COUNT YOU IN] Whenever this character quests, you may play a character with cost 2 or less from your discard for free.",
+   "optional": true
+  }
+ ],
+ "Pleakley - Arctic Naturalist": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[SIGNS OF LIFE] When you play this character, if you have another Alien character in play, draw a card.",
+   "condition": {
+    "type": "your_other_classification_count",
+    "classification": "Alien",
+    "min": 1
+   }
+  }
+ ],
+ "Jumba Jookiba - Prolific Inventor": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1,
+    "per": "your_characters"
+   },
+   "source": "[WELCOMING CROWD] For each character you have in play, you pay 1 Ink less to play this character."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 99
+   },
+   "source": "[I AM HELPING] Whenever this character quests, you may remove all damage from chosen character.",
+   "optional": true
+  }
+ ],
+ "Reuben - Sandwich Expert": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "heal_then_discount",
+    "amount": 2
+   },
+   "source": "[LUNCH SPECIAL] [Exert] - Remove up to 2 damage from chosen character of yours. For each 1 damage removed this way, you pay 1 Ink less for the next character you play this turn.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "you_have_damaged_character"
+   }
+  }
+ ],
+ "Bambi - Ethereal Fawn": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "bambi"
+   },
+   "source": "Boost 2 (keyword). [COME SEE!] During your turn, whenever this character exerts, reveal a number of cards from the top of your deck equal to the number of cards under him. Put all revealed character cards into your hand. Put the rest on the bottom of your deck in any order. (Exerting = questing, challenging or singing.)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "bambi"
+   },
+   "source": "(Boost 2 (keyword). [COME SEE! on challenges)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_sing",
+   "effect": {
+    "type": "bambi"
+   },
+   "source": "(Boost 2 (keyword). [COME SEE! on sing)",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Widow Tweed - Kindly Soul": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_char_maybe_play",
+    "name": "Tod"
+   },
+   "source": "[I'VE GOT YOU] When you play this character, return a character card from your discard to your hand. If that character is named Tod, you may play him for free."
+  }
+ ],
+ "Percy - Pupsicle": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "cant_challenge"
+   },
+   "source": "[ICE BATH] This character can't challenge."
+  }
+ ],
+ "Mother Will Protect You": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "protect_chosen"
+   },
+   "source": "Chosen character can't be challenged until the start of your next turn."
+  }
+ ],
+ "Wisdom of the Willow": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_triggered_ability",
+    "trigger": "on_quest",
+    "effect": {
+     "type": "draw",
+     "amount": 1
+    },
+    "duration": "eot"
+   },
+   "source": "For the rest of this turn, whenever one of your characters quests, you may draw a card."
+  }
+ ],
+ "John Smith's Compass": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "banish_self_item_then"
+   },
+   "source": "[SPINNING ARROW] At the end of your turn, if a character of yours challenged this turn, banish this item.",
+   "condition": {
+    "type": "challenged_this_turn"
+   }
+  },
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "compass"
+   },
+   "source": "[YOUR PATH] At the end of your turn, if none of your characters challenged this turn, reveal the top card of your deck. If it's a character card with cost 3 or less or named Pocahontas, you may put it into your hand. Otherwise, put it on the bottom of your deck.",
+   "condition": {
+    "type": "no_challenge_this_turn"
+   }
+  }
+ ],
+ "Alice - Well-Read Whisper": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cards_under_to_hand"
+   },
+   "source": "Boost 2 (keyword). [MYSTICAL INSIGHT] Whenever this character quests, put all cards from under her into your hand."
+  }
+ ],
+ "Flit - Reflective Hummingbird": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 1
+   },
+   "source": "[LOOK OUT!] When you play this character, move up to 1 damage from chosen character to chosen opposing character."
+  }
+ ],
+ "Eeyore - In the Way": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1,
+    "per": "exerted_characters"
+   },
+   "source": "[THANKS FOR NOTICIN' ME] For each exerted character in play, you pay 1 Ink less to play this character."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "no_ready_chosen"
+   },
+   "source": "[SORRY ABOUT THAT] When you play this character, for each opposing player, you may choose a character of theirs. They can't ready at the start of their next turn."
+  }
+ ],
+ "Morgana Macawber - Reformed Spellcaster": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "morgana"
+   },
+   "source": "Shift 4 (keyword). [JUST FOR YOU] When you play this character, you may choose an opposing character and move 1 damage from each other character to them.",
+   "optional": true
+  }
+ ],
+ "Tinker Bell - Snowflake Collector": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "source": "[FLURRY OF DELIGHT] While you have 4 or more cards in your hand, this character gains Evasive.",
+   "condition": {
+    "type": "hand_size_at_least",
+    "count": 4
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 3
+   },
+   "source": "[SPECTACULAR FIND] While you have 7 or more cards in your hand, this character gets +3 Lore.",
+   "condition": {
+    "type": "hand_size_at_least",
+    "count": 7
+   }
+  }
+ ],
+ "Anna - Soothing Sister": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "conditional_shift",
+    "amount": 0
+   },
+   "source": "[UNUSUAL TRANSFORMATION] If a card left a player's discard this turn, this card gains Shift 0.",
+   "condition": {
+    "type": "discard_left_this_turn"
+   }
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "lore_from_discard_bottom"
+   },
+   "source": "[WARM HEART] Whenever this character quests, you may gain lore equal to the Lore of a character card in your discard. If you do, put that card on the bottom of your deck.",
+   "optional": true
+  }
+ ],
+ "Anna - Little Sister": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opp_discard_to_bottom",
+    "count": 1
+   },
+   "source": "[UNEXPECTED DISCOVERY] When you play this character, you may put a card from chosen player's discard on the bottom of their deck. (Heuristic: the opponent's best recursion target.)",
+   "optional": true
+  }
+ ],
+ "Marshmallow - Cranky Climber": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "ready_limit",
+    "amount": 1
+   },
+   "source": "[ICY BLAST] Whenever this character quests, each opponent can't ready more than 1 of their characters at the start of their next turn."
+  }
+ ],
+ "Witches of Morva - Orddu, Orwen, and Orgoch": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_own_then",
+    "exclude_self": true,
+    "then": {
+     "type": "gain_lore",
+     "amount": 1
+    }
+   },
+   "source": "[QUITE A BARGAIN] When you play this character, you may return another chosen character of yours to your hand. If you do, gain 1 lore.",
+   "optional": true
+  }
+ ],
+ "Heihei - Persistent Presence": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_hand"
+   },
+   "source": "[HE'S BACK!] When this character is banished in a challenge, return this card from your discard to your hand.",
+   "condition": {
+    "type": "self_banished_in_challenge"
+   }
+  }
+ ],
+ "Do You Want to Build A Snowman?": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "snowman"
+   },
+   "source": "Chosen opponent chooses YES! (you gain 3 lore) or NO! (they put a character of theirs on the bottom of their deck). (Opponent: NO! when 3 lore would win or they have a cheap low-lore character.)"
+  }
+ ],
+ "Colors of the Wind": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "colors_of_the_wind"
+   },
+   "source": "Each player reveals the top card of their deck. Draw a card for each different ink type of cards revealed this way."
+  }
+ ],
+ "Mother's Necklace": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "evasive_best_until"
+   },
+   "source": "[PRECIOUS GIFT] At the end of your turn, if none of your characters challenged this turn, chosen character of yours gains Evasive until the start of your next turn.",
+   "condition": {
+    "type": "no_challenge_this_turn"
+   }
+  }
+ ],
+ "Mystical Inkcaster": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "mystical_summon",
+    "max_cost": 5
+   },
+   "source": "[SPECIAL SUMMONS] [Exert], 3 Ink - Play a character with cost 5 or less for free. They gain Rush. At the end of your turn, banish them.",
+   "cost": {
+    "exert": true,
+    "ink": 3
+   }
+  }
+ ],
+ "Pot of Honey": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "no_ready_exerted_opposing"
+   },
+   "source": "[I'M STUCK!] Banish this item - Chosen exerted character can't ready at the start of their next turn.",
+   "cost": {
+    "banish_self": true
+   },
+   "condition": {
+    "type": "opposing_exerted_present"
+   }
+  }
+ ],
+ "The Frozen Vine - Monstrous Plant": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "return_loc_card"
+   },
+   "source": "[PERSISTENT PROBLEM] When this location is banished, if there was an exerted character here, return this card from your discard to your hand.",
+   "condition": {
+    "type": "loc_had_exerted_here"
+   }
+  }
+ ],
+ "Roo - Little Helper": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "roo_hop"
+   },
+   "source": "[HOPPING IN] [Exert] - Put this character facedown under one of your characters or locations with Boost.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "has_boost_target"
+   }
+  }
+ ],
+ "Jiminy Cricket - Ghost of Christmas Past": [
+  {
+   "trigger": "on_card_under_self",
+   "effect": {
+    "type": "discard_to_inkwell"
+   },
+   "source": "Boost 2 (keyword). [LOOK INTO YOUR PAST] Whenever you put a card under this character, you may put a card from your discard into your inkwell facedown and exerted. (Always.)"
+  }
+ ],
+ "Piglet - Cocoa Maker": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "heal_each_own",
+    "amount": 2
+   },
+   "source": "Shift 3 (keyword). [SPECIAL RECIPE] At the end of your turn, remove up to 2 damage from each of your characters."
+  }
+ ],
+ "Gramma Tala - Connected to Nature": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1,
+    "per": "inkwell_cards"
+   },
+   "source": "[ANCESTORS' GIFT] For each card in your inkwell, you pay 1 Ink less to play this character."
+  }
+ ],
+ "Darkwing Duck - Dashing Gadgeteer": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "darkwing_gadgeteer",
+    "max_cost": 5
+   },
+   "source": "[MODERN MARVEL] Whenever this character quests, you may put an item card from your discard on the bottom of your deck. If you do, you may play an item with cost 5 or less from your discard for free.",
+   "optional": true
+  }
+ ],
+ "Winnie the Pooh - Hungry Bear": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "item"
+    }
+   },
+   "source": "[LOOKING FOR A MORSEL] When you play this character, you may return an item card from your discard to your hand."
+  }
+ ],
+ "Tamatoa - Seeker of Shine": [
+  {
+   "trigger": "on_any_card_under",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "lore",
+    "amount": 1,
+    "target": "self",
+    "duration": "eot"
+   },
+   "source": "Boost 2, Ward (keywords). [ANYTHING THAT GLITTERS] Whenever you put a card under one of your characters or locations, this character gets +1 Lore this turn.",
+   "include_self": true
+  }
+ ],
+ "Morty Fieldmouse - Tiny Tim": [
+  {
+   "trigger": "on_any_card_under",
+   "effect": {
+    "type": "top_under_self"
+   },
+   "source": "[HOLIDAY SPIRIT] Once during your turn, whenever you put a card under one of your other characters, put the top card of your deck facedown under this character.",
+   "once_per_turn": true,
+   "characters_only": true,
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1,
+    "per": "cards_under"
+   },
+   "source": "[HOLIDAY CHEER] This character gets +1 Lore for each card under him."
+  }
+ ],
+ "Scrooge McDuck - Miserly Ebenezer": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -1,
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "source": "[BAH, HUMBUG] During your turn, whenever a card is put into your inkwell, chosen character gets -1 Strength this turn.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Chief Tui - Weaving a Tale": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "scry_one"
+   },
+   "source": "[AND THEN...] Once during your turn, whenever a card is put into your inkwell, look at the top card of your deck. You may put it on either the top or the bottom of your deck.",
+   "once_per_turn": true,
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Visiting Christmas Past": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "under_to_inkwell"
+   },
+   "source": "Put any number of cards from under your characters and locations into your inkwell facedown and exerted. (Heuristic: all, except from permanents that scale with cards under them.)"
+  }
+ ],
+ "Wipe Out!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "wipe_out"
+   },
+   "source": "Put chosen character with Bodyguard or item into their player's inkwell facedown and exerted."
+  }
+ ],
+ "Blue Smoke": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "source": "[THEATRICAL ENTRANCE] If you have a character named Darkwing Duck in play, you pay 1 Ink less to play this item.",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Darkwing Duck"
+   }
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "ward",
+    "target": "best_quester",
+    "duration": "until_your_next"
+   },
+   "source": "[CLOUD OF MYSTERY] [Exert], 1 Ink, Banish this item - Chosen character gains Ward until the start of your next turn.",
+   "cost": {
+    "exert": true,
+    "ink": 1,
+    "banish_self": true
+   }
+  }
+ ],
+ "Tiny Tim's Crutch": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "aim": "quester",
+    "grants": {
+     "support": 0
+    }
+   },
+   "source": "[AT YOUR SIDE] [Exert] - Chosen character gains Support this turn.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "you_have_ready_dry_char"
+   }
+  }
+ ],
+ "Darkwing's Gas Device": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -1,
+    "amount_if": -2,
+    "if": {
+     "type": "named_character_in_play",
+     "name": "Darkwing Duck"
+    },
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "source": "[BLINDING CLOUD] [Exert], 1 Ink - Chosen character gets -1 Strength this turn. If you have a character named Darkwing Duck in play, chosen character gets -2 Strength this turn instead.",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "condition": {
+    "type": "opposing_char_present"
+   }
+  }
+ ],
+ "Hidden Trap": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "source": "[ALMOST READY] This item enters play exerted."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "banish_item",
+      "condition": {
+       "type": "opponent_has_item"
+      }
+     },
+     {
+      "type": "stat_mod",
+      "stat": "str",
+      "amount": -2,
+      "target": "strongest_opposing",
+      "duration": "eot"
+     }
+    ]
+   },
+   "source": "[SNAP!] [Exert], Banish this item - Choose one: banish chosen item; or chosen opposing character gets -2 Strength this turn.",
+   "cost": {
+    "exert": true,
+    "banish_self": true
+   }
+  }
+ ],
+ "Rapunzel - Ethereal Protector": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "no_challenge_chosen"
+   },
+   "source": "Boost 2 (keyword). [CLONK!] Whenever this character quests, if there's a card under her, chosen opposing character can't challenge until the start of your next turn.",
+   "condition": {
+    "type": "has_card_under"
+   }
+  }
+ ],
+ "Duke Weaselton - Surly Crook": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "play_from_hand_free",
+    "filter": {
+     "card_type": "character"
+    },
+    "max_cost": 2
+   },
+   "source": "[APPREHENDED] When this character is banished, you may play a character with cost 2 or less for free."
+  }
+ ],
+ "Darkwing Duck - Darkwarrior": [
+  {
+   "trigger": "on_any_item_banished",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "resist",
+    "amount": 1,
+    "target": "self",
+    "duration": "until_your_next"
+   },
+   "source": "Challenger +2 (keyword). [INSTA-ARMOR] During your turn, whenever an item is banished, this character gains Resist +1 until the start of your next turn.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Keep the Ancient Ways": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opp_no_actions",
+    "items": true
+   },
+   "source": "Opponents can't play actions or items until the start of your next turn."
+  }
+ ],
+ "Let's Get Dangerous": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "lets_get_dangerous"
+   },
+   "source": "Each player shuffles their deck and then reveals the top card. Each player who reveals a character card may play that character for free. Otherwise, put the revealed cards on the bottom of their player's deck. (Each always plays it.)"
+  }
+ ],
+ "Infra-Pink Ultra Scan Specs": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1,
+    "discard": 1
+   },
+   "source": "[DETECTING EVIDENCE] When you play this item, draw a card, then choose and discard a card."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "grant_keyword_best",
+    "keyword": "alert",
+    "duration": "eot"
+   },
+   "source": "[FOLLOW THE CLUES] Banish this item - Chosen character gains Alert this turn.",
+   "cost": {
+    "banish_self": true
+   },
+   "condition": {
+    "type": "opposing_evasive_present"
+   }
+  }
+ ],
+ "Containment Unit": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "contain"
+   },
+   "source": "[GOT YOU NOW] When you play this item, choose a character. They can't challenge or quest while this item is in play."
+  },
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "discard_or_banish_self_item"
+   },
+   "source": "[POWER SUPPLY] At the start of your turn, choose and discard a card or banish this item."
+  }
+ ],
+ "Darkwing Tower - Icy Headquarters": [
+  {
+   "trigger": "on_opposing_banished",
+   "effect": {
+    "type": "ready_here_locked"
+   },
+   "source": "[EVIL VANQUISHED] During your turn, whenever an opposing Villain character is banished, you may ready a character here. If you do, they can't quest for the rest of this turn.",
+   "banished_classification": "Villain",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
  ]
 }

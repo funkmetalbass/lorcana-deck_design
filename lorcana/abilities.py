@@ -538,6 +538,12 @@ def cant_challenge(g, ch):
     # Adventurous (CR 8.16): this character can't challenge.
     if has_adventurous(g, ch):
         return True
+    from . import schema
+    # printed "This character can't challenge" (Percy - Pupsicle) and
+    # Containment Unit's lock
+    if schema.static_self_keyword(g, ch, "cant_challenge") \
+            or schema.contained(g, ch):
+        return True
     if any(e.get("kind") == "challenge_lock" for e in g.effects):
         return True
     return False
@@ -839,6 +845,7 @@ def on_play(g, p, card, obj, params):
             del g.chars[tgt.uid]
             g.players[owner].ink_cards.append(tgt.card)
             g.players[owner].ink_total += 1   # enters facedown -> not ink_ready
+            g.card_inked(owner)
             for u in tgt.under + tgt.boosted:
                 g.players[owner].discard.append(u)
             g.emit(f"IS THERE A DOWNSIDE TO THIS? inkwells {tgt.card.name}")
@@ -1058,6 +1065,7 @@ def on_play(g, p, card, obj, params):
             del g.chars[tgt.uid]
             g.players[owner].ink_cards.append(tgt.card)
             g.players[owner].ink_total += 1   # enters exerted -> not ink_ready
+            g.card_inked(owner)
             for u in tgt.under + tgt.boosted:
                 g.players[owner].discard.append(u)
             g.emit(f"LET IT GO inkwells {tgt.card.name}")
@@ -1180,6 +1188,7 @@ def on_play(g, p, card, obj, params):
         if pl.deck:
             pl.ink_cards.append(pl.deck.pop())
             pl.ink_total += 1
+            g.card_inked(p)
             g.emit("SECRET ENTRANCE inks the top card")
         return
 
@@ -1194,6 +1203,7 @@ def on_play(g, p, card, obj, params):
             g.items[opp].remove(it)
             g.players[opp].ink_cards.append(it.card)
             g.players[opp].ink_total += 1
+            g.card_inked(opp)
             g.emit(f"HIDDEN CLUES inks {it.card.name}")
         return
 
@@ -1349,6 +1359,7 @@ def on_play(g, p, card, obj, params):
         if pl.deck:
             pl.ink_cards.append(pl.deck.pop())
             pl.ink_total += 1   # exerted -> not ink_ready
+            g.card_inked(p)
             g.emit("GET A CLUE inks the top card")
         return
 
@@ -2020,6 +2031,7 @@ def on_quest(g, ch, sh_banish=False, choice=None):
             pl.hand.remove(c)
             pl.ink_cards.append(c)
             pl.ink_total += 1
+            g.card_inked(g_p)
             pl.ink_ready += 1
             g.emit(f"HUNNY POT inks {c.name}")
         return
@@ -2139,6 +2151,7 @@ def on_banish(g, ch, cause="damage"):
             g.players[p].discard.remove(ch.card)
             g.players[p].ink_cards.append(ch.card)
             g.players[p].ink_total += 1   # facedown & exerted -> not ink_ready
+            g.card_inked(p)
             g.emit(f"WINTER STOCKPILE: {ch.card.name} -> inkwell")
             g.count("Belle WINTER STOCKPILE", p)
     if name == "Will o' the Wisp - Forest Spirit" and \
@@ -2259,6 +2272,7 @@ def replace_banish(g, ch):
         del g.chars[ch.uid]
         g.players[p].ink_cards.append(ch.card)
         g.players[p].ink_total += 1   # enters exerted -> not ink_ready
+        g.card_inked(p)
         g.players[p].discard.extend(ch.under)
         g.players[p].discard.extend(ch.boosted)
         g.emit("THINKING OF YOU: Adventuring Duo goes to the inkwell instead")
@@ -2996,6 +3010,7 @@ def end_of_turn(g, p):
                 g.players[p].hand.remove(ink)
                 g.players[p].ink_cards.append(ink)
                 g.players[p].ink_total += 1
+                g.card_inked(p)
                 g.draw(p, 1)
                 g.emit(f"WHATEVER YOU WISH FOR: inks {ink.name}, draws")
 
@@ -3321,6 +3336,12 @@ def play_param_options(g, p, card):
         for it in g.items[p]:
             if it.card.base_name == word:
                 opts.append((("shift_item", it.uid),))
+    # Conditional Shift (Anna - Soothing Sister: Shift 0 only if a card left
+    # a player's discard this turn).
+    if schema.conditional_shift(g, p, card) is not None:
+        for c in g.my_chars(p):
+            if c.card.base_name == card.base_name or schema.accepts_any_shift(g, c):
+                opts.append((("shift", c.uid), ("cond_shift", True)))
     return opts
 
 
