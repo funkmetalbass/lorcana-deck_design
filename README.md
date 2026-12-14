@@ -115,9 +115,13 @@ The engine is being generalized to the whole master JSON (see
   + drops); payments spend ready inkwell cards first, then drops.
 - **Adventurous** is a printed keyword: the character can't challenge, and you
   can't end your turn while it is ready and able to quest.
-- Every card in `meta_decks/` and every Set 13 and Set 14 card is
-  implemented (`test_set14_meta.py`, `test_set14_full.py` and `test_set13.py`
-  hold forced-scenario tests plus crash smokes).
+- Every card in `meta_decks/` and every Set 12, 13 and 14 card is
+  implemented (`test_set14_meta.py`, `test_set14_full.py`, `test_set13.py`
+  and `test_set12.py` hold forced-scenario tests plus crash smokes).
+- All healing goes through `Game.remove_damage`, so "whenever you remove
+  damage" abilities (Mirabel, Isabela, Pepa, Bruno, Alma, The Madrigal
+  Family) see every heal, including older hand-coded ones. Moving damage is
+  not removing it and does not trigger them.
 - Shift variants: `<Classification> Shift N` (Madrigal, Floodborn) shifts onto
   any of your characters with that classification, and `Potato Shift` onto an
   item named Potato; Morph accepts any Shift; Shift costs take target-aware

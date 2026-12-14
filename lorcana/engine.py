@@ -302,8 +302,12 @@ class Game:
 
     def _no_sing(self, ch):
         """Can't exert to sing songs (Mamá Imelda's Blessing)."""
-        return any(e["kind"] == "no_sing" and e["target"] == ch.uid
-                   for e in self.effects)
+        if any(e["kind"] == "no_sing" and e["target"] == ch.uid
+               for e in self.effects):
+            return True
+        # printed "This character can't exert to sing songs" (Dopey)
+        from . import schema as _s
+        return _s.static_self_keyword(self, ch, "cant_sing")
 
     def _no_solo_sing(self, ch):
         """Can't sing songs without Sing Together (Meilin Lee - Lead
@@ -476,6 +480,7 @@ class Game:
         if n <= 0:
             return 0
         ch.damage -= n
+        self.turn_flags.add(("healed", ch.owner))   # "if you removed damage this turn"
         self.emit(f"{ch.card.base_name} heals {n}")
         from . import schema as _s
         _s.dispatch_damage_removed(self, ch, n)
@@ -680,7 +685,16 @@ class Game:
                 from . import schema as _sch7
                 if _sch7.blocks_opponent_play(self, p, card):
                     continue
-                if pl.ink_ready >= self.play_cost(p, card):
+                # Price it as it will be paid: with the card already out of
+                # the discard (an alternate cost that bottoms a discard card,
+                # like Hand-in-the-Box, must not count the card itself).
+                _i = pl.discard.index(card)
+                pl.discard.pop(_i)
+                try:
+                    _cost = self.play_cost(p, card)
+                finally:
+                    pl.discard.insert(_i, card)
+                if pl.ink_ready >= _cost:
                     acts.append(("play_discard", card.name))
         # sing / sing together (generic, Phase 1: Singer N counts as cost N;
         # Sing Together threshold comes from the printed keyword)
@@ -717,7 +731,10 @@ class Game:
                 continue
             if _sch.blocks_quest_by_classification(self, ch):
                 continue
-            if not ch.exerted and self.is_dry(ch) and not abilities.has_reckless(self, ch) \
+            if not ch.exerted \
+                    and (self.is_dry(ch) or _sch.can_quest_wet(self, ch)) \
+                    and not _sch.blocks_quest_only(self, ch) \
+                    and not abilities.has_reckless(self, ch) \
                     and ("no_quest", ch.uid) not in self.turn_flags \
                     and ch.uid not in no_quest \
                     and pl.ink_ready >= abilities.action_ink_surcharge(self, ch):
@@ -838,6 +855,10 @@ class Game:
             # Land), which restricts who can challenge it.
             if schema.static_location_keyword(self, loc, "evasive") \
                     and not self.can_challenge_evasive(attacker):
+                continue
+            # Club Door COOL CATS ONLY: locations can't be challenged by
+            # characters with cost 2 or less
+            if schema.location_protected_from(self, loc, attacker):
                 continue
             out.append(("loc", loc.uid))
         return out
@@ -1107,6 +1128,8 @@ class Game:
             loc.damage += dmg
             if loc.damage >= self.eff_loc_willpower(loc):
                 self.banish_loc(loc)
+                from . import schema as _slc
+                _slc.dispatch_location_challenged_banished(self, loc)
             return
         defender = self.chars.get(uid)
         if defender is None:
@@ -1300,6 +1323,9 @@ class Game:
                 # per-player count (Nick Wilde - Toy Drive Officer: "if you
                 # played 2 or more characters this turn")
                 self.turn_flags.add(("played_char_n", p, self.cards_played[p]))
+                # "if you played a Hero character this turn" (Super Suit)
+                for _cls in card.classifications:
+                    self.turn_flags.add(("played_class", p, _cls))
         elif card.is_location:
             self.turn_flags.add(("played_loc", p))
         # "whenever you pay N ink or less to play a card" triggers (free counts as 0)
