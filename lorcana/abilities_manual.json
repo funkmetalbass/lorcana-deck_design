@@ -4010,5 +4010,1270 @@
    "once_per_turn": true,
    "moved_classification": "Floodborn"
   }
+ ],
+ "Gosalyn Mallard - The Quiverwing Quack": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ready_chosen_locked",
+    "filter": {
+     "max_cost": 2
+    }
+   },
+   "source": "[HEROIC INTERVENTION] When you play this character, you may ready chosen character with cost 2 or less. If you do, they can't quest or challenge for the rest of this turn.",
+   "optional": true
+  }
+ ],
+ "Monterey Jack - Watchful Ranger": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "reveal_top_maybe_hand",
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "[BIRD'S-EYE VIEW] When you play this character, you may reveal the top card of your deck. If it's a character card, you may put it into your hand. Otherwise, put it on the bottom of your deck."
+  }
+ ],
+ "Pedro Madrigal - Family Patriarch": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_with_damage",
+    "amount": 1
+   },
+   "source": "[DIFFICULT JOURNEY] This character enters play with 1 damage."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_self_or_chosen",
+    "target": "self",
+    "amount": 1
+   },
+   "source": "[DEVOTED FAMILY] When you play this character, if you have another Madrigal character in play, you may remove up to 1 damage from him.",
+   "condition": {
+    "type": "your_other_classification_count",
+    "classification": "Madrigal",
+    "min": 1
+   }
+  }
+ ],
+ "Dolores Madrigal - Hears Everything": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "reveal_hand"
+   },
+   "source": "[NO SECRETS] When you play this character, look at chosen opponent's hand. (No mechanical effect.)"
+  }
+ ],
+ "Monterey Jack - Hypnotized by Cheese": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "no_quest_unless"
+   },
+   "source": "[BREAK THE TRANCE] This character can't quest unless you have a character with 4 Willpower or more in play.",
+   "condition": {
+    "type": "you_have_char_with_willpower",
+    "min": 4
+   }
+  }
+ ],
+ "Bo Peep - Caring Shepherd": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "bodyguard",
+    "name": "Woody"
+   },
+   "source": "[SOMEBODY DO SOMETHING!] Your characters named Woody gain Bodyguard."
+  }
+ ],
+ "Chip - Retrieval Expert": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character",
+     "min_willpower": 4
+    }
+   },
+   "source": "[THERE YOU ARE!] When you play this character, you may return a character card with 4 Willpower or more from your discard to your hand."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "will",
+    "amount": 1,
+    "name": "Dale"
+   },
+   "source": "[FRIENDLY ASSIST] Your characters named Dale get +1 Willpower."
+  }
+ ],
+ "Isabela Madrigal - Such a Lovely Voice": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "Singer 5 (keyword). [NEW MOTIF] When you play this character, if you removed 1 or more damage from one of your characters this turn, gain 1 lore.",
+   "condition": {
+    "type": "healed_this_turn"
+   }
+  }
+ ],
+ "Ariel - Curious Traveler": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "grant_keyword_opposing",
+    "keyword": "adventurous",
+    "duration": "until_your_next"
+   },
+   "source": "[FAMILIAR GROUND] Whenever this character quests, if you played another character this turn, chosen opposing character can't challenge and must quest during their next turn if able. (Modelled as Adventurous.)",
+   "condition": {
+    "type": "played_another_character"
+   }
+  }
+ ],
+ "Isabela Madrigal - Caring Cultivator": [
+  {
+   "trigger": "on_damage_removed",
+   "effect": {
+    "type": "gain_lore_healed"
+   },
+   "source": "Shift 4 (keyword). [DO NO WRONG] Whenever you remove damage from one of your characters, gain 1 lore for each 1 damage removed."
+  }
+ ],
+ "Woody - Leader of the Toys": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_at_top",
+    "count": 4,
+    "filter": {
+     "any_of": [
+      {
+       "card_type": "character",
+       "classification": "Toy"
+      },
+      {
+       "card_type": "location",
+       "name": "Andy's Room"
+      }
+     ]
+    }
+   },
+   "source": "[LET'S GO HOME] When you play this character, look at the top 4 cards of your deck. You may reveal a Toy character card or a location card named Andy's Room and put it into your hand. Put the rest on the bottom of your deck in any order."
+  }
+ ],
+ "Julieta Madrigal - Caring Baker": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_self_or_chosen",
+    "amount": 1,
+    "locations": true
+   },
+   "source": "[RESTORING RECIPE] When you play this character and whenever she quests, you may remove up to 1 damage from chosen character or location."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "heal_self_or_chosen",
+    "amount": 1,
+    "locations": true
+   },
+   "source": "(RESTORING RECIPE, on quest)"
+  }
+ ],
+ "Chip - Team Player": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[RANGER RESOURCEFULNESS] When you play this character, if you have another character with 4 Willpower or more in play, you may draw a card.",
+   "condition": {
+    "type": "you_have_char_with_willpower",
+    "min": 4,
+    "other": true
+   }
+  }
+ ],
+ "Ranger Team-Up": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "pump_by_willpower"
+   },
+   "source": "Chosen character gets +Strength equal to their Willpower this turn."
+  }
+ ],
+ "This Growing Pressure": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "grant_keyword_opposing",
+      "keyword": "adventurous",
+      "duration": "until_your_next"
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ]
+   },
+   "source": "Chosen opposing character can't challenge and must quest during their next turn if able. Draw a card. (Modelled as Adventurous.)"
+  }
+ ],
+ "Metamorphosis": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "shift_from_discard"
+   },
+   "source": "Shift a character from your discard for free."
+  }
+ ],
+ "When You Need Help, Just Call": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "play_from_hand_free",
+    "filter": {
+     "card_type": "character"
+    },
+    "max_cost": 4
+   },
+   "source": "If an opponent has more characters in play than you, you may play a character with cost 4 or less for free.",
+   "condition": {
+    "type": "opponent_more_chars"
+   }
+  }
+ ],
+ "Safety Rope": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "char_from_discard_to_top"
+   },
+   "source": "[GRAB HOLD!] When you play this item, you may put a character card from your discard on the top of your deck.",
+   "optional": true
+  },
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "banish_self_item_then",
+    "then": {
+     "type": "draw",
+     "amount": 1
+    }
+   },
+   "source": "[PACK IT UP] At the end of your turn, you may banish this item to draw a card.",
+   "optional": true
+  }
+ ],
+ "Andy's Room - Home Base": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_stat",
+    "stat": "will",
+    "amount": 2,
+    "only_if_alone": true,
+    "own_only": true
+   },
+   "source": "[ANDY'S FAVORITE] While you have only 1 character here, they get +2 Willpower and +1 Lore."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_stat",
+    "stat": "lore",
+    "amount": 1,
+    "only_if_alone": true,
+    "own_only": true
+   },
+   "source": "(Lore half of ANDY'S FAVORITE)"
+  }
+ ],
+ "Alma Madrigal - Leading the Way": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "[PROTECTING THE FAMILY] When you play this character, if you have another Madrigal character in play, you may exert chosen opposing character.",
+   "condition": {
+    "type": "your_other_classification_count",
+    "classification": "Madrigal",
+    "min": 1
+   },
+   "optional": true
+  }
+ ],
+ "Snow White - Merry as the Morning": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "return_own_then",
+    "filter": {
+     "classification": "Seven Dwarfs"
+    },
+    "then": {
+     "type": "draw",
+     "amount": 1
+    }
+   },
+   "source": "[CLARION CALL] Whenever this character quests, you may return chosen Seven Dwarfs character of yours to your hand to draw a card.",
+   "optional": true
+  },
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_hand"
+   },
+   "source": "[NEVER FORGOTTEN] During an opponent's turn, when this character is banished in a challenge, return this card to your hand.",
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "self_banished_in_challenge"
+     },
+     {
+      "type": "opponents_turn"
+     }
+    ]
+   }
+  }
+ ],
+ "Dopey - Drawn to Music": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "cant_sing"
+   },
+   "source": "[TONGUE-TIED] This character can't [Exert] to sing songs."
+  },
+  {
+   "trigger": "on_song_played",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "lore",
+    "amount": 1,
+    "target": "self",
+    "duration": "eot"
+   },
+   "source": "[DISTANT MELODY] Once during your turn, whenever you play a song, this character gets +1 Lore this turn.",
+   "once_per_turn": true
+  }
+ ],
+ "Doc - Taking Notes": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[SHARE KNOWLEDGE] When you play this character, if you have another Seven Dwarfs character or a Princess character in play, draw a card.",
+   "condition": {
+    "type": "you_have_classification",
+    "any_of": [
+     "Seven Dwarfs",
+     "Princess"
+    ],
+    "exclude_self": true
+   }
+  }
+ ],
+ "Alma Madrigal - Heart of the Family": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 1
+   },
+   "source": "[FIND A WAY] Whenever this character quests, move up to 1 damage from chosen character of yours to chosen opposing character."
+  }
+ ],
+ "Hamish, Hubert & Harris - Making Mischief": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "may_enter_exerted"
+   },
+   "source": "[STAY QUIET] This character may enter play exerted."
+  },
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "no_ready_exerted_opposing"
+   },
+   "source": "[CLEVER TRAP] At the end of your turn, if this character is exerted, chosen opposing character can't ready at the start of their next turn.",
+   "condition": {
+    "type": "self_exerted"
+   }
+  }
+ ],
+ "Mirage - Super Recruiter": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[BUSINESS ARRANGEMENT] When you play this character, if you have a Super or Hero character in play, you may draw a card.",
+   "condition": {
+    "type": "you_have_classification",
+    "any_of": [
+     "Super",
+     "Hero"
+    ],
+    "exclude_self": true
+   }
+  }
+ ],
+ "Edna Mode - Fashion Designer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_to_hand",
+    "side": "yours",
+    "zones": [
+     "item"
+    ],
+    "filter": {
+     "max_cost": 2
+    },
+    "then_owner_draws": 1
+   },
+   "source": "[NO CAPES!] When you play this character, you may return chosen item with cost 2 or less to its player's hand. If you do, its player draws a card. (Heuristic: your own item, to replay it.)",
+   "optional": true
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_your_filtered",
+    "stat": "lore",
+    "amount": 1,
+    "classification": "Super"
+   },
+   "source": "[MAKING SUPERS FABULOUS] Whenever this character quests, your Super characters get +1 Lore this turn."
+  }
+ ],
+ "Maleficent - Imperious Traveler": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "[HEED MY WORDS] Whenever this character quests, if you played another character this turn, you may exert chosen opposing character.",
+   "condition": {
+    "type": "played_another_character"
+   },
+   "optional": true
+  }
+ ],
+ "Pepa Madrigal - Calm Before the Storm": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "damage_each_own_other",
+    "amount": 1
+   },
+   "source": "[STORMY WEATHER] When you play this character, deal 1 damage to each of your other characters."
+  },
+  {
+   "trigger": "on_damage_removed",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[SILVER LINING] Once during your turn, whenever you remove 1 or more damage from one of your characters, draw a card.",
+   "once_per_turn": true,
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Mor'du - Savage Cursed Prince": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_own_except",
+    "name": "Mor'du"
+   },
+   "source": "[FEROCIOUS ROAR] When you play this character, exert all your characters not named Mor'du."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_no_ready_except",
+    "name": "Mor'du"
+   },
+   "source": "[ROOTED BY FEAR] Your characters not named Mor'du can't ready at the start of your turn."
+  }
+ ],
+ "Alma Madrigal - Keeper of the Flame": [
+  {
+   "trigger": "on_damage_removed",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "Shift 3 (keyword). [THAT'S ENOUGH] Whenever you remove 1 or more damage from one of your characters, you may exert chosen opposing character. (Always.)"
+  }
+ ],
+ "Frozone - Super Cool": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "Rush (keyword). [JUST CHILL] When you play this character, if you have another Super character in play, you may exert chosen opposing character.",
+   "condition": {
+    "type": "your_other_classification_count",
+    "classification": "Super",
+    "min": 1
+   },
+   "optional": true
+  }
+ ],
+ "Dash Parr - Lava Runner": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "quest_when_wet"
+   },
+   "source": "Rush (keyword). [RECORD TIME] This character can quest the turn he's played."
+  }
+ ],
+ "Super Relocation Program": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_own_then",
+    "prefer_classification": "Hero",
+    "then_if_classification": "Hero",
+    "then": {
+     "type": "draw",
+     "amount": 2
+    }
+   },
+   "source": "Return chosen character of yours to your hand. If you returned a Hero character this way, draw 2 cards."
+  }
+ ],
+ "Right Behind You": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "conditional",
+      "if": {
+       "type": "all_of",
+       "all_of": [
+        {
+         "type": "you_have_classification",
+         "name": "Seven Dwarfs"
+        },
+        {
+         "type": "you_have_classification",
+         "name": "Princess"
+        }
+       ]
+      },
+      "then": {
+       "type": "play_from_hand_free",
+       "filter": {
+        "card_type": "character",
+        "classification": "Seven Dwarfs"
+       }
+      }
+     }
+    ]
+   },
+   "source": "Draw a card. If you have a Seven Dwarfs character and a Princess character in play, you may play a Seven Dwarfs character for free."
+  }
+ ],
+ "Don't Be Nervous": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "tutor_then",
+    "filter": {
+     "card_type": "character",
+     "classification": "Princess"
+    },
+    "then": {
+     "type": "conditional",
+     "if": {
+      "type": "classification_count_at_least",
+      "classification": "Seven Dwarfs",
+      "count": 2
+     },
+     "then": {
+      "type": "sequence",
+      "effects": [
+       {
+        "type": "draw",
+        "amount": 2
+       },
+       {
+        "type": "gain_lore",
+        "amount": 2
+       }
+      ]
+     }
+    }
+   },
+   "source": "Search your deck for a Princess character card, reveal that card to all players, and put it into your hand. Then, shuffle your deck. If you have 2 or more Seven Dwarfs characters in play, draw 2 cards and gain 2 lore."
+  }
+ ],
+ "Super Suit": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[SIMPLE, ELEGANT] When you play this item, if you have a Hero character in play, gain 1 lore.",
+   "condition": {
+    "type": "you_have_classification",
+    "name": "Hero"
+   }
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "[SUIT UP] [Exert], 2 Ink - If you played a Hero character this turn, draw a card.",
+   "cost": {
+    "exert": true,
+    "ink": 2
+   },
+   "condition": {
+    "type": "played_class_this_turn",
+    "classification": "Hero"
+   }
+  }
+ ],
+ "DunBroch Family Tapestry": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "source": "[TORN APART] This item enters play exerted."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "each_shuffle_chars_from_discard"
+   },
+   "source": "[MEND THE BOND] [Exert], Banish this item - Each player shuffles all character cards from their discard into their deck.",
+   "cost": {
+    "exert": true,
+    "banish_self": true
+   }
+  }
+ ],
+ "Ring of Stones - Place of Legends": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "free_move_here",
+    "exerted_only": true
+   },
+   "source": "[FOLLOW YOUR FATE] Your exerted characters can move here for free."
+  },
+  {
+   "trigger": "on_move_here",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[PART THE VEIL] Once during your turn, whenever a character moves here, gain 1 lore.",
+   "once_per_turn": true
+  }
+ ],
+ "Flora - Strong-Willed Fairy": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "mass_grant",
+    "exclude_self": true,
+    "keywords": {
+     "resist": 1
+    }
+   },
+   "source": "[LUMINOUS SHELTER] When you play this character, your other characters gain Resist +1 until the start of your next turn."
+  }
+ ],
+ "Mirabel Madrigal - Resourceful Daughter": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 2
+   },
+   "source": "[THIS WILL HELP] When you play this character, remove up to 2 damage from chosen character."
+  }
+ ],
+ "Gadget Hackwrench - Resourceful Mechanic": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "play_from_hand_free",
+    "filter": {
+     "card_type": "item"
+    },
+    "max_cost": 3
+   },
+   "source": "[TIME TO TINKER] When you play this character, you may play an item with cost 3 or less for free."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "lore",
+    "amount": 1,
+    "support": true,
+    "include_self": true
+   },
+   "source": "[WELL SUPPLIED] Your characters with Support get +1 Lore."
+  }
+ ],
+ "Norton Nimnul - Misanthropic Genius": [
+  {
+   "trigger": "on_play_item",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "source": "[DEVITALIZER RAY] Once during your turn, whenever you play an item, chosen opposing character gets -2 Strength this turn.",
+   "once_per_turn": true
+  }
+ ],
+ "Gadget Hackwrench - Finder of Lost Parts": [
+  {
+   "trigger": "on_leave_play",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "item"
+    }
+   },
+   "source": "[USEFUL BITS] When this character leaves play, you may return an item card from your discard to your hand."
+  }
+ ],
+ "Edna Mode - Super Suit Designer": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "ready_item"
+   },
+   "source": "[KEY ACCESSORY] [Exert] - Ready chosen item.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "exerted_item"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "ward"
+   },
+   "source": "[ALL THE BASICS] While you have an item named Super Suit in play, this character gains Ward.",
+   "condition": {
+    "type": "you_have_item_named",
+    "name": "Super Suit"
+   }
+  }
+ ],
+ "Zipper - Big Helper": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "support_with_willpower"
+   },
+   "source": "Shift 2 (keyword). [BUZZING ENTHUSIASM] Whenever this character quests, you may add his Willpower to another chosen character's Strength this turn.",
+   "optional": true
+  }
+ ],
+ "Luisa Madrigal - No Pressure": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "move_damage",
+    "amount": 3
+   },
+   "source": "[SHOULDER THE BURDEN] Whenever this character quests, you may move up to 3 damage from chosen character to this character.",
+   "optional": true
+  }
+ ],
+ "Dr. Sara Bellum - Head of Research": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "scry_one"
+   },
+   "source": "[SCIENTIFIC SCRUTINY] When you play this character, look at the top card of your deck. Put it on either the top or the bottom of your deck."
+  }
+ ],
+ "Isabela Madrigal - Perfectly in Control": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "move_damage",
+    "amount": 99
+   },
+   "source": "[FEEL BETTER] When you play this character and whenever she quests, you may move all damage from chosen character of yours to this character.",
+   "optional": true
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "move_damage",
+    "amount": 99
+   },
+   "source": "(FEEL BETTER, on quest)",
+   "optional": true
+  },
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "heal_self_or_chosen",
+    "target": "self",
+    "amount": 99
+   },
+   "source": "[SELF-CARE] At the end of your turn, you may remove all damage from this character. (Always; fires damage-removed triggers.)",
+   "condition": {
+    "type": "self_damaged"
+   }
+  }
+ ],
+ "Bruno Madrigal - Oasis Oracle": [
+  {
+   "trigger": "on_damage_removed",
+   "effect": {
+    "type": "look_at_top",
+    "count": 2
+   },
+   "source": "[FIND THAT VISION] Once during your turn, whenever you remove damage from one of your characters, you may look at the top 2 cards of your deck. Put one into your hand and the other on the bottom of your deck.",
+   "once_per_turn": true,
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 99
+   },
+   "source": "[YOU'LL BE OKAY] Whenever this character quests, you may remove all damage from chosen character.",
+   "optional": true
+  }
+ ],
+ "Bruno Madrigal - Seeing the Future": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "scry_player"
+   },
+   "source": "[CHANGE THE OUTCOME] When you play this character, you may look at the top card of chosen player's deck. Put it on either the top or the bottom of their deck. (Heuristic: bottom the opponent's good card, else scry your own.)"
+  }
+ ],
+ "Kashekim - Wise King": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "source": "[STRENGTH IN MEMORY] At the end of your turn, if 2 or more cards were put into your discard this turn, you may put the top card of your deck into your inkwell facedown.",
+   "condition": {
+    "type": "discards_this_turn_at_least",
+    "count": 2
+   }
+  }
+ ],
+ "Kida - Crystal Scion": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "discard_to_inkwell_each",
+    "count": 5
+   },
+   "source": "Shift 6 (keyword). [FLOOD OF POWER] When you play this character, each player may put up to 5 cards from their discard into their inkwell facedown and exerted. (Both always take the full amount.)"
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "look_at_top",
+    "count": 2
+   },
+   "source": "[THE PATH REVEALED] 7 Ink - Look at the top 2 cards of your deck. Put one into your hand and the other on the bottom of your deck.",
+   "cost": {
+    "ink": 7
+   }
+  }
+ ],
+ "Ursula - Deal Maker": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod_multi",
+    "stat": "lore",
+    "amount": 1,
+    "count": 1
+   },
+   "source": "[QUITE THE BARGAIN] When you play this character and whenever she quests, another chosen character gets +1 Lore this turn."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "stat_mod_multi",
+    "stat": "lore",
+    "amount": 1,
+    "count": 1
+   },
+   "source": "(QUITE THE BARGAIN, on quest)"
+  },
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "ink_own_chosen"
+   },
+   "source": "[BY THE WAY] At the end of your turn, if this character is exerted, put chosen character of yours into your inkwell facedown and exerted.",
+   "condition": {
+    "type": "self_exerted"
+   }
+  }
+ ],
+ "Someone Will Lose His Head": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "debuff_all_opposing",
+    "stat": "str",
+    "amount": 2,
+    "duration": "eot"
+   },
+   "source": "Each opposing character gets -2 Strength this turn."
+  }
+ ],
+ "What Else Can I Do?": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "look_top_hand_ink"
+     },
+     {
+      "type": "conditional",
+      "if": {
+       "type": "song_was_sung"
+      },
+      "then": {
+       "type": "mass_grant",
+       "keywords": {
+        "ward": 0
+       }
+      }
+     }
+    ]
+   },
+   "source": "Look at the top 2 cards of your deck. Put one into your hand and the other into your inkwell facedown and exerted. If a character sang this song, your characters gain Ward until the start of your next turn."
+  }
+ ],
+ "Escape Plan": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_only_if"
+   },
+   "source": "You can't play this action unless 2 or more cards were put into your discard this turn.",
+   "condition": {
+    "type": "discards_this_turn_at_least",
+    "count": 2
+   }
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "each_ink_two_chars",
+    "count": 2
+   },
+   "source": "Each player chooses 2 of their characters and puts them into their inkwell facedown and exerted."
+  }
+ ],
+ "Salvage Operation": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "return_from_discard",
+      "filter": {
+       "card_type": "item"
+      }
+     },
+     {
+      "type": "conditional",
+      "if": {
+       "type": "you_have_char_with_willpower",
+       "min": 4
+      },
+      "then": {
+       "type": "gain_lore",
+       "amount": 1
+      }
+     }
+    ]
+   },
+   "source": "Return an item card from your discard to your hand. If you have a character with 4 Willpower or more in play, gain 1 lore."
+  }
+ ],
+ "Julieta's Arepas": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "heal_self_or_chosen",
+    "amount": 2,
+    "locations": true
+   },
+   "source": "[FLAVORFUL CURE] At the start of your turn, if you have a Madrigal character in play, remove up to 2 damage from chosen character.",
+   "condition": {
+    "type": "you_have_classification",
+    "name": "Madrigal"
+   }
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "[THAT DID THE TRICK] [Exert] - If you removed damage from a character this turn, gain 1 lore.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "healed_this_turn"
+   }
+  }
+ ],
+ "Gadget's Goggles": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "look2_top_bottom"
+   },
+   "source": "[ENHANCED VISION] [Exert], 1 Ink - Look at the top 2 cards of your deck. Put one on the top of your deck and the other on the bottom.",
+   "cost": {
+    "exert": true,
+    "ink": 1
+   }
+  }
+ ],
+ "Shepherd's Journal": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "scry_to_discard"
+   },
+   "source": "[MARGIN NOTES] When you play this item, you may look at the top card of your deck. Put it on either the top of your deck or into your discard."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "item"
+    }
+   },
+   "source": "[KEY TO THE PUZZLE] 1 Ink, Banish this item - Return another item card from your discard to your hand.",
+   "cost": {
+    "ink": 1,
+    "banish_self": true
+   },
+   "condition": {
+    "type": "item_in_discard"
+   }
+  }
+ ],
+ "Casa Madrigal - Courtyard": [
+  {
+   "trigger": "on_quest_here",
+   "effect": {
+    "type": "casa_heal",
+    "amount": 2
+   },
+   "source": "[HEALING HOME] Whenever a character quests while here, you may remove up to 2 damage from them. Then, you may remove up to 2 damage from this location."
+  }
+ ],
+ "Mr. Incredible - Taking Out the Trash": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 2,
+    "filter": {
+     "any_of": [
+      {
+       "classification": "Robot"
+      },
+      {
+       "classification": "Villain"
+      }
+     ]
+    }
+   },
+   "source": "[KA-POW!] When you play this character, you may deal 2 damage to chosen opposing Robot or Villain character.",
+   "optional": true
+  }
+ ],
+ "Goofy - Determined Traveler": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1
+   },
+   "source": "[FALLING ROCKS] Whenever this character quests, if you played another character this turn, you may deal 1 damage to chosen character or location. (Characters only.)",
+   "condition": {
+    "type": "played_another_character"
+   },
+   "optional": true
+  }
+ ],
+ "Fergus - Outpost Builder": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "play_location_free",
+    "max_cost": 4
+   },
+   "source": "[JUST THE SPOT] During your turn, whenever this character becomes exerted, you may play a location from your hand or discard with cost 4 or less for free. (Exerting = questing, challenging or singing.)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "play_location_free",
+    "max_cost": 4
+   },
+   "source": "(JUST THE SPOT, on challenge)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_sing",
+   "effect": {
+    "type": "play_location_free",
+    "max_cost": 4
+   },
+   "source": "(JUST THE SPOT, on sing)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_location_challenged_banished",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 4
+   },
+   "source": "[HOLD FAST] While this character is at a location, whenever a location is challenged and banished, you may deal 4 damage to chosen character.",
+   "condition": {
+    "type": "self_at_location"
+   }
+  }
+ ],
+ "Syndrome's Remote": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "no_challenge_chosen"
+   },
+   "source": "[ZERO-POINT ENERGY] [Exert], 2 Ink - Chosen character can't challenge during their next turn.",
+   "cost": {
+    "exert": true,
+    "ink": 2
+   },
+   "condition": {
+    "type": "opposing_char_present"
+   }
+  },
+  {
+   "trigger": "on_ally_banished",
+   "effect": {
+    "type": "hand_reset_banish_item"
+   },
+   "source": "[LEARN FROM THEIR LOSSES] Whenever a Robot character is banished, you may banish this item to discard your hand and draw 2 cards. (Heuristic: with 2 or fewer cards in hand.)",
+   "banished_classification": "Robot"
+  },
+  {
+   "trigger": "on_opposing_banished",
+   "effect": {
+    "type": "hand_reset_banish_item"
+   },
+   "source": "(LEARN FROM THEIR LOSSES, opposing Robot)",
+   "banished_classification": "Robot"
+  }
+ ],
+ "Club Door": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_free_if"
+   },
+   "source": "[WELCOME BACK, SIR] If you have a character named Fat Cat in play, you may play this card for free.",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Fat Cat"
+   }
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "locations_protected_from_cost",
+    "max_cost": 2
+   },
+   "source": "[COOL CATS ONLY] Your locations can't be challenged by characters with cost 2 or less."
+  }
  ]
 }

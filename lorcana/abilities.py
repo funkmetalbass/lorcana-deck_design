@@ -275,6 +275,8 @@ def lore(g, ch):
     l += schema.team_static_stat(g, ch, "lore")
     # opposing auras (Don Karnage - Debonair Pirate SO SUAVE)
     l += schema.opposing_aura_stat(g, ch, "lore")
+    # location auras on Lore (Andy's Room ANDY'S FAVORITE)
+    l += schema.location_aura_stat(g, ch, "lore")
     for e in g.effects:
         if e["kind"] == "lore" and e["target"] == ch.uid:
             l += e["amount"]
@@ -628,10 +630,15 @@ def _free_play_cost1_from_hand(g, p, why, chosen=None, allow_decline=False):
 def can_enter_exerted(card):
     # Bodyguard's rules text allows entering play exerted; Mickey's LONG
     # JOURNEY and Gopher's DOWN THE HOLE are named abilities granting the same.
+    from . import schema
     return (bool(card.kw("Bodyguard"))
             or card.name in ("Mickey Mouse - Expedition Leader",
                              "Gopher - Hunny Cook",
-                             "Merida - Wisp Conjurer"))
+                             "Merida - Wisp Conjurer")
+            # "This character may enter play exerted" as data (Hamish,
+            # Hubert & Harris STAY QUIET)
+            or any(e.get("effect", {}).get("type") == "may_enter_exerted"
+                   for e in schema.entries_for(card.name, "static")))
 
 
 def location_lore(g, loc):
@@ -1159,8 +1166,9 @@ def on_play(g, p, card, obj, params):
         mine = [c for c in g.my_chars(p) if c.damage > 0]
         if mine:
             tgt = max(mine, key=lambda c: c.damage)
-            healed = tgt.damage
-            tgt.damage = 0
+            # through Game.remove_damage so "whenever you remove damage"
+            # watchers (Mirabel, The Madrigal Family) fire
+            healed = g.remove_damage(tgt, tgt.damage)
             g.draw(p, healed)
             g.emit(f"OHANA MEANS FAMILY heals {healed}, draws {healed}")
         return
@@ -1302,10 +1310,8 @@ def on_play(g, p, card, obj, params):
         tgt = _best_opp_char(g, p)
         if mine and tgt:
             src = max(mine, key=lambda c: c.damage)
-            src.damage -= 1
-            tgt.damage += 1
-            g.emit(f"DEFLECT moves 1 damage {src.card.base_name} -> {tgt.card.base_name}")
-            g.check_banish(tgt)
+            g.move_damage(src, tgt, 1)
+            g.emit("DEFLECT")
         return
 
     if name == "Sisu - Daring Visitor":
@@ -2436,11 +2442,8 @@ def on_boost(g, p, obj):
         tgt = _best_opp_char(g, p)
         if mine and tgt:
             src = max(mine, key=lambda c: c.damage)
-            n = min(2, src.damage)
-            src.damage -= n
-            tgt.damage += n
-            g.emit(f"IT'S LOADS OF FUN moves {n} damage to {tgt.card.base_name}")
-            g.check_banish(tgt)
+            g.move_damage(src, tgt, 2)
+            g.emit("IT'S LOADS OF FUN")
     # Webby's Diary LATEST ENTRY: whenever you put a card under one of your
     # characters or locations, you may pay 1 ink to draw a card. (Item is in
     # play as neither char nor loc in this engine -- items aren't modelled as
@@ -2679,7 +2682,7 @@ def apply_activated(g, p, action):
         tgt = max(mine, key=lambda c: (c.card.base_name == "Darkwing Duck",
                                        c.damage))
         heal = 4 if tgt.card.base_name == "Darkwing Duck" else 2
-        tgt.damage = max(0, tgt.damage - heal)
+        g.remove_damage(tgt, heal)      # fires damage-removed watchers
         g.emit(f"SUDDEN SPIN heals {tgt.card.base_name}")
         g.banish_item(it)
         return
