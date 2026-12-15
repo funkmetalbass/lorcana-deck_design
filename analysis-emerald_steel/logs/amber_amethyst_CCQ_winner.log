@@ -1,74 +1,0 @@
-  ...10/200 games (win rate so far 89%)    ...20/200 games (win rate so far 89%)    ...30/200 games (win rate so far 86%)    ...40/200 games (win rate so far 87%)    ...50/200 games (win rate so far 86%)    ...60/200 games (win rate so far 86%)    ...70/200 games (win rate so far 87%)    ...80/200 games (win rate so far 89%)    ...90/200 games (win rate so far 89%)    ...100/200 games (win rate so far 88%)    ...110/200 games (win rate so far 87%)    ...120/200 games (win rate so far 87%)    ...130/200 games (win rate so far 88%)    ...140/200 games (win rate so far 87%)    ...150/200 games (win rate so far 87%)    ...160/200 games (win rate so far 86%)    ...170/200 games (win rate so far 86%)    ...180/200 games (win rate so far 87%)    ...190/200 games (win rate so far 86%)    ...200/200 games (win rate so far 85%)  Analyzing Deck A (mcts) vs Deck B (mcts), 200 games at 150 iters... this can take a while.
-
-==============================================================================
-DECK DIAGNOSTICS: Deck A over 200 games  (win rate 84%)
-==============================================================================
-
-PER-CARD CONTRIBUTION
-  play%/dead%/ink% are among games where the card was drawn.
-  delta = winrate(played) - winrate(never drawn); negative = underperforming.
-
-  card                                   cop  seen  play  dead  ink   wr+   wr0  delta
-  ------------------------------------------------------------------------------------
-  Strike A Good Match                      2   34%   39%    4%  59%   70%   88%   -17
-  Dr. Bushroot - Evil Botanist             2   30%   60%    0%  55%   72%   88%   -16
-  Malicious, Mean, and Scary               3   58%   28%    2%  81%   73%   86%   -13
-  The Robot Queen                          2   44%   29%    7%  61%   73%   86%   -13
-  Three Arrows                             2   48%   26%    3%  77%   76%   88%   -12
-  Maudie - Exasperated Nursemaid           4   66%   73%    0%  60%   81%   91%   -10
-  Shere Khan - Fearsome Tiger              4   70%   73%   22%   0%   84%   90%    -6
-  Dinky - Has the Brains                   4   70%   79%    1%  40%   84%   89%    -5
-  Rapunzel - Escaping the Tower            2   42%   43%    1%  53%   83%   88%    -5
-  Tod - Clever Fox                         2   46%   30%    3%  71%   81%   83%    -1
-  Fire the Cannons!                        1   26%   59%    6%   0%   83%   84%    -1
-  Windstorm                                2   44%   28%    3%  77%   84%   84%    +0
-  Goofy - Emerald Champion                 4   58%   90%    8%   0%   86%   86%    +1
-  Mushu - Stealthy Dragon                  4   69%   75%    2%  57%   84%   84%    +1
-  Tinker Bell - Giant Fairy                2   28%   47%    5%  61%   85%   84%    +1
-  Bobby Zimuruski - Spray Cheese Kid       4   58%   92%    2%  25%   85%   83%    +2
-  Strength of a Raging Fire                2   40%   25%    0%  85%   90%   87%    +3
-  Rapunzel & Flynn Rider - Unlikely Pair   4   52%   56%    3%  72%   88%   82%    +5
-  Merida - Defiant Daughter                2   41%   71%    6%  27%   90%   81%    +9
-  Tinker Bell - Most Helpful               2   43%   47%    3%  66%   92%   82%   +10
-  Cruella De Vil - Judgmental Traveler     2   34%   46%    1%  63%   97%   83%   +13
-  Look What You've Done                    4   64%   78%    4%  43%   89%   74%   +15
-
-FLAGS (heuristic cut/keep signals)
-  - Strike A Good Match: win-rate drag (-17); low utilization (played 39% when drawn)
-  - Dr. Bushroot - Evil Botanist: win-rate drag (-16)
-  - Malicious, Mean, and Scary: win-rate drag (-13); mostly inked (81%) — may be a filler slot
-  - The Robot Queen: win-rate drag (-13)
-  - Three Arrows: win-rate drag (-12); mostly inked (77%) — may be a filler slot
-  - Maudie - Exasperated Nursemaid: win-rate drag (-10)
-  - Rapunzel - Escaping the Tower: low utilization (played 43% when drawn)
-  - Windstorm: mostly inked (77%) — may be a filler slot
-  - Strength of a Raging Fire: mostly inked (85%) — may be a filler slot
-
-TEMPO & CURVE
-  Avg ink after your turn:  T1:1.0  T2:2.0  T3:3.0  T4:3.9  T5:4.8  T6:5.5  T7:6.2  T8:6.6  T9:7.1  T10:7.5
-  Avg turn each cost first lands: 1-drop: turn 2.8  2-drop: turn 2.9  3-drop: turn 4.3  4-drop: turn 7.2  5-drop: turn 6.9  6-drop: turn 8.3
-  Opening-hand inkable count distribution: 4:0%  5:5%  6:32%  7:63%
-
-LOSS PATTERNS
-  Losses: 31   avg length 23.4 half-turns (fast <=14: 0, grind >=24: 13)
-  Avg lore gap in losses: 13.0
-  Losses with 3+ locations stuck in hand (flood): 0  (0% of losses)
-  Losses after a low-ink opening (<=2 inkable): 0  (0% of losses)
-
-READ
-  Losses are mixed in length — no single tempo problem dominates; lean on the per-card deltas and flood/screw rates below.
-
-ABILITY TRIGGERS (studied deck; totals across all games)
-  trigger                                       total  avg/game  games%
-  Bobby: SO CHEESY                                213      1.06     71%
-  Dinky: GET HIM!                                 188      0.94     57%
-  R&F: CLEVER SWAP                                112      0.56     34%
-  R&F: FRESH START replay                          34      0.17     14%
-  Cruella: OUT OF FASHION banish                   26      0.13     11%
-
-NOTE: deltas are correlational, not causal. A high-delta card may just 
-ride along in good draws. Use `--suggest` to A/B test specific swaps.
-
-(report written to ./analysis-emerald_steel/analyze-emsteel_champion-vs-amber_amethyst_CCQ_winner.txt)
-
-(analysis took 20098s)
