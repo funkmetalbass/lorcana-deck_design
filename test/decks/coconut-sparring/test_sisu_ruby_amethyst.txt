@@ -1,0 +1,60 @@
+# Auto-generated test deck (tools/make_test_coconut_deck.py --coconut sisu --inks Ruby Amethyst --seed 3).
+# Fully implemented cards only; a sparring partner, not a designed deck.
+Coconut: Sisu - Emboldened Warrior
+1 Abu - Wise Sultan
+1 Brooklyn - Full Throttle
+1 Héctor Rivera - Street Musician
+1 Luisa Madrigal - Pushing Through
+1 Meeko - Skittish Scrounger
+1 Palace Guard - Spectral Sentry
+1 Brooklyn - Second in Command
+1 Daisy Duck - Spotless Food-Fighter
+1 Dr. Facilier - Charlatan
+1 Fa Zhou - Honorable Warrior
+1 Jebidiah Farnsworth - Cookie
+1 Lena Sabrewing - Rebellious Teenager
+1 Lexington - Fearless Flier
+1 Peg - Late-Night Vocalist
+1 Powerline - Taking the Stage
+1 Rajah - Ghostly Tiger
+1 Violet Sabrewing - Senior Junior Woodchuck
+1 Archimedes - Exasperated Owl
+1 Max Goof - Rockin' Teen
+1 Mickey Mouse - Brave Little Prince
+1 Minnie Mouse - Stylish Surfer
+1 Panic - Hammer Enthusiast
+1 Peter Pan - High Flyer
+1 Rabbit - Fed Up
+4 Sisu - Emboldened Warrior
+1 Tinker Bell - Fast Flier
+1 Demona - Betrayer of the Clan
+1 Elinor - Bespelled Queen
+1 Genie - Hard to Grasp
+1 Iago - Giant Spectral Parrot
+1 King Louie - King of Swing
+1 Mama Imelda - No-Nonsense Ancestor
+1 March Hare - Absurd Host
+1 Pongo - Ol' Rascal
+1 The Horned King - Wicked Ruler
+1 Vincenzo Santorini - On the Run
+1 Willie the Giant - Ghost of Christmas Present
+1 Archimedes - Electrified Owl
+1 Bashful - Riding the Rails
+1 Goofy - Dancing Superstar
+1 Goofy - Marley's Clumsy Spirit
+1 Jasper - Dodgy Boater
+1 Mor'du - Savage Cursed Prince
+1 Negaduck - Public Enemy Number One
+1 Zeus - Defiant God
+1 Copper - Big Dog
+1 Dante - Loyal Alebrije
+1 Meilin Lee - Popular Red Panda
+1 Powerline - World's Greatest Rock Star
+1 Stitch - Abomination
+1 Te Kā - Lava Monster
+1 Lumiere - Hotheaded Candelabra
+1 Merlin - Ink Drop Tinkerer
+1 Space Cows - Unexpected Allies
+1 Mickey Mouse - Brave Little Tailor
+1 Shere Khan - Fierce and Furious
+1 Ming Lee - Giant Red Panda

@@ -105,7 +105,7 @@ The engine is being generalized to the whole master JSON (see
   review. To grow the implemented pool: run it with `--stats` (and
   `--show-unimpl 40` to sample gaps), add a template + a matching effect handler
   in `schema.py`, regenerate with `--out lorcana/abilities_auto.json`, then run
-  `test_phase3.py`. Hand-authored entries in `abilities_manual.json` always
+  `test/test_phase3.py`. Hand-authored entries in `abilities_manual.json` always
   override the parser and are never regenerated.
 
 ## Set 14 (Hyperia City) mechanics
@@ -116,7 +116,7 @@ The engine is being generalized to the whole master JSON (see
 - **Adventurous** is a printed keyword: the character can't challenge, and you
   can't end your turn while it is ready and able to quest.
 - Every card in `meta_decks/` and every Set 9-14 card (all of Core) is
-  implemented (`test_set14_meta.py`, `test_set14_full.py`, `test_set13.py`,
+  implemented (in `test/`: `test_set14_meta.py`, `test_set14_full.py`, `test_set13.py`,
   `test_set12.py`, `test_set11.py`, `test_set10.py` and `test_set9.py` hold
   forced-scenario tests plus crash smokes).
 - Locations can change singing cost (Atlantica) and grant Resist (Maui's
@@ -162,7 +162,7 @@ Use `run.py sim` for 2-player games.
 python3 run.py pod --decks meta_decks/a.txt meta_decks/b.txt meta_decks/c.txt [meta_decks/d.txt]
 python3 run.py coconut --decks my_decks/coconut_*.txt --allow-unimplemented
 python3 run.py coconut --decks ... --watch --seed 1    # one game's log
-python3 test_coconut.py                                 # legality, multiplayer rules, Tink, commands
+python3 test/test_coconut.py                            # legality, multiplayer rules, Tink, commands
 python3 tools/golden_2p.py                              # 2-player games unchanged
 python3 tools/make_test_coconut_deck.py --coconut sisu --inks Ruby Amethyst --out d.txt
 ```
@@ -335,8 +335,32 @@ lorcana/abilities_manual.json   hand-authored schema ability entries (override a
 lorcana/abilities_auto.json     parser-generated entries (reviewable; regenerable)
 tools/parse_abilities.py        Phase 3: offline template parser (never runs in-match)
 lorcana/cli.py          commands
-test_mechanics.py       59 forced-scenario mechanic tests
-test_phase3.py          parser + schema-auto pipeline tests
+test/                   all tests (test_*.py), their decks (test/decks/) and golden files
 GENERALIZATION_ROADMAP.md  plan for covering the full card pool
 ```
 
+## Tests and regression checks
+
+Everything test-related lives in `test/`: the `test_*.py` suites, the shared
+Sets 1-8 helper, frozen copies of every deck the checks use (`test/decks/`),
+and the golden files. Each test runs from any folder:
+
+```bash
+python3 test/test_mechanics.py          # one suite (prints PASS n FAIL m)
+for t in test/test_*.py; do python3 "$t"; done
+```
+
+Three checks guard refactors and speedups: a change that isn't meant to alter
+play must leave all three unchanged.
+
+```bash
+python3 tools/golden_trace.py           # 859 games, every decision and legal-action list (~1.5 min)
+python3 tools/registry_snapshot.py      # which function runs each effect/condition; each card's implementation
+python3 tools/golden_2p.py              # the older 72-game 2-player replay check
+python3 tools/bench.py --quick          # timings, appended to reports/bench.csv
+```
+
+After an intended change in play, re-record with `record` (for example
+`python3 tools/golden_trace.py record`) in the same commit as the change.
+`tools/golden_trace.py --coverage` lists the effect and condition types no
+golden game reaches; only unit tests protect those.

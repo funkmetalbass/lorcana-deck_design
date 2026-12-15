@@ -1,0 +1,201 @@
+"""Standing invariant guards.
+
+These do not test any particular card. They walk the *generated* ability data
+and the effect registry looking for two bug shapes this codebase keeps
+producing:
+
+  1. An effect that assumes a permanent type. LocInPlay and ItemInPlay do not
+     have the same attributes as CharInPlay -- notably LocInPlay has .damage
+     but not .boosted -- so an effect written against a character raises when
+     it is handed a location.
+
+  2. A check enforced on one code path but not another. Activated abilities
+     resolve through dispatch_activated, which historically bypassed the
+     per-turn limit that _run applied, so a "once during your turn" ability
+     could be used repeatedly.
+
+Both are cheap to check exhaustively, and both were live bugs when written.
+"""
+
+import os as _os, sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)   # import lorcana from the repo root
+_os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
+import json
+from lorcana.cards import CardDB, parse_decklist
+from lorcana.engine import Game, CharInPlay, ItemInPlay, LocInPlay
+from lorcana import schema
+
+db = CardDB("card_lists/master_list-infinity.json")
+RAW = json.load(open("card_lists/master_list-infinity.json"))
+AUTO = json.load(open("lorcana/abilities_auto.json"))
+deckA, _, _ = parse_decklist("sample:A", db)
+deckB, _, _ = parse_decklist("sample:B", db)
+PASS, FAIL = 0, []
+
+
+def check(name, cond, info=""):
+    global PASS
+    if cond:
+        PASS += 1
+    else:
+        FAIL.append(f"{name} {info}")
+
+
+def fresh():
+    g = Game(deckA, deckB, seed=1)
+    g.turn = 10
+    g.active = 0
+    for p in (0, 1):
+        g.players[p].ink_total = g.players[p].ink_ready = 20
+    return g
+
+
+def _first(pred):
+    return next(k for k, v in RAW.items() if pred(v))
+
+
+CHAR = _first(lambda v: v.get("CardType") == "Character")
+ITEM = _first(lambda v: v.get("CardType") == "Item")
+LOCN = _first(lambda v: v.get("CardType") == "Location")
+
+
+# =====================================================================
+# Guard 1: every effect tolerates every permanent type
+# =====================================================================
+def _contexts(g):
+    """One ctx per permanent type, each populated the way a dispatcher
+    would populate it."""
+    ch = CharInPlay(g.next_uid(), db.get(CHAR), 0, 1, False)
+    g.chars[ch.uid] = ch
+    it = ItemInPlay(g.next_uid(), db.get(ITEM), 0, 1)
+    g.items[0].append(it)
+    lo = LocInPlay(g.next_uid(), db.get(LOCN), 0)
+    g.locs[lo.uid] = lo
+    # a body on the far side, so targeted effects have something to find
+    opp = CharInPlay(g.next_uid(), db.get(CHAR), 1, 1, False)
+    g.chars[opp.uid] = opp
+    # ctx["char"] is only ever a CharInPlay: schema._obj_is_char guarantees
+    # it, and test_schema_phase39 pins that. So the contexts below are the
+    # ones a dispatcher can actually build.
+    return [
+        ("character", {"card": ch.card, "char": ch, "source": ch}),
+        ("item", {"card": it.card, "char": None, "source": it}),
+        ("location", {"card": lo.card, "char": None, "source": lo,
+                      "loc": lo}),
+    ]
+
+
+# Effects whose parameters are card-specific enough that a bare call is
+# meaningless. They still get called; they just get a plausible payload.
+SAMPLE_ARGS = {
+    "choose_one": {"options": [{"type": "draw", "amount": 1}]},
+    "sequence": {"effects": [{"type": "draw", "amount": 1}]},
+    "then_if_moved": {"then": {"type": "draw", "amount": 1}},
+    "enter_exerted_for": {"then": {"type": "draw", "amount": 1}},
+    "banish_own_then": {"then": {"type": "draw", "amount": 1}},
+    "move_other_here": {"then": {"type": "draw", "amount": 1}},
+    "conditional_discard": {"condition": None},
+    "damage_conditional": {"amount": 1, "upgrade_if": None},
+    "discard_to_bottom_for_lore": {"then": {"type": "gain_lore",
+                                            "amount": 1}},
+}
+
+broken = []
+for name in sorted(schema._EFFECTS):
+    for label, ctx in _contexts(fresh()):
+        eff = {"type": name, "amount": 1, "count": 1, "total": 3, "max": 3}
+        eff.update(SAMPLE_ARGS.get(name, {}))
+        try:
+            schema.apply_effect(fresh(), 0, dict(ctx), eff)
+        except Exception as e:                      # noqa: BLE001
+            broken.append((name, label, type(e).__name__, str(e)[:70]))
+
+check("no effect raises on any permanent type", not broken)
+for b in broken:
+    print("   EFFECT RAISED: %-32s ctx=%-18s %s: %s" % b)
+
+
+# =====================================================================
+# Guard 2: per-turn activation limits are actually enforced
+# =====================================================================
+def _limit(entry):
+    return entry.get("uses_per_turn") or (1 if entry.get("once_per_turn")
+                                          else 0)
+
+
+limited = [(name, i, e)
+           for name, ents in AUTO.items()
+           for i, e in enumerate(ents)
+           if isinstance(e, dict) and e.get("trigger") == "activated"
+           and _limit(e)]
+
+unenforced = []
+for name, idx, entry in limited:
+    lim = _limit(entry)
+    g = fresh()
+    card = db.get(name)
+    if card is None:
+        continue
+    if card.is_character:
+        obj = CharInPlay(g.next_uid(), card, 0, 1, False)
+        obj.turn_played = 0                      # dry, so exert costs are legal
+        g.chars[obj.uid] = obj
+    elif card.is_item:
+        obj = ItemInPlay(g.next_uid(), card, 0, 1)
+        g.items[0].append(obj)
+    else:
+        obj = LocInPlay(g.next_uid(), card, 0)
+        g.locs[obj.uid] = obj
+    # give it something to point at
+    victim = CharInPlay(g.next_uid(), db.get(CHAR), 1, 1, False)
+    g.chars[victim.uid] = victim
+
+    ents = schema.activated_entries(name)
+    if idx >= len(ents):
+        continue
+    e = ents[idx]
+    used = 0
+    for _ in range(lim + 2):
+        if not schema.can_activate(g, 0, obj, e):
+            break
+        schema.dispatch_activated(g, 0, obj, idx)
+        used += 1
+        obj.exerted = False        # re-ready, so only the LIMIT stops us
+        g.players[0].ink_ready = 20
+    if used > lim:
+        unenforced.append((name, lim, used))
+
+check("every limited activation stops at its limit", not unenforced)
+for u in unenforced:
+    print("   LIMIT NOT ENFORCED: %-38s limit=%d used=%d" % u)
+if not limited:
+    print("   NOTE: no activated entry currently carries a per-turn limit, "
+          "so guard 2 had nothing to check")
+
+
+# =====================================================================
+# Guard 3: no effect reaches into a permanent's card pile directly
+#
+# CharInPlay keeps Boost cards in .boosted; ItemInPlay and LocInPlay use
+# .under. An effect that writes obj.boosted directly raises on a location.
+# schema._under_pile() picks the right list, so nothing should bypass it.
+# =====================================================================
+import inspect
+src = inspect.getsource(schema)
+offenders = []
+for line_no, line in enumerate(src.splitlines(), 1):
+    stripped = line.strip()
+    if stripped.startswith("#") or "_under_pile" in stripped:
+        continue
+    if ".boosted.append" in stripped or ".boosted.extend" in stripped \
+            or ".boosted.remove" in stripped:
+        offenders.append((line_no, stripped[:80]))
+check("no effect writes .boosted directly", not offenders)
+for o in offenders:
+    print("   DIRECT .boosted WRITE: schema.py:%d  %s" % o)
+
+print(f"PASS {PASS}  FAIL {len(FAIL)}")
+for f in FAIL:
+    print("  FAIL:", f)
+raise SystemExit(1 if FAIL else 0)

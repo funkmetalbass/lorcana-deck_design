@@ -1,0 +1,63 @@
+# Auto-generated test deck (tools/make_test_coconut_deck.py --coconut robin_hood --inks Emerald Amber --seed 1).
+# Fully implemented cards only; a sparring partner, not a designed deck.
+Coconut: Robin Hood - Sneaky Sleuth
+1 Cinderella - Ballroom Sensation
+1 Eilonwy - Princess of Llyr
+1 Meilin Lee - Lead Vocalist
+1 Mickey Mouse - Best in Town
+1 Miriam Mendelsohn - Front-Row Fan
+1 RC - Remote-Controlled Car
+1 Alan-a-Dale - Loyal Bard
+1 Boo - In Disguise
+1 David - Protective Snowboarder
+1 Go Go Tomago - Extreme Tester
+1 Kevin - Flightless Bird
+1 Lilo - Patient Weaver
+1 Merida - Defiant Daughter
+1 Molly Cunningham - Remembers to Share
+1 Monterey Jack - Hypnotized by Cheese
+1 Skippy - Energetic Rabbit
+1 Ursula - Vanessa
+1 Clawhauser - Front Desk Officer
+1 Clawhauser - Safety Officer
+1 Flash - Records Specialist
+1 Gazelle - Pop Star
+1 Kaa - Suspicious Serpent
+1 Kanga - Hunny Bard
+1 Mulan - Free Spirit
+1 Percy - Pupsicle
+1 Prince Phillip - Royal Explorer
+1 Rajah - Devoted Protector
+1 Shanti - Village Girl
+1 Vixey - Forest Friend
+1 Agustin Madrigal - Exceptionally Kind
+1 Ariel - Singing Mermaid
+1 Big Mama - Clever and Calming
+1 Bolt - Dependable Friend
+1 Hans - Scheming Prince
+1 Heathcliff - Stoic Butler
+1 Joshua Sweet - The Doctor
+1 Pete - Suave Showoff
+1 Tiana - Warm and Happy
+1 Tod & Copper - Best of Friends
+1 Webby Vanderquack - Junior Prospector
+1 Dr. Bushroot - Evil Botanist
+1 Happy - Good-Natured
+1 Merida - Gifted Archer
+1 Minnie Mouse - Mrs. Cratchit
+1 Mirabel Madrigal - Family Guardian
+1 Pocahontas - Peacekeeper
+1 Prince Naveen - Vigilant First Mate
+1 Ray - Easygoing Firefly
+1 Baloo - Friend and Guardian
+1 Cruella De Vil - Judgmental Traveler
+1 Kocoum - Defender of the Tribe
+1 Nick Wilde - Inquisitive Harbormaster
+1 Robin Hood - Daydreamer
+1 Scrooge McDuck - Cavern Prospector
+1 Kaa - Secretive Snake
+1 Milo Thatch - Getting His Hands Dirty
+1 Tod - Knows All the Tricks
+1 Yax - Concert Goer
+1 Captain Hook - Concerned Captain
+1 Goofy - Galumphing Gumshoe

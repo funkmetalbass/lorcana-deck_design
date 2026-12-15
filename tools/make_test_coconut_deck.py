@@ -8,7 +8,7 @@ gate.
 
 Usage:
   python3 tools/make_test_coconut_deck.py --coconut robin_hood --inks Emerald Amber \
-      --seed 1 --out coconut_decks/test_robin_hood.txt
+      --seed 1 --out test/decks/coconut-sparring/test_robin_hood.txt
 """
 import argparse, os, random, sys
 
