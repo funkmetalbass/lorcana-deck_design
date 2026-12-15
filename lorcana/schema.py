@@ -706,21 +706,6 @@ def _eff_opponent_lose_lore(g, p, ctx, eff):
             g.emit(f"schema: P{opp} loses {amt} lore")
 
 
-def _eff_draw_then_discard(g, p, ctx, eff):
-    """'Draw N cards, then choose and discard M cards.' The discard is
-    mandatory and part of the same effect, so it must not be skipped even
-    when the draw whiffs on an empty deck. Heuristic choice: _worst_hand_card,
-    the same picker Strike A Good Match and EYE FOR VALUE use."""
-    g.draw(p, eff.get("draw", 2))
-    for _ in range(eff.get("discard", 1)):
-        if not g.players[p].hand:
-            break
-        d = abilities._worst_hand_card(g, p)
-        g.players[p].hand.remove(d)
-        g.discard_card(p, d)
-        g.emit(f"{ctx.get('card').base_name} (schema) discards {d.name}")
-
-
 def _eff_grant_keyword(g, p, ctx, eff):
     """Grant a keyword to a target for a duration. Prose-granted keywords are
     deliberately not parsed as printed (see ASSUMPTIONS), so they are modeled

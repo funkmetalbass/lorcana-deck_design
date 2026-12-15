@@ -65,6 +65,7 @@
    "trigger": "on_play",
    "effect": {
     "type": "draw_then_discard",
+    "amount": 2,
     "draw": 2,
     "discard": 1
    },
