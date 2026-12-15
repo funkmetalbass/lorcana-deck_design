@@ -34,6 +34,7 @@
 #                                             # with a 3-deck FIELD_GLOB)
 #   INKS=Ruby,Steel ./run_powerline_meta14.sh # other partner ink
 #   FIELD_GLOB="meta_decks/*ruby*.txt" ...    # test against a subset
+#   PY=python3.12 RUN=runs/box2 ./run_powerline_meta14.sh  # per-machine interpreter/output dir
 #   FROM=4 ./run_powerline_meta14.sh          # resume at a step (checkpoints
 #                                             # also resume inside a step)
 # =============================================================================
@@ -51,7 +52,7 @@ FROM=${FROM:-0}
 REQUIRE="Powerline - World's Greatest Rock Star:2"
 
 TAG=$(echo "$INKS" | tr 'A-Z,' 'a-z-')
-RUN="$ROOT/runs/powerline_${TAG}$([ "$SMOKE" = 1 ] && echo _smoke)"
+RUN=${RUN:-"$ROOT/runs/powerline_${TAG}$([ "$SMOKE" = 1 ] && echo _smoke)"}
 mkdir -p "$RUN"
 cd "$ROOT"
 FIELD_GLOB=${FIELD_GLOB:-meta_decks/*.txt}
