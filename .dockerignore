@@ -1,0 +1,22 @@
+# Not needed to run simulations in the container
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+test/
+notes/
+reports/
+card_lists/raw/
+card_lists/fixed/
+
+# Local run outputs (mount a volume for checkpoints instead)
+runs/
+analysis-*/
+*.ck
+*.jsonl
+prof.out
+
+# Editor leftovers
+**/*~
+**/#*#
+**/*.swp

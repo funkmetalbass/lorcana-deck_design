@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lorcana-deck-design"
+version = "0.1.0"
+description = "Disney Lorcana rules engine, ISMCTS AI and deck-design tools"
+readme = "README.md"
+# Checked on CPython 3.10-3.14 (tests and golden replays). Pure standard
+# library: there are no runtime dependencies.
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+# Only needed for `tools/bench.py --profile`.
+profile = ["py-spy"]
+
+[project.scripts]
+lorcana = "lorcana.cli:main"
+
+[tool.setuptools]
+packages = ["lorcana"]
+
+[tool.setuptools.package-data]
+lorcana = ["*.json"]

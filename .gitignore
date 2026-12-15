@@ -21,3 +21,8 @@ runs/
 analysis-*/
 *.ck
 *.jsonl
+
+# pip install . / packaging build output
+build/
+dist/
+*.egg-info/
