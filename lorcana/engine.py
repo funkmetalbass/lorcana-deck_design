@@ -570,7 +570,8 @@ class Game:
                 continue
             # Standing restrictions are re-evaluated each turn and are never
             # consumed (Demona - Betrayer of the Clan STONE BY DAY).
-            if schema.static_no_ready(self, ch):
+            if schema.static_no_ready(self, ch) \
+                    or schema.legacy.blocked_ready(self, ch):
                 continue
             if ch.exerted:
                 _readied.append(ch)
@@ -661,6 +662,7 @@ class Game:
         or any effect). Fires "whenever a card is put into your inkwell"
         watchers (Scrooge McDuck - Miserly Ebenezer, Chief Tui)."""
         from . import schema as _s
+        _s.legacy.note_inked(self, p)
         _s.dispatch_card_inked(self, p)
 
     def gain_ink_drop(self, p, n=1, why=""):
@@ -1429,6 +1431,11 @@ class Game:
 
     def _challenge(self, attacker, kind, uid):
         attacker.exerted = True
+        _d = self.chars.get(uid) if kind == "char" else None
+        # "whenever this character challenges a damaged character" watchers
+        # run after the challenge and read this snapshot
+        self.last_challenge = (attacker.uid, uid,
+                               _d is not None and _d.damage > 0)
         # "While being challenged" statics (Enchantress TRUE FORM) read this.
         self.challenge_ctx = (attacker.uid, uid)
         try:

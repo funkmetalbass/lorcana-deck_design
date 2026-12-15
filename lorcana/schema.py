@@ -698,6 +698,8 @@ def _eff_deal_damage(g, p, ctx, eff):
 
 def _eff_opponent_lose_lore(g, p, ctx, eff):
     for opp in _opp_players(g, p, ctx, "each"):
+        if legacy.lore_protected(g, opp):         # Koda - Talkative Cub
+            continue
         amt = min(eff.get("amount", 1), g.players[opp].lore)
         if amt:
             g.players[opp].lore -= amt
@@ -750,6 +752,8 @@ def _eff_grant_keyword(g, p, ctx, eff):
 
 def _eff_opponent_discard(g, p, ctx, eff):
     for opp in _opp_players(g, p, ctx, "each"):
+        if legacy.discard_protected(g, opp):      # Magica De Spell - CS
+            continue
         for _ in range(eff.get("amount", 1)):
             if g.players[opp].hand:
                 c = abilities._worst_hand_card(g, opp)
@@ -1113,6 +1117,8 @@ def static_free_discount(g, p, card):
             want = {"card_type": e["effect"].get("card_type")}
             amount *= sum(1 for c in g.players[p].discard
                           if _card_matches(c, want))
+        elif per:
+            amount *= legacy.cost_per(g, p, per, e["effect"])
         total += amount
     return min(total, card.cost)
 
@@ -2695,7 +2701,7 @@ def _eff_hand_to_n(g, p, ctx, eff):
             pl.hand.remove(card)
             g.discard_card(q, card)
             g.emit(f"schema: P{q} discards {card.name} (down to {n})")
-    elif len(pl.hand) < n:
+    elif len(pl.hand) < n and not eff.get("no_draw"):
         g.draw(q, n - len(pl.hand))
 
 
@@ -5691,6 +5697,9 @@ def granted_here_usable(g, p, ch, loc):
     ents = _granted_here_entries(loc)
     if not ents:
         return False
+    if ents[0]["effect"].get("filter") \
+            and not _char_matches(g, ch, ents[0]["effect"]["filter"]):
+        return False                       # Bad-Anon: Villain characters
     cost = ents[0]["effect"].get("cost") or {}
     if cost.get("exert") and (ch.exerted or not g.is_dry(ch)):
         return False
@@ -7524,8 +7533,13 @@ def dispatch_ally_challenges(g, attacker, defender):
             want = e.get("attacker_classification")
             if want and want not in attacker.card.classifications:
                 continue
-            _run(g, p, {"card": src.card, "char": defender, "source": src},
-                 [e])
+            af = e.get("attacker_filter")
+            if af and not legacy._matches(g, attacker, af):
+                continue
+            if e.get("include_self") is False and src.uid == attacker.uid:
+                continue
+            _run(g, p, {"card": src.card, "char": defender, "source": src,
+                        "attacker": attacker}, [e])
             if g.winner is not None:
                 return
 

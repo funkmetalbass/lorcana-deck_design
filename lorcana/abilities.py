@@ -291,6 +291,7 @@ def resist(g, ch):
     r += schema.location_aura_stat(g, ch, "resist")   # Maui's Place of Exile
     r += schema.team_static_keyword_amount(g, ch, "resist") or 0
     r += schema.static_self_keyword_amount(g, ch, "resist") or 0
+    r += schema.legacy.self_resist_per(g, ch)
     kwv = ch.card.kw("Resist")
     if isinstance(kwv, int):
         r += kwv  # printed Resist +N (generic, Phase 1)
@@ -490,7 +491,8 @@ def has_bodyguard(g, ch):
     if ch.card.kw("Bodyguard"):
         return True
     from . import schema
-    if schema.team_static_keyword(g, ch, "bodyguard"):
+    if schema.team_static_keyword(g, ch, "bodyguard") \
+            or schema.static_self_keyword(g, ch, "bodyguard"):   # Bashful - AK
         return True
     # timed grant (Powhatan's Staff STEP FORWARD)
     return any(e["kind"] == "bodyguard" and e["target"] == ch.uid
@@ -555,7 +557,7 @@ def cant_challenge(g, ch):
         return True
     if any(e.get("kind") == "challenge_lock" for e in g.effects):
         return True
-    return False
+    return schema.legacy.opposing_cant_challenge(g, ch)
 
 
 def has_adventurous(g, ch):
@@ -682,6 +684,7 @@ def location_willpower(g, loc):
         w += len(loc.under)
     from . import schema
     w += schema.item_location_will_aura(g, loc)
+    w += schema.legacy.team_location_will(g, loc)
     return w
 
 
@@ -2660,6 +2663,7 @@ def activated_actions(g, p):
             mine = [c for c in g.my_chars(p) if not c.exerted and g.is_dry(c)]
             if mine:
                 acts.append(("activate", "medallion", it.uid))
+    acts.extend(schema.legacy.granted_activations(g, p))      # Food Fight!
     # Aladdin ONLY THE BOLD: while there's a card under Aladdin, your Reckless
     # characters gain "[Exert] -- Gain 1 lore."
     if any((c.card.name == "Aladdin - Barreling Through" and c.boosted)
@@ -2673,6 +2677,9 @@ def activated_actions(g, p):
 
 def apply_activated(g, p, action):
     what, uid = action[1], action[2]
+    if what == "legacy_grant":
+        schema.legacy.apply_granted_activation(g, p, action)
+        return
     if what == "schema_here":
         # an activated ability a location grants to characters there
         # (The Great Illuminary STARTLING DISCOVERY); action[3] = location uid
