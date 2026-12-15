@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."   # repo root, wherever this is started from
 
 # Config
-MY_DECK="./my_decks/deck-A_emerald_steel_ping_v3.txt"
-OPP_DIR="./opponent_decks"
-OUT_DIR="./analysis-emerald_steel"
-GAMES=250
-ITERS=175
+MY_DECK="${MY_DECK:-./my_decks/deck-A_emerald_steel_ping_v3.txt}"
+OPP_DIR="${OPP_DIR:-./opponent_decks}"
+OUT_DIR="${OUT_DIR:-./analysis-emerald_steel}"
+GAMES="${GAMES:-250}"
+ITERS="${ITERS:-175}"
 
 mkdir -p "$OUT_DIR"
 
@@ -33,7 +34,7 @@ for opp in "${opponents[@]}"; do
 
   echo "[$i/${#opponents[@]}] vs $name"
   python3 run.py \
-    --db "master_cardlist.json" \
+    --db "card_lists/master_list-infinity.json" \
     --deck-a "$MY_DECK" \
     --deck-b "$opp" \
     analyze \

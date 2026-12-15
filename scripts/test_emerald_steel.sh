@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# This script's absolute path (xargs re-invokes it per matchup), then run from
+# the repo root so run.py, my_decks/ and opponent_decks/ resolve wherever the
+# script is started from.
+SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+cd "$(dirname "$SELF")/.."
+
 # ---------------------------------------------------------------------------
 # Config (all overridable by flag; see --help)
 # ---------------------------------------------------------------------------
-MY_DECK="${MY_DECK:-./emsteel_champion.txt}"
+MY_DECK="${MY_DECK:-./my_decks/emsteel_champion.txt}"
 OPP_DIR="${OPP_DIR:-./opponent_decks}"
 OUT_DIR="${OUT_DIR:-./analysis-emerald_steel}"
 GAMES="${GAMES:-200}"
@@ -139,7 +145,6 @@ batch_start=$SECONDS
 
 # Resolve our own path so the child re-invocation works regardless of how the
 # script was called, and run it through `bash` so the exec bit isn't required.
-SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
 # NUL-delimited so paths with spaces survive. xargs is the worker pool: it
 # keeps exactly $WORKERS children alive and starts the next as one exits, with

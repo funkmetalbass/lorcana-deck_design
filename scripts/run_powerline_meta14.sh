@@ -29,18 +29,18 @@
 #   minutes and already give a usable greedy-tuned deck in s3_top_1.txt.
 #
 # Usage
-#   ./run_powerline_meta14.sh                 # full run
-#   SMOKE=1 ./run_powerline_meta14.sh         # plumbing check (12 min on 2 cores
+#   scripts/run_powerline_meta14.sh                 # full run
+#   SMOKE=1 scripts/run_powerline_meta14.sh         # plumbing check (12 min on 2 cores
 #                                             # with a 3-deck FIELD_GLOB)
-#   INKS=Ruby,Steel ./run_powerline_meta14.sh # other partner ink
+#   INKS=Ruby,Steel scripts/run_powerline_meta14.sh # other partner ink
 #   FIELD_GLOB="meta_decks/*ruby*.txt" ...    # test against a subset
-#   PY=python3.12 RUN=runs/box2 ./run_powerline_meta14.sh  # per-machine interpreter/output dir
-#   FROM=4 ./run_powerline_meta14.sh          # resume at a step (checkpoints
+#   PY=python3.12 RUN=runs/box2 scripts/run_powerline_meta14.sh  # per-machine interpreter/output dir
+#   FROM=4 scripts/run_powerline_meta14.sh          # resume at a step (checkpoints
 #                                             # also resume inside a step)
 # =============================================================================
 set -euo pipefail
 
-ROOT=${ROOT:-$(cd "$(dirname "$0")" && pwd)}
+ROOT=${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}   # repo root
 PY=${PY:-python3}
 DB="$ROOT/card_lists/master_list-core.json"
 WORKERS=${WORKERS:-$(nproc)}
@@ -134,7 +134,7 @@ if step 2; then
       --field "${FIELD[@]}" --inks "$INKS" "${G1[@]}" --fitness greedy \
       --workers "$WORKERS" --verify-top 1 --verify-games 1 --verify-iters 1 \
       --checkpoint "$RUN/s2.ck" --out "$RUN/s2_ga.txt" 2>&1 | tee "$RUN/s2.log" | { grep -v '^PROGRESS' || true; }
-  "$PY" union_from_checkpoint.py "$RUN/s2.ck" "$RUN/s2_union.txt"
+  "$PY" tools/union_from_checkpoint.py "$RUN/s2.ck" "$RUN/s2_union.txt"
   "$PY" tools/ck_top.py "$RUN/s2.ck" "$RUN/s2_top" 3
   # refine pool = discovered cards + curated pool (dedup by name)
   cat "$RUN/s2_union.txt" "$CURATED" | grep -v '^#' \
@@ -151,7 +151,7 @@ if step 3; then
       --field "${FIELD[@]}" --inks "$INKS" "${G2[@]}" --fitness greedy \
       --workers "$WORKERS" --verify-top 1 --verify-games 1 --verify-iters 1 \
       --checkpoint "$RUN/s3.ck" --out "$RUN/s3_ga.txt" 2>&1 | tee "$RUN/s3.log" | { grep -v '^PROGRESS' || true; }
-  "$PY" union_from_checkpoint.py "$RUN/s3.ck" "$RUN/pool_mcts.txt"
+  "$PY" tools/union_from_checkpoint.py "$RUN/s3.ck" "$RUN/pool_mcts.txt"
   "$PY" tools/ck_top.py "$RUN/s3.ck" "$RUN/s3_top" 4
   echo "MCTS pool: $(wc -l < "$RUN/pool_mcts.txt") cards" | tee -a "$RUN/run.log"
 fi

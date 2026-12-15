@@ -2,7 +2,7 @@
 """Extract the union of all cards across a checkpoint's final population and
 write them as a pool file (decklist format: `1 <card name>` per line).
 
-Usage:  python3 union_from_checkpoint.py  <checkpoint.ck>  <out_pool.txt>
+Usage:  python3 tools/union_from_checkpoint.py  <checkpoint.ck>  <out_pool.txt>
 
 Exits non-zero (halting a && chain) if the checkpoint is missing/unreadable or
 the union is empty, so an unattended chain fails loudly instead of feeding a
