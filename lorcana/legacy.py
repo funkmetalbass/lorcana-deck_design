@@ -1441,8 +1441,12 @@ def _look_play_rest_discard(g, p, ctx, eff):
     pool = [c for c in looked if S._card_matches(c, eff.get("filter"))]
     pick = max(pool, key=lambda c: c.cost) if pool else None
     rest = [c for c in looked if c is not pick]
-    pl.discard.extend(rest)
-    S.dispatch_self_mill(g, p, rest)
+    if eff.get("rest") == "bottom":
+        for c in rest:
+            pl.deck.insert(0, c)
+    else:
+        pl.discard.extend(rest)
+        S.dispatch_self_mill(g, p, rest)
     if pick is not None:
         g._play_card(p, pick, {}, free=True)
 
@@ -1625,9 +1629,12 @@ def _play_same_name_as_self(g, p, ctx, eff):
 def _grant_activation(g, p, ctx, eff):
     """Your characters gain an activated ability this turn (Food Fight!:
     '[Exert], 1 Ink - Deal 1 damage to chosen character')."""
+    me = _src(ctx)
     g.effects.append({"kind": "granted_activated", "target": None, "owner": p,
                       "amount": 0, "entry": eff.get("entry"),
-                      "filter": eff.get("filter"), "until": "eot"})
+                      "filter": eff.get("filter"), "until": "eot",
+                      "exclude": getattr(me, "uid", None)
+                      if eff.get("exclude_self") else None})
 
 
 @effect("exert_self")
@@ -2274,6 +2281,320 @@ def _buff_per_other_chars(g, p, ctx, eff):
     g.effects.append({"kind": "str", "target": c.uid, "amount": n, "until": "eot"})
 
 
+@effect("heal_each_ready")
+def _heal_each_ready(g, p, ctx, eff):
+    """Remove up to N damage from each of your other characters; ready each
+    one you removed damage from (Goofy - Groundbreaking Chef)."""
+    me = _src(ctx)
+    for c in list(g.my_chars(p)):
+        if c.uid == getattr(me, "uid", None) or not c.damage:
+            continue
+        if g.remove_damage(c, eff.get("amount", 1)):
+            c.exerted = False
+
+
+@effect("debuff_grant")
+def _debuff_grant(g, p, ctx, eff):
+    """Chosen opposing character gets -N Strength and gains keywords
+    (Kaa - Hypnotizing Python: -2 and Reckless until your next turn)."""
+    tgt = A._best_opp_char(g, p, key=lambda c: (g.eff_strength(c), g.eff_lore(c)))
+    if tgt is None:
+        return
+    until = "eot" if eff.get("duration", "eot") == "eot" else p
+    g.effects.append({"kind": "str", "target": tgt.uid,
+                      "amount": -eff.get("amount", 2), "until": until})
+    for k in eff.get("keywords", []):
+        g.effects.append({"kind": k, "target": tgt.uid, "amount": 0, "until": until})
+
+
+@effect("discard_all_to_inkwell")
+def _discard_all_to_inkwell(g, p, ctx, eff):
+    """Put all matching cards from your discard into your inkwell facedown and
+    exerted (Perdita - Determined Mother: Puppy character cards)."""
+    pl = g.players[p]
+    for c in [c for c in pl.discard if S._card_matches(c, eff.get("filter"))]:
+        pl.discard.remove(c)
+        S._ink_facedown(g, p, c)
+
+
+@effect("ready_triggering")
+def _ready_triggering(g, p, ctx, eff):
+    """Ready the triggering character (Alma Madrigal - Accepting Grandmother:
+    the singers)."""
+    ids = list(getattr(g, "singers", []) or [])
+    ch = ctx.get("char")
+    if ch is not None and ch.uid not in ids:
+        ids.append(ch.uid)
+    for uid in ids:
+        c = g.chars.get(uid)
+        if c is not None and c.owner == p:
+            c.exerted = False
+
+
+@effect("buff_banish_eot")
+def _buff_banish_eot(g, p, ctx, eff):
+    """Chosen character of yours gets +N Strength this turn; at the end of
+    your turn, banish them (Candy Drift). Picks a ready character that can
+    still challenge, else skips the banish risk on no one."""
+    pool = [c for c in g.my_chars(p) if not c.exerted
+            and (g.is_dry(c) or g.has_rush(c))]
+    if not pool:
+        return
+    c = min(pool, key=lambda c: (g.eff_lore(c), c.card.cost))
+    g.effects.append({"kind": "str", "target": c.uid,
+                      "amount": eff.get("amount", 5), "until": "eot"})
+    g.effects.append({"kind": "banish_at_eot", "target": c.uid, "amount": 0,
+                      "until": "eot"})
+
+
+@effect("gain_lore_opp_lore")
+def _gain_lore_opp_lore(g, p, ctx, eff):
+    """Gain lore equal to the Lore of chosen opposing character (Abu -
+    Illusory Pachyderm)."""
+    tgt = A._best_opp_char(g, p)
+    if tgt is not None and g.eff_lore(tgt):
+        g.gain_lore(p, g.eff_lore(tgt), "opposing character's Lore")
+
+
+@effect("bounce_self")
+def _bounce_self(g, p, ctx, eff):
+    """Return this character to your hand (Bambi - Little Prince)."""
+    me = _src(ctx)
+    if me is not None and S._obj_is_char(me) and me.uid in g.chars:
+        _return_own(g, p, me)
+
+
+@effect("opp_bottom_own_then_draw")
+def _opp_bottom_own_then_draw(g, p, ctx, eff):
+    """Each opponent chooses one of their characters and puts it on the bottom
+    of their deck; then each opponent may draw a card (Kuzco - Impulsive
+    Llama)."""
+    for q in S._opp_players(g, p, ctx, "each"):
+        pool = list(g.my_chars(q))
+        if pool:
+            c = min(pool, key=lambda c: (g.eff_lore(c), c.card.cost))
+            g.chars.pop(c.uid, None)
+            g.players[q].deck.insert(0, c.card)
+            g.players[q].discard.extend(list(c.under) + list(c.boosted))
+        g.draw(q, 1)
+
+
+@effect("self_damage_grant")
+def _self_damage_grant(g, p, ctx, eff):
+    """Deal N damage to another chosen character of yours to give that
+    character keywords / a granted trigger this turn (Mother Gothel - Knows
+    What's Best)."""
+    me = _src(ctx)
+    n = eff.get("amount", 2)
+    pool = [c for c in g.my_chars(p) if c.uid != getattr(me, "uid", None)
+            and g.eff_willpower(c) - c.damage > n and not c.exerted]
+    if not pool:
+        return
+    c = max(pool, key=lambda c: g.eff_strength(c))
+    g.deal_damage(c, n)
+    if c.uid not in g.chars:
+        return
+    for k, amt in (eff.get("grants") or {}).items():
+        g.effects.append({"kind": k, "target": c.uid, "amount": amt, "until": "eot"})
+    if eff.get("trigger"):
+        g.effects.append({
+            "kind": "granted_trigger", "target": None, "amount": 0, "owner": p,
+            "classification": None, "granted_target": c.uid, "granted_once": False,
+            "granted_trigger": eff["trigger"], "granted_effect": eff.get("effect"),
+            "granted_condition": eff.get("granted_condition"), "until": "eot"})
+
+
+@effect("draw_discard_play_class")
+def _draw_discard_play_class(g, p, ctx, eff):
+    """Draw a card, then choose and discard a card; if it's a matching
+    character card, you may play it for free (Jafar - High Sultan of
+    Lorcana: an Illusion)."""
+    pl = g.players[p]
+    g.draw(p, 1)
+    if not pl.hand:
+        return
+    hits = [c for c in pl.hand if S._card_matches(c, eff.get("filter"))]
+    c = max(hits, key=lambda c: c.cost) if hits else A._worst_hand_card(g, p)
+    pl.hand.remove(c)
+    g.discard_card(p, c)
+    if hits and c in pl.discard:
+        pl.discard.remove(c)
+        g._play_card(p, c, {}, free=True)
+
+
+@effect("no_ready_multi")
+def _no_ready_multi(g, p, ctx, eff):
+    """Up to N chosen characters can't ready at the start of their next turn
+    (They Never Come Back). Exerted opponents first."""
+    picked = []
+    for _ in range(eff.get("count", 2)):
+        tgt = A._best_opp_char(g, p, cond=lambda gg, c: c.uid not in picked,
+                               key=lambda c: (c.exerted, g.eff_lore(c)))
+        if tgt is None:
+            break
+        picked.append(tgt.uid)
+        g.effects.append({"kind": "no_ready", "target": tgt.uid, "amount": 0,
+                          "until": None})
+
+
+@effect("per_singer")
+def _per_singer(g, p, ctx, eff):
+    """For each character that sang this song, run 'effect' (Fantastical and
+    Magical: draw a card and gain 1 lore)."""
+    n = len(getattr(g, "singers", []) or [])
+    for _ in range(n):
+        S.apply_effect(g, p, ctx, eff["effect"])
+
+
+@effect("move_one_each_draw")
+def _move_one_each_draw(g, p, ctx, eff):
+    """Move 1 damage counter from each damaged character you have to chosen
+    opposing character; draw a card for each moved (Everybody's Got a
+    Weakness)."""
+    tgt = A._best_opp_char(g, p)
+    if tgt is None:
+        return
+    moved = 0
+    for c in list(g.my_chars(p)):
+        if c.damage and tgt.uid in g.chars:
+            moved += g.move_damage(c, tgt, 1)
+    if moved:
+        g.draw(p, moved)
+
+
+@effect("damage_counter_all_others")
+def _damage_counter_all_others(g, p, ctx, eff):
+    """Put N damage counters on each other character in play (Alice - Clumsy
+    as Can Be)."""
+    me = _src(ctx)
+    for c in list(g.chars.values()):
+        if c.uid != getattr(me, "uid", None) and c.uid in g.chars:
+            c.damage += eff.get("amount", 1)
+            g.check_banish(c)
+
+
+@effect("banish_opposing_items")
+def _banish_opposing_items(g, p, ctx, eff):
+    for q in g.opponents(p):
+        for it in list(g.items[q]):
+            g.banish_item(it)
+
+
+@effect("banish_opposing_locations")
+def _banish_opposing_locations(g, p, ctx, eff):
+    for loc in list(g.opp_locs(p)):
+        g.banish_loc(loc)
+
+
+@effect("exert_triggering_then")
+def _exert_triggering_then(g, p, ctx, eff):
+    """Exert the character just played to run 'then' (Tinker Bell -
+    Insistent Fairy: gain 2 lore)."""
+    ch = ctx.get("char")
+    if ch is None or ch.uid not in g.chars or ch.exerted:
+        return
+    ch.exerted = True
+    if eff.get("then"):
+        S.apply_effect(g, p, ctx, eff["then"])
+
+
+@effect("lore_then_banish")
+def _lore_then_banish(g, p, ctx, eff):
+    """Gain lore equal to the damage on chosen character, then banish them
+    (Most Everyone's Mad Here). The most damaged opposing character."""
+    tgt = A._best_opp_char(g, p, key=lambda c: (c.damage, g.eff_lore(c)))
+    if tgt is None:
+        return
+    if tgt.damage:
+        g.gain_lore(p, tgt.damage, "damage on chosen character")
+    g.banish_char(tgt, cause="effect")
+
+
+@effect("opponents_ink_top")
+def _opponents_ink_top(g, p, ctx, eff):
+    for q in S._opp_players(g, p, ctx, "each"):
+        pl = g.players[q]
+        if pl.deck:
+            S._ink_facedown(g, q, pl.deck.pop())
+
+
+@effect("stealth_mode")
+def _stealth_mode(g, p, ctx, eff):
+    """Discard a card with Inkwell to play this character from your discard
+    for free, entering play exerted (Stitch - Experiment 626)."""
+    card = ctx.get("card")
+    pl = g.players[p]
+    inkable = [c for c in pl.hand if c.inkable]
+    if card not in pl.discard or not inkable:
+        return
+    d = min(inkable, key=lambda c: (c.cost, c.lore))
+    pl.hand.remove(d)
+    g.discard_card(p, d)
+    pl.discard.remove(card)
+    g._play_card(p, card, {"exerted": True}, free=True)
+
+
+@effect("discard_items_lore")
+def _discard_items_lore(g, p, ctx, eff):
+    """Choose and discard any number of item cards to gain 1 lore for each
+    (Geppetto - Skilled Craftsman). Discards items it can't afford soon."""
+    pl = g.players[p]
+    items = [c for c in pl.hand if c.is_item
+             and (c.cost > pl.ink_total + 1 or len(pl.hand) > 4)]
+    for c in items:
+        pl.hand.remove(c)
+        g.discard_card(p, c)
+    if items:
+        g.gain_lore(p, len(items), "item cards discarded")
+
+
+@effect("top_to_hand_or_bottom")
+def _top_to_hand_or_bottom(g, p, ctx, eff):
+    """Look at the top card; if it matches, put it into your hand, otherwise
+    on the bottom (Television Set)."""
+    pl = g.players[p]
+    if not pl.deck:
+        return
+    c = pl.deck.pop()
+    if S._card_matches(c, eff.get("filter")):
+        pl.hand.append(c)
+    else:
+        pl.deck.insert(0, c)
+
+
+@effect("desperate_plan")
+def _desperate_plan(g, p, ctx, eff):
+    """No cards in hand: draw until you have 3. Otherwise discard any number
+    and draw that many (Desperate Plan). Discards the cards it can't use
+    soon."""
+    pl = g.players[p]
+    if not pl.hand:
+        g.draw(p, 3)
+        return
+    bad = [c for c in pl.hand if c.cost > pl.ink_total + 1]
+    for c in bad:
+        pl.hand.remove(c)
+        g.discard_card(p, c)
+    if bad:
+        g.draw(p, len(bad))
+
+
+@effect("beyond_the_horizon")
+def _beyond_the_horizon(g, p, ctx, eff):
+    """Choose any number of players; they discard their hands and draw 3
+    each (Beyond the Horizon). Picks yourself with under 3 cards and each
+    opponent with more than 3."""
+    for q in g.seat_order(p):
+        n = len(g.players[q].hand)
+        if (q == p and n < 3) or (q != p and n > 3):
+            if q != p and (discard_protected(g, q) or discard_protected_always(g, q)):
+                continue
+            for c in list(g.players[q].hand):
+                g.players[q].hand.remove(c)
+                g.discard_card(q, c)
+            g.draw(q, 3)
+
+
 # ---------------------------------------------------------------------
 # Conditions
 # ---------------------------------------------------------------------
@@ -2516,6 +2837,22 @@ def _challenges_this_turn_exactly(g, p, ctx, cond):
     return n == cond.get("count", 2)
 
 
+@condition("source_damaged")
+def _source_damaged(g, p, ctx, cond):
+    src = ctx.get("source")
+    return bool(getattr(src, "damage", 0))
+
+
+@condition("damaged_in_play_at_least")
+def _damaged_in_play_at_least(g, p, ctx, cond):
+    return sum(1 for c in g.chars.values() if c.damage > 0) >= cond.get("count", 5)
+
+
+@condition("inked_this_turn")
+def _inked_this_turn(g, p, ctx, cond):
+    return "inked" in g.turn_flags or _ink_count(g, p) > 0
+
+
 # ---------------------------------------------------------------------
 # Hooks (called from the engine)
 # ---------------------------------------------------------------------
@@ -2538,6 +2875,8 @@ def static_count(g, ch, per, eff):
         return sum(1 for c in g.opp_chars(p) if c.damage > 0)
     if per == "locations_in_play":
         return len(list(g.my_locs(p)))
+    if per == "cards_in_discard":                     # Namaari - SMR
+        return len(g.players[p].discard)
     if per == "strongest_other":                      # Zeus - MLB
         return max((g.eff_strength(c) for c in g.chars.values()
                     if c.uid != ch.uid), default=0)
@@ -2772,6 +3111,31 @@ def note_rfd(g, p, card):
                           "returned_card": card}, [e])
 
 
+def forced_enter_exerted(g, p, card):
+    """Opposing statics that make p's cards enter play exerted: Jiminy
+    Cricket - Level-Headed and Wise (characters with Rush, while exerted),
+    Figaro - Tuxedo Cat (items)."""
+    for q in g.opponents(p):
+        for src, e, eff in _statics(g, _all_perms(g, q), "opponents_enter_exerted"):
+            want = eff.get("card_type")
+            if want == "item" and not card.is_item:
+                continue
+            if want == "character" and not card.is_character:
+                continue
+            if eff.get("keyword") and card.kw(eff["keyword"]) is None:
+                continue
+            if _live(g, src, e):
+                return True
+    return False
+
+
+def skip_draw(g, p):
+    """Arthur - Determined Squire: skip your turn's Draw step."""
+    for src, e, eff in _statics(g, list(g.my_chars(p)), "skip_draw"):
+        return True
+    return False
+
+
 def pre_challenge(g, attacker, defender):
     """'Whenever a character of yours is challenged' effects that must apply
     before damage (Tiana - Restaurant Owner)."""
@@ -2937,6 +3301,8 @@ def cost_per(g, p, per, eff):
         return sum(c.damage for c in g.opp_chars(p))
     if per == "own_damaged":                          # Gaston - Pure Paragon
         return sum(1 for c in g.my_chars(p) if c.damage > 0)
+    if per == "named_items":                         # Donald Duck - CC
+        return sum(1 for i in g.items[p] if i.card.base_name == eff.get("name"))
     if per == "own_classification":                  # Seeking the Half Crown
         return sum(1 for c in g.my_chars(p)
                    if S.has_classification(g, c, eff.get("classification")))
@@ -2963,7 +3329,8 @@ def granted_activations(g, p):
         for c in g.my_chars(p):
             if cost.get("exert") and (c.exerted or not g.is_dry(c)):
                 continue
-            if not S._char_matches(g, c, e.get("filter")):
+            if not S._char_matches(g, c, e.get("filter")) \
+                    or c.uid == e.get("exclude"):
                 continue
             acts.append(("activate", "legacy_grant", c.uid, i))
     return acts
@@ -3334,7 +3701,7 @@ assert not _clash, f"legacy.py redefines schema names: {sorted(_clash)}"
 S._EFFECTS.update(_EFF)
 S._CONDITIONS.update(_COND)
 
-STATIC_TYPES = {"challenge_ready_filtered", "opponents_need_lore",
+STATIC_TYPES = {"opponents_enter_exerted", "skip_draw", "challenge_ready_filtered", "opponents_need_lore",
                 "shift_cost_reduction", "self_shift_discount_per",
                 "global_cost_increase", "team_no_damage",
                 "no_forced_discard_always", "opponents_cant_sing",

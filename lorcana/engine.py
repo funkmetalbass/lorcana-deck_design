@@ -597,7 +597,7 @@ class Game:
                 if self.winner is not None:
                     return
         # Draw step
-        if not first:
+        if not first and not schema.legacy.skip_draw(self, p):   # Arthur - DS
             self.draw(p, 1, forced=True)
 
     def end_turn(self):
@@ -1638,7 +1638,8 @@ class Game:
                 # "This character enters play exerted" (Priscilla -
                 # Efficient Clerk) as well as the optional Bodyguard choice.
                 exerted = bool(params.get("exerted")) \
-                    or _sch_ex.static_enters_exerted(card)
+                    or _sch_ex.static_enters_exerted(card) \
+                    or _sch_ex.legacy.forced_enter_exerted(self, p, card)
                 staff = ("staff_next", p) in self.turn_flags
                 if staff:
                     self.turn_flags.discard(("staff_next", p))
@@ -1659,7 +1660,8 @@ class Game:
         elif card.is_item:
             obj = ItemInPlay(self.next_uid(), card, p, self.turn)
             from . import schema
-            if schema.static_enters_exerted(card):
+            if schema.static_enters_exerted(card) \
+                    or schema.legacy.forced_enter_exerted(self, p, card):
                 obj.exerted = True
                 self.emit(f"{card.name} enters play exerted")
             self.items[p].append(obj)
