@@ -6891,6 +6891,8 @@ def location_free_move_for(g, loc, ch):
         want = eff.get("classification")
         if want and want not in ch.card.classifications:
             continue
+        if eff.get("name") and ch.card.base_name != eff["name"]:
+            continue
         if eff.get("exerted_only") and not ch.exerted:   # Ring of Stones
             continue
         if ch.owner == loc.owner:
@@ -6986,6 +6988,9 @@ def dispatch_ally_quest(g, quester):
                 continue
             minstr = e.get("quester_min_strength")
             if minstr is not None and g.eff_strength(quester) < minstr:
+                continue
+            qf = e.get("quester_filter")              # generic (Sets 1-8)
+            if qf and not legacy._matches(g, quester, qf):
                 continue
             if not e.get("include_self") \
                     and getattr(src, "uid", None) == quester.uid:
@@ -7714,7 +7719,7 @@ def static_location_resist(g, loc):
     """Sum of 'your locations gain Resist +N' from your characters in play."""
     total = 0
     owner = loc.owner
-    for c in g.my_chars(owner):
+    for c in list(g.my_chars(owner)) + list(g.items[owner]):   # + Vault Door
         for e in entries_for(c.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") == "static_location_resist":

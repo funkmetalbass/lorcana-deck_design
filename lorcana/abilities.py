@@ -419,6 +419,8 @@ def _hunny_count(g, p, exclude_uid=None):
 
 def has_evasive(g, ch):
     from . import schema as _s
+    if _s.legacy.loses_keyword(g, ch, "evasive"):     # Captain Hook - MS
+        return False
     if _s.colocated_aura_keyword(g, ch, "evasive"):
         return True
     if ch.card.kw("Evasive"):
@@ -477,7 +479,8 @@ def has_rush(g, ch):
     if ch.card.kw("Rush"):
         return True
     if schema.static_self_keyword(g, ch, "rush") \
-            or schema.team_static_keyword(g, ch, "rush"):
+            or schema.team_static_keyword(g, ch, "rush") \
+            or schema.location_aura_keyword(g, ch, "rush"):   # Jolly Roger
         return True
     return any(e["kind"] == "rush" and e["target"] == ch.uid
                for e in g.effects)
@@ -506,7 +509,8 @@ def has_ward(g, ch):
             return True
     from . import schema
     if schema.static_self_keyword(g, ch, "ward") \
-            or schema.team_static_keyword(g, ch, "ward"):
+            or schema.team_static_keyword(g, ch, "ward") \
+            or schema.location_aura_keyword(g, ch, "ward"):   # Fang - River City
         return True
     return _has_ward_base(g, ch)
 
@@ -570,6 +574,8 @@ def has_reckless(g, ch):
     MINDLESS RAGE). Mirrors has_evasive; without this a grant_keyword entry
     naming "reckless" would be written and then silently ignored.
     """
+    if schema.legacy.loses_keyword(g, ch, "reckless"):   # Maui - Soaring Demigod
+        return False
     if ch.card.kw("Reckless"):
         return True
     if any(e["kind"] == "reckless" and e["target"] == ch.uid
@@ -2459,6 +2465,7 @@ def on_item_banished(g, item):
     """Fired when an item in play is banished."""
     from . import schema
     schema.dispatch_item_banished(g, item)
+    schema.legacy.dispatch_own_item_banished(g, item)   # Tinker Bell - VCF
     # Darkwing TAKE THAT!: during your turn, whenever an item is banished,
     # you may pay 1 Ink to deal 2 damage to chosen character.
     p = g.active
@@ -3128,6 +3135,7 @@ def on_challenge_banish(g, attacker, defender, atk_dies, def_dies):
         schema.legacy.dispatch_challenger_banished(g, attacker, defender)
     if def_dies and defender is not None:
         schema.dispatch_challenged_banished(g, defender, attacker)
+        schema.legacy.dispatch_challenged_banished_here(g, defender, attacker)
         # "Whenever this character banishes another character in a challenge"
         # (Raya - Headstrong), from the attacker's side.
         schema.dispatch_banishes_in_challenge(g, attacker, defender)

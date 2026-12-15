@@ -112,6 +112,8 @@ def extra_matches(g, c, filt):
         return False
     if filt.get("undamaged") and c.damage > 0:
         return False
+    if filt.get("at_location") and c.location is None:
+        return False
     return True
 
 
@@ -436,6 +438,9 @@ def _gain_lore_count(g, p, ctx, eff):
         n = sum(1 for c in g.opp_chars(p) if c.damage > 0)
     elif per == "your_characters":
         n = len(list(g.my_chars(p)))
+    elif per == "your_classification":
+        n = sum(1 for c in g.my_chars(p)
+                if S.has_classification(g, c, eff.get("classification")))
     else:
         n = 0
     n *= eff.get("amount", 1)
@@ -519,6 +524,394 @@ def _heal_multi(g, p, ctx, eff):
         g.remove_damage(c, eff.get("amount", 1))
 
 
+@effect("if")
+def _if(g, p, ctx, eff):
+    """Run 'then' only if 'condition' holds now (The Lamp's two halves)."""
+    if S.check_condition(g, p, ctx, eff.get("condition")):
+        if eff.get("then"):
+            S.apply_effect(g, p, ctx, eff["then"])
+    elif eff.get("else"):
+        S.apply_effect(g, p, ctx, eff["else"])
+
+
+@effect("shuffle_discard_into_deck")
+def _shuffle_discard_into_deck(g, p, ctx, eff):
+    """Shuffle every matching card from your discard into your deck
+    (Chernabog - Evildoer: character cards; Magic Broom - Swift Cleaner:
+    Broom cards)."""
+    pl = g.players[p]
+    moved = [c for c in pl.discard if S._card_matches(c, eff.get("filter"))]
+    if not moved:
+        return
+    for c in moved:
+        pl.discard.remove(c)
+        pl.deck.append(c)
+    g.rng.shuffle(pl.deck)
+    g.emit(f"schema: shuffles {len(moved)} card(s) from discard into deck")
+
+
+@effect("stat_all")
+def _stat_all(g, p, ctx, eff):
+    """Every character (side: all / yours / opposing) gets +N <stat>
+    (Kida - Protector of Atlantis: all characters -3 Strength)."""
+    owners = {"opposing": g.opponents(p), "yours": [p],
+              "all": g.seat_order(p)}[eff.get("side", "all")]
+    until = "eot" if eff.get("duration", "eot") == "eot" else p
+    for c in list(g.chars.values()):
+        if c.owner in owners:
+            g.effects.append({"kind": eff.get("stat", "str"), "target": c.uid,
+                              "amount": eff.get("amount", -1), "until": until})
+
+
+@effect("heal_location")
+def _heal_location(g, p, ctx, eff):
+    """Remove up to N damage from chosen location of yours (Quick Patch)."""
+    locs = [l for l in g.my_locs(p) if l.damage > 0]
+    if locs:
+        l = max(locs, key=lambda l: l.damage)
+        l.damage = max(0, l.damage - eff.get("amount", 2))
+
+
+@effect("exert_same_name")
+def _exert_same_name(g, p, ctx, eff):
+    """Exert chosen opposing character and all other opposing characters
+    with the same name (Alice - Tea Alchemist). Heuristic: the name that
+    exerts the most ready characters."""
+    tgt = A._best_opp_char(
+        g, p, cond=lambda gg, c: not c.exerted,
+        key=lambda c: (sum(1 for o in g.opp_chars(p) if not o.exerted
+                           and o.card.base_name == c.card.base_name),
+                       g.eff_lore(c)))
+    if tgt is None:
+        return
+    for c in list(g.opp_chars(p)):
+        if c.card.base_name == tgt.card.base_name:
+            g.exert(c)
+
+
+@effect("banish_source_then")
+def _banish_source_then(g, p, ctx, eff):
+    """Banish this character to run 'then' (Chernabog's Followers)."""
+    me = _src(ctx)
+    if me is None or not S._obj_is_char(me) or me.uid not in g.chars:
+        return
+    g.banish_char(me, cause="effect")
+    if eff.get("then") and g.winner is None:
+        S.apply_effect(g, p, ctx, eff["then"])
+
+
+
+@effect("gain_lore_item_cost")
+def _gain_lore_item_cost(g, p, ctx, eff):
+    """Gain lore equal to the cost of one of your items in play (Magica De
+    Spell - The Midas Touch). Picks the costliest."""
+    if g.items[p]:
+        n = max(i.card.cost for i in g.items[p])
+        if n:
+            g.gain_lore(p, n, "item cost")
+
+
+@effect("return_item_by_strength")
+def _return_item_by_strength(g, p, ctx, eff):
+    """Return chosen item with cost up to this character's Strength to its
+    player's hand (Magica De Spell - Thieving Sorceress). Heuristic: the
+    costliest opposing item."""
+    me = _src(ctx)
+    cap = g.eff_strength(me) if me is not None and S._obj_is_char(me) else 0
+    cands = [i for q in g.opponents(p) for i in g.items[q]
+             if i.card.cost <= cap and not S.item_has_ward(g, i)]
+    if not cands:
+        return
+    it = max(cands, key=lambda i: i.card.cost)
+    g.items[it.owner].remove(it)
+    g.players[it.owner].hand.append(it.card)
+    g.emit(f"schema: returns {it.card.base_name} to P{it.owner}'s hand")
+
+
+@effect("shuffle_self_into_deck")
+def _shuffle_self_into_deck(g, p, ctx, eff):
+    """Shuffle this card from your discard into your deck (Pua)."""
+    card = ctx.get("card")
+    pl = g.players[p]
+    if card in pl.discard:
+        pl.discard.remove(card)
+        pl.deck.append(card)
+        g.rng.shuffle(pl.deck)
+
+
+@effect("draw_per_here")
+def _draw_per_here(g, p, ctx, eff):
+    """Draw a card for each of your characters at this location (The Queen's
+    Castle - Mirror Chamber)."""
+    loc = _src(ctx)
+    n = sum(1 for c in g.my_chars(p) if c.location == getattr(loc, "uid", -1))
+    if n:
+        g.draw(p, n)
+
+
+
+@effect("return_all_opposing")
+def _return_all_opposing(g, p, ctx, eff):
+    """Return all opposing characters to their players' hands (Milo Thatch -
+    King of Atlantis)."""
+    for c in list(g.opp_chars(p)):
+        g.chars.pop(c.uid, None)
+        g.players[c.owner].hand.append(c.card)
+        g.players[c.owner].discard.extend(list(c.under) + list(c.boosted))
+        note_returned(g, c)
+
+
+@effect("gain_lore_loc")
+def _gain_lore_loc(g, p, ctx, eff):
+    """Gain lore equal to the Lore of the location just moved to (Peter Pan -
+    Lost Boy Leader)."""
+    loc = ctx.get("loc")
+    if loc is not None:
+        n = g.loc_lore(loc)
+        if n:
+            g.gain_lore(p, n, "location's Lore")
+
+
+@effect("deal_damage_ctx_amount")
+def _deal_damage_ctx_amount(g, p, ctx, eff):
+    """Deal damage equal to the damage just dealt (Hydra - Deadly Serpent)."""
+    n = ctx.get("damage_amount", 0)
+    if n > 0:
+        tgt = A._best_opp_char(g, p)
+        if tgt is not None:
+            g.deal_damage(tgt, n)
+
+
+@effect("move_self_to_played")
+def _move_self_to_played(g, p, ctx, eff):
+    """Move this character to the location just played, for free (Jim
+    Hawkins - Space Traveler)."""
+    me = _src(ctx)
+    loc = ctx.get("played_obj")
+    if me is None or loc is None or loc.uid not in g.locs \
+            or not S._obj_is_char(me) or me.location == loc.uid:
+        return
+    S._move_char_to(g, me, loc)
+
+
+@effect("lose_keyword")
+def _lose_keyword(g, p, ctx, eff):
+    """This character loses a keyword this turn (Maui - Soaring Demigod
+    loses Reckless)."""
+    me = _src(ctx)
+    if me is not None:
+        g.effects.append({"kind": "lose_" + eff.get("keyword", "reckless"),
+                          "target": me.uid, "amount": 0, "until": "eot"})
+
+
+@effect("ready_here_others")
+def _ready_here_others(g, p, ctx, eff):
+    """Ready all your other characters at this character's location; they
+    can't quest this turn (Moana - Born Leader)."""
+    me = _src(ctx)
+    if me is None or getattr(me, "location", None) is None:
+        return
+    for c in g.my_chars(p):
+        if c.uid != me.uid and c.location == me.location and c.exerted:
+            c.exerted = False
+            g.turn_flags.add(("no_quest", c.uid))
+
+
+@effect("divebomb")
+def _divebomb(g, p, ctx, eff):
+    """Banish one of your Reckless characters to banish chosen character with
+    less Strength (Divebomb). Heuristic: the pairing that removes the most
+    valuable opposing character for the cheapest of yours."""
+    best = None
+    for mine_ in g.my_chars(p):
+        if not A.has_reckless(g, mine_):
+            continue
+        s = g.eff_strength(mine_)
+        tgt = A._best_opp_char(g, p, cond=lambda gg, c: gg.eff_strength(c) < s,
+                               notify=False)
+        if tgt is None:
+            continue
+        key = (g.eff_lore(tgt) + tgt.card.cost, -mine_.card.cost)
+        if best is None or key > best[0]:
+            best = (key, mine_)
+    if best is None:
+        return
+    s = g.eff_strength(best[1])
+    g.banish_char(best[1], cause="effect")
+    tgt = A._best_opp_char(g, p, cond=lambda gg, c: gg.eff_strength(c) < s)
+    if tgt is not None:
+        g.banish_char(tgt, cause="effect")
+
+
+@effect("ready_at_location_lore")
+def _ready_at_location_lore(g, p, ctx, eff):
+    """Ready chosen character of yours at a location; they can't quest this
+    turn; gain lore equal to that location's Lore (I've Got a Dream)."""
+    pool = [c for c in g.my_chars(p) if c.location is not None
+            and c.location in g.locs]
+    if not pool:
+        return
+    c = max(pool, key=lambda c: (c.exerted, g.loc_lore(g.locs[c.location])))
+    c.exerted = False
+    g.turn_flags.add(("no_quest", c.uid))
+    n = g.loc_lore(g.locs[c.location])
+    if n:
+        g.gain_lore(p, n, "location's Lore")
+
+
+@effect("ready_all_damage")
+def _ready_all_damage(g, p, ctx, eff):
+    """Ready all your characters and deal N damage to each; they can't quest
+    this turn (On Your Feet! Now!)."""
+    for c in list(g.my_chars(p)):
+        c.exerted = False
+        g.turn_flags.add(("no_quest", c.uid))
+    for c in list(g.my_chars(p)):
+        if c.uid in g.chars:
+            g.deal_damage(c, eff.get("amount", 1))
+
+
+@effect("move_n_to_location")
+def _move_n_to_location(g, p, ctx, eff):
+    """Move up to N characters of yours to the same location for free
+    (Voyage). Heuristic: the highest-Lore location; movers not there yet,
+    ones at no location first."""
+    locs = list(g.my_locs(p))
+    if not locs:
+        return
+    loc = max(locs, key=lambda l: (g.loc_lore(l), g.eff_loc_willpower(l)))
+    movers = sorted([c for c in g.my_chars(p) if c.location != loc.uid],
+                    key=lambda c: (c.location is None, g.eff_lore(c)),
+                    reverse=True)
+    for c in movers[:eff.get("count", 2)]:
+        S._move_char_to(g, c, loc)
+
+
+@effect("discard_to_top")
+def _discard_to_top(g, p, ctx, eff):
+    """Put a matching card from your discard on the top of your deck (Gyro
+    Gearloose - Gadget Whiz: an item card). Picks the costliest."""
+    pl = g.players[p]
+    pool = [c for c in pl.discard if S._card_matches(c, eff.get("filter"))]
+    if pool:
+        c = max(pool, key=lambda c: c.cost)
+        pl.discard.remove(c)
+        pl.deck.append(c)
+
+
+@effect("banished_item_to_inkwell")
+def _banished_item_to_inkwell(g, p, ctx, eff):
+    """Put the banished item card from your discard into your inkwell
+    facedown and exerted (Tinker Bell - Very Clever Fairy)."""
+    it = ctx.get("item")
+    if it is None:
+        return
+    pl = g.players[p]
+    if it.card in pl.discard:
+        pl.discard.remove(it.card)
+        S._ink_facedown(g, p, it.card)
+
+
+@effect("gain_lore_best_char")
+def _gain_lore_best_char(g, p, ctx, eff):
+    """Choose a character of yours and gain lore equal to their Lore (Lucky
+    Dime)."""
+    pool = list(g.my_chars(p))
+    if pool:
+        n = max(g.eff_lore(c) for c in pool)
+        if n:
+            g.gain_lore(p, n, "character's Lore")
+
+
+@effect("damage_char_or_loc")
+def _damage_char_or_loc(g, p, ctx, eff):
+    """Deal N damage to chosen character or location (And Then Along Came
+    Zeus, Ba-Boom!). Heuristic: a character it banishes, else a location it
+    banishes, else the best character, else the best location."""
+    n = eff.get("amount", 2)
+
+    def dies(c):
+        return g.eff_willpower(c) - c.damage <= max(0, n - g.eff_resist(c))
+    tgt = A._best_opp_char(g, p, cond=lambda gg, c: dies(c), notify=False)
+    if tgt is not None:
+        tgt = A._best_opp_char(g, p, cond=lambda gg, c: dies(c))
+        g.deal_damage(tgt, n)
+        return
+    locs = list(g.opp_locs(p))
+    kill = [l for l in locs if g.eff_loc_willpower(l) - l.damage <= n]
+    if kill:
+        g.damage_loc(max(kill, key=lambda l: g.loc_lore(l)), n)
+        return
+    tgt = A._best_opp_char(g, p)
+    if tgt is not None:
+        g.deal_damage(tgt, n)
+    elif locs:
+        g.damage_loc(max(locs, key=lambda l: g.loc_lore(l)), n)
+
+
+@effect("loc_challenge_buff")
+def _loc_challenge_buff(g, p, ctx, eff):
+    """Your characters get +N Strength while challenging a location this turn
+    (Olympus Would Be That Way)."""
+    g.effects.append({"kind": "loc_challenge_str", "target": None, "owner": p,
+                      "amount": eff.get("amount", 3), "until": "eot"})
+
+
+@effect("banish_loc_or_item")
+def _banish_loc_or_item(g, p, ctx, eff):
+    """Banish chosen location or item (Rise of the Titans). Heuristic: the
+    costliest opposing one."""
+    cands = [("loc", l) for l in g.opp_locs(p)] + \
+        [("item", i) for q in g.opponents(p) for i in g.items[q]
+         if not S.item_has_ward(g, i)]
+    if not cands:
+        return
+    kind, obj = max(cands, key=lambda t: t[1].card.cost)
+    if kind == "loc":
+        g.banish_loc(obj)
+    else:
+        g.banish_item(obj)
+
+
+@effect("replay_sung_song")
+def _replay_sung_song(g, p, ctx, eff):
+    """Play the song this character just sang again from your discard for
+    free, then put it on the bottom of your deck (Ursula - Deceiver of
+    All)."""
+    song = ctx.get("song")
+    pl = g.players[p]
+    if song is None or song not in pl.discard:
+        return
+    pl.discard.remove(song)
+    g.emit(f"schema: plays {song.name} again from discard")
+    g._play_card(p, song, {}, free=True)
+    if song in pl.discard:
+        pl.discard.remove(song)
+        pl.deck.insert(0, song)
+
+
+@effect("ready_source_item")
+def _ready_source_item(g, p, ctx, eff):
+    """Ready this item (Robin's Bow A BIT OF A LARK)."""
+    it = ctx.get("source")
+    if it is not None and hasattr(it, "exerted") and not S._obj_is_char(it):
+        it.exerted = False
+
+
+@effect("damage_damaged_char_or_loc")
+def _damage_damaged_char_or_loc(g, p, ctx, eff):
+    """Deal N damage to chosen damaged character or location (Robin's
+    Bow)."""
+    n = eff.get("amount", 1)
+    tgt = A._best_opp_char(g, p, cond=lambda gg, c: c.damage > 0)
+    if tgt is not None:
+        g.deal_damage(tgt, n)
+        return
+    locs = list(g.opp_locs(p))
+    if locs:
+        g.damage_loc(max(locs, key=lambda l: (l.damage, g.loc_lore(l))), n)
+
+
 # ---------------------------------------------------------------------
 # Conditions
 # ---------------------------------------------------------------------
@@ -568,6 +961,42 @@ def _challenge_target_damaged(g, p, ctx, cond):
         return False
     d = g.chars.get(cc[1])
     return d is not None and d.damage > 0
+
+
+@condition("not")
+def _not(g, p, ctx, cond):
+    return not S.check_condition(g, p, ctx, cond.get("cond"))
+
+
+
+@condition("challenge_target_matches")
+def _challenge_target_matches(g, p, ctx, cond):
+    """This character is challenging a matching character right now (Peter
+    Pan - Pirate's Bane: a Pirate)."""
+    cc = getattr(g, "challenge_ctx", None)
+    me = ctx.get("char")
+    if not cc or me is None or cc[0] != me.uid:
+        return False
+    d = g.chars.get(cc[1])
+    return d is not None and S._char_matches(g, d, cond.get("filter"))
+
+
+@condition("own_location_damaged")
+def _own_location_damaged(g, p, ctx, cond):
+    return any(l.damage > 0 for l in g.my_locs(p))
+
+
+@condition("opponent_target_present")
+def _opponent_target_present(g, p, ctx, cond):
+    """An opposing character, location or item exists to aim at."""
+    kinds = cond.get("kinds", ["character"])
+    if "character" in kinds and any(True for _ in g.opp_chars(p)):
+        return True
+    if "location" in kinds and any(True for _ in g.opp_locs(p)):
+        return True
+    if "item" in kinds and any(g.items[q] for q in g.opponents(p)):
+        return True
+    return False
 
 
 # ---------------------------------------------------------------------
@@ -665,8 +1094,9 @@ def note_ink(g, p):
 
 def cost_reduction_class(g, p, card):
     """'You pay N less to play <classification> characters' from your
-    permanents (Mickey Mouse - Wayward Sorcerer: Broom)."""
-    total = 0
+    permanents (Mickey Mouse - Wayward Sorcerer: Broom), plus location
+    'if you have a character here' discounts."""
+    total = here_play_discount(g, p, card)
     for src, e, eff in _statics(g, _all_perms(g, p), "team_cost_reduction"):
         want = eff.get("classification")
         if not want or want not in card.classifications:
@@ -686,6 +1116,96 @@ def dispatch_challenger_banished(g, attacker, defender):
         S._run(g, attacker.owner,
                {"card": attacker.card, "char": defender, "source": attacker},
                ents)
+
+
+def loses_keyword(g, ch, kw):
+    """A keyword this character has lost (Captain Hook - Master Swordsman:
+    Peter Pan loses Evasive; Maui - Soaring Demigod loses Reckless)."""
+    if any(e["kind"] == "lose_" + kw and e["target"] == ch.uid
+           for e in g.effects):
+        return True
+    for src, e, eff in _statics(g, list(g.chars.values()), "global_lose_keyword"):
+        if eff.get("keyword") == kw and _matches(g, ch, eff.get("filter")) \
+                and _live(g, src, e):
+            return True
+    return False
+
+
+def dispatch_own_item_banished(g, item):
+    """'Whenever one of your items is banished' (Tinker Bell - Very Clever
+    Fairy). ctx["item"] is the banished item."""
+    p = item.owner
+    for src in list(g.my_chars(p)) + list(g.items[p]):
+        ents = S.entries_for(src.card.name, "on_own_item_banished")
+        if ents:
+            S._run(g, p, {"card": src.card,
+                          "char": src if S._obj_is_char(src) else None,
+                          "source": src, "item": item}, ents)
+
+
+def dispatch_challenged_banished_here(g, defender, attacker):
+    """'Whenever a character is challenged and banished while here' on the
+    defender's location (Kuzco's Palace)."""
+    loc = g.locs.get(defender.location) if defender.location is not None else None
+    if loc is None:
+        return
+    ents = S.entries_for(loc.card.name, "on_challenged_banished_here")
+    if ents:
+        S._run(g, loc.owner, {"card": loc.card, "char": attacker, "source": loc},
+               ents)
+
+
+def dispatch_draw(g, p):
+    """'Whenever you draw a card' watchers (Jafar - Striking Illusionist,
+    Maleficent - Mistress of All Evil), once per card drawn."""
+    for src in list(g.my_chars(p)) + list(g.items[p]):
+        ents = S.entries_for(src.card.name, "on_draw")
+        if ents:
+            S._run(g, p, {"card": src.card,
+                          "char": src if S._obj_is_char(src) else None,
+                          "source": src}, ents)
+
+
+def move_discount(g, ch, loc):
+    """Ink off moving ch to loc from statics other than the character's own
+    (RLS Legacy: 2 less to move here if you have a character here; Map of
+    Treasure Planet: 1 less to move your characters to a location)."""
+    p = ch.owner
+    n = 0
+    for e in S.entries_for(loc.card.name, "static"):
+        eff = e.get("effect", {})
+        if eff.get("type") == "move_here_discount" and loc.owner == p \
+                and any(c.location == loc.uid and c.uid != ch.uid
+                        for c in g.my_chars(p)):
+            n += eff.get("amount", 1)
+    for src, e, eff in _statics(g, _all_perms(g, p), "move_discount_all"):
+        if _live(g, src, e):
+            n += eff.get("amount", 1)
+    return n
+
+
+def loc_challenge_bonus(g, attacker):
+    """+Strength while challenging a location (Olympus Would Be That Way)."""
+    return sum(e["amount"] for e in g.effects
+               if e["kind"] == "loc_challenge_str"
+               and e.get("owner") == attacker.owner)
+
+
+def here_play_discount(g, p, card):
+    """'If you have a <filter> character here, you pay N less to play
+    <type>' on your locations (Pride Lands - Pride Rock, Belle's House)."""
+    n = 0
+    for loc in g.my_locs(p):
+        for e in S.entries_for(loc.card.name, "static"):
+            eff = e.get("effect", {})
+            if eff.get("type") != "here_play_discount":
+                continue
+            if not S._card_matches(card, {"card_type": eff.get("card_type")}):
+                continue
+            if any(c.location == loc.uid and _matches(g, c, eff.get("filter"))
+                   for c in g.my_chars(p)):
+                n += eff.get("amount", 1)
+    return n
 
 
 def note_returned(g, ch):
@@ -713,10 +1233,14 @@ def dispatch_readied(g, chars):
                    ents)
 
 
-def dispatch_damaged(g, ch):
+def dispatch_damaged(g, ch, amount=1):
     """'Whenever an opposing character is damaged' watchers (Beast -
-    Relentless). Called after damage lands, from deal_damage and from
-    challenge damage."""
+    Relentless) and 'whenever this character is dealt damage' (Hydra).
+    Called after damage lands, from deal_damage and from challenge damage."""
+    ents = S.entries_for(ch.card.name, "on_self_damaged")
+    if ents:
+        S._run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch,
+                             "damage_amount": amount}, ents)
     for q in g.opponents(ch.owner):
         for src in list(g.my_chars(q)):
             ents = S.entries_for(src.card.name, "on_opposing_damaged")
@@ -727,7 +1251,14 @@ def dispatch_damaged(g, ch):
 
 def dispatch_discard(g, p, card):
     """'Whenever your opponent discards' watchers (Prince John - Greediest
-    of All), one call per card."""
+    of All) and 'whenever you discard a card' (Sheriff of Nottingham), one
+    call per card."""
+    for src in list(g.my_chars(p)) + list(g.items[p]):
+        ents = S.entries_for(src.card.name, "on_you_discard")
+        if ents:
+            S._run(g, p, {"card": src.card,
+                          "char": src if S._obj_is_char(src) else None,
+                          "source": src}, ents)
     for q in g.opponents(p):
         for src in list(g.my_chars(q)) + list(g.items[q]):
             ents = S.entries_for(src.card.name, "on_opponent_discard")
@@ -754,8 +1285,12 @@ def redirect_damage(g, ch, amount):
     return amount
 
 
+_clash = (set(_EFF) & set(S._EFFECTS)) | (set(_COND) & set(S._CONDITIONS))
+assert not _clash, f"legacy.py redefines schema names: {sorted(_clash)}"
 S._EFFECTS.update(_EFF)
 S._CONDITIONS.update(_COND)
 
 STATIC_TYPES = {"opposing_cant_quest", "opposing_aura_keyword",
-                "challenge_protection", "extra_ink", "redirect_damage_to_self"}
+                "challenge_protection", "extra_ink", "redirect_damage_to_self",
+                "global_lose_keyword", "move_here_discount", "move_discount_all",
+                "here_play_discount"}

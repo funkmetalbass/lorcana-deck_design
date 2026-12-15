@@ -626,6 +626,8 @@ class Game:
                     self.emit(f"Player {p} decks out!")
                 return
             pl.hand.append(pl.deck.pop())
+            from . import schema as _sdr
+            _sdr.legacy.dispatch_draw(self, p)        # Jafar - Striking Illusionist
             if p == self.active:
                 # Ink Amplifier: "if it's the second card they've drawn this
                 # turn" -- counted per turn for the active player
@@ -717,7 +719,7 @@ class Game:
             return
         ch.damage += amount
         self.turn_flags.add(("char_damaged", ch.owner))   # Marie A LITTLE TREAT
-        _sch5.legacy.dispatch_damaged(self, ch)          # Beast - Relentless
+        _sch5.legacy.dispatch_damaged(self, ch, amount)  # Beast - Relentless
         self.emit(f"{ch.card.base_name}(P{ch.owner}) takes {amount} dmg "
                   f"({ch.damage}/{self.eff_willpower(ch)})")
         # "Whenever one of your actions deals damage to an opposing character"
@@ -1100,7 +1102,8 @@ class Game:
                 _free = _schema.location_free_move_for(self, loc, ch)
                 _cost = 0 if _free else loc.card.move_cost
                 if _cost:
-                    _cost = max(0, _cost - _schema.move_discount(self, ch))
+                    _cost = max(0, _cost - _schema.move_discount(self, ch)
+                                - _schema.legacy.move_discount(self, ch, loc))
                 if ch.location != loc.uid and _cost is not None \
                         and pl.ink_ready >= _cost:
                     if loc.card.name == "Zootopia - Police Headquarters" \
@@ -1404,6 +1407,7 @@ class Game:
                 _d = _schema.move_discount(self, ch)
                 if _d:
                     _schema.note_move_discount_used(self, ch)
+                _d += _schema.legacy.move_discount(self, ch, loc)
                 self.pay_ink(p, max(0, loc.card.move_cost - _d))
             ch.location = loc.uid
             self.emit(f"{ch.card.base_name} moves to {loc.card.base_name}")
@@ -1437,6 +1441,8 @@ class Game:
             loc = self.locs.get(uid)
             if loc is None:
                 return
+            from . import schema as _slb
+            atk += _slb.legacy.loc_challenge_bonus(self, attacker)
             self.emit(f"{attacker.card.base_name} challenges {loc.card.base_name} for {atk}")
             dmg = max(0, atk - abilities.location_resist(self, loc))
             loc.damage += dmg
@@ -1481,9 +1487,9 @@ class Game:
         defender.damage += dmg_to_def
         attacker.damage += dmg_to_atk
         if dmg_to_def > 0:
-            _sch4.legacy.dispatch_damaged(self, defender)
+            _sch4.legacy.dispatch_damaged(self, defender, dmg_to_def)
         if dmg_to_atk > 0:
-            _sch4.legacy.dispatch_damaged(self, attacker)
+            _sch4.legacy.dispatch_damaged(self, attacker, dmg_to_atk)
         if dmg_to_def > 0:
             _sch4.dispatch_challenge_damage_dealt(self, attacker, defender,
                                                   dmg_to_def)
