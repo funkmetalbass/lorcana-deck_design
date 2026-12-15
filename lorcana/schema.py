@@ -821,6 +821,8 @@ def _char_matches(g, ch, filt):
         return False
     if filt.get("singer") and not has_singer(g, ch):
         return False
+    if filt.get("name") and ch.card.base_name != filt["name"]:
+        return False
     if filt.get("has_boost") and abilities.boost_cost(ch.card) is None:
         return False
     return True
@@ -1076,7 +1078,7 @@ def static_free_discount(g, p, card):
     "play_free_if" waives the whole cost; "play_cost_reduction" takes a fixed
     amount off (Christopher Robin UNDERDOG). Returns the total ink discount.
     """
-    total = 0
+    total = legacy.cost_reduction_class(g, p, card)
     ctx = {"card": card, "char": None}
     # reductions granted by your permanents to cards with a name
     for src in list(g.my_chars(p)) + list(g.items[p]) + list(g.my_locs(p)):
@@ -4767,7 +4769,10 @@ def can_quest_wet(g, ch):
 
 def blocks_quest_only(g, ch):
     """'This character can't quest unless ...' (Monterey Jack - Hypnotized
-    by Cheese)."""
+    by Cheese), or an opposing permanent forbids it (Mother Gothel -
+    Selfish Manipulator)."""
+    if legacy.opponents_cant_quest(g, ch):
+        return True
     for e in entries_for(ch.card.name, "static"):
         if e.get("effect", {}).get("type") != "no_quest_unless":
             continue
@@ -6306,7 +6311,8 @@ def apply_effect(g, p, ctx, eff):
                            "no_quest_unless", "locations_protected_from_cost",
                            "may_enter_exerted", "team_no_ready_except",
                            "conditional_shift", "opp_ink_enters_exerted",
-                           "grant_activated_here", "team_cost_reduction"):
+                           "grant_activated_here", "team_cost_reduction") \
+            or eff.get("type") in legacy.STATIC_TYPES:
         return          # consumed by the static hooks, not dispatched
     fn = _EFFECTS.get(eff.get("type"))
     if fn is None:
@@ -6432,6 +6438,9 @@ def dispatch_play_character(g, p, card, obj):
                 continue
             want = e.get("played_classification")
             if want and not (card.classifications & set(want)):
+                continue
+            pf = e.get("played_filter")         # generic (Sets 1-8 cards)
+            if pf and (obj is None or not legacy._matches(g, obj, pf)):
                 continue
             minstr = e.get("played_min_strength")
             if minstr is not None:
@@ -7032,6 +7041,9 @@ def static_self_stat(g, ch, stat):
         elif eff.get("per") == "cards_under":
             total += eff.get("amount", 0) * (len(getattr(ch, "boosted", []))
                                              + len(getattr(ch, "under", [])))
+        elif eff.get("per"):
+            n = legacy.static_count(g, ch, eff["per"], eff)
+            total += eff.get("amount", 0) * (n or 0)
         else:
             total += eff.get("amount", 0)
     return total
@@ -7217,6 +7229,9 @@ def dispatch_ally_banished(g, ch, cause="damage"):
             want = e.get("banished_classification")
             if want and want not in ch.card.classifications:
                 continue
+            bf = e.get("banished_filter")       # generic (Sets 1-8 cards)
+            if bf and not legacy._matches(g, ch, bf):
+                continue
             # Minnie Mouse - Amethyst Champion: "other Amethyst characters"
             wink = e.get("banished_ink")
             if wink and wink not in ch.card.ink_types:
@@ -7235,6 +7250,9 @@ def dispatch_ally_banished(g, ch, cause="damage"):
             for e in ents:
                 want = e.get("banished_classification")
                 if want and want not in ch.card.classifications:
+                    continue
+                bf = e.get("banished_filter")
+                if bf and not legacy._matches(g, ch, bf):
                     continue
                 mc = e.get("banished_max_cost")
                 if mc is not None and ch.card.cost > mc:
@@ -7694,3 +7712,4 @@ def static_location_resist(g, loc):
 
 
 from . import abilities  # noqa: E402
+from . import legacy  # noqa: E402,F401  (registers Sets 1-8 effects)

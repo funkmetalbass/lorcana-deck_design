@@ -906,7 +906,9 @@ class Game:
         acts = [("pass",)]
         seen_names = set()
         # ink (once per turn)
-        if "inked" not in self.turn_flags:
+        from . import schema as _sch7
+        if "inked" not in self.turn_flags \
+                or _sch7.legacy.can_ink_again(self, p):
             from . import schema as _sch6
             _any_inkable = _sch6.all_cards_inkable(self, p)
             for card in pl.hand:
@@ -1126,6 +1128,8 @@ class Game:
         for dc in self.opp_chars(p):
             if schema.cannot_be_challenged(self, dc):
                 continue
+            if schema.legacy.blocks_challenge(self, attacker, dc):
+                continue
             if not dc.exerted and not abilities.can_challenge_ready(self, attacker, dc):
                 continue
             if self.has_evasive(dc) and not self.can_challenge_evasive(attacker):
@@ -1256,6 +1260,7 @@ class Game:
             # she is exerted, cards enter opponents' inkwells exerted
             if not _sd.opponent_forces_exerted_ink(self, p):
                 pl.ink_ready += 1
+            _sd.legacy.note_ink(self, p)
             self.turn_flags.add("inked")
             self.emit(f"P{p} inks {card.name}" + (" (from discard)" if from_discard else "")
                       + f" ({pl.ink_ready}/{pl.ink_total})")

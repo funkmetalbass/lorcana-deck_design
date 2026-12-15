@@ -572,8 +572,10 @@ def has_reckless(g, ch):
     """
     if ch.card.kw("Reckless"):
         return True
-    return any(e["kind"] == "reckless" and e["target"] == ch.uid
-               for e in g.effects)
+    if any(e["kind"] == "reckless" and e["target"] == ch.uid
+           for e in g.effects):
+        return True
+    return schema.legacy.opposing_aura_keyword(g, ch, "reckless")
 
 
 def singer_value(g, ch):
@@ -3113,6 +3115,9 @@ def on_challenge_banish(g, attacker, defender, atk_dies, def_dies):
         g.turn_flags.add(("chal_banish", defender.owner))
     if atk_dies and attacker is not None:
         g.turn_flags.add(("chal_banish", attacker.owner))
+    if atk_dies and attacker is not None and defender is not None:
+        # "When this character challenges and is banished" (Prince Phillip)
+        schema.legacy.dispatch_challenger_banished(g, attacker, defender)
     if def_dies and defender is not None:
         schema.dispatch_challenged_banished(g, defender, attacker)
         # "Whenever this character banishes another character in a challenge"
