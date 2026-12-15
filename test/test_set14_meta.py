@@ -9,63 +9,19 @@ import os as _os, sys as _sys
 _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
+from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
+import helpers as _h
 from lorcana.cards import CardDB, parse_decklist
 from lorcana.engine import Game, CharInPlay, LocInPlay, ItemInPlay
 from lorcana import abilities, schema
 
-db = CardDB("card_lists/master_list-core.json")
+db, C, FILLER = cards("core")
 deckA, _, _ = parse_decklist("meta_decks/set14meta_amber-emerald_circle.txt", db)
 deckB, _, _ = parse_decklist("meta_decks/set14meta_amber-sapphire_detectives.txt", db)
-C = lambda n: db.get(n)
-PASS, FAIL = 0, []
-
-
-def check(name, cond, info=""):
-    global PASS
-    if cond:
-        PASS += 1
-    else:
-        FAIL.append(f"{name} {info}")
 
 
 def fresh(active=0):
-    g = Game(deckA, deckB, seed=1)
-    g.turn = 10
-    g.active = active
-    for p in (0, 1):
-        g.players[p].deck = list((deckA if p == 0 else deckB)[:20])
-        g.players[p].hand = []
-    return g
-
-
-def put(g, name, owner, exerted=False, turn=1):
-    ch = CharInPlay(g.next_uid(), C(name), owner, turn, exerted)
-    g.chars[ch.uid] = ch
-    return ch
-
-
-def put_loc(g, name, owner):
-    l = LocInPlay(g.next_uid(), C(name), owner)
-    g.locs[l.uid] = l
-    return l
-
-
-def put_item(g, name, owner, turn=1):
-    it = ItemInPlay(g.next_uid(), C(name), owner, turn)
-    g.items[owner].append(it)
-    return it
-
-
-def ink(g, p, n):
-    g.players[p].ink_total = n
-    g.players[p].ink_well = n
-
-
-def play(g, name, p=0, **params):
-    g.players[p].hand.append(C(name))
-    acts = [a for a in g.legal_actions() if a[0] == "play" and a[1] == name]
-    assert acts, f"{name} not playable: {g.legal_actions()}"
-    g.apply(acts[0])
+    return _h.fresh(deckA, deckB, active=active)
 
 
 # --- every meta-deck card resolves in the DB --------------------------------
@@ -579,6 +535,4 @@ for i, (da, dbk) in enumerate(itertools.product(decks, decks)):
         crashes.append(f"{i}: {type(e).__name__}: {e}")
 check("meta gauntlet smoke: no crashes", not crashes, crashes[:3])
 
-print(f"PASS {PASS}  FAIL {len(FAIL)}")
-for f in FAIL:
-    print("  FAIL:", f)
+done()

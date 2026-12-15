@@ -26,6 +26,8 @@ import os as _os, sys as _sys
 _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
+from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
+import helpers as _h
 import random
 
 from lorcana.cards import CardDB, parse_decklist
@@ -33,32 +35,14 @@ from lorcana.engine import Game, CharInPlay
 from lorcana.policies import greedy_policy, default_mulligan
 from lorcana import mcts
 
-db = CardDB("card_lists/master_list-infinity.json")
+db, C, FILLER = cards("infinity")
 deckA, _, _ = parse_decklist("sample:A", db)
 deckB, _, _ = parse_decklist("sample:B", db)
-C = lambda n: db.get(n)
 RNG = random.Random(0)
-PASS, FAIL = 0, []
-
-
-def check(name, cond, info=""):
-    global PASS
-    if cond:
-        PASS += 1
-    else:
-        FAIL.append(f"{name} {info}")
 
 
 def fresh():
-    g = Game(deckA, deckB, seed=1)
-    g.turn = 10
-    return g
-
-
-def put(g, name, owner, exerted=False, turn=1):
-    ch = CharInPlay(g.next_uid(), C(name), owner, turn, exerted)
-    g.chars[ch.uid] = ch
-    return ch
+    return _h.fresh(deckA, deckB, stack=False)
 
 
 def act(g):
@@ -281,7 +265,4 @@ check("bottoms an orphan shift card", "Woody - Jungle Guide" in out,
 
 
 # =====================================================================
-print(f"\n{PASS} passed, {len(FAIL)} failed")
-for f in FAIL:
-    print("  FAIL:", f)
-raise SystemExit(1 if FAIL else 0)
+done()

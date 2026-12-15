@@ -9,6 +9,7 @@ import os as _os, sys as _sys
 _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
+from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
 import itertools
 import json
 import random
@@ -18,83 +19,14 @@ from lorcana.cards import CardDB
 from lorcana.engine import Game, CharInPlay, LocInPlay, ItemInPlay
 from lorcana import abilities, schema
 
-DBPATH = "card_lists/master_list-core.json"
-db = CardDB(DBPATH)
-C = lambda n: db.get(n)
-FILLER = [C("Tod - Clever Fox")] * 30
-PASS, FAIL = 0, []
-
-
-def check(name, cond, info=""):
-    global PASS
-    if cond:
-        PASS += 1
-    else:
-        FAIL.append(f"{name} {info}")
-
-
-def fresh(active=0):
-    g = Game(FILLER, FILLER, seed=1)
-    g.turn = 10
-    g.active = active
-    for p in (0, 1):
-        g.players[p].deck = list(FILLER[:20])
-        g.players[p].hand = []
-    return g
-
-
-def put(g, name, owner, exerted=False, turn=1):
-    ch = CharInPlay(g.next_uid(), C(name), owner, turn, exerted)
-    g.chars[ch.uid] = ch
-    return ch
-
-
-def put_loc(g, name, owner):
-    l = LocInPlay(g.next_uid(), C(name), owner)
-    g.locs[l.uid] = l
-    return l
-
-
-def put_item(g, name, owner):
-    it = ItemInPlay(g.next_uid(), C(name), owner, 1)
-    g.items[owner].append(it)
-    return it
-
-
-def ink(g, p, n, drops=0):
-    g.players[p].ink_total = n
-    g.players[p].ink_well = n
-    g.players[p].ink_drops = drops
-
-
-def plays(g, name):
-    return [a for a in g.legal_actions() if a[0] == "play" and a[1] == name]
-
-
-def play(g, name, p=0, pick=0):
-    g.players[p].hand.append(C(name))
-    acts = plays(g, name)
-    assert acts, f"{name} not playable"
-    g.apply(acts[pick])
-
-
-def activate(g, obj):
-    acts = [a for a in g.legal_actions() if a[0] == "activate" and a[2] == obj.uid]
-    if acts:
-        g.apply(acts[0])
-    return bool(acts)
-
-
-def mine(g, base, p=0):
-    return [c for c in g.my_chars(p) if c.card.base_name == base]
-
+db, C, FILLER = cards("core")
 
 
 import sys, os  # noqa: E401
 sys.path.insert(0, os.path.join(_ROOT, "tools"))
 from list_unimplemented import is_covered  # noqa: E402
 
-raw = json.load(open(DBPATH))
+raw = raw_cards()
 s9 = [n for n, r in raw.items() if r.get("Set") == "9" and db.get(n)]
 missing = [n for n in s9 if not is_covered(db.get(n))]
 check("all Set 9 cards implemented", not missing, missing[:5])
@@ -204,7 +136,7 @@ g = fresh()
 put(g, "Peter Pan's Shadow - Not Sewn On", 0)
 t = put(g, "Tod - Clever Fox", 0)
 check("Shadow: non-Rush gets no Evasive", not g.has_evasive(t))
-rushers = [n for n, r in json.load(open(DBPATH)).items() if db.get(n) and db.get(n).card_type == "character"
+rushers = [n for n, r in raw_cards().items() if db.get(n) and db.get(n).card_type == "character"
            and "Rush" in (r.get("Body_Text") or "")[:20] and "Evasive" not in (r.get("Body_Text") or "")]
 if rushers:
     rr = put(g, rushers[0], 0)
@@ -447,6 +379,4 @@ for i, (pa, pb) in enumerate(itertools.product(pairs, pairs)):
             crashes.append(f"{pa} v {pb}: {type(e).__name__}: {e} @ {traceback.format_exc().splitlines()[-3].strip()}")
 check("Sets 9-14 smoke: no crashes", not crashes, crashes[:3])
 
-print(f"PASS {PASS}  FAIL {len(FAIL)}")
-for f in FAIL:
-    print("  FAIL:", f)
+done()

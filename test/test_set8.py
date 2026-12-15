@@ -7,7 +7,15 @@ import os as _os, sys as _sys
 _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
-from legacy_test_helpers import *  # noqa: F401,F403
+from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
+import helpers as _h
+db, C, FILLER = cards("infinity")
+raw = raw_cards()
+
+
+def fresh(active=0):
+    # Sets 1-8 tests switch every hook on, as before
+    return _h.fresh(active=active, all_hooks=True)
 
 t = T()
 t.set_covered(8)

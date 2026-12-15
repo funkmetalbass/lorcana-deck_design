@@ -21,31 +21,22 @@ import os as _os, sys as _sys
 _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
+from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
+import helpers as _h
 import json
 from lorcana.cards import CardDB, parse_decklist
 from lorcana.engine import Game, CharInPlay, ItemInPlay, LocInPlay
 from lorcana import schema
 
-db = CardDB("card_lists/master_list-infinity.json")
+db, C, FILLER = cards("infinity")
 RAW = json.load(open("card_lists/master_list-infinity.json"))
 AUTO = json.load(open("lorcana/abilities_auto.json"))
 deckA, _, _ = parse_decklist("sample:A", db)
 deckB, _, _ = parse_decklist("sample:B", db)
-PASS, FAIL = 0, []
-
-
-def check(name, cond, info=""):
-    global PASS
-    if cond:
-        PASS += 1
-    else:
-        FAIL.append(f"{name} {info}")
 
 
 def fresh():
-    g = Game(deckA, deckB, seed=1)
-    g.turn = 10
-    g.active = 0
+    g = _h.fresh(deckA, deckB, stack=False)
     for p in (0, 1):
         g.players[p].ink_total = g.players[p].ink_ready = 20
     return g
@@ -195,7 +186,4 @@ check("no effect writes .boosted directly", not offenders)
 for o in offenders:
     print("   DIRECT .boosted WRITE: schema.py:%d  %s" % o)
 
-print(f"PASS {PASS}  FAIL {len(FAIL)}")
-for f in FAIL:
-    print("  FAIL:", f)
-raise SystemExit(1 if FAIL else 0)
+done()

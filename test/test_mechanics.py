@@ -4,34 +4,19 @@ import os as _os, sys as _sys
 _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
+from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
+import helpers as _h
 from lorcana.cards import CardDB, parse_decklist
 from lorcana.engine import Game, CharInPlay, LocInPlay
 
-db = CardDB("card_lists/master_list-infinity.json")
+db, C, FILLER = cards("infinity")
 deckA, _, _ = parse_decklist("sample:A", db)
 deckB, _, _ = parse_decklist("sample:B", db)
-C = lambda n: db.get(n)
-PASS, FAIL = 0, []
 
-def check(name, cond, info=""):
-    global PASS
-    if cond: PASS += 1
-    else: FAIL.append(f"{name} {info}")
 
 def fresh():
-    g = Game(deckA, deckB, seed=1)
-    g.turn = 10
-    return g
+    return _h.fresh(deckA, deckB, stack=False)
 
-def put(g, name, owner, exerted=False, turn=1):
-    ch = CharInPlay(g.next_uid(), C(name), owner, turn, exerted)
-    g.chars[ch.uid] = ch
-    return ch
-
-def put_loc(g, name, owner):
-    l = LocInPlay(g.next_uid(), C(name), owner)
-    g.locs[l.uid] = l
-    return l
 
 # 1. Sing Together + Under the Sea
 g = fresh(); g.active = 0
@@ -394,5 +379,4 @@ ch = put(g, "Aurora - Holding Court", 0, turn=1); g.active = 0
 g.apply(("quest", ch.uid))
 check("20 lore wins", g.winner == 0)
 
-print(f"PASS {PASS}  FAIL {len(FAIL)}")
-for f in FAIL: print("  FAIL:", f)
+done()

@@ -8,53 +8,20 @@ import os as _os, sys as _sys
 _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
+from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
+import helpers as _h
 import traceback
 
 from lorcana.cards import CardDB, parse_decklist, _parse_lines
 from lorcana.engine import Game, CharInPlay, LocInPlay
 from lorcana import coconut
 
-db = CardDB("card_lists/master_list-infinity.json")
-C = lambda n: db.get(n)
-FILLER = [C("Tod - Clever Fox")] * 30
+db, C, FILLER = cards("infinity")
 TINK = coconut.find_coconut("tinker_bell")
-PASS, FAIL = 0, []
-
-
-def check(name, cond, info=""):
-    global PASS
-    if cond:
-        PASS += 1
-    else:
-        FAIL.append(f"{name} {info}")
 
 
 def fresh(n=4, active=0, coconuts=None, lore_to_win=25):
-    g = Game(*([FILLER] * n), seed=1, coconuts=coconuts, lore_to_win=lore_to_win)
-    g.turn = 10
-    g.active = active
-    for p in range(n):
-        g.players[p].deck = list(FILLER[:20])
-        g.players[p].hand = []
-    return g
-
-
-def put(g, name, owner, exerted=False, turn=1):
-    ch = CharInPlay(g.next_uid(), C(name), owner, turn, exerted)
-    g.chars[ch.uid] = ch
-    return ch
-
-
-def ink(g, p, n):
-    g.players[p].ink_total = n
-    g.players[p].ink_well = n
-
-
-def play(g, name, p=0):
-    g.players[p].hand.append(C(name))
-    acts = [a for a in g.legal_actions() if a[0] == "play" and a[1] == name]
-    assert acts, f"{name} not playable"
-    g.apply(acts[0])
+    return _h.fresh(n=n, active=active, coconuts=coconuts, lore_to_win=lore_to_win)
 
 
 def deck_from(lines):
@@ -299,7 +266,6 @@ def t_coconut_hook_is_off_in_2p():
     check("no Coconuts -> no hook", t.damage == 1)
 
 
-
 # ---------------------------------------------------------------- headers / commands
 def t_block_header():
     import glob
@@ -377,7 +343,5 @@ for t in TESTS:
     try:
         t()
     except Exception:
-        FAIL.append(f"{t.__name__} raised:\n{traceback.format_exc()}")
-for f in FAIL:
-    print("FAIL:", f)
-print(f"PASS {PASS}  FAIL {len(FAIL)}")
+        fail(f"{t.__name__} raised:\n{traceback.format_exc()}")
+done()

@@ -12,20 +12,12 @@ import os as _os, sys as _sys
 _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
+from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
 import json, sys, collections, os
 
 PATHS = [p for p in ("card_lists/master_list-infinity.json", "card_lists/master_list-core.json")
          if os.path.exists(p)]
 AUTO = json.load(open("lorcana/abilities_auto.json"))
-PASS, FAIL = 0, []
-
-
-def check(name, cond, info=""):
-    global PASS
-    if cond:
-        PASS += 1
-    else:
-        FAIL.append(f"{name} {info}")
 
 
 def implemented(name):
@@ -60,7 +52,4 @@ for path in PATHS:
 orphans = [k for k in AUTO if k not in ALL]
 check("every abilities entry names a real card", not orphans, orphans[:5])
 
-print(f"PASS {PASS}  FAIL {len(FAIL)}")
-for f in FAIL:
-    print("  FAIL:", f)
-raise SystemExit(1 if FAIL else 0)
+done()
