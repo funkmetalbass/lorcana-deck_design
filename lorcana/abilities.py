@@ -374,6 +374,8 @@ def can_challenge_ready(g, attacker, defender):
     from . import schema
     if schema.static_self_keyword(g, attacker, "challenge_ready"):
         return True
+    if schema.legacy.can_challenge_ready_filtered(g, attacker, defender):
+        return True
     # One Last Hope: chosen Hero may challenge ready characters this turn
     return any(e["kind"] == "challenge_ready" and e["target"] == attacker.uid
                for e in g.effects)
@@ -783,6 +785,10 @@ def _best_opp_char(g, p, cond=lambda g, c: True, key=None, notify=True):
             schema.dispatch_chosen_by_opponent(g, pick)
         finally:
             g._in_chosen_trigger = False
+        # Vanish: chosen by an opponent for an action -> banished once the
+        # action has resolved (legacy.after_action)
+        if g.action_ctx and pick.card.kw("Vanish"):
+            g.turn_flags.add(("vanish", pick.uid))
     return pick
 
 
@@ -3404,7 +3410,8 @@ def play_param_options(g, p, card):
     elif classification_shift(card) is not None:
         word = classification_shift(card)[0]
         for c in g.my_chars(p):
-            if has_classification(g, c, word) or schema.accepts_any_shift(g, c):
+            if word == "Universal" or has_classification(g, c, word) \
+                    or schema.accepts_any_shift(g, c):
                 opts.append((("shift", c.uid),))
         for it in g.items[p]:
             if it.card.base_name == word:

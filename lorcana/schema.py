@@ -752,7 +752,8 @@ def _eff_grant_keyword(g, p, ctx, eff):
 
 def _eff_opponent_discard(g, p, ctx, eff):
     for opp in _opp_players(g, p, ctx, "each"):
-        if legacy.discard_protected(g, opp):      # Magica De Spell - CS
+        if legacy.discard_protected(g, opp) \
+                or legacy.discard_protected_always(g, opp):   # Magica, Kronk
             continue
         for _ in range(eff.get("amount", 1)):
             if g.players[opp].hand:
@@ -800,6 +801,8 @@ def _card_matches(card, filt):
         return False
     if filt.get("min_willpower") is not None \
             and (card.willpower or 0) < filt["min_willpower"]:
+        return False
+    if filt.get("non_song") and getattr(card, "is_song", False):
         return False
     return True
 
@@ -1064,10 +1067,12 @@ def alt_cost_available(g, p, card):
                 if _card_matches(c, eff.get("filter"))]
         if len(pool) >= eff.get("count", 1):
             return eff
-    return None
+    return legacy.alt_cost_available(g, p, card)
 
 
 def pay_alt_cost(g, p, card, eff):
+    if eff.get("type") != "play_free_via_bottom":
+        return legacy.pay_alt_cost(g, p, card, eff)
     pl = g.players[p]
     pool = [c for c in pl.discard if _card_matches(c, eff.get("filter"))]
     for c in pool[:eff.get("count", 1)]:
@@ -1155,6 +1160,7 @@ def _eff_return_from_discard(g, p, ctx, eff):
         pl.discard.remove(pick)
         pl.hand.append(pick)
         g.emit(f"schema: returns {pick.name} from discard to hand")
+        legacy.note_rfd(g, p, pick)               # Fix-It Felix - PSH
 
 
 def _eff_return_cards_under(g, p, ctx, eff):
@@ -4055,6 +4061,7 @@ def dispatch_sing(g, p, singer, song, together=False):
     if ents and singer.uid in g.chars:
         _run(g, p, {"card": singer.card, "char": singer, "source": singer,
                     "song": song, "together": together}, ents)
+    legacy.dispatch_ally_sing(g, p, singer, song)   # Pepa / Isabela / Dolores
 
 
 def dispatch_drop_removed(g, p, n):
@@ -6681,7 +6688,8 @@ def dispatch_play_type(g, p, card, obj=None):
                 continue
             _run(g, p, {"card": src.card,
                         "char": src if _obj_is_char(src) else None,
-                        "source": src, "played_obj": obj}, [e])
+                        "source": src, "played_obj": obj,
+                        "played_card": card}, [e])
             if g.winner is not None:
                 return
 
@@ -6923,7 +6931,8 @@ def location_free_move_for(g, loc, ch):
 def dispatch_banishes_in_challenge(g, attacker, defender):
     """'Whenever this character banishes another character in a challenge'
     (Raya - Headstrong)."""
-    ents = entries_for(attacker.card.name, "on_banishes_in_challenge")
+    ents = list(entries_for(attacker.card.name, "on_banishes_in_challenge")) \
+        + granted_entries(g, attacker, "on_banishes_in_challenge")
     if ents:
         _run(g, attacker.owner,
              {"card": attacker.card, "char": defender, "source": attacker},
@@ -7292,7 +7301,8 @@ def dispatch_ally_banished(g, ch, cause="damage"):
                 mc = e.get("banished_max_cost")
                 if mc is not None and ch.card.cost > mc:
                     continue
-                _run(g, opp, {"card": src.card, "char": ch, "source": src}, [e])
+                _run(g, opp, {"card": src.card, "char": ch, "source": src,
+                              "cause": cause}, [e])
                 if g.winner is not None:
                     return
 
@@ -7452,6 +7462,8 @@ def blocks_item_ready(g, item, owner):
 def takes_no_damage(g, ch):
     """Blanket immunity to being dealt damage (Chief Bogo MY JURISDICTION).
     Broader than takes_no_challenge_damage, and checked in deal_damage."""
+    if legacy.team_no_damage(g, ch):           # Baloo - Ol' Iron Paws
+        return True
     for e in entries_for(ch.card.name, "static"):
         if e.get("effect", {}).get("type") != "no_damage":
             continue

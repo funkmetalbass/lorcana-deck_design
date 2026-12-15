@@ -503,7 +503,8 @@ class Game:
         # printed "This character can't exert to sing songs" (Dopey)
         from . import schema as _s
         return _s.static_self_keyword(self, ch, "cant_sing") \
-            or _s.legacy.others_cant_sing(self, ch)   # Ursula - Sea Witch Queen
+            or _s.legacy.others_cant_sing(self, ch) \
+            or _s.legacy.global_no_sing(self, ch)     # Gantu, Pete - Space Pirate
 
     def _no_solo_sing(self, ch):
         """Can't sing songs without Sing Together (Meilin Lee - Lead
@@ -648,7 +649,8 @@ class Game:
             return
         self.players[p].lore += n
         self.emit(f"P{p} +{n} lore ({why}) -> {self.players[p].lore}")
-        if self.players[p].lore >= self.lore_to_win and self.winner is None:
+        if self.players[p].lore >= self.lore_to_win \
+                + _sgl.legacy.extra_lore_needed(self, p) and self.winner is None:
             self.winner = p
 
     def exert(self, ch):
@@ -869,7 +871,7 @@ class Game:
         from . import schema as _sch
         if _sch.alt_cost_available(self, p, card) is not None:
             return 0
-        cost = card.cost
+        cost = card.cost + _sch.legacy.cost_increase(self, p, card)
         cost -= abilities.static_discount(self, p, card)
         for d in self.discounts:
             if d["owner"] == p and not d.get("static") and abilities.discount_applies(d, card):
@@ -890,6 +892,7 @@ class Game:
         cost -= _s.shift_onto_discount(self, base_obj)
         cost -= sum(d["amount"] for d in self.discounts
                     if d["owner"] == p and d.get("filt") == "shift")
+        cost -= _s.legacy.shift_discount(self, p, card)
         return max(0, cost)
 
     def consume_discounts(self, p, card):
