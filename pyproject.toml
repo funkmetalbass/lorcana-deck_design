@@ -24,3 +24,9 @@ packages = ["lorcana"]
 
 [tool.setuptools.package-data]
 lorcana = ["*.json"]
+
+[tool.pytest.ini_options]
+# The suites in test/ are scripts; test/conftest.py runs each one as a single
+# item in a subprocess. Keep pytest's own collector off them.
+testpaths = ["test"]
+python_files = ["pytest_*.py"]

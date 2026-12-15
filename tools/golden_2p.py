@@ -6,13 +6,16 @@ tools/golden_2p.json.
   python3 tools/golden_2p.py record     # re-record after an intended change
 
 Recorded before the multiplayer refactor: every 2-player game still plays out
-identically (only some log wording changed). Run from the repo root."""
+identically (only some log wording changed). Run from the repo root.
+tools/golden_trace.py is the bigger check (859 games, every decision)."""
 import sys, os, json, hashlib, random, glob
 sys.path.insert(0, os.getcwd())
 from lorcana.cards import CardDB, parse_decklist
 from lorcana.cli import run_game, make_policy
 db = CardDB("card_lists/master_list-infinity.json")
-decks = ["sample:A", "sample:B"] + sorted(glob.glob("meta_decks/*.txt"))
+# The frozen copies in test/decks/meta/, so editing meta_decks/ never moves
+# a golden result.
+decks = ["sample:A", "sample:B"] + sorted(glob.glob("test/decks/meta/*.txt"))
 D = {d: parse_decklist(d, db)[0] for d in decks}
 res = {}
 pairs = []

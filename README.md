@@ -49,7 +49,7 @@ opponent_decks/            the default opponent field for the Emerald/Steel and 
 pools/, seeds/             card pools and seed decks for the Powerline deck search
 scripts/                   long-running deck-search and analysis pipelines (bash)
 tools/                     helper scripts: pools, checkpoints, coverage, regression checks
-test/                      tests, their decks (test/decks/) and the golden files
+test/                      test suites, their shared harness and decks, golden files (tools/run_tests.py runs it all)
 reports/                   saved reports and the benchmark history (bench.csv)
 notes/                     loose notes; nothing reads them
 lorcana_boardstate*.py     board-state reconstruction from game logs
@@ -212,7 +212,7 @@ How they combine:
 - A hand-coded card ignores its auto entries but still runs its manual ones.
 
 **Sets 1-8 hooks are switched on per game.** Many of the hooks `legacy.py` adds for Sets 1-8 are only switched on for card types that appear in the game's decks, which keeps games without those cards as fast as before.
-- **In tests:** when you put a card into a game by hand, call `legacy.register_names(g, [name])`.
+- **In tests:** `test/helpers.py`'s `put()`, `put_loc()`, `put_item()` and `play()` register their cards automatically. Anywhere else you put a card into a game by hand, call `legacy.register_names(g, [name])`.
 - **To catch a forgotten call:** `LORCANA_CHECK_CACHE=1` raises an error if a hook is skipped for a card that's in the game.
 
 **"You may" effects are real choices.** A schema entry marked `"optional": true` makes the engine offer the triggering action twice: once accepting the effect, and once with `("decline", ids)`. MCTS searches both; the greedy policy always accepts. In the trainer menu the decline shows as `[decline: <card>]`. Zootopia and Sleepy Hollow work the same way.
@@ -221,17 +221,28 @@ How they combine:
 
 ## Tests and regression checks
 
-Everything test-related lives in `test/`: the `test_*.py` suites, the shared Sets 1-8 helper, frozen copies of every deck the checks use (`test/decks/`), and the golden files. Each test runs from any folder.
+**One command runs everything:**
 
 ```bash
-python3 test/test_mechanics.py               # one suite: prints PASS n FAIL m
-for t in test/test_*.py; do python3 "$t"; done
-LORCANA_CHECK_CACHE=1 python3 test/test_set1.py   # with self-checks on
+python3 tools/run_tests.py                # every suite, then the three regression checks (~2.5 min on 2 cores)
+python3 tools/run_tests.py --quick        # skip the 859-game golden traces (~1 min)
+python3 tools/run_tests.py --check-mode   # also run every suite with LORCANA_CHECK_CACHE=1 (~7 min)
+python3 tools/run_tests.py --only set1    # just the suites whose file name matches
 ```
 
-`test_phase3.py`'s "no python/auto overlap" check is a known failure.
+It exits 1 if anything fails, and works the same with any interpreter (`--python python3.12`). Don't use `python -m test`: `test` is also the name of CPython's own test package.
 
-Three checks guard refactors and speedups. A change that isn't meant to alter play must leave all three unchanged:
+**What's in `test/`:**
+- **`test_*.py`:** one suite per file. Each is a plain script: run one with `python3 test/test_mechanics.py` from any folder. It prints `PASS n  FAIL m` and exits 1 on a failure.
+- **`helpers.py`:** the shared harness every suite uses. See its docstring.
+  - `cards("core" | "infinity")` picks the card list.
+  - `fresh()` builds a game; `put()`, `put_loc()` and `put_item()` drop cards into play; `play()`, `quest()`, `challenge()` and `activate()` take actions; `check()` records a result; `done()` ends the file.
+  - The `put` and `play` helpers register their cards with the Sets 1-8 gate, as having them in a deck would.
+- **`decks/`:** frozen copies of every deck the golden checks play, so editing a deck in `meta_decks/` or `my_decks/` never moves a result.
+- **The golden files:** `golden_traces.json` and `registry_snapshot.json` (`tools/golden_2p.json` for the older check).
+- **`conftest.py`:** lets `pytest test/` run each suite as one item. pytest is optional.
+
+**Three checks guard refactors and speedups.** `run_tests.py` runs them all, and a change that isn't meant to alter play must leave all three unchanged:
 
 ```bash
 python3 tools/golden_trace.py           # 859 games: every decision and legal-action list (~1.5 min on 2 cores)
@@ -242,7 +253,7 @@ python3 tools/bench.py --quick          # timings, appended to reports/bench.csv
 
 - **After an intended change in play,** re-record in the same commit as the change, for example `python3 tools/golden_trace.py record`.
 - **To find where a game diverges,** run `--dump ID` at both commits and diff the two files.
-- **`tools/golden_trace.py --coverage`** lists the effect and condition types no golden game reaches. Only unit tests protect those.
+- **`tools/golden_trace.py --coverage`** lists the effect and condition types no golden game reaches. Only the suites protect those.
 - **`tools/smoke_sets.py`** plays random decks from given sets to find crashes.
 
 ## Docker and AWS
