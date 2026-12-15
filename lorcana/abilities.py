@@ -1050,7 +1050,7 @@ def on_play(g, p, card, obj, params):
             g.emit(f"HUNNY AURA: {tgt.card.base_name} +1 lore")
         return
 
-    if name == "Isis Vanderchill - Ice Queen of St. Canard":
+    if name in ("Isis Vanderchill - Ice Queen of St. Canard", "Elsa - The Fifth Spirit"):
         # CHILL OUT: exert chosen opposing character
         tgt = _best_opp_char(g, p, cond=lambda g, c: not c.exerted)
         if tgt:
@@ -1293,7 +1293,7 @@ def on_play(g, p, card, obj, params):
         g.emit("ROCK THE BOAT deals 1 to each opposing character")
         return
 
-    if name == "Chomp!":
+    if name in ("Chomp!", "Stampede"):
         tgt = _best_opp_char(g, p, cond=lambda g, c: c.damage > 0)
         if tgt:
             g.emit(f"CHOMP! deals 2 to {tgt.card.base_name}")
@@ -1370,7 +1370,7 @@ def on_play(g, p, card, obj, params):
             g.emit("MINOR TRICKERY draws from the bottom")
         return
 
-    if name == "Mickey Mouse - Detective":
+    if name in ("Mickey Mouse - Detective", "Donald Duck - Focused Flatfoot"):
         # GET A CLUE: top card of deck -> inkwell facedown & exerted
         pl = g.players[p]
         if pl.deck:
@@ -1597,7 +1597,7 @@ def on_play(g, p, card, obj, params):
                 g.emit("RED ALERT: opponent loses 1 lore")
         return
 
-    if name == "Raging Storm":
+    if name in ("Raging Storm", "Be Prepared"):
         for c in [c for q in g.seat_order(p) for c in g.my_chars(q)]:
             g.banish_char(c)
         g.emit("RAGING STORM banishes all characters")
@@ -2175,7 +2175,7 @@ def on_banish(g, ch, cause="damage"):
             g.card_inked(p)
             g.emit(f"WINTER STOCKPILE: {ch.card.name} -> inkwell")
             g.count("Belle WINTER STOCKPILE", p)
-    if name == "Will o' the Wisp - Forest Spirit" and \
+    if name in ("Will o' the Wisp - Forest Spirit", "Marshmallow - Persistent Guardian") and \
             ("wisp_return", ch.uid) in g.turn_flags:
         if ch.card in g.players[p].discard:
             g.players[p].discard.remove(ch.card)
@@ -3130,12 +3130,12 @@ def on_challenge_banish(g, attacker, defender, atk_dies, def_dies):
     g.turn_flags.add(("challenge_banish_this_turn",))
     # Will o' the Wisp COME ON OUT: banished in a challenge -> return to hand
     for side, died in ((defender, def_dies), (attacker, atk_dies)):
-        if died and side.card.name == "Will o' the Wisp - Forest Spirit":
+        if died and side.card.name in ("Will o' the Wisp - Forest Spirit", "Marshmallow - Persistent Guardian"):
             g.turn_flags.add(("wisp_return", side.uid))
     if def_dies and g.active == attacker.owner:
         p = attacker.owner
         # DW&LP VICTORY POSE: this character banishes another -> gain 2 lore
-        if attacker.card.name == "Darkwing Duck & Launchpad - St. Canard's Finest":
+        if attacker.card.name in ("Darkwing Duck & Launchpad - St. Canard's Finest", "Calhoun - Marine Sergeant"):
             g.gain_lore(p, 2, "VICTORY POSE")
         # Nick Wilde CASE CLOSED: your Detective banishes -> draw a card
         if has_classification(g, attacker, "Detective"):
@@ -3386,6 +3386,13 @@ def play_param_options(g, p, card):
 # covered by keywords/vanilla, or by schema entries, need not be listed.
 # =====================================================================
 HAND_IMPLEMENTED = {
+    # Sets 1-8 cards whose text matches an implemented card exactly.
+    "Marshmallow - Persistent Guardian",
+    "Stampede",
+    "Be Prepared",
+    "Elsa - The Fifth Spirit",
+    "Donald Duck - Focused Flatfoot",
+    "Calhoun - Marine Sergeant",
     # --- amber_sapphire_princess (control variant) ---
     "Hades - Infernal Schemer",                    # IS THERE A DOWNSIDE inkwell removal
     "Belle - Snowfield Strategist",                # WINTER STOCKPILE banish->ink ramp

@@ -7697,5 +7697,400 @@
    },
    "source": "[STEADY AIM] Whenever one of your actions deals damage to an opposing character, deal 2 damage to that character. ('that character' is the damaged character, not Merida: the parser's 'self' hit Merida herself.)"
   }
+ ],
+ "Hades - Lord of the Underworld": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "<strong>[WELL OF SOULS]</strong> When you play this character, return a character card from your discard to your hand."
+  }
+ ],
+ "Maximus - Relentless Pursuer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "source": "<strong>[HORSE KICK]</strong> When you play this character, chosen character gets -2 Strength this turn."
+  }
+ ],
+ "Part of Your World": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "<em>(A character with cost 3 or more can [Exert] to sing this song for free.)</em><br>\nReturn a character card from your discard to your hand."
+  }
+ ],
+ "Yzma - Alchemist": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "scry_one"
+   },
+   "source": "<strong>[YOU'RE EXCUSED]</strong> Whenever this character quests, look at the top card of your deck. Put it on either the top or the bottom of your deck."
+  }
+ ],
+ "Freeze": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "Exert chosen opposing character."
+  }
+ ],
+ "Aurora - Briar Rose": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "source": "<strong>[DISARMING BEAUTY]</strong> When you play this character, chosen character gets -2 Strength this turn."
+  }
+ ],
+ "Gramma Tala - Storyteller": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_inkwell"
+   },
+   "source": "<strong>[I WILL BE WITH YOU]</strong> When this character is banished, you may put this card into your inkwell facedown and exerted."
+  }
+ ],
+ "Scepter of Arendelle": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "aim": "quester",
+    "grants": {
+     "support": 0
+    }
+   },
+   "source": "<strong>[COMMAND]</strong> [Exert] — Chosen character gains <strong>Support</strong> this turn. <em>(Whenever they quest, you may add their Strength to another chosen character's Strength this turn.)</em>",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "you_have_ready_dry_char"
+   }
+  }
+ ],
+ "Snow White - Lost in the Forest": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 2
+   },
+   "source": "<strong>[I WON'T HURT YOU]</strong> When you play this character, you may remove up to 2 damage from chosen character.",
+   "optional": true
+  }
+ ],
+ "Pinocchio - Talkative Puppet": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "<strong>[TELLING LIES]</strong> When you play this character, you may exert chosen opposing character.",
+   "optional": true
+  }
+ ],
+ "Namaari - Nemesis": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "exert": true,
+    "banish_self": true
+   },
+   "effect": {
+    "type": "banish_chosen"
+   },
+   "source": "<strong>[THIS SHOULDN'T TAKE LONG]</strong> [Exert], Banish this character — Banish chosen character."
+  }
+ ],
+ "James - Role Model": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_inkwell"
+   },
+   "source": "<strong>[NEVER, EVER LOSE SIGHT]</strong> When this character is banished, you may put this card into your inkwell facedown and exerted."
+  }
+ ],
+ "Tiana's Palace - Jazz Restaurant": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "protect_here"
+   },
+   "source": "<strong>[NIGHT OUT]</strong> Characters can't be challenged while here."
+  }
+ ],
+ "Rufus - Orphanage Cat": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_inkwell"
+   },
+   "source": "<strong>[TOO OLD TO BE CHASING MICE]</strong> When this character is banished, you may put this card into your inkwell facedown and exerted."
+  }
+ ],
+ "Marshmallow - Terrifying Snowman": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 1,
+    "per": "cards_in_your_hand"
+   },
+   "source": "<strong>[BEHEMOTH]</strong> This character gets +1 Strength for each card in your hand."
+  }
+ ],
+ "Iduna - Caring Mother": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_inkwell"
+   },
+   "source": "<strong>[ENDURING LOVE]</strong> When this character is banished, you may put this card into your inkwell facedown and exerted."
+  }
+ ],
+ "Transformed Chef - Castle Stove": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 2
+   },
+   "source": "<strong>[A CULINARY MASTERPIECE]</strong> When you play this character, remove up to 2 damage from chosen character."
+  }
+ ],
+ "Seldom All They Seem": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -3,
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "source": "<em>(A character with cost 2 or more can [Exert] to sing this song for free.)</em><br>\nChosen character gets -3 Strength this turn."
+  }
+ ],
+ "Healing Decanter": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 2
+   },
+   "source": "<strong>[RENEWING ESSENCE]</strong> [Exert] — Remove up to 2 damage from chosen character.",
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "you_have_damaged_character"
+   }
+  }
+ ],
+ "Gale - Wind Spirit": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_hand"
+   },
+   "source": "<strong>[RECURRING GUST]</strong> When this character is banished in a challenge, return this card to your hand.",
+   "condition": {
+    "type": "self_banished_in_challenge"
+   }
+  }
+ ],
+ "Glimmer vs Glimmer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_own_then",
+    "then": {
+     "type": "banish_chosen"
+    }
+   },
+   "source": "Banish chosen character of yours to banish chosen character.",
+   "condition": {
+    "type": "opposing_char_present"
+   }
+  }
+ ],
+ "Minnie Mouse - Quick-Thinking Inventor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "source": "<strong>[CAKE CATAPULT]</strong> When you play this character, chosen character gets -2 Strength this turn."
+  }
+ ],
+ "Tipo - Growing Son": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ink_from_hand"
+   },
+   "source": "<strong>[MEASURE ME AGAIN]</strong> When you play this character, you may put a card from your hand into your inkwell facedown and exerted.",
+   "optional": true
+  }
+ ],
+ "Hide Away": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "permanent_to_inkwell"
+   },
+   "source": "Put chosen item or location into its player's inkwell facedown and exerted."
+  }
+ ],
+ "Pete - Games Referee": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opp_no_actions"
+   },
+   "source": "<strong>[BLOW THE WHISTLE]</strong> When you play this character, opponents can't play actions until the start of your next turn."
+  }
+ ],
+ "Steel Chromicon": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "exert": true
+   },
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1,
+    "target": "chosen_opposing"
+   },
+   "source": "<strong>[STEEL LIGHT]</strong> [Exert] — Deal 1 damage to chosen character."
+  }
+ ],
+ "Roo - Littlest Pirate": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "strongest_opposing",
+    "duration": "until_your_next"
+   },
+   "source": "<strong>[I'M A PIRATE TOO!]</strong> When you play this character, you may give chosen character -2 Strength until the start of your next turn.",
+   "optional": true
+  }
+ ],
+ "Iago - Reappearing Parrot": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_hand"
+   },
+   "source": "<strong>[GUESS WHO]</strong> When this character is banished in a challenge, return this card to your hand.",
+   "condition": {
+    "type": "self_banished_in_challenge"
+   }
+  }
+ ],
+ "Sunglasses": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "exert": true
+   },
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1
+   },
+   "source": "<strong>[SPYCRAFT]</strong> [Exert] — Draw a card, then choose and discard a card."
+  }
+ ],
+ "Anna - Ice Breaker": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "no_ready_chosen"
+   },
+   "source": "<strong>Support</strong> <em>(Whenever this character quests, you may add their Strength to another chosen character's Strength this turn.)</em><br>\n<strong>[WINTER AMBUSH]</strong> When you play this character, chosen opposing character can't ready at the start of their next turn."
+  }
+ ],
+ "Dawson - Puzzling Sleuth": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "scry_one"
+   },
+   "source": "<strong>[BE SENSIBLE]</strong> Once during your turn, whenever a card is put into your inkwell, look at the top card of your deck. You may put it on either the top or the bottom of your deck.",
+   "once_per_turn": true,
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Lena Sabrewing - Pure Energy": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "exert": true
+   },
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1,
+    "target": "chosen_opposing"
+   },
+   "source": "<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[SUPERNATURAL VENGEANCE]</strong> [Exert] — Deal 1 damage to chosen character."
+  }
+ ],
+ "Bruno Madrigal - Single-Minded": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "no_ready_chosen"
+   },
+   "source": "<strong>[STANDING TALL]</strong> When you play this character, chosen opposing character can't ready at the start of their next turn."
+  }
+ ],
+ "Camilo Madrigal - Center Stage": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_hand"
+   },
+   "source": "<strong>[ENCORE! ENCORE!]</strong> When this character is banished in a challenge, return this card to your hand.",
+   "condition": {
+    "type": "self_banished_in_challenge"
+   }
+  }
  ]
 }

@@ -46,10 +46,14 @@ for path in PATHS:
             print(f"      -> {have} has abilities, {miss} does NOT."
                   f" A deck naming the latter loses them silently.")
 
-    # a card the abilities file knows about but the card list does not
-    orphans = [k for k in AUTO if k not in db]
-    check(f"{path}: every abilities entry names a real card",
-          not orphans, orphans[:5])
+
+# a card the abilities file knows about but no card list does. The auto file
+# covers the Infinity pool, so Core alone is checked only as part of the union.
+ALL = set()
+for path in PATHS:
+    ALL |= set(json.load(open(path)))
+orphans = [k for k in AUTO if k not in ALL]
+check("every abilities entry names a real card", not orphans, orphans[:5])
 
 print(f"PASS {PASS}  FAIL {len(FAIL)}")
 for f in FAIL:

@@ -7332,5 +7332,2844 @@
    "impl": "unimplemented",
    "text": "[ISOLATED] Characters gain Resist +1 while here. (Damage dealt to them is reduced by 1.)"
   }
+ ],
+ "LeFou - Bumbler": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Gaston"
+   },
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[LOYAL] If you have a character named Gaston in play, you pay 1 Ink less to play this character."
+  }
+ ],
+ "You Have Forgotten Me": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_discard",
+    "amount": 2
+   },
+   "confidence": "high",
+   "source": "Each opponent chooses and discards 2 cards."
+  }
+ ],
+ "Maleficent - Sorceress": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[CAST MY SPELL!] When you play this character, you may draw a card."
+  }
+ ],
+ "Tinker Bell - Peter Pan's Ally": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "challenger",
+    "amount": 1,
+    "name": "Peter Pan",
+    "include_self": true
+   },
+   "confidence": "medium",
+   "source": "Evasive (Only characters with Evasive can challenge this character.)\n[LOYAL AND DEVOTED] Your characters named Peter Pan gain Challenger +1. (They get +1 Strength while challenging.)"
+  }
+ ],
+ "Friends on the Other Side": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 2
+   },
+   "confidence": "high",
+   "source": "(A character with cost 3 or more can [Exert] to sing this song for free.)\nDraw 2 cards."
+  }
+ ],
+ "Flynn Rider - Charming Rogue": [
+  {
+   "trigger": "on_challenged",
+   "effect": {
+    "type": "opponent_discard",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[HERE COMES THE SMOLDER] Whenever this character is challenged, the challenging player chooses and discards a card."
+  }
+ ],
+ "Genie - Powers Unleashed": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "play_from_hand_free",
+    "max_cost": 5,
+    "filter": {
+     "card_type": "action"
+    }
+   },
+   "confidence": "medium",
+   "source": "Shift 6 (You may pay 6 Ink to play this on top of one of your characters named Genie.)\nEvasive (Only characters with Evasive can challenge this character.)\n[PHENOMENAL COSMIC POWER!] Whenever this character quests, you may play an action with cost 5 or less for free."
+  }
+ ],
+ "Mad Hatter - Gracious Host": [
+  {
+   "trigger": "on_challenged",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[TEA PARTY] Whenever this character is challenged, you may draw a card."
+  }
+ ],
+ "Stampede": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 2,
+    "filter": {
+     "damaged": true
+    }
+   },
+   "confidence": "high",
+   "source": "Deal 2 damage to chosen damaged character."
+  }
+ ],
+ "Aladdin - Heroic Outlaw": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "Shift 5 (You may pay 5 Ink to play this on top of one of your characters named Aladdin.)\n[DARING EXPLOIT] During your turn, whenever this character banishes another character in a challenge, you gain 2 lore and each opponent loses 2 lore."
+  },
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "opponent_lose_lore",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "Shift 5 (You may pay 5 Ink to play this on top of one of your characters named Aladdin.)\n[DARING EXPLOIT] During your turn, whenever this character banishes another character in a challenge, you gain 2 lore and each opponent loses 2 lore."
+  }
+ ],
+ "Aladdin - Street Rat": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_lose_lore",
+    "amount": 1
+   },
+   "confidence": "high",
+   "source": "[IMPROVISE] When you play this character, each opponent loses 1 lore."
+  }
+ ],
+ "Cut to the Chase": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "rush",
+    "target": "best_quester",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "Chosen character gains Rush this turn. (They can challenge the turn they're played.)"
+  }
+ ],
+ "Fan the Flames": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ready_chosen",
+    "no_quest": true
+   },
+   "confidence": "high",
+   "source": "Ready chosen character. They can't quest for the rest of this turn."
+  }
+ ],
+ "He's Got a Sword!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": 2,
+    "target": "chosen_character",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "Chosen character gets +2 Strength this turn."
+  }
+ ],
+ "Tangle": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_lose_lore",
+    "amount": 1
+   },
+   "confidence": "high",
+   "source": "Each opponent loses 1 lore."
+  }
+ ],
+ "Scar - Mastermind": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -5,
+    "target": "chosen_opposing",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "[INSIDIOUS PLOT] When you play this character, chosen opposing character gets -5 Strength this turn."
+  }
+ ],
+ "Beast - Hardheaded": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item"
+   },
+   "confidence": "medium",
+   "source": "[BREAK] When you play this character, you may banish chosen item."
+  }
+ ],
+ "Hans - Thirteenth in Line": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1,
+    "target": "chosen_opposing"
+   },
+   "confidence": "medium",
+   "source": "[STAGE A LITTLE ACCIDENT] Whenever this character quests, you may deal 1 damage to chosen character."
+  }
+ ],
+ "Simba - Future King": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[GUESS WHAT?] When you play this character, you may draw a card, then choose and discard a card."
+  }
+ ],
+ "Simba - Returned King": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "confidence": "medium",
+   "source": "Challenger +4 (While challenging, this character gets +4 Strength.)\n[POUNCE] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  }
+ ],
+ "Simba - Rightful Heir": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[I KNOW WHAT I HAVE TO DO] During your turn, whenever this character banishes another character in a challenge, you gain 1 lore."
+  }
+ ],
+ "Starkey - Hook's Henchman": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "you_have_classification",
+    "any_of": [
+     "Captain"
+    ]
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[AYE AYE, CAPTAIN] While you have a Captain character in play, this character gets +1 Lore."
+  }
+ ],
+ "Te Kā - Heartless": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[SEEK THE HEART] During your turn, whenever this character banishes another character in a challenge, you gain 2 lore."
+  }
+ ],
+ "Break": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item"
+   },
+   "confidence": "high",
+   "source": "Banish chosen item."
+  }
+ ],
+ "Ransack": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 2,
+    "discard": 2
+   },
+   "confidence": "high",
+   "source": "Draw 2 cards, then choose and discard 2 cards."
+  }
+ ],
+ "Doc - Leader of the Seven Dwarfs": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 1,
+    "filter": "character"
+   },
+   "confidence": "medium",
+   "source": "[SHARE AND SHARE ALIKE] Whenever this character quests, you pay 1 Ink less for the next character you play this turn."
+  }
+ ],
+ "Mickey Mouse - Friendly Face": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 3,
+    "filter": "character"
+   },
+   "confidence": "medium",
+   "source": "[GLAD YOU'RE HERE!] Whenever this character quests, you pay 3 Ink less for the next character you play this turn."
+  }
+ ],
+ "Sleepy - Nodding Off": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "confidence": "medium",
+   "source": "[YAWN!] This character enters play exerted."
+  }
+ ],
+ "Blue Fairy - Rewarding Good Deeds": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Evasive (Only characters with Evasive can challenge this character.)\n[ETHEREAL GLOW] Whenever you play a Floodborn character, you may draw a card.",
+   "played_classification": [
+    "Floodborn"
+   ]
+  }
+ ],
+ "Merlin - Crab": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "target": "best_quester",
+    "duration": "eot",
+    "amount": 3
+   },
+   "confidence": "medium",
+   "source": "[READY OR NOT!] When you play this character and when he leaves play, chosen character gains Challenger +3 this turn. (They get +3 Strength while challenging.)"
+  },
+  {
+   "trigger": "on_leave_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "target": "best_quester",
+    "duration": "eot",
+    "amount": 3
+   },
+   "confidence": "medium",
+   "source": "[READY OR NOT!] When you play this character and when he leaves play, chosen character gains Challenger +3 this turn. (They get +3 Strength while challenging.)"
+  }
+ ],
+ "Merlin - Goat": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[HERE I COME!] When you play this character and when he leaves play, gain 1 lore."
+  },
+  {
+   "trigger": "on_leave_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[HERE I COME!] When you play this character and when he leaves play, gain 1 lore."
+  }
+ ],
+ "Merlin - Rabbit": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[HOPPITY HIP!] When you play this character and when he leaves play, you may draw a card."
+  },
+  {
+   "trigger": "on_leave_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[HOPPITY HIP!] When you play this character and when he leaves play, you may draw a card."
+  }
+ ],
+ "Legend of the Sword in the Stone": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "target": "best_quester",
+    "duration": "eot",
+    "amount": 3
+   },
+   "confidence": "high",
+   "source": "(A character with cost 2 or more can [Exert] to sing this song for free.)\nChosen character gains Challenger +3 this turn. (They get +3 Strength while challenging.)"
+  }
+ ],
+ "Hypnotize": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_discard",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Each opponent chooses and discards a card. Draw a card."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Each opponent chooses and discards a card. Draw a card."
+  }
+ ],
+ "Honest John - Not That Honest": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "opponent_lose_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[EASY STREET] Whenever you play a Floodborn character, each opponent loses 1 lore.",
+   "played_classification": [
+    "Floodborn"
+   ]
+  }
+ ],
+ "Lady Tremaine - Imperious Queen": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_banish_own"
+   },
+   "confidence": "medium",
+   "source": "Shift 4 (You may pay 4 Ink to play this on top of one of your characters named Lady Tremaine.)\n[POWER TO RULE AT LAST] When you play this character, each opponent chooses and banishes one of their characters."
+  }
+ ],
+ "Mother Gothel - Withered and Wicked": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_with_damage",
+    "amount": 3
+   },
+   "confidence": "medium",
+   "source": "[WHAT HAVE YOU DONE?!] This character enters play with 3 damage."
+  }
+ ],
+ "Scar - Vicious Cheater": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "ready_self",
+    "no_quest": true
+   },
+   "confidence": "medium",
+   "source": "Rush (This character can challenge the turn they're played.)\n[DADDY ISN'T HERE TO SAVE YOU] During your turn, whenever this character banishes another character in a challenge, you may ready this character. He can't quest for the rest of this turn."
+  }
+ ],
+ "Tigger - One of a Kind": [
+  {
+   "trigger": "on_play_action",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": 2,
+    "target": "self",
+    "duration": "eot"
+   },
+   "confidence": "medium",
+   "source": "[ENERGETIC] Whenever you play an action, this character gets +2 Strength this turn."
+  }
+ ],
+ "Cruella De Vil - Perfectly Wretched": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "chosen_opposing",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "Shift 3 (You may pay 3 Ink to play this on top of one of your characters named Cruella De Vil.)\n[OH, NO YOU DON'T] Whenever this character quests, chosen opposing character gets -2 Strength this turn."
+  }
+ ],
+ "Beast - Forbidding Recluse": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1,
+    "target": "chosen_opposing"
+   },
+   "confidence": "medium",
+   "source": "[YOU'RE NOT WELCOME HERE] When you play this character, you may deal 1 damage to chosen character."
+  }
+ ],
+ "Cinderella - Knight in Training": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[HAVE COURAGE] When you play this character, you may draw a card, then choose and discard a card."
+  }
+ ],
+ "Jafar - Dreadnought": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Shift 2 (You may pay 2 Ink to play this on top of one of your characters named Jafar.)\n[NOW WHERE WERE WE?] During your turn, whenever this character banishes another character in a challenge, you may draw a card."
+  }
+ ],
+ "Kronk - Junior Chipmunk": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 2,
+    "target": "chosen_opposing"
+   },
+   "confidence": "medium",
+   "source": "Resist +1 (Damage dealt to this character is reduced by 1.)\n[SCOUT LEADER] During your turn, whenever this character banishes another character in a challenge, you may deal 2 damage to chosen character."
+  }
+ ],
+ "Magic Broom - Industrial Model": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "resist",
+    "target": "best_quester",
+    "duration": "until_your_next",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[MAKE IT SHINE] When you play this character, chosen character gains Resist +1 until the start of your next turn. (Damage dealt to them is reduced by 1.)"
+  }
+ ],
+ "The Huntsman - Reluctant Enforcer": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[CHANGE OF HEART] Whenever this character quests, you may draw a card, then choose and discard a card."
+  }
+ ],
+ "Let the Storm Rage On": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 2,
+    "target": "chosen_opposing"
+   },
+   "confidence": "medium",
+   "source": "(A character with cost 3 or more can [Exert] to sing this song for free.)\nDeal 2 damage to chosen character. Draw a card."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "(A character with cost 3 or more can [Exert] to sing this song for free.)\nDeal 2 damage to chosen character. Draw a card."
+  }
+ ],
+ "Last Cannon": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "ink": 1,
+    "banish_self": true
+   },
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "target": "best_quester",
+    "duration": "eot",
+    "amount": 3
+   },
+   "confidence": "medium",
+   "source": "[ARM YOURSELF 1] Ink, Banish this item — Chosen character gains Challenger +3 this turn. (They get +3 Strength while challenging.)"
+  }
+ ],
+ "Weight Set": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[TRAINING] Whenever you play a character with 4 Strength or more, you may pay 1 Ink to draw a card.",
+   "played_min_strength": 4,
+   "cost": {
+    "ink": 1
+   }
+  }
+ ],
+ "Baloo - von Bruinwald XIII": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "Bodyguard (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)\n[LET'S MAKE LIKE A TREE] When this character is banished, gain 2 lore."
+  }
+ ],
+ "Magic Broom - The Big Sweeper": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_at_location"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[CLEAN SWEEP] While this character is at a location, it gets +2 Strength."
+  }
+ ],
+ "Helga Sinclair - Femme Fatale": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 3,
+    "filter": {
+     "damaged": true
+    }
+   },
+   "confidence": "medium",
+   "source": "Shift 3 (You may pay 3 Ink to play this on top of one of your characters named Helga Sinclair.)\n[THIS CHANGES EVERYTHING] Whenever this character quests, you may deal 3 damage to chosen damaged character."
+  }
+ ],
+ "Kit Cloudkicker - Tough Guy": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_to_hand",
+    "side": "opposing",
+    "filter": {
+     "max_strength": 2
+    }
+   },
+   "confidence": "medium",
+   "source": "[SKYSURFING] When you play this character, you may return chosen opposing character with 2 Strength or less to their player's hand."
+  }
+ ],
+ "Stitch - Covert Agent": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_at_location"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "ward"
+   },
+   "confidence": "medium",
+   "source": "Evasive (Only characters with Evasive can challenge this character.)\n[HIDE] While this character is at a location, he gains Ward. (Opponents can't choose them except to challenge.)"
+  }
+ ],
+ "Zazu - Steward of the Pride Lands": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_at_location"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[IT'S TIME TO GO!] While this character is at a location, he gets +1 Lore."
+  }
+ ],
+ "Has Set My Heaaaaaaart . . .": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item"
+   },
+   "confidence": "high",
+   "source": "(A character with cost 2 or more can [Exert] to sing this song for free.)\nBanish chosen item."
+  }
+ ],
+ "Kakamora - Menacing Sailor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_lose_lore",
+    "amount": 1
+   },
+   "confidence": "high",
+   "source": "[PLUNDER] When you play this character, each opponent loses 1 lore."
+  }
+ ],
+ "Madame Medusa - The Boss": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_chosen",
+    "filter": {
+     "max_strength": 3
+    }
+   },
+   "confidence": "medium",
+   "source": "[THAT TERRIBLE WOMAN] When you play this character, banish chosen opposing character with 3 Strength or less."
+  }
+ ],
+ "Milo Thatch - Spirited Scholar": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_at_location"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[I'M YOUR MAN!] While this character is at a location, he gets +2 Strength."
+  }
+ ],
+ "Peter Pan - Never Land Hero": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Tinker Bell"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "Rush (This character can challenge the turn they're played.)\n[OVER HERE, TINK] While you have a character named Tinker Bell in play, this character gets +2 Strength."
+  }
+ ],
+ "Prince Eric - Expert Helmsman": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banish_chosen"
+   },
+   "confidence": "medium",
+   "source": "[SURPRISE MANEUVER] When this character is banished, you may banish chosen character."
+  }
+ ],
+ "Scroop - Backstabber": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_damaged"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 3
+   },
+   "confidence": "medium",
+   "source": "[BRUTE] While this character has damage, he gets +3 Strength."
+  }
+ ],
+ "Slightly - Lost Boy": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Peter Pan"
+   },
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[THE FOX] If you have a character named Peter Pan in play, you pay 1 Ink less to play this character.\nEvasive (Only characters with Evasive can challenge this character.)"
+  }
+ ],
+ "Captain Amelia - First in Command": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "confidence": "medium",
+   "source": "[DISCIPLINE] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  }
+ ],
+ "Flintheart Glomgold - Lone Cheater": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "confidence": "medium",
+   "source": "[THEY'LL NEVER SEE IT COMING!] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  }
+ ],
+ "Scrooge McDuck - Uncle Moneybags": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 1,
+    "filter": "item"
+   },
+   "confidence": "medium",
+   "source": "[TREASURE FINDER] Whenever this character quests, you pay 1 Ink less for the next item you play this turn."
+  }
+ ],
+ "Little John - Robin's Pal": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "confidence": "medium",
+   "source": "Bodyguard (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)\n[DISGUISED] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  }
+ ],
+ "Minnie Mouse - Funky Spelunker": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_at_location"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[JOURNEY] While this character is at a location, she gets +2 Strength."
+  }
+ ],
+ "Razoul - Palace Guard": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_undamaged"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[LOOKY HERE] While this character has no damage, he gets +2 Strength."
+  }
+ ],
+ "Simba - Rightful King": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "cant_challenge",
+    "count": 1
+   },
+   "confidence": "medium",
+   "source": "[TRIUMPHANT STANCE] During your turn, whenever this character banishes another character in a challenge, chosen opposing character can't challenge during their next turn."
+  }
+ ],
+ "Donald Duck - Musketeer Soldier": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "lore",
+    "amount": 1,
+    "target": "chosen_character",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "Bodyguard (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)\n[WAIT FOR ME!] When you play this character, chosen character gets +1 Lore this turn."
+  }
+ ],
+ "Max - Loyal Sheepdog": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Prince Eric"
+   },
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[HERE BOY] If you have a character named Prince Eric in play, you pay 1 Ink less to play this character."
+  }
+ ],
+ "Jetsam - Ursula's \"Baby\"": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "challenger",
+    "amount": 2,
+    "name": "Flotsam",
+    "include_self": true
+   },
+   "confidence": "medium",
+   "source": "Challenger +2 (While challenging, this character gets +2 Strength.)\n[OMINOUS PAIR] Your characters named Flotsam gain Challenger +2."
+  }
+ ],
+ "Swing into Action": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "rush",
+    "target": "best_quester",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "Chosen character gains Rush this turn. (They can challenge the turn they're played.)"
+  }
+ ],
+ "Jaq - Connoisseur of Climbing": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword_opposing",
+    "keyword": "reckless",
+    "duration": "until_your_next"
+   },
+   "confidence": "medium",
+   "source": "[SNEAKY IDEA] When you play this character, chosen opposing character gains Reckless during their next turn. (They can't quest and must challenge if able.)"
+  }
+ ],
+ "Beast - Wounded": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_with_damage",
+    "amount": 4
+   },
+   "confidence": "medium",
+   "source": "[THAT HURTS!] This character enters play with 4 damage."
+  }
+ ],
+ "Goofy - Super Goof": [
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "Rush (This character can challenge the turn they're played.)\n[SUPER PEANUT POWERS] Whenever this character challenges another character, gain 2 lore."
+  }
+ ],
+ "Mulan - Enemy of Entanglement": [
+  {
+   "trigger": "on_play_action",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": 2,
+    "target": "self",
+    "duration": "eot"
+   },
+   "confidence": "medium",
+   "source": "[TIME TO SHINE] Whenever you play an action, this character gets +2 Strength this turn."
+  }
+ ],
+ "Brawl": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_chosen",
+    "filter": {
+     "max_strength": 2
+    }
+   },
+   "confidence": "high",
+   "source": "Banish chosen character with 2 Strength or less."
+  }
+ ],
+ "Imperial Proclamation": [
+  {
+   "trigger": "on_ally_challenges",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 1,
+    "filter": "character"
+   },
+   "confidence": "medium",
+   "source": "[CALL TO THE FRONT] Whenever one of your characters challenges another character, you pay 1 Ink less for the next character you play this turn."
+  }
+ ],
+ "Dang Hu - Talon Chief": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "support",
+    "classification": "Villain"
+   },
+   "confidence": "medium",
+   "source": "[YOU BETTER TALK FAST] Your other Villain characters gain Support. (Whenever they quest, you may add their Strength to another chosen character's Strength this turn.)"
+  }
+ ],
+ "Flounder - Collector's Companion": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Ariel"
+   },
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Support (Whenever this character quests, you may add their Strength to another chosen character's Strength this turn.)\n[I'M NOT A GUPPY] If you have a character named Ariel in play, you pay 1 Ink less to play this character."
+  }
+ ],
+ "Rapunzel - Appreciative Artist": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Pascal"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "ward"
+   },
+   "confidence": "medium",
+   "source": "[PERCEPTIVE PARTNER] While you have a character named Pascal in play, this character gains Ward. (Opponents can't choose them except to challenge.)"
+  }
+ ],
+ "Scuttle - Expert on Humans": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_at_top",
+    "count": 4,
+    "destination": "hand",
+    "filter": {
+     "card_type": "item"
+    }
+   },
+   "confidence": "medium",
+   "source": "[LET ME SEE] When you play this character, look at the top 4 cards of your deck. You may reveal an item card and put it into your hand. Put the rest on the bottom of your deck in any order."
+  }
+ ],
+ "Chi-Fu - Imperial Advisor": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_undamaged"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[OVERLY CAUTIOUS] While this character has no damage, he gets +2 Lore."
+  }
+ ],
+ "Ling - Imperial Soldier": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "str",
+    "amount": 1,
+    "classification": "Hero",
+    "include_self": true
+   },
+   "confidence": "medium",
+   "source": "[FULL OF SPIRIT] Your Hero characters get +1 Strength."
+  }
+ ],
+ "Magic Broom - Aerial Cleaner": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "confidence": "medium",
+   "source": "[WINGED FOR A DAY] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  }
+ ],
+ "Raya - Unstoppable Force": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Challenger +2 (While challenging, this character gets +2 Strength.)\nResist +2 (Damage dealt to this character is reduced by 2.)\n[YOU GAVE IT YOUR BEST] During your turn, whenever this character banishes another character in a challenge, you may draw a card."
+  }
+ ],
+ "Vanellope von Schweetz - Candy Mechanic": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -1,
+    "target": "chosen_opposing",
+    "duration": "until_your_next"
+   },
+   "confidence": "medium",
+   "source": "[YOU'VE GOT TO PAY TO PLAY] Whenever this character quests, chosen opposing character gets -1 Strength until the start of your next turn."
+  }
+ ],
+ "Alan-a-Dale - Rockin' Rooster": [
+  {
+   "trigger": "on_song_played",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[FAN FAVORITE] Whenever you play a song, gain 1 lore."
+  }
+ ],
+ "Maid Marian - Lady of the Lists": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -5,
+    "target": "chosen_opposing",
+    "duration": "until_your_next"
+   },
+   "confidence": "high",
+   "source": "[IF IT PLEASES THE LADY] When you play this character, chosen opposing character gets -5 Strength until the start of your next turn."
+  }
+ ],
+ "Rapunzel's Tower - Secluded Prison": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_stat",
+    "stat": "will",
+    "amount": 3
+   },
+   "confidence": "medium",
+   "source": "[SAFE AND SOUND] Characters get +3 Willpower while here."
+  }
+ ],
+ "Cogsworth - Illuminary Watchman": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "rush",
+    "target": "best_quester",
+    "duration": "eot"
+   },
+   "confidence": "medium",
+   "source": "[TIME TO MOVE IT!] When you play this character, chosen character gains Rush this turn. (They can challenge the turn they're played.)"
+  }
+ ],
+ "Bruni - Fire Salamander": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Evasive (Only characters with Evasive can challenge this character.)\n[PARTING GIFT] When this character is banished, you may draw a card."
+  }
+ ],
+ "Hypnotic Strength": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Draw a card. Chosen character gains Challenger +2 this turn. (They get +2 Strength while challenging.)"
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "target": "best_quester",
+    "duration": "eot",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "Draw a card. Chosen character gains Challenger +2 this turn. (They get +2 Strength while challenging.)"
+  }
+ ],
+ "Finders Keepers": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 3
+   },
+   "confidence": "high",
+   "source": "Draw 3 cards."
+  }
+ ],
+ "Gathering Knowledge and Wisdom": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "confidence": "high",
+   "source": "Gain 2 lore."
+  }
+ ],
+ "Retrosphere": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "ink": 2,
+    "banish_self": true
+   },
+   "effect": {
+    "type": "return_to_hand",
+    "side": "opposing",
+    "zones": [
+     "character",
+     "item",
+     "location"
+    ],
+    "filter": {
+     "max_cost": 3
+    }
+   },
+   "confidence": "medium",
+   "source": "[EXTRACT OF AMETHYST 2] Ink, Banish this item — Return chosen character, item, or location with cost 3 or less to their player's hand."
+  }
+ ],
+ "Ed - Laughing Hyena": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 2,
+    "filter": {
+     "damaged": true
+    }
+   },
+   "confidence": "medium",
+   "source": "[CAUSE A PANIC] When you play this character, you may deal 2 damage to chosen damaged character."
+  }
+ ],
+ "Flora - Good Fairy": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "being_challenged"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[FIDDLE FADDLE] While being challenged, this character gets +2 Strength."
+  }
+ ],
+ "Iago - Fake Flamingo": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 2,
+    "filter": "action"
+   },
+   "confidence": "medium",
+   "source": "Evasive (Only characters with Evasive can challenge this character.)\n[IN DISGUISE] Whenever this character quests, you pay 2 Ink less for the next action you play this turn."
+  }
+ ],
+ "Clarabelle - Clumsy Guest": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item"
+   },
+   "confidence": "medium",
+   "source": "[BUTTERFINGERS] When you play this character, you may pay 2 Ink to banish chosen item.",
+   "cost": {
+    "ink": 2
+   }
+  }
+ ],
+ "Banzai - Taunting Hyena": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_chosen",
+    "filter": {
+     "damaged": true
+    }
+   },
+   "confidence": "medium",
+   "source": "[HERE KITTY, KITTY, KITTY] When you play this character, you may exert chosen damaged character."
+  }
+ ],
+ "Turbo - Royal Hack": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "shift_alias",
+    "name": "King Candy"
+   },
+   "confidence": "medium",
+   "source": "Rush (This character can challenge the turn they're played.)\n[GAME JUMP] This character also counts as being named King Candy for Shift."
+  }
+ ],
+ "Mickey Mouse - Enthusiastic Dancer": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Minnie Mouse"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[PERFECT PARTNERS] While you have a character named Minnie Mouse in play, this character gets +2 Strength."
+  }
+ ],
+ "Ratigan - Raging Rat": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_damaged"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[NOTHING CAN STAND IN MY WAY] While this character has damage, he gets +2 Strength."
+  }
+ ],
+ "Donald Duck - Daisy's Date": [
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "opponent_lose_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[PLUCKY PLAY] Whenever this character challenges another character, each opponent loses 1 lore."
+  }
+ ],
+ "Simba - Adventurous Successor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": 2,
+    "target": "chosen_character",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "[I LAUGH IN THE FACE OF DANGER] When you play this character, chosen character gets +2 Strength this turn."
+  }
+ ],
+ "Merlin - Back from Bermuda": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "resist",
+    "amount": 1,
+    "name": "Arthur",
+    "include_self": true
+   },
+   "confidence": "medium",
+   "source": "[LONG LIVE THE KING!] Your characters named Arthur gain Resist +1. (Damage dealt to them is reduced by 1.)"
+  }
+ ],
+ "Donald Duck - Focused Flatfoot": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "confidence": "medium",
+   "source": "[BAFFLING MYSTERY] When you play this character, you may put the top card of your deck into your inkwell facedown and exerted."
+  }
+ ],
+ "Stitch - Team Underdog": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 2,
+    "target": "chosen_opposing"
+   },
+   "confidence": "medium",
+   "source": "[HEAVE HO!] When you play this character, you may deal 2 damage to chosen character."
+  }
+ ],
+ "Simba - Lost Prince": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[FACE THE PAST] During your turn, whenever this character banishes another character in a challenge, you may draw a card."
+  }
+ ],
+ "Sneezy - Noisy Knight": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "target": "best_quester",
+    "duration": "eot",
+    "amount": 2,
+    "target_filter": {
+     "classification": "Knight"
+    }
+   },
+   "confidence": "medium",
+   "source": "[HEADWIND] When you play this character, chosen Knight character gains Challenger +2 this turn. (They get +2 Strength while challenging.)"
+  }
+ ],
+ "Happy - Lively Knight": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "confidence": "medium",
+   "source": "[BURST OF SPEED] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  }
+ ],
+ "When Will My Life Begin?": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "cant_challenge",
+    "count": 1
+   },
+   "confidence": "medium",
+   "source": "(A character with cost 3 or more can [Exert] to sing this song for free.)\nChosen character can't challenge during their next turn. Draw a card."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "(A character with cost 3 or more can [Exert] to sing this song for free.)\nChosen character can't challenge during their next turn. Draw a card."
+  }
+ ],
+ "Chip - Friend Indeed": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "lore",
+    "amount": 1,
+    "target": "chosen_character",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "[DALE'S PARTNER] When you play this character, chosen character gets +1 Lore this turn."
+  }
+ ],
+ "David - Impressive Surfer": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "you_have_named",
+    "name": "Nani"
+   },
+   "effect": {
+    "type": "static_self_lore",
+    "amount": 2
+   },
+   "confidence": "high",
+   "source": "[SHOWING OFF] While you have a character named Nani in play, this character gets +2 Lore."
+  }
+ ],
+ "Chip - Ranger Leader": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Dale"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "support"
+   },
+   "confidence": "medium",
+   "source": "[THE VALUE OF FRIENDSHIP] While you have a character named Dale in play, this character gains Support. (Whenever they quest, you may add their Strength to another chosen character's Strength this turn.)"
+  }
+ ],
+ "Stitch - Little Trickster": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "ink": 1
+   },
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": 1,
+    "target": "self",
+    "duration": "eot"
+   },
+   "confidence": "medium",
+   "source": "[NEED A HAND? 1] Ink — This character gets +1 Strength this turn."
+  }
+ ],
+ "Good Job!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "lore",
+    "amount": 1,
+    "target": "chosen_character",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "Chosen character gets +1 Lore this turn."
+  }
+ ],
+ "I Won't Give In": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character",
+     "max_cost": 2
+    }
+   },
+   "confidence": "high",
+   "source": "(A character with cost 2 or more can [Exert] to sing this song for free.)\nReturn a character card with cost 2 or less from your discard to your hand."
+  }
+ ],
+ "The White Rose - Jewel of the Garden": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "confidence": "high",
+   "source": "[THE BEAUTY OF THE WORLD] When you play this character, gain 1 lore."
+  }
+ ],
+ "Diablo - Obedient Raven": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[FLY, MY PET!] When this character is banished, you may draw a card."
+  }
+ ],
+ "Genie - Wish Fulfilled": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "high",
+   "source": "Evasive (Only characters with Evasive can challenge this character.)\n[WHAT HAPPENS NOW?] When you play this character, draw a card."
+  }
+ ],
+ "Jasmine - Royal Seafarer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "exert_chosen",
+      "filter": {
+       "damaged": true
+      }
+     },
+     {
+      "type": "grant_keyword_opposing",
+      "keyword": "reckless",
+      "duration": "until_your_next"
+     }
+    ]
+   },
+   "confidence": "medium",
+   "source": "[BY ORDER OF THE PRINCESS] When you play this character, choose one:\n* Exert chosen damaged character.\n* Chosen opposing character gains Reckless during their next turn. (They can't quest and must challenge if able.)"
+  }
+ ],
+ "Fred - Mascot by Day": [
+  {
+   "trigger": "on_challenged",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[HOW COOL IS THAT] Whenever this character is challenged, gain 2 lore."
+  }
+ ],
+ "Donald Duck - First Mate": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "you_have_classification",
+    "any_of": [
+     "Captain"
+    ]
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[CAPTAIN ON DECK] While you have a Captain character in play, this character gets +2 Lore."
+  }
+ ],
+ "Hercules - Baby Demigod": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "ink": 3
+   },
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1,
+    "filter": {
+     "damaged": true
+    }
+   },
+   "confidence": "medium",
+   "source": "Ward (Opponents can't choose this character except to challenge.)\n[STRONG LIKE HIS DAD 3] Ink — Deal 1 damage to chosen damaged character."
+  }
+ ],
+ "Gazelle - Angel with Horns": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "evasive",
+    "target": "best_quester",
+    "duration": "until_your_next"
+   },
+   "confidence": "medium",
+   "source": "[YOU ARE A REALLY HOT DANCER] When you play this character, chosen character gains Evasive until the start of your next turn. (Only characters with Evasive can challenge them.)"
+  }
+ ],
+ "Goofy - Expert Shipwright": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "ward",
+    "target": "best_quester",
+    "duration": "until_your_next"
+   },
+   "confidence": "medium",
+   "source": "Ward (Opponents can't choose this character except to challenge.)\n[CLEVER DESIGN] Whenever this character quests, chosen character gains Ward until the start of your next turn."
+  }
+ ],
+ "Mosquito Bite": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1,
+    "target": "chosen_opposing",
+    "ignore_resist": true
+   },
+   "confidence": "high",
+   "source": "Put 1 damage counter on chosen character."
+  }
+ ],
+ "Perilous Maze - Watery Labyrinth": [
+  {
+   "trigger": "on_challenged_here",
+   "effect": {
+    "type": "opponent_discard",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[LOST IN THE WAVES] Whenever a character is challenged while here, each opponent chooses and discards a card."
+  }
+ ],
+ "Jasmine - Rebellious Princess": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "opponent_lose_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[YOU'LL NEVER MISS IT] Whenever this character quests, each opponent loses 1 lore."
+  }
+ ],
+ "Mickey Mouse - Courageous Sailor": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_at_location"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[SOLID GROUND] While this character is at a location, he gets +2 Strength."
+  }
+ ],
+ "Adorabeezle Winterpop - Ice Rocket Racer": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_damaged"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[KEEP DRIVING] While this character has damage, she gets +1 Lore."
+  }
+ ],
+ "Aladdin - Intrepid Commander": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "buff_all_yours",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "Shift 2 (You may pay 2 Ink to play this on top of one of your characters named Aladdin.)\n[REMEMBER YOUR TRAINING] When you play this character, your characters get +2 Strength this turn."
+  }
+ ],
+ "Lead the Way": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "buff_all_yours",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "high",
+   "source": "Your characters get +2 Strength this turn."
+  }
+ ],
+ "Energy Blast": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_chosen"
+   },
+   "confidence": "medium",
+   "source": "Banish chosen character. Draw a card."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Banish chosen character. Draw a card."
+  }
+ ],
+ "Longboat": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "ink": 2
+   },
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "evasive",
+    "target": "best_quester",
+    "duration": "until_your_next"
+   },
+   "confidence": "medium",
+   "source": "[TAKE IT FOR A SPIN 2] Ink — Chosen character of yours gains Evasive until the start of your next turn. (Only characters with Evasive can challenge them.)"
+  }
+ ],
+ "Sour Bill - Surly Henchman": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "chosen_opposing",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "[UNPALATABLE] When you play this character, chosen opposing character gets -2 Strength this turn."
+  }
+ ],
+ "Mr. Smee - Steadfast Mate": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "confidence": "medium",
+   "source": "[GOOD CATCH] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  }
+ ],
+ "Mullins - Seasoned Shipmate": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Mr. Smee"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "resist",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[FALL IN LINE] While you have a character named Mr. Smee in play, this character gains Resist +1. (Damage dealt to them is reduced by 1.)"
+  }
+ ],
+ "John Silver - Ship's Cook": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "cant_challenge",
+    "count": 1
+   },
+   "confidence": "medium",
+   "source": "[HUNK OF HARDWARE] When you play this character, chosen character can't challenge during their next turn."
+  }
+ ],
+ "Pluto - Guard Dog": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_undamaged"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 4
+   },
+   "confidence": "medium",
+   "source": "Bodyguard (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)\n[BRAVO] While this character has no damage, he gets +4 Strength."
+  }
+ ],
+ "Cobra Bubbles - Former CIA": [
+  {
+   "trigger": "activated",
+   "cost": {
+    "ink": 2
+   },
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Bodyguard (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)\n[THINK ABOUT WHAT'S BEST 2] Ink — Draw a card, then choose and discard a card."
+  }
+ ],
+ "Calhoun - Marine Sergeant": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "Resist +1 (Damage dealt to this character is reduced by 1.)\n[LEVEL UP] During your turn, whenever this character banishes another character in a challenge, gain 2 lore."
+  }
+ ],
+ "Hot Potato": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "deal_damage",
+      "amount": 2,
+      "target": "chosen_opposing"
+     },
+     {
+      "type": "banish_item"
+     }
+    ]
+   },
+   "confidence": "medium",
+   "source": "Choose one:\n- Deal 2 damage to chosen character.\n- Banish chosen item."
+  }
+ ],
+ "I'm Still Here": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "resist",
+    "target": "best_quester",
+    "duration": "until_your_next",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "(A character with cost 3 or more can [Exert] to sing this song for free.)\nChosen character gains Resist +2 until the start of your next turn. Draw a card. (Damage dealt to them is reduced by 2.)"
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "(A character with cost 3 or more can [Exert] to sing this song for free.)\nChosen character gains Resist +2 until the start of your next turn. Draw a card. (Damage dealt to them is reduced by 2.)"
+  }
+ ],
+ "Mariano Guzman - Handsome Suitor": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "you_have_named",
+    "name": "Dolores Madrigal"
+   },
+   "effect": {
+    "type": "static_self_lore",
+    "amount": 1
+   },
+   "confidence": "high",
+   "source": "[I SEE YOU] While you have a character named Dolores Madrigal in play, this character gets +1 Lore."
+  }
+ ],
+ "Calhoun - Courageous Rescuer": [
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character",
+     "classification": "Racer"
+    }
+   },
+   "confidence": "medium",
+   "source": "Shift 4 (You may pay 4 Ink to play this on top of one of your characters named Calhoun.)\n[BACK TO START POSITIONS!] Whenever this character challenges another character, you may return a Racer character card from your discard to your hand."
+  }
+ ],
+ "Mirabel Madrigal - Musically Talented": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "song",
+     "max_cost": 3
+    }
+   },
+   "confidence": "medium",
+   "source": "Shift 4 (You may pay 4 Ink to play this on top of one of your characters named Mirabel Madrigal.)\n[HER OWN SPECIAL GIFT] Whenever this character quests, you may return a song card with cost 3 or less from your discard to your hand."
+  }
+ ],
+ "Kanine Krunchies": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "will",
+    "amount": 1,
+    "classification": "Puppy",
+    "include_self": true
+   },
+   "confidence": "medium",
+   "source": "[YOU CAN BE A CHAMPION, TOO] Your Puppy characters get +1 Willpower."
+  }
+ ],
+ "Archimedes - Exceptional Owl": [
+  {
+   "trigger": "on_chosen_by_opponent",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[MORE TO LEARN] Whenever an opponent chooses this character for an action or ability, you may draw a card."
+  }
+ ],
+ "This Is My Family": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "(A character with cost 2 or more can [Exert] to sing this song for free.)\nGain 1 lore. Draw a card."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "(A character with cost 2 or more can [Exert] to sing this song for free.)\nGain 1 lore. Draw a card."
+  }
+ ],
+ "Show Me More!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "each_player_draw",
+    "amount": 3
+   },
+   "confidence": "high",
+   "source": "Each player draws 3 cards."
+  }
+ ],
+ "Grewnge - Cannon Expert": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 1,
+    "filter": "action"
+   },
+   "confidence": "medium",
+   "source": "[RAPID FIRE] Whenever this character quests, you pay 1 Ink less for the next action you play this turn."
+  }
+ ],
+ "Baymax - Low Battery": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "confidence": "medium",
+   "source": "[SHHHHH] This character enters play exerted."
+  }
+ ],
+ "Cheshire Cat - Perplexing Feline": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 2,
+    "filter": {
+     "damaged": true
+    }
+   },
+   "confidence": "medium",
+   "source": "[MAD GRIN] When you play this character, you may deal 2 damage to chosen damaged character."
+  }
+ ],
+ "Lady - Elegant Spaniel": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "you_have_named",
+    "name": "Tramp"
+   },
+   "effect": {
+    "type": "static_self_lore",
+    "amount": 1
+   },
+   "confidence": "high",
+   "source": "[A DOG'S LIFE] While you have a character named Tramp in play, this character gets +1 Lore."
+  }
+ ],
+ "Yzma - Exasperated Schemer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[HOW SHALL I DO IT?] When you play this character, you may draw a card, then choose and discard a card."
+  }
+ ],
+ "Anastasia - Bossy Stepsister": [
+  {
+   "trigger": "on_challenged",
+   "effect": {
+    "type": "opponent_discard",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[OH, I HATE THIS!] Whenever this character is challenged, the challenging player chooses and discards a card."
+  }
+ ],
+ "Queen of Hearts - Losing Her Temper": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_damaged"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 3
+   },
+   "confidence": "medium",
+   "source": "[ROYAL PAIN] While this character has damage, she gets +3 Strength."
+  }
+ ],
+ "The Matchmaker - Unforgiving Expert": [
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "opponent_lose_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[YOU ARE A DISGRACE!] Whenever this character challenges another character, each opponent loses 1 lore."
+  }
+ ],
+ "Out of Order": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_chosen"
+   },
+   "confidence": "high",
+   "source": "Banish chosen character."
+  }
+ ],
+ "Mattias - Arendelle General": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "ward",
+    "classification": "Queen"
+   },
+   "confidence": "medium",
+   "source": "[PROUD TO SERVE] Your Queen characters gain Ward. (Opponents can't choose them except to challenge.)"
+  }
+ ],
+ "Freckles - Good Boy": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -1,
+    "target": "chosen_opposing",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "[JUST SO CUTE!] When you play this character, chosen opposing character gets -1 Strength this turn."
+  }
+ ],
+ "Penny the Orphan - Clever Child": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "you_have_classification",
+    "any_of": [
+     "Hero"
+    ]
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "ward"
+   },
+   "confidence": "medium",
+   "source": "[OUR BOTTLE WORKED!] While you have a Hero character in play, this character gains Ward. (Opponents can't choose them except to challenge.)"
+  }
+ ],
+ "Jebidiah Farnsworth - Expedition Cook": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "resist",
+    "target": "best_quester",
+    "duration": "until_your_next",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Support (Whenever this character quests, you may add their Strength to another chosen character's Strength this turn.)\n[I GOT YOUR FOUR BASIC FOOD GROUPS] When you play this character, chosen character gains Resist +1 until the start of your next turn. (Damage dealt to them is reduced by 1.)"
+  }
+ ],
+ "Dr. Calico - Green-Eyed Man": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_undamaged"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "resist",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[YOU'RE BEGINNING TO IRK ME] While this character has no damage, he gains Resist +2. (Damage dealt to them is reduced by 2.)"
+  }
+ ],
+ "Helga Sinclair - Tough as Nails": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "confidence": "medium",
+   "source": "Challenger +3 (While challenging, this character gets +3 Strength).\n[QUICK REFLEXES] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  }
+ ],
+ "Jafar - Aspiring Ruler": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "target": "best_quester",
+    "duration": "eot",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[THAT'S BETTER] When you play this character, chosen character gains Challenger +2 this turn. (They get +2 Strength while challenging.)"
+  }
+ ],
+ "Mulan - Disguised Soldier": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[WHERE DO I SIGN IN?] When you play this character, you may draw a card, then choose and discard a card."
+  }
+ ],
+ "Huey - Reliable Leader": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 1,
+    "filter": "character"
+   },
+   "confidence": "medium",
+   "source": "[I KNOW THE WAY] Whenever this character quests, you pay 1 Ink less for the next character you play this turn."
+  }
+ ],
+ "Perdita - On the Lookout": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "you_have_classification",
+    "any_of": [
+     "Puppy"
+    ]
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "will",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[KEEPING WATCH] While you have a Puppy character in play, this character gets +1 Willpower."
+  }
+ ],
+ "Rhino - One-Sixteenth Wolf": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -1,
+    "target": "chosen_opposing",
+    "duration": "until_your_next"
+   },
+   "confidence": "high",
+   "source": "[TINY HOWL] When you play this character, chosen opposing character gets -1 Strength until the start of your next turn."
+  }
+ ],
+ "Darling Dear - Beloved Wife": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "lore",
+    "amount": 2,
+    "target": "chosen_character",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "[HOW SWEET] When you play this character, chosen character gets +2 Lore this turn."
+  }
+ ],
+ "Pua - Protective Pig": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Bodyguard (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)\n[FREE FRUIT] When this character is banished, you may draw a card."
+  }
+ ],
+ "Pluto - Tried and True": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_undamaged"
+   },
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[HAPPY HELPER] While this character has no damage, he gets +2 Strength and gains Support. (Whenever they quest, you may add their Strength to another chosen character's Strength this turn.)"
+  },
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_undamaged"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "support"
+   },
+   "confidence": "medium",
+   "source": "[HAPPY HELPER] While this character has no damage, he gets +2 Strength and gains Support. (Whenever they quest, you may add their Strength to another chosen character's Strength this turn.)"
+  }
+ ],
+ "Bolt - Down but Not Out": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "confidence": "medium",
+   "source": "[NONE OF YOUR POWERS ARE WORKING] This character enters play exerted."
+  }
+ ],
+ "Rhino - Power Hamster": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_undamaged"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "resist",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "Shift 2 (You may pay 2 Ink to play this on top of one of your characters named Rhino.)\n[EPIC BALL OF AWESOME] While this character has no damage, he gains Resist +2. (Damage dealt to them is reduced by 2.)"
+  }
+ ],
+ "Calhoun - Hard-Nosed Leader": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Bodyguard (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)\n[LOOT DROP] When this character is banished, gain 1 lore."
+  }
+ ],
+ "Kuzco - Bored Royal": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_to_hand",
+    "side": "opposing",
+    "zones": [
+     "character",
+     "item",
+     "location"
+    ],
+    "filter": {
+     "max_cost": 2
+    }
+   },
+   "confidence": "medium",
+   "source": "[LLAMA BREATH] When you play this character, you may return chosen character, item, or location with cost 2 or less to their player's hand."
+  }
+ ],
+ "Megara - Part of the Plan": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Hades"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "challenger",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[CONTENTIOUS ALLIANCE] While you have a character named Hades in play, this character gains Challenger +2. (They get +2 Strength while challenging.)"
+  }
+ ],
+ "Yelana - Northuldra Leader": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "target": "best_quester",
+    "duration": "eot",
+    "amount": 2
+   },
+   "confidence": "medium",
+   "source": "[WE ONLY TRUST NATURE] When you play this character, chosen character gains Challenger +2 this turn. (They get +2 Strength while challenging.)"
+  }
+ ],
+ "Pull the Lever!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "draw",
+      "amount": 2
+     },
+     {
+      "type": "opponent_discard",
+      "amount": 1
+     }
+    ]
+   },
+   "confidence": "medium",
+   "source": "Choose one:\n- Draw 2 cards.\n- Each opponent chooses and discards a card."
+  }
+ ],
+ "Tramp - Observant Guardian": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "ward",
+    "target": "best_quester",
+    "duration": "until_your_next"
+   },
+   "confidence": "medium",
+   "source": "[HOW DO I GET IN?] When you play this character, chosen character gains Ward until the start of your next turn. (Opponents can't choose them except to challenge.)"
+  }
+ ],
+ "March Hare - Hare-Brained Eccentric": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 2,
+    "filter": {
+     "damaged": true
+    }
+   },
+   "confidence": "medium",
+   "source": "[LIGHT THE CANDLES] When you play this character, you may deal 2 damage to chosen damaged character."
+  }
+ ],
+ "Fred - Major Science Enthusiast": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item"
+   },
+   "confidence": "medium",
+   "source": "[SPITTING FIRE!] When you play this character, you may banish chosen item."
+  }
+ ],
+ "Mad Dog - Karnage's First Mate": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Don Karnage"
+   },
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[ARE YOU SURE THIS IS SAFE, CAPTAIN?] If you have a character named Don Karnage in play, you pay 1 Ink less to play this character."
+  }
+ ],
+ "Louis - Endearing Alligator": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "confidence": "medium",
+   "source": "[SENSITIVE SOUL] This character enters play exerted.\n[FRIENDLIER THAN HE LOOKS] When you play this character, chosen opposing character gains Reckless during their next turn. (They can't quest and must challenge if able.)"
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword_opposing",
+    "keyword": "reckless",
+    "duration": "until_your_next"
+   },
+   "confidence": "medium",
+   "source": "[SENSITIVE SOUL] This character enters play exerted.\n[FRIENDLIER THAN HE LOOKS] When you play this character, chosen opposing character gains Reckless during their next turn. (They can't quest and must challenge if able.)"
+  }
+ ],
+ "Dormouse - Easily Agitated": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1,
+    "target": "chosen_opposing",
+    "ignore_resist": true
+   },
+   "confidence": "medium",
+   "source": "[VERY RUDE INDEED] When you play this character, you may put 1 damage counter on chosen character."
+  }
+ ],
+ "He Who Steals and Runs Away": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item"
+   },
+   "confidence": "medium",
+   "source": "Banish chosen item. Draw a card."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Banish chosen item. Draw a card."
+  }
+ ],
+ "Gloyd Orangeboar - Fierce Competitor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_lose_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[PUMPKIN SPICE] When you play this character, each opponent loses 1 lore and you gain 1 lore."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[PUMPKIN SPICE] When you play this character, each opponent loses 1 lore and you gain 1 lore."
+  }
+ ],
+ "Gyro Gearloose - Eccentric Inventor": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -3,
+    "target": "chosen_opposing",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "Evasive (Only characters with Evasive can challenge this character.)\n[I'LL SHOW YOU!] When you play this character, chosen opposing character gets -3 Strength this turn."
+  }
+ ],
+ "Mr. Snoops - Betrayed Partner": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[DOUBLE-CROSSING CROOK!] During your turn, when this character is banished, you may draw a card.",
+   "condition": {
+    "type": "your_turn"
+   }
+  }
+ ],
+ "Twitterpated": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "evasive",
+    "target": "best_quester",
+    "duration": "until_your_next"
+   },
+   "confidence": "high",
+   "source": "Chosen character gains Evasive until the start of your next turn. (Only characters with Evasive can challenge them.)"
+  }
+ ],
+ "Olaf - Recapping the Story": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -1,
+    "target": "chosen_opposing",
+    "duration": "eot"
+   },
+   "confidence": "high",
+   "source": "[ENDLESS TALE] When you play this character, chosen opposing character gets -1 Strength this turn."
+  }
+ ],
+ "Dumptruck - Karnage's Second Mate": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1,
+    "target": "chosen_opposing"
+   },
+   "confidence": "medium",
+   "source": "[LET ME AT 'EM] When you play this character, you may deal 1 damage to chosen character."
+  }
+ ],
+ "Genie - Satisfied Dragon": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "confidence": "medium",
+   "source": "[BUG CATCHER] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  }
+ ],
+ "Toby Turtle - Wary Friend": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "self_exerted"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "resist",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[HARD SHELL] While this character is exerted, he gains Resist +1. (Damage dealt to them is reduced by 1.)"
+  }
+ ],
+ "Zipper - Flying Ranger": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Monterey Jack"
+   },
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "[BEST MATES] If you have a character named Monterey Jack in play, you pay 1 Ink less to play this character.\n[BURST OF SPEED] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  },
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "your_turn"
+   },
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "confidence": "medium",
+   "source": "[BEST MATES] If you have a character named Monterey Jack in play, you pay 1 Ink less to play this character.\n[BURST OF SPEED] During your turn, this character gains Evasive. (They can challenge characters with Evasive.)"
+  }
+ ],
+ "Vincenzo Santorini - The Explosives Expert": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 3,
+    "target": "chosen_opposing"
+   },
+   "confidence": "medium",
+   "source": "[I JUST LIKE TO BLOW THINGS UP] When you play this character, you may deal 3 damage to chosen character."
+  }
+ ],
+ "Quick Shot": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1,
+    "target": "chosen_opposing"
+   },
+   "confidence": "medium",
+   "source": "Deal 1 damage to chosen character. Draw a card."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "confidence": "medium",
+   "source": "Deal 1 damage to chosen character. Draw a card."
+  }
  ]
 }
