@@ -11434,6 +11434,7 @@
    "trigger": "activated",
    "effect": {
     "type": "draw_then_discard",
+    "amount": 2,
     "draw": 2,
     "discard": 1
    },
@@ -12114,6 +12115,7 @@
     "options": [
      {
       "type": "draw_then_discard",
+      "amount": 2,
       "draw": 2,
       "discard": 2
      },
@@ -12133,6 +12135,7 @@
     "options": [
      {
       "type": "draw_then_discard",
+      "amount": 2,
       "draw": 2,
       "discard": 2
      },
@@ -12279,6 +12282,7 @@
    "trigger": "on_quest_here",
    "effect": {
     "type": "draw_then_discard",
+    "amount": 1,
     "draw": 1,
     "discard": 1
    },
@@ -20464,6 +20468,7 @@
    "trigger": "on_quest",
    "effect": {
     "type": "draw_then_discard",
+    "amount": 1,
     "draw": 1,
     "discard": 1
    },
@@ -20717,6 +20722,7 @@
    "trigger": "on_card_inked",
    "effect": {
     "type": "draw_then_discard",
+    "amount": 1,
     "draw": 1,
     "discard": 1
    },
@@ -22136,6 +22142,7 @@
    "trigger": "on_any_item_banished",
    "effect": {
     "type": "draw_then_discard",
+    "amount": 1,
     "draw": 1,
     "discard": 1
    },
@@ -23210,6 +23217,7 @@
    "trigger": "on_play",
    "effect": {
     "type": "draw_then_discard",
+    "amount": 1,
     "draw": 1,
     "discard": 1
    },
@@ -23220,6 +23228,7 @@
    "trigger": "on_turn_start",
    "effect": {
     "type": "draw_then_discard",
+    "amount": 1,
     "draw": 1,
     "discard": 1
    },

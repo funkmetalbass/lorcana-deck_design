@@ -36,9 +36,116 @@ def _src(ctx):
     return ctx.get("source") or ctx.get("char")
 
 
+_TRIG_IDX = None
+_STYPE_IDX = None
+_EMPTY = frozenset()
+
+
+def _build_index():
+    """Card names by trigger and by static effect type, from the merged
+    registry. The hooks below run on hot paths (legal_actions, strength,
+    every damage / draw / play), so they skip cards that can't match before
+    asking schema.entries_for."""
+    global _TRIG_IDX, _STYPE_IDX
+    trig, stype = {}, {}
+    for name, ents in S.registry().items():
+        if not isinstance(ents, list):
+            continue
+        for e in ents:
+            if not isinstance(e, dict) or not e.get("trigger"):
+                continue
+            trig.setdefault(e["trigger"], set()).add(name)
+            if e["trigger"] == "static":
+                t = (e.get("effect") or {}).get("type")
+                stype.setdefault(t, set()).add(name)
+    _TRIG_IDX = {k: frozenset(v) for k, v in trig.items()}
+    _STYPE_IDX = {k: frozenset(v) for k, v in stype.items()}
+
+
+_USES = None
+
+
+def _collect(x, out):
+    if isinstance(x, dict):
+        t = x.get("type")
+        if isinstance(t, str):
+            out.add(t)
+        tr = x.get("trigger")
+        if isinstance(tr, str):
+            out.add(tr)
+        for v in x.values():
+            _collect(v, out)
+    elif isinstance(x, list):
+        for v in x:
+            _collect(v, out)
+
+
+def active_keys(names):
+    """Every trigger, effect type and condition type used by these cards'
+    ability entries. A game's hooks for anything outside this set return
+    their neutral value at once."""
+    global _USES
+    if _USES is None:
+        _USES = {}
+        for n, ents in S.registry().items():
+            if isinstance(ents, list):
+                out = set()
+                _collect(ents, out)
+                _USES[n] = out
+    keys = set()
+    for n in names:
+        keys |= _USES.get(n, _EMPTY)
+    return frozenset(keys)
+
+
+def register_names(g, names):
+    """Widen a game's active keys for cards put into play outside its decks
+    (test scaffolding)."""
+    g._lg_active = g._lg_active | active_keys(names)
+
+
+def _on(g, key):
+    act = g.__dict__.get("_lg_active")
+    return act is None or key in act
+
+
+def _names_with(trigger):
+    if _TRIG_IDX is None:
+        _build_index()
+    return _TRIG_IDX.get(trigger, _EMPTY)
+
+
+def _names_static(etype):
+    if _STYPE_IDX is None:
+        _build_index()
+    return _STYPE_IDX.get(etype, _EMPTY)
+
+
+def _E(name, trigger):
+    """schema.entries_for, short-circuited for names with no such trigger."""
+    if name not in _names_with(trigger):
+        return ()
+    return S.entries_for(name, trigger)
+
+
+def _SE(name, etype):
+    """The static entries of one effect type on a card: [(entry, eff)]."""
+    if name not in _names_static(etype):
+        return ()
+    return [(e, e.get("effect", {})) for e in S.entries_for(name, "static")
+            if e.get("effect", {}).get("type") == etype]
+
+
 def _statics(g, objs, etype):
     """(src, entry, eff) for every static entry of type etype on objs."""
+    if not _on(g, etype):
+        return
+    names = _names_static(etype)
+    if not names:
+        return
     for src in objs:
+        if src.card.name not in names:
+            continue
         for e in S.entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") == etype:
@@ -90,12 +197,17 @@ def _matches(g, c, filt):
     return S._char_matches(g, c, filt)
 
 
+_EXTRA_SET = frozenset(("exerted", "ready", "keyword", "classification_any",
+                        "shifted", "challenged_this_turn", "undamaged",
+                        "at_location", "no_keyword", "has_under", "challenging"))
 EXTRA_KEYS = ("exerted", "ready", "keyword", "classification_any", "shifted",
               "challenged_this_turn", "undamaged", "granted_classification")
 
 
 def extra_matches(g, c, filt):
     """The filter keys Sets 1-8 cards added to _char_matches."""
+    if not _EXTRA_SET.intersection(filt):
+        return True
     if filt.get("exerted") and not c.exerted:
         return False
     if filt.get("ready") and c.exerted:
@@ -2889,6 +3001,8 @@ def static_count(g, ch, per, eff):
 def opponents_cant_quest(g, ch):
     """A permanent of an opponent stopping this character from questing
     (Mother Gothel - Selfish Manipulator, while exerted)."""
+    if not (_on(g, "opposing_cant_quest")):
+        return False
     for q in g.opponents(ch.owner):
         for src, e, eff in _statics(g, _all_perms(g, q), "opposing_cant_quest"):
             if _matches(g, ch, eff.get("filter")) and _live(g, src, e):
@@ -2899,6 +3013,8 @@ def opponents_cant_quest(g, ch):
 def opposing_aura_keyword(g, ch, kw):
     """A keyword an opponent's permanent forces onto this character
     (Captain Hook - Ruthless Pirate: Evasive characters gain Reckless)."""
+    if not (_on(g, "opposing_aura_keyword")):
+        return False
     for q in g.opponents(ch.owner):
         for src, e, eff in _statics(g, _all_perms(g, q), "opposing_aura_keyword"):
             if eff.get("keyword", "").lower() != kw:
@@ -2912,6 +3028,8 @@ def blocks_challenge(g, attacker, defender):
     """Can't-challenge restrictions that depend on the attacker
     (Captain Hook - Thinking a Happy Thought: characters with cost 3 or less
     can't challenge this character; Gantu: ... your characters)."""
+    if not (_on(g, "challenge_protection")):
+        return False
     for src, e, eff in _statics(g, _all_perms(g, defender.owner),
                                 "challenge_protection"):
         scope = eff.get("scope", "self")
@@ -2934,6 +3052,8 @@ def blocks_challenge(g, attacker, defender):
 def extra_ink_allowance(g, p):
     """Additional inkwell plays allowed this turn (Belle - Strange but
     Special)."""
+    if not (_on(g, "extra_ink") or _on(g, "extra_ink_turn")):
+        return 0
     n = sum(e.get("amount", 1) for e in g.effects
             if e.get("kind") == "extra_ink" and e.get("owner") == p)
     for src, e, eff in _statics(g, _all_perms(g, p), "extra_ink"):
@@ -2943,6 +3063,8 @@ def extra_ink_allowance(g, p):
 
 
 def can_ink_again(g, p):
+    if not (_on(g, "extra_ink") or _on(g, "extra_ink_turn")):
+        return False
     used = sum(1 for f in g.turn_flags
                if isinstance(f, tuple) and len(f) == 2 and f[0] == "inked_extra")
     return used < extra_ink_allowance(g, p)
@@ -2961,6 +3083,8 @@ def cost_reduction_class(g, p, card):
     """'You pay N less to play <classification> characters' from your
     permanents (Mickey Mouse - Wayward Sorcerer: Broom), plus location
     'if you have a character here' discounts."""
+    if not (_on(g, "here_play_discount") or _on(g, "free_play_named") or _on(g, "team_cost_reduction")):
+        return 0
     total = here_play_discount(g, p, card)
     for src, e, eff in _statics(g, _all_perms(g, p), "free_play_named"):
         if card.base_name == eff.get("name") and _live(g, src, e):
@@ -2979,7 +3103,9 @@ def cost_reduction_class(g, p, card):
 def dispatch_challenger_banished(g, attacker, defender):
     """'When this character challenges and is banished' (Prince Phillip -
     Dragonslayer). ctx["char"] is the challenged character."""
-    ents = S.entries_for(attacker.card.name, "on_challenger_banished")
+    if not (_on(g, "on_challenger_banished")):
+        return
+    ents = _E(attacker.card.name, "on_challenger_banished")
     if ents:
         S._run(g, attacker.owner,
                {"card": attacker.card, "char": defender, "source": attacker},
@@ -2990,8 +3116,10 @@ def dispatch_ally_sing(g, p, singer, song):
     """'Whenever one of your characters sings a song' watchers (Pepa
     Madrigal - Sensitive Sister, Isabela - In the Moment, Dolores - Within
     Earshot)."""
+    if not (_on(g, "on_ally_sing")):
+        return
     for src in list(g.my_chars(p)):
-        ents = S.entries_for(src.card.name, "on_ally_sing")
+        ents = _E(src.card.name, "on_ally_sing")
         if ents:
             S._run(g, p, {"card": src.card, "char": singer, "source": src,
                           "song": song}, ents)
@@ -2999,16 +3127,18 @@ def dispatch_ally_sing(g, p, singer, song):
 
 def can_challenge_ready_filtered(g, attacker, defender):
     """Gizmoduck - Suited Up: can challenge ready damaged characters."""
-    for e in S.entries_for(attacker.card.name, "static"):
-        eff = e.get("effect", {})
-        if eff.get("type") == "challenge_ready_filtered" \
-                and S._char_matches(g, defender, eff.get("filter")):
+    if not (_on(g, "challenge_ready_filtered")):
+        return False
+    for e, eff in _SE(attacker.card.name, "challenge_ready_filtered"):
+        if S._char_matches(g, defender, eff.get("filter")):
             return True
     return False
 
 
 def extra_lore_needed(g, p):
     """Donald Duck - Flustered Sorcerer: opponents need 25 lore to win."""
+    if not (_on(g, "opponents_need_lore")):
+        return 0
     for q in g.opponents(p):
         for src, e, eff in _statics(g, list(g.my_chars(q)), "opponents_need_lore"):
             return max(0, eff.get("total", 25) - g.lore_to_win)
@@ -3018,21 +3148,23 @@ def extra_lore_needed(g, p):
 def shift_discount(g, p, card):
     """Yokai - Intellectual Schemer: 1 less to Shift; Belle - Mechanic
     Extraordinaire: 1 less per item card in your discard to Shift her."""
+    if not (_on(g, "shift_cost_reduction") or _on(g, "self_shift_discount_per")):
+        return 0
     n = 0
     for src, e, eff in _statics(g, list(g.my_chars(p)), "shift_cost_reduction"):
         if _live(g, src, e):
             n += eff.get("amount", 1)
-    for e in S.entries_for(card.name, "static"):
-        eff = e.get("effect", {})
-        if eff.get("type") == "self_shift_discount_per":
-            n += sum(1 for c in g.players[p].discard
-                     if S._card_matches(c, eff.get("filter")))
+    for e, eff in _SE(card.name, "self_shift_discount_per"):
+        n += sum(1 for c in g.players[p].discard
+                 if S._card_matches(c, eff.get("filter")))
     return n
 
 
 def cost_increase(g, p, card):
     """Gantu - Experienced Enforcer: each player pays 2 more for actions and
     items."""
+    if not (_on(g, "global_cost_increase")):
+        return 0
     n = 0
     for q in range(g.n):
         for src, e, eff in _statics(g, list(g.my_chars(q)), "global_cost_increase"):
@@ -3044,6 +3176,8 @@ def cost_increase(g, p, card):
 def team_no_damage(g, ch):
     """Baloo - Ol' Iron Paws: your characters with 7 Strength or more can't
     be dealt damage."""
+    if not (_on(g, "team_no_damage")):
+        return False
     for src, e, eff in _statics(g, list(g.my_chars(ch.owner)), "team_no_damage"):
         if S._char_matches(g, ch, eff.get("filter")):
             return True
@@ -3052,12 +3186,16 @@ def team_no_damage(g, ch):
 
 def discard_protected_always(g, q):
     """Kronk - Laid Back: effects can't make q discard."""
+    if not (_on(g, "no_forced_discard_always")):
+        return False
     for src, e, eff in _statics(g, list(g.my_chars(q)), "no_forced_discard_always"):
         return True
     return False
 
 
 def global_no_sing(g, ch):
+    if not (_on(g, "opponents_cant_sing") or _on(g, "no_sing_all")):
+        return False
     if any(e.get("kind") == "no_sing_global" for e in g.effects):
         return True
     for q in g.opponents(ch.owner):
@@ -3071,6 +3209,11 @@ def alt_cost_available(g, p, card):
     """Alternate free-play costs: exert N of your items (Scrooge McDuck -
     Resourceful Miser), or banish one of your items during your turn
     (Belle - Apprentice Inventor)."""
+    if not (_on(g, "alt_exert_items") or _on(g, "alt_banish_item")):
+        return None
+    if card.name not in _names_static("alt_exert_items") \
+            and card.name not in _names_static("alt_banish_item"):
+        return None
     for e in S.entries_for(card.name, "static"):
         eff = e.get("effect", {})
         t = eff.get("type")
@@ -3102,8 +3245,10 @@ def note_rfd(g, p, card):
     """A card went from your discard to your hand by an effect; 'whenever
     you return a <X> card from your discard to your hand' watchers (Fix-It
     Felix, Jr. - Pint-Sized Hero)."""
+    if not (_on(g, "on_rfd")):
+        return
     for src in list(g.my_chars(p)):
-        ents = S.entries_for(src.card.name, "on_rfd")
+        ents = _E(src.card.name, "on_rfd")
         for e in ents:
             if not S._card_matches(card, e.get("returned_filter")):
                 continue
@@ -3115,6 +3260,8 @@ def forced_enter_exerted(g, p, card):
     """Opposing statics that make p's cards enter play exerted: Jiminy
     Cricket - Level-Headed and Wise (characters with Rush, while exerted),
     Figaro - Tuxedo Cat (items)."""
+    if not (_on(g, "opponents_enter_exerted")):
+        return False
     for q in g.opponents(p):
         for src, e, eff in _statics(g, _all_perms(g, q), "opponents_enter_exerted"):
             want = eff.get("card_type")
@@ -3131,6 +3278,8 @@ def forced_enter_exerted(g, p, card):
 
 def skip_draw(g, p):
     """Arthur - Determined Squire: skip your turn's Draw step."""
+    if not (_on(g, "skip_draw")):
+        return False
     for src, e, eff in _statics(g, list(g.my_chars(p)), "skip_draw"):
         return True
     return False
@@ -3139,12 +3288,14 @@ def skip_draw(g, p):
 def pre_challenge(g, attacker, defender):
     """'Whenever a character of yours is challenged' effects that must apply
     before damage (Tiana - Restaurant Owner)."""
+    if not (_on(g, "on_ally_challenged_pre") or _on(g, "challenges_this_turn_exactly")):
+        return
     k = max([f[2] for f in g.turn_flags if isinstance(f, tuple) and len(f) == 3
              and f[0] == "chal_n" and f[1] == attacker.owner] or [0])
     g.turn_flags.add(("chal_n", attacker.owner, k + 1))     # Fa Zhou - War Hero
     q = defender.owner
     for src in list(g.my_chars(q)):
-        ents = S.entries_for(src.card.name, "on_ally_challenged_pre")
+        ents = _E(src.card.name, "on_ally_challenged_pre")
         if ents:
             S._run(g, q, {"card": src.card, "char": attacker, "source": src},
                    ents)
@@ -3169,15 +3320,17 @@ def after_action(g, p, card):
 def dispatch_card_played(g, p, card, obj=None):
     """'Whenever you play a card' (Genie - Wonderful Trickster); the card
     just played doesn't see itself."""
+    if not (_on(g, "on_play_card") or _on(g, "on_opponent_play_character")):
+        return
     for src in list(g.my_chars(p)):
-        ents = S.entries_for(src.card.name, "on_play_card")
+        ents = _E(src.card.name, "on_play_card")
         if ents and src is not obj:
             S._run(g, p, {"card": src.card, "char": src, "source": src,
                           "played_card": card}, ents)
     if card.is_character and obj is not None:        # Queen of Hearts - UB
         for q in g.opponents(p):
             for src in list(g.my_chars(q)):
-                ents = S.entries_for(src.card.name, "on_opponent_play_character")
+                ents = _E(src.card.name, "on_opponent_play_character")
                 if ents:
                     S._run(g, q, {"card": src.card, "char": obj, "source": src},
                            ents)
@@ -3187,6 +3340,8 @@ def lore_gain_blocked(g, p):
     """Peter Pan - Never Land Prankster: while he's exerted, each opposing
     player can't gain lore unless one of their characters has challenged
     this turn."""
+    if not (_on(g, "opponents_no_lore_gain")):
+        return False
     if ("challenged", p) in g.turn_flags:
         return False
     for q in g.opponents(p):
@@ -3199,16 +3354,17 @@ def lore_gain_blocked(g, p):
 def start_of_turn_from_discard(g, p):
     """'At the start of your turn, if this card is in your discard' (Lilo -
     Escape Artist)."""
+    if not (_on(g, "on_turn_start_in_discard")):
+        return
     for card in list(g.players[p].discard):
-        ents = S.entries_for(card.name, "on_turn_start_in_discard")
+        ents = _E(card.name, "on_turn_start_in_discard")
         if ents:
             S._run(g, p, {"card": card, "char": None, "source": None}, ents)
 
 
 def location_self_protected(g, loc):
-    for e in S.entries_for(loc.card.name, "static"):
-        eff = e.get("effect", {})
-        if eff.get("type") == "location_unchallengeable_if" and \
+    for e, eff in _SE(loc.card.name, "location_unchallengeable_if"):
+        if True and \
                 S.check_condition(g, loc.owner,
                                   {"card": loc.card, "source": loc, "loc": loc},
                                   e.get("condition")):
@@ -3218,6 +3374,8 @@ def location_self_protected(g, loc):
 
 def lore_protected(g, q):
     """Koda - Talkative Cub: during opponents' turns, q can't lose lore."""
+    if not (_on(g, "no_lore_loss")):
+        return False
     if g.active == q:
         return False
     for src, e, eff in _statics(g, list(g.my_chars(q)), "no_lore_loss"):
@@ -3229,6 +3387,8 @@ def lore_protected(g, q):
 def discard_protected(g, q):
     """Magica De Spell - Cruel Sorceress: during opponents' turns, effects
     can't make q discard."""
+    if not (_on(g, "no_forced_discard")):
+        return False
     if g.active == q:
         return False
     for src, e, eff in _statics(g, list(g.my_chars(q)), "no_forced_discard"):
@@ -3240,6 +3400,8 @@ def discard_protected(g, q):
 def opposing_cant_challenge(g, ch):
     """Jafar - Tyrannical Hypnotist: opposing characters with cost 4 or less
     can't challenge."""
+    if not (_on(g, "opposing_cant_challenge")):
+        return False
     for q in g.opponents(ch.owner):
         for src, e, eff in _statics(g, list(g.my_chars(q)), "opposing_cant_challenge"):
             if _matches(g, ch, eff.get("filter")) and _live(g, src, e):
@@ -3249,11 +3411,10 @@ def opposing_cant_challenge(g, ch):
 
 def self_resist_per(g, ch):
     """Snow White - Fair-Hearted: Resist +1 for each other Knight."""
+    if not (_on(g, "self_resist_per")):
+        return 0
     n = 0
-    for e in S.entries_for(ch.card.name, "static"):
-        eff = e.get("effect", {})
-        if eff.get("type") != "self_resist_per":
-            continue
+    for e, eff in _SE(ch.card.name, "self_resist_per"):
         k = static_count(g, ch, eff.get("per"), eff) or 0
         n += eff.get("amount", 1) * k
     return n
@@ -3262,6 +3423,8 @@ def self_resist_per(g, ch):
 def team_location_will(g, loc):
     """Fix-It Felix, Jr. - Niceland Steward: your locations get +2
     Willpower."""
+    if not (_on(g, "team_location_stat")):
+        return 0
     n = 0
     for src, e, eff in _statics(g, _all_perms(g, loc.owner), "team_location_stat"):
         if eff.get("stat") == "will" and _live(g, src, e):
@@ -3272,6 +3435,8 @@ def team_location_will(g, loc):
 def blocked_ready(g, ch):
     """Ready-step blocks: an opposing Genie - Main Attraction while exerted,
     or Elsa's Ice Palace's lock while that location is in play."""
+    if not (_on(g, "opposing_no_ready") or _on(g, "lock_ready_while_source")):
+        return False
     for q in g.opponents(ch.owner):
         for src, e, eff in _statics(g, list(g.my_chars(q)), "opposing_no_ready"):
             if _live(g, src, e):
@@ -3284,6 +3449,8 @@ def blocked_ready(g, ch):
 
 
 def note_inked(g, p):
+    if not (_on(g, "inked_this_turn_exactly") or _on(g, "inked_this_turn")):
+        return
     g.turn_flags.add(("inked_n", p, _ink_count(g, p) + 1))
 
 
@@ -3316,6 +3483,8 @@ def cost_per(g, p, per, eff):
 
 
 def granted_activations(g, p):
+    if not (_on(g, "grant_activation")):
+        return []
     acts = []
     for i, e in enumerate(g.effects):
         if e.get("kind") != "granted_activated" or e.get("owner") != p:
@@ -3352,9 +3521,8 @@ def apply_granted_activation(g, p, action):
 
 def discard_shift_spec(card):
     """The 'Shift: Discard ...' entry on a card, or None."""
-    for e in S.entries_for(card.name, "static"):
-        if e.get("effect", {}).get("type") == "discard_shift":
-            return e["effect"]
+    for e, eff in _SE(card.name, "discard_shift"):
+        return eff
     return None
 
 
@@ -3401,6 +3569,8 @@ def static_granted(g, ch, trigger):
     (Flotsam - Ursula's "Baby": your Jetsam characters gain 'When this
     character is banished in a challenge, return this card to your
     hand')."""
+    if not (_on(g, "team_grant_trigger")):
+        return []
     out = []
     for src, e, eff in _statics(g, _all_perms(g, ch.owner), "team_grant_trigger"):
         if eff.get("trigger") != trigger or src is ch:
@@ -3414,6 +3584,8 @@ def static_granted(g, ch, trigger):
 
 def damage_locked(g):
     """Vision Slab TRAPPED!: damage counters can't be removed."""
+    if not (_on(g, "damage_lock")):
+        return False
     for p in range(g.n):
         for src, e, eff in _statics(g, list(g.items[p]), "damage_lock"):
             return True
@@ -3422,6 +3594,8 @@ def damage_locked(g):
 
 def others_cant_sing(g, ch):
     """Ursula - Sea Witch Queen: other characters can't exert to sing."""
+    if not (_on(g, "others_cant_sing")):
+        return False
     for src, e, eff in _statics(g, list(g.chars.values()), "others_cant_sing"):
         if src is not ch and _live(g, src, e):
             return True
@@ -3432,14 +3606,15 @@ def location_unchallengeable(g, loc):
     """The Wall: while you have an exerted character here, your other
     locations can't be challenged; Galactic Council Chamber protects
     itself."""
+    if not (_on(g, "location_unchallengeable_if") or _on(g, "protect_other_locations")):
+        return False
     if location_self_protected(g, loc):
         return True
     for wall in g.my_locs(loc.owner):
         if wall is loc:
             continue
-        for e in S.entries_for(wall.card.name, "static"):
-            if e.get("effect", {}).get("type") == "protect_other_locations" \
-                    and any(c.exerted and c.location == wall.uid
+        for e, _eff in _SE(wall.card.name, "protect_other_locations"):
+            if any(c.exerted and c.location == wall.uid
                             for c in g.my_chars(loc.owner)):
                 return True
     return False
@@ -3448,9 +3623,11 @@ def location_unchallengeable(g, loc):
 def dispatch_support_chosen(g, supporter, target):
     """'Whenever one of your characters is chosen for Support' (Prince
     Phillip - Gallant Defender). ctx["char"] is the supported one."""
+    if not (_on(g, "on_support_chosen")):
+        return
     p = target.owner
     for src in list(g.my_chars(p)):
-        ents = S.entries_for(src.card.name, "on_support_chosen")
+        ents = _E(src.card.name, "on_support_chosen")
         if ents:
             S._run(g, p, {"card": src.card, "char": target, "source": src}, ents)
 
@@ -3458,10 +3635,12 @@ def dispatch_support_chosen(g, supporter, target):
 def dispatch_banishes_from_here(g, attacker, defender):
     """'Whenever a character banishes another character in a challenge while
     here' on the attacker's location (Thebes - The Big Olive)."""
+    if not (_on(g, "on_banish_from_here")):
+        return
     loc = g.locs.get(attacker.location) if attacker.location is not None else None
     if loc is None:
         return
-    ents = S.entries_for(loc.card.name, "on_banish_from_here")
+    ents = _E(loc.card.name, "on_banish_from_here")
     if ents:
         S._run(g, loc.owner, {"card": loc.card, "char": attacker, "source": loc},
                ents)
@@ -3470,9 +3649,11 @@ def dispatch_banishes_from_here(g, attacker, defender):
 def dispatch_own_location_banished(g, loc):
     """'Whenever one of your locations is banished' (Triton - Young
     Prince)."""
+    if not (_on(g, "on_own_location_banished")):
+        return
     p = loc.owner
     for src in list(g.my_chars(p)):
-        ents = S.entries_for(src.card.name, "on_own_location_banished")
+        ents = _E(src.card.name, "on_own_location_banished")
         if ents:
             S._run(g, p, {"card": src.card, "char": src, "source": src,
                           "loc": loc}, ents)
@@ -3480,6 +3661,8 @@ def dispatch_own_location_banished(g, loc):
 
 def items_unchoosable(g, p):
     """Aurora - Lore Guardian PRESERVER: opponents can't choose your items."""
+    if not (_on(g, "items_unchoosable")):
+        return False
     for src, e, eff in _statics(g, list(g.my_chars(p)), "items_unchoosable"):
         if _live(g, src, e):
             return True
@@ -3489,6 +3672,8 @@ def items_unchoosable(g, p):
 def loses_keyword(g, ch, kw):
     """A keyword this character has lost (Captain Hook - Master Swordsman:
     Peter Pan loses Evasive; Maui - Soaring Demigod loses Reckless)."""
+    if not (_on(g, "lose_keyword") or _on(g, "global_lose_keyword")):
+        return False
     if any(e["kind"] == "lose_" + kw and e["target"] == ch.uid
            for e in g.effects):
         return True
@@ -3502,9 +3687,11 @@ def loses_keyword(g, ch, kw):
 def dispatch_own_item_banished(g, item):
     """'Whenever one of your items is banished' (Tinker Bell - Very Clever
     Fairy). ctx["item"] is the banished item."""
+    if not (_on(g, "on_own_item_banished")):
+        return
     p = item.owner
     for src in list(g.my_chars(p)) + list(g.items[p]):
-        ents = S.entries_for(src.card.name, "on_own_item_banished")
+        ents = _E(src.card.name, "on_own_item_banished")
         if ents:
             S._run(g, p, {"card": src.card,
                           "char": src if S._obj_is_char(src) else None,
@@ -3515,13 +3702,15 @@ def dispatch_challenged_banished_here(g, defender, attacker):
     """'Whenever a character is challenged and banished while here' on the
     defender's location (Kuzco's Palace). Also counts challenge banishes
     per owner for Namaari - Resolute Daughter."""
+    if not (_on(g, "on_challenged_banished_here") or _on(g, "opp_banished_in_challenge")):
+        return
     k = sum(1 for f in g.turn_flags if isinstance(f, tuple) and len(f) == 3
             and f[0] == "chal_banished" and f[1] == defender.owner)
     g.turn_flags.add(("chal_banished", defender.owner, k + 1))
     loc = g.locs.get(defender.location) if defender.location is not None else None
     if loc is None:
         return
-    ents = S.entries_for(loc.card.name, "on_challenged_banished_here")
+    ents = _E(loc.card.name, "on_challenged_banished_here")
     if ents:
         S._run(g, loc.owner, {"card": loc.card, "char": attacker, "source": loc},
                ents)
@@ -3530,15 +3719,17 @@ def dispatch_challenged_banished_here(g, defender, attacker):
 def dispatch_draw(g, p):
     """'Whenever you draw a card' watchers (Jafar - Striking Illusionist,
     Maleficent - Mistress of All Evil), once per card drawn."""
+    if not (_on(g, "on_draw") or _on(g, "on_opponent_draw")):
+        return
     for src in list(g.my_chars(p)) + list(g.items[p]):
-        ents = S.entries_for(src.card.name, "on_draw")
+        ents = _E(src.card.name, "on_draw")
         if ents:
             S._run(g, p, {"card": src.card,
                           "char": src if S._obj_is_char(src) else None,
                           "source": src}, ents)
     for q in g.opponents(p):
         for src in list(g.my_chars(q)):
-            ents = S.entries_for(src.card.name, "on_opponent_draw")
+            ents = _E(src.card.name, "on_opponent_draw")
             if ents:
                 S._run(g, q, {"card": src.card, "char": src, "source": src},
                        ents)
@@ -3548,11 +3739,12 @@ def move_discount(g, ch, loc):
     """Ink off moving ch to loc from statics other than the character's own
     (RLS Legacy: 2 less to move here if you have a character here; Map of
     Treasure Planet: 1 less to move your characters to a location)."""
+    if not (_on(g, "move_here_discount") or _on(g, "move_discount_all")):
+        return 0
     p = ch.owner
     n = 0
-    for e in S.entries_for(loc.card.name, "static"):
-        eff = e.get("effect", {})
-        if eff.get("type") == "move_here_discount" and loc.owner == p \
+    for e, eff in _SE(loc.card.name, "move_here_discount"):
+        if loc.owner == p \
                 and any(c.location == loc.uid and c.uid != ch.uid
                         for c in g.my_chars(p)):
             n += eff.get("amount", 1)
@@ -3572,12 +3764,11 @@ def loc_challenge_bonus(g, attacker):
 def here_play_discount(g, p, card):
     """'If you have a <filter> character here, you pay N less to play
     <type>' on your locations (Pride Lands - Pride Rock, Belle's House)."""
+    if not (_on(g, "here_play_discount")):
+        return 0
     n = 0
     for loc in g.my_locs(p):
-        for e in S.entries_for(loc.card.name, "static"):
-            eff = e.get("effect", {})
-            if eff.get("type") != "here_play_discount":
-                continue
+        for e, eff in _SE(loc.card.name, "here_play_discount"):
             if not S._card_matches(card, {"card_type": eff.get("card_type")}):
                 continue
             here = [c for c in g.my_chars(p) if c.location == loc.uid
@@ -3598,17 +3789,19 @@ def note_returned(g, ch):
     """A character went from play to its owner's hand. 'Whenever one of your
     other characters is returned to your hand from play' watchers (Merlin -
     Shapeshifter). Fired by the schema return effects."""
+    if not (_on(g, "on_ally_returned") or _on(g, "on_opposing_returned")):
+        return
     if S._obj_is_char(ch):
         for src in list(g.my_chars(ch.owner)):
             if src.uid == ch.uid:
                 continue
-            ents = S.entries_for(src.card.name, "on_ally_returned")
+            ents = _E(src.card.name, "on_ally_returned")
             if ents:
                 S._run(g, ch.owner, {"card": src.card, "char": ch, "source": src},
                        ents)
     for q in g.opponents(ch.owner):          # Maleficent's Staff
         for src in _all_perms(g, q):
-            ents = S.entries_for(src.card.name, "on_opposing_returned")
+            ents = _E(src.card.name, "on_opposing_returned")
             if ents:
                 S._run(g, q, {"card": src.card,
                               "char": src if S._obj_is_char(src) else None,
@@ -3618,10 +3811,12 @@ def note_returned(g, ch):
 def dispatch_readied(g, chars):
     """'Whenever you ready this character' (Christopher Robin - Adventurer),
     fired for the characters the ready step readied."""
+    if not (_on(g, "on_ready_self")):
+        return
     for ch in chars:
         if ch.uid not in g.chars:
             continue
-        ents = S.entries_for(ch.card.name, "on_ready_self")
+        ents = _E(ch.card.name, "on_ready_self")
         if ents:
             S._run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch},
                    ents)
@@ -3631,6 +3826,8 @@ def dispatch_damaged(g, ch, amount=1):
     """'Whenever an opposing character is damaged' watchers (Beast -
     Relentless) and 'whenever this character is dealt damage' (Hydra).
     Called after damage lands, from deal_damage and from challenge damage."""
+    if not (_on(g, "on_self_damaged") or _on(g, "on_opposing_damaged") or _on(g, "on_ally_damaged")):
+        return
     depth = getattr(g, "_dmg_depth", 0)
     if depth > 12:                       # safety net for trigger loops
         return
@@ -3643,18 +3840,18 @@ def dispatch_damaged(g, ch, amount=1):
 
 def _dispatch_damaged(g, ch, amount):
     for src in list(g.my_chars(ch.owner)):
-        ents = S.entries_for(src.card.name, "on_ally_damaged")
+        ents = _E(src.card.name, "on_ally_damaged")
         for e in ents:
             if S._char_matches(g, ch, e.get("damaged_filter")):
                 S._run(g, ch.owner, {"card": src.card, "char": ch, "source": src},
                        [e])
-    ents = S.entries_for(ch.card.name, "on_self_damaged")
+    ents = _E(ch.card.name, "on_self_damaged")
     if ents:
         S._run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch,
                              "damage_amount": amount}, ents)
     for q in g.opponents(ch.owner):
         for src in list(g.my_chars(q)):
-            ents = S.entries_for(src.card.name, "on_opposing_damaged")
+            ents = _E(src.card.name, "on_opposing_damaged")
             if ents:
                 S._run(g, q, {"card": src.card, "char": ch, "source": src},
                        ents)
@@ -3664,15 +3861,17 @@ def dispatch_discard(g, p, card):
     """'Whenever your opponent discards' watchers (Prince John - Greediest
     of All) and 'whenever you discard a card' (Sheriff of Nottingham), one
     call per card."""
+    if not (_on(g, "on_you_discard") or _on(g, "on_opponent_discard")):
+        return
     for src in list(g.my_chars(p)) + list(g.items[p]):
-        ents = S.entries_for(src.card.name, "on_you_discard")
+        ents = _E(src.card.name, "on_you_discard")
         if ents:
             S._run(g, p, {"card": src.card,
                           "char": src if S._obj_is_char(src) else None,
                           "source": src}, ents)
     for q in g.opponents(p):
         for src in list(g.my_chars(q)) + list(g.items[q]):
-            ents = S.entries_for(src.card.name, "on_opponent_discard")
+            ents = _E(src.card.name, "on_opponent_discard")
             if ents:
                 S._run(g, q, {"card": src.card,
                               "char": src if S._obj_is_char(src) else None,
@@ -3683,6 +3882,8 @@ def redirect_damage(g, ch, amount):
     """Beast - Selfless Protector SHIELD ANOTHER: damage another of your
     characters would be dealt goes onto him as damage counters instead
     (after the victim's Resist). Returns what the victim still takes."""
+    if not (_on(g, "redirect_damage_to_self")):
+        return amount
     for src, e, eff in _statics(g, list(g.my_chars(ch.owner)),
                                 "redirect_damage_to_self"):
         if src.uid == ch.uid or not _live(g, src, e):

@@ -3198,7 +3198,10 @@ def opposing_aura_stat(g, ch, stat):
     (Don Karnage - Debonair Pirate SO SUAVE: while exerted, each opposing
     damaged character gets -1 Lore)."""
     total = 0
-    for src in list(g.opp_chars(ch.owner)) + list(g.opp_locs(ch.owner)):
+    srcs = g.opp_chars(ch.owner)
+    if legacy._on(g, "exerted_char_here"):       # Ursula's Garden (a location)
+        srcs = list(srcs) + list(g.opp_locs(ch.owner))
+    for src in srcs:
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "opposing_aura_stat" \

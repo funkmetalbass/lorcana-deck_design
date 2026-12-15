@@ -51,6 +51,7 @@ class T:
 
 def fresh(active=0):
     g = Game(FILLER, FILLER, seed=1)
+    g._lg_active = None      # every Sets 1-8 hook on (cards are put, not dealt)
     g.turn = 10
     g.active = active
     for p in (0, 1):

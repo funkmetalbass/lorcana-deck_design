@@ -220,6 +220,11 @@ class Game:
         self.players = [PlayerState() for _ in decks]
         for pl, d in zip(self.players, decks):
             pl.deck = list(d)
+        # Which Sets 1-8 hooks can matter in this game (legacy.py gates its
+        # hot-path hooks on it); shared by every clone of the game.
+        from . import schema as _sgate
+        self._lg_active = _sgate.legacy.active_keys(
+            {c.name for d in decks for c in d})
         self.alive = [True] * self.n
         self.eliminated = []     # seats in the order they left the game
         # Format Coconut: one Coconut dict (see coconut.py) or None per seat
@@ -286,6 +291,7 @@ class Game:
         g.action_choices = dict(self.action_choices)
         g.log = None
         g._src_stack = []
+        g._lg_active = self._lg_active
         return g
 
     def emit(self, msg):
