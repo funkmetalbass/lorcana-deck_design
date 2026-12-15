@@ -11,25 +11,52 @@ Reconstructs, after every turn, each player's:
   - discard pile
 
 Usage:
-    python3 lorcana_boardstate.py <game_log.txt> [--cards master_legal_cardlist.json]
+    python3 lorcana_boardstate.py <game_log.txt> [--cards master_list-infinity.json]
     python3 lorcana_boardstate.py <game_log.txt> --turn 8      # dump one turn
     python3 lorcana_boardstate.py <game_log.txt> --json out.json
 """
 
 import argparse
 import json
+import os
 import re
 import sys
 from copy import deepcopy
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Where to look for the card list when --cards isn't given, in order: the
+# repo's master list, then copies uploaded to a claude.ai project.
+DEFAULT_CARD_PATHS = (
+    os.path.join(_HERE, "card_lists", "master_list-infinity.json"),
+    "/mnt/project/master_list-infinity.json",
+    "/mnt/project/master_legal_cardlist.json",
+)
+
+
+def default_cards_path():
+    """First card list in DEFAULT_CARD_PATHS that exists, or None."""
+    for path in DEFAULT_CARD_PATHS:
+        if os.path.exists(path):
+            return path
+    return None
+
 
 def load_cards(path):
+    """Load the card list (a JSON dict keyed by card name). Without one the
+    parse still runs, but willpower lookups return None, so say so."""
     if not path:
+        print("warning: no card list found (looked in "
+              + ", ".join(DEFAULT_CARD_PATHS)
+              + "); willpower lookups will be empty. Pass --cards.",
+              file=sys.stderr)
         return {}, {}
     try:
         with open(path, encoding="utf-8") as f:
             cards = json.load(f)
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"warning: can't read card list {path} ({e}); "
+              "willpower lookups will be empty.", file=sys.stderr)
         return {}, {}
     # Case-insensitive index: log names use sentence case ("Strike a Good
     # Match") while DB keys are title-cased ("Strike A Good Match").
@@ -351,14 +378,15 @@ def annotate(log_path, turns):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("log")
-    ap.add_argument("--cards", default="/mnt/project/master_legal_cardlist.json")
+    ap.add_argument("--cards", default=None,
+                    help="card list JSON (default: card_lists/master_list-infinity.json)")
     ap.add_argument("--turn", type=int, default=None)
     ap.add_argument("--json", default=None)
     ap.add_argument("--annotate", default=None,
                     help="write the log with board-state blocks interleaved to this path")
     args = ap.parse_args()
 
-    cards, index = load_cards(args.cards)
+    cards, index = load_cards(args.cards or default_cards_path())
     turns = parse(args.log, cards, index)
 
     if args.annotate:

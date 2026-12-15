@@ -270,14 +270,15 @@ def _parse_lines(lines, cards, index):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("log")
-    ap.add_argument("--cards", default="/mnt/project/master_legal_cardlist.json")
+    ap.add_argument("--cards", default=None,
+                    help="card list JSON (default: card_lists/master_list-infinity.json)")
     ap.add_argument("--turn", type=int, default=None)
     ap.add_argument("--json", default=None)
     ap.add_argument("--annotate", default=None,
                     help="write log with board-state blocks; use '-' for stdout")
     args = ap.parse_args()
 
-    cards, index = base.load_cards(args.cards)
+    cards, index = base.load_cards(args.cards or base.default_cards_path())
     turns = load_partial(args.log, cards, index)
 
     if args.annotate:
