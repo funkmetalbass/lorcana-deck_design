@@ -3983,17 +3983,6 @@
    "text": "[THE BOTTOM LINE] While you have more cards in your inkwell than each opposing player, this character gets +2 {} and gains Ward. (Opponents can’t choose them except to challenge.)"
   }
  ],
- "Darkwing Duck & Launchpad - St. Canard's Finest": [
-  {
-   "trigger": "on_banishes_in_challenge",
-   "effect": {
-    "type": "gain_lore",
-    "amount": 2
-   },
-   "confidence": "medium",
-   "source": "Shift 5 Ink (You may pay 5 Ink to play this on top of one of your characters named Darkwing Duck or Launchpad.)\n\nWard (Opponents can't choose this character except to challenge.)\n[VICTORY POSE] During your turn, whenever this character banishes another character in a challenge, gain 2 lore."
-  }
- ],
  "Power Surge": [
   {
    "impl": "unimplemented",
@@ -7431,20 +7420,6 @@
    "source": "[TEA PARTY] Whenever this character is challenged, you may draw a card."
   }
  ],
- "Stampede": [
-  {
-   "trigger": "on_play",
-   "effect": {
-    "type": "deal_damage",
-    "amount": 2,
-    "filter": {
-     "damaged": true
-    }
-   },
-   "confidence": "high",
-   "source": "Deal 2 damage to chosen damaged character."
-  }
- ],
  "Aladdin - Heroic Outlaw": [
   {
    "trigger": "on_banishes_in_challenge",
@@ -8809,16 +8784,6 @@
    "source": "[LONG LIVE THE KING!] Your characters named Arthur gain Resist +1. (Damage dealt to them is reduced by 1.)"
   }
  ],
- "Donald Duck - Focused Flatfoot": [
-  {
-   "trigger": "on_play",
-   "effect": {
-    "type": "put_top_into_inkwell"
-   },
-   "confidence": "medium",
-   "source": "[BAFFLING MYSTERY] When you play this character, you may put the top card of your deck into your inkwell facedown and exerted."
-  }
- ],
  "Stitch - Team Underdog": [
   {
    "trigger": "on_play",
@@ -9316,17 +9281,6 @@
    },
    "confidence": "medium",
    "source": "Bodyguard (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)\n[THINK ABOUT WHAT'S BEST 2] Ink — Draw a card, then choose and discard a card."
-  }
- ],
- "Calhoun - Marine Sergeant": [
-  {
-   "trigger": "on_banishes_in_challenge",
-   "effect": {
-    "type": "gain_lore",
-    "amount": 2
-   },
-   "confidence": "medium",
-   "source": "Resist +1 (Damage dealt to this character is reduced by 1.)\n[LEVEL UP] During your turn, whenever this character banishes another character in a challenge, gain 2 lore."
   }
  ],
  "Hot Potato": [
