@@ -1,366 +1,260 @@
-# Lorcana Two-Deck Trainer
+# Lorcana Deck Design
 
-A rules engine + ISMCTS AI scoped to two decks:
-**Deck A** (Set 12 Locations, Ruby/Steel) vs **Deck B** (Set 13 Toys, Amber/Emerald).
-Pure Python 3, no dependencies.
+A rules engine for Disney Lorcana, an ISMCTS AI that plays it, and tools built
+on top of the two: diagnose a deck, test cuts against a field, evolve a deck
+with a genetic search, train against the AI, and simulate 3-4 player pods and
+Format Coconut.
+
+- **Every card is implemented**: all of Sets 1-14 (the Infinity pool), so any
+  Core or Infinity deck can be simulated. `run.py coverage` shows how each card
+  in your decks is implemented.
+- **Pure Python standard library**, Python 3.10 or newer (checked on 3.10-3.14).
+  Nothing to install.
 
 ## Quick start
 
-```bash
-python3 run.py manifest                 # audit card implementations + assumptions
-python3 run.py sim --games 200          # greedy-vs-greedy baseline (~1s)
-python3 run.py sim --games 20 --a mcts --b greedy --iters 150
-python3 run.py watch --a mcts --b mcts --iters 150 --seed 3   # verbose game log
-python3 run.py play --human A --iters 400                     # THE TRAINER
-python3 run.py analyze --study A --a mcts --b mcts --iters 150 --games 200 --out report.txt
-python3 run.py coverage                  # per-card implementation source; flags unimplemented
-python3 run.py gauntlet --field deckB1.txt deckB2.txt deckB3.txt --games 100 --iters 100
-```
-
-All commands accept `--db`, `--deck-a`, `--deck-b` to point at other files.
-`--db` defaults to `card_lists/master_list-infinity.json`, which covers every
-format (pass `card_lists/master_list-core.json` to restrict to Core). The deck
-options default to the built-in sample decks `sample:A` (Ruby/Steel
-Locations) and `sample:B` (Amber/Emerald Toys) from `lorcana/sample_decks.py`;
-`sample:A` / `sample:B` work anywhere a decklist path does, and the test
-suite uses them, so no deck files are needed on disk.
-
-## Finding universally-good cuts (`gauntlet`)
-
-`gauntlet` tests candidate cuts from Deck A against a whole FIELD of opponent
-decks at once, to find cards that are worth cutting against *everything* rather
-than just one matchup. It runs in parallel across CPU cores.
+Run everything from the repo root.
 
 ```bash
-python3 run.py gauntlet \
-    --field deckB1.txt deckB2.txt deckB3.txt \
-    --candidates auto \        # auto (analyze drag-flags) | all | --candidates-file list.txt
-    --games 100 --iters 100 \
-    --a mcts --b mcts \
-    --workers 8 \              # default: CPU count; 1 = serial
-    --out gauntlet.txt
+python3 run.py sim --games 200                                # greedy vs greedy, sample decks (~4 s)
+python3 run.py --deck-a my.txt --deck-b meta_decks/set14meta_amber-steel_aggro.txt \
+               sim --a mcts --b greedy --iters 150 --games 20
+python3 run.py watch --a mcts --b mcts --iters 150 --seed 3   # one game, full log
+python3 run.py play --human A --iters 400                     # the trainer: you vs MCTS
+python3 run.py --deck-a my.txt --deck-b opp.txt \
+               analyze --study A --a mcts --b mcts --iters 150 --games 200 --out report.txt
+python3 run.py --deck-a my.txt gauntlet --field meta_decks/*.txt --games 100 --iters 100
+python3 run.py deckbuild --pool pool.txt --field meta_decks/*.txt --inks Ruby,Steel --out best.txt
+python3 run.py pod --decks a.txt b.txt c.txt [d.txt]          # 3-4 players, to 20 lore
+python3 run.py coconut --decks my_decks/coconut_*.txt         # Format Coconut, 4 players, to 25 lore
+python3 run.py --deck-a my.txt --deck-b opp.txt coverage      # how each card is implemented
+python3 run.py manifest                                       # every implementation + ASSUMPTIONS
 ```
 
-How it works and why it's trustworthy:
+**Global options** go *before* the command name (`run.py --deck-a my.txt sim`, not `run.py sim --deck-a my.txt`):
+- **`--db`** picks the card list. The default, `card_lists/master_list-infinity.json`, has every set; `card_lists/master_list-core.json` restricts to Core.
+- **`--deck-a` / `--deck-b`** take decklist files. They default to the built-in sample decks `sample:A` (Ruby/Steel Locations) and `sample:B` (Amber/Emerald Toys). Those names work anywhere a decklist path does.
 
-- **Paired seeds.** For each candidate, the baseline deck and the one-card-cut
-  deck play the *same* game seeds against each opponent, so luck cancels and the
-  per-seed win difference isolates that single card's effect. This detects real
-  effects with far fewer games than independent runs.
-- **Mean + worst-case.** Each candidate is scored by its average win-rate delta
-  across the field *and* its worst single matchup. A `<- universal cut` flag
-  means cutting helps on average and doesn't badly hurt any one matchup;
-  `(matchup-dependent)` means it helps overall but tanks a specific pairing
-  (a sideboard consideration, not a maindeck cut).
-- **Deterministic & parallel.** Results are identical whether run on 1 or 8
-  workers (verified); seeds travel with each task, so scheduling never changes
-  outcomes. Use `--workers` to trade cores for wall-clock time.
-- **Crash-resumable.** Pass `--checkpoint run.jsonl` and each finished game is
-  appended to that file as it completes. If the machine crashes, re-run the
-  exact same command with the same `--checkpoint` path and it skips everything
-  already done and finishes the rest — the resumed result is identical to an
-  uninterrupted run (paired seeds make this exact, not approximate). The file
-  records a signature of the run parameters, so it refuses to resume into a
-  different set of decks/params rather than mixing incompatible results. Use
-  `--no-resume` to ignore an existing checkpoint and start fresh.
-- **Live partial results.** On every progress tick the current standings are
-  written to your `--out` path (or `--partial-out`), atomically, marked
-  `*** PARTIAL RESULTS -- N/M games complete ***` and annotated with per-cell
-  sample sizes (`n=`). If a run stalls or you kill it, the file on disk already
-  holds usable, honestly-labelled standings. Tune the frequency with
-  `--progress-every N` (default 1 = every game).
-- **Stall diagnosis.** The terminal heartbeat shows elapsed time, games/min, and
-  an ETA, so a genuine hang (rate collapsing) is distinguishable from slow work.
-  Work is dispatched one game at a time (`chunksize=1`) to avoid a ragged tail
-  where a single worker grinds a whole batch while others idle — which used to
-  look exactly like a freeze near the end of a long run.
+A **decklist** is a text file with one `<count> <card name>` line per card, for example `4 Tod - Clever Fox`. Names match the card list, ignoring case.
 
-The `--candidates` cut is one copy removed and one existing card duplicated
-(size stays 60). Like `analyze --suggest`, this answers *"am I better off with
-one fewer of this card, across the field?"* — a cut test. To test real
-additions, edit a decklist and re-run. Cuts are evaluated one at a time, so
-interactions between two simultaneous cuts aren't captured; confirm your top
-one or two candidates with a larger `--games` run before committing.
+## Repository layout
 
-## Swapping decks / generalization status
+```
+run.py                     entry point for every command (lorcana/cli.py)
+lorcana/                   the engine, AI and analysis code (see "How it works")
+card_lists/                card lists built from the Lorcast API, and the build pipeline
+meta_decks/                the 15 Set 14 Core meta decklists
+my_decks/                  your decks and card pools (incl. the four Coconut decks)
+opponent_decks/            the default opponent field for the Emerald/Steel and 3-stage scripts
+pools/, seeds/             card pools and seed decks for the Powerline deck search
+scripts/                   long-running deck-search and analysis pipelines (bash)
+tools/                     helper scripts: pools, checkpoints, coverage, regression checks
+test/                      tests, their decks (test/decks/) and the golden files
+reports/                   saved reports and the benchmark history (bench.csv)
+notes/                     loose notes; nothing reads them
+lorcana_boardstate*.py     board-state reconstruction from game logs
+Dockerfile, deploy.sh      container image for big runs on AWS
+```
 
-The engine is being generalized to the whole master JSON (see
-`GENERALIZATION_ROADMAP.md`). Current state:
+## Commands
 
-- **Keywords are generic pool-wide.** Any card whose printed text is just
-  keywords (Bodyguard, Evasive, Rush, Ward, Reckless, Support, Resist +N,
-  Challenger +N, Singer N, Shift N, Sing Together N) plays correctly with no
-  per-card code — you can drop such cards into a decklist and they just work.
-- **Named abilities** are still either hand-coded (the two sample decks) or
-  expressed as data in `lorcana/abilities_manual.json` (the schema system).
-- **`run.py coverage`** shows, per card in your decks, how each is implemented
-  (python / schema-manual / schema-auto / keywords / vanilla) and loudly flags
-  any card with unhandled ability text as `UNIMPLEMENTED`. Run it whenever you
-  swap in a new deck: if nothing is flagged, simulations account for every card;
-  if something is flagged, that card's special text is being ignored until you
-  add a schema entry or Python logic.
-- **Extending coverage (offline parser).** `tools/parse_abilities.py` reads the
-  master JSON and emits `lorcana/abilities_auto.json` by matching ability text
-  against tight templates. It never runs during a game -- it produces data you
-  review. To grow the implemented pool: run it with `--stats` (and
-  `--show-unimpl 40` to sample gaps), add a template + a matching effect handler
-  in `schema.py`, regenerate with `--out lorcana/abilities_auto.json`, then run
-  `test/test_phase3.py`. Hand-authored entries in `abilities_manual.json` always
-  override the parser and are never regenerated.
+### `sim`, `watch` and `play`
+- **`sim`** plays `--games` games between deck A and deck B, alternating who goes first, and reports win rates, lore difference and game length.
+- **Policies**, for `--a` and `--b`:
+  - `random` and `greedy` are fast baselines.
+  - `mcts` is information-set MCTS with determinization; `--iters` sets its strength.
+- **`watch`** prints one game's full log.
+- **`play` is the trainer.** You pilot one deck (`--human A` or `B`) against MCTS, choosing from a numbered action menu each turn.
+  - `hint` runs MCTS from your seat and ranks your moves by visit count, with estimated win chances. `--iters 800` or more gives stronger, slower advice.
+  - `board`, `log` and `quit` also work.
+  - Play your real deck, ask for `hint` on every non-obvious decision, and note where your pick isn't in its top two. Those are your leaks.
+  - Trust the ranking more than the percentages: the win chances are estimates from greedy rollouts.
 
-## Set 14 (Hyperia City) mechanics
+### `analyze`: why a deck loses
+Runs many games with the studied deck (`--study A` or `B`) and reports what to change. **Use `--a mcts --b mcts`**: the greedy policy misplays some plans (it inks away location payoffs, for example), which makes those cards look falsely weak. An MCTS-vs-MCTS game at 150 iterations takes about 2 minutes on one core, so pass `--out` for long runs; progress goes to stderr.
 
-- **Ink drops** are tracked per player (`PlayerState.ink_drops`) and persist
-  across turns. `ink_ready` is the total you can pay with (ready inkwell cards
-  + drops); payments spend ready inkwell cards first, then drops.
-- **Adventurous** is a printed keyword: the character can't challenge, and you
-  can't end your turn while it is ready and able to quest.
-- Every card in `meta_decks/` and every Set 9-14 card (all of Core) is
-  implemented (in `test/`: `test_set14_meta.py`, `test_set14_full.py`, `test_set13.py`,
-  `test_set12.py`, `test_set11.py`, `test_set10.py` and `test_set9.py` hold
-  forced-scenario tests plus crash smokes).
-- Locations can change singing cost (Atlantica) and grant Resist (Maui's
-  Place of Exile) to characters there, and can react to a character being
-  banished while there (Motunui). Items can grant a keyword that lasts only
-  while the item stays in play (The Magic Feather). Opposing Strength auras
-  apply (Cruella De Vil - Style Icon).
-- Effects exert characters through `Game.exert`, which fires "whenever an
-  opposing character becomes exerted" (Grimorum Arcanorum).
-- `Game.card_inked(p)` fires after every card that enters an inkwell (inking
-  from hand or any effect), for "whenever a card is put into your inkwell".
-- Each discard pile records when a card leaves it this turn
-  (`PlayerState.discard_left`), for "if a card left a player's discard".
-- All healing goes through `Game.remove_damage`, so "whenever you remove
-  damage" abilities (Mirabel, Isabela, Pepa, Bruno, Alma, The Madrigal
-  Family) see every heal, including older hand-coded ones. Moving damage
-  (`Game.move_damage`) counts as removing it from the character it leaves,
-  so moves trigger them too.
-- Shift variants: `<Classification> Shift N` (Madrigal, Floodborn) shifts onto
-  any of your characters with that classification, and `Potato Shift` onto an
-  item named Potato; Morph accepts any Shift; Shift costs take target-aware
-  discounts (Belle - Always Reading, Mrs. Incredible).
-- Cards that care whether "you removed an ink drop to play this" get an extra
-  play action that pays with a drop on purpose, so search can weigh it.
-- `python3 tools/list_unimplemented.py` regenerates
-  `card_lists/unimplemented_cards.tsv`; add `--db card_lists/master_list-core.json
-  --decks meta_decks/*.txt --check` to gate a set of decklists.
-- The top-level `master_cardlist.json` / `master_legal_cardlist.json` predate
-  Hyperia City; nothing uses them by default any more.
+It prints:
+1. **Per-card contribution:** for each card, how often it was drawn (`seen%`), played when drawn (`play%`), stuck in hand (`dead%`) or inked (`ink%`), and the win-rate `delta` between games where it was played and games where it was never drawn. Sorted worst first, so cut candidates are at the top.
+2. **Tempo and curve:** average ink per turn, when each cost bucket first hits the board, and your opening hands' inkable counts.
+3. **Loss patterns:** fast losses (raced) vs grind losses (out of gas), the lore gap, and how often losses come with location flooding or a low-ink opening, plus a plain-language read.
 
-## Multiplayer: `pod` and `coconut`
+`--suggest` re-simulates with one copy of each flagged card removed and reports the change. Deltas are correlations, not causes: treat the table as a list of hypotheses and confirm them with `--suggest`, `gauntlet` or an edited decklist.
 
-Two separate commands, so the format can't be forgotten:
+### `gauntlet`: cuts that are good against the whole field
+Tests one-card cuts from deck A against every deck in `--field` at once, in parallel. A cut removes one copy and duplicates an existing card, so the deck stays at 60.
+
+```bash
+python3 run.py --deck-a my.txt gauntlet \
+    --field meta_decks/*.txt \
+    --candidates auto \          # auto (analyze's drag flags) | all | --candidates-file list.txt
+    --games 100 --iters 100 --a mcts --b mcts \
+    --workers 8 \                # default: CPU count; 1 = serial
+    --checkpoint run.jsonl --out gauntlet.txt
+```
+
+- **Paired seeds.** The baseline deck and each cut deck play the *same* seeds against each opponent, so luck cancels out. That finds real effects with far fewer games.
+- **Mean and worst case.** Each candidate is scored by its average win-rate change across the field and by its worst single matchup.
+  - `<- universal cut` means the cut helps on average and doesn't badly hurt any matchup.
+  - `(matchup-dependent)` means it helps overall but tanks one pairing: a sideboard decision, not a maindeck cut.
+- **Deterministic and parallel.** Results are identical on 1 or 8 workers.
+- **Crash-resumable.** `--checkpoint run.jsonl` records each finished game.
+  - Re-running the same command resumes where it stopped, with the same result as an uninterrupted run.
+  - It refuses to resume a checkpoint made with different decks or settings. `--no-resume` starts fresh.
+- **Live partial results.** The `--out` file (or `--partial-out`) is rewritten atomically as games finish, marked `*** PARTIAL RESULTS ***`, with per-cell sample sizes.
+
+Cuts are tested one at a time, so interactions between two cuts aren't captured. Confirm your top one or two with a bigger `--games` run.
+
+### `deckbuild`: evolve a deck from a pool
+A genetic search over legal 60-card decks drawn from `--pool`, a decklist of any size. Each deck is scored by its win rate against `--field`.
+
+```bash
+python3 run.py --db card_lists/master_list-core.json deckbuild \
+    --pool my_decks/emsteel_pool.txt --field meta_decks/*.txt --inks Emerald,Steel \
+    --generations 15 --pop 24 --games 8 --fitness greedy \
+    --verify-top 3 --verify-games 40 --verify-iters 100 \
+    --workers 8 --checkpoint search.ck --out champion.txt
+```
+
+- **Search and verification.** The search uses the fast greedy policy, or `--fitness mcts --fit-iters N`. The top decks are then re-scored with MCTS (`--verify-*`), because greedy undervalues decks that need careful sequencing.
+- **`--checkpoint`** makes a run resumable. `tools/ck_top.py` writes the top decks from a checkpoint, and `tools/union_from_checkpoint.py` turns a population into the next stage's pool.
+- **Built-in floors (beware).** `lorcana/deckbuild.py` hard-codes floors that `run.py deckbuild` applies to every search:
+  - 4× Powerline - World's Greatest Rock Star and 4× Max Goof - Chart Topper (each when it's in the pool and in your inks),
+  - at least 12 songs and 4 one-cost permanents.
+- **`tools/deckbuild_plus.py`** runs the same search with those settings as options: `--force "NAME:N"`, `--min-songs`, `--min-one-drops`, seed decks, and a "no losing matchup" fitness (`--robust-target`, `--robust-lambda`). The Powerline pipeline uses it.
+
+### `pod` and `coconut`: 3-4 players
 
 | Command | Players | Lore to win | Coconut header | Coconut effects and deck rules |
 |---|---|---|---|---|
-| `run.py pod` | 3 or 4 decks | 20 | ignored (a note says so) | no |
+| `run.py pod` | 3 or 4 decks | 20 | ignored (with a note) | no |
 | `run.py coconut` | exactly 4 decks | 25 | required in every deck | yes |
 
-Use `run.py sim` for 2-player games.
+- **Shared options:** `--games`, `--seed`, `--policies` (one per deck), `--iters`, `--no-rotate`, `--watch` and `--allow-unimplemented`. `coconut` also takes `--allow-illegal`.
+- **Seat rotation.** By default each seed is played with every deck in every seat. Keep it on: with the greedy AI, seat 0 is much weaker, because the starting player skips their first draw.
+
+**[Format Coconut](https://files.disneylorcana.com/FormatCoconut_Rules.pdf)** is Ravensburger's multiplayer beta.
+- **Deck rules:** each deck is built around a Coconut card that gives its player an effect all game. Decks are at least 60 cards in up to 3 inks, one of them the Coconut's.
+- **Singleton:** except for up to 4 copies of the Coconut's own card. Nick Wilde also allows 4 Pawpsicle.
+- **Card pool:** all sets, with Bend to My Will banned.
+- **Deck header:** either a line `Coconut: Tinker Bell - Giant Fairy`, or the block format in `my_decks/` (`COCONUT:`, the name, an optional `COCONUT ABILITIES:` paragraph, then `DECK:`).
+- **Coconut data** is in `lorcana/coconuts.json`: the 18 beta Coconuts plus Maui - Half-Shark and The Madrigal Family - Every Generation. A dual-ink Coconut counts both inks toward the limit, and the deck needs at least one of them.
+- **Effects:** only Tinker Bell - Giant Fairy's is implemented so far. Whenever one of your other abilities or actions damages an opposing character, it takes 1 more damage, as a separate hit. The other Coconuts play without their effect, and `coconut` says so.
+
+**Engine rules with 3 or more players:**
+- **Turn order:** turns pass to the left, and the starting player skips their first draw.
+- **Running out of cards:** a player who ends their turn with an empty deck leaves the game, with all their cards and effects. The last player left wins.
+- **Challenges:** you can challenge any opponent's exerted characters, and Bodyguard applies per opponent.
+- **"Opposing" and "each opponent"** effects hit every opponent.
+- **"Chosen opponent"** effects target the lore leader; that's a heuristic, since the AI doesn't make the choice yet.
+- **"If an opponent has more lore"** is true if any opponent does.
+- **2-player games keep their original rules and code paths.**
+- **MCTS plays "paranoid" with 3 or more players:** it treats every opponent as working against it.
+
+### `coverage` and `manifest`
+- **`coverage`** lists each card in decks A and B with its implementation source (python, schema-manual, schema-auto, keywords or vanilla), and flags anything unimplemented. Most commands refuse to run with unimplemented cards unless you pass `--allow-unimplemented`.
+- **`manifest`** prints every implemented card's interpretation, plus the ASSUMPTIONS list of heuristic choices. It's the fastest way to catch a misread card before trusting win rates.
+
+## Deck-search pipelines (`scripts/`)
+
+These are long, unattended runs. They work out the repo root from their own location, so start them from any folder. Outputs go to `runs/` (or `analysis-*/`), which git ignores.
+
+| Script | What it does | Smoke test |
+|---|---|---|
+| `run_powerline_meta14.sh` | Seven steps: a Powerline deck (2+ copies) vs the Set 14 meta, from preflight and baseline through greedy and MCTS genetic searches to a final check and cut tests (`deckbuild_plus.py`, `pools/`, `seeds/`) | `SMOKE=1 FIELD_GLOB="meta_decks/<3 decks>"` |
+| `run_3stage_emruby.sh`, `run_3stage_emsteel.sh` | Four-stage `deckbuild` funnel for Emerald/Ruby or Emerald/Steel. Each stage's surviving population becomes the next stage's pool (`my_decks/em*_pool_N.txt`) | `SMOKE=1` (a few minutes; pools stay in the run folder) |
+| `test_emerald_steel.sh` | `analyze` an Emerald/Steel deck against every deck in `opponent_decks/`, matchups in parallel (`--workers`, `--games`, `--iters`, `--deck`, `--opp-dir`) | `--games 1 --iters 2` |
+| `test_emerald_steel_v2.sh`, `_v3.sh` | The same for the v2 and v3 decks, one matchup at a time | `GAMES=1 ITERS=2` |
+
+Settings come from environment variables (`PY`, `WORKERS`, `RUN`, `FIELD_GLOB`, `SMOKE`, and others); see each script's header. Despite their names, the `test_emerald_steel*` scripts are analysis runs, not tests.
+
+## Game logs: `lorcana_boardstate.py`
+`lorcana_boardstate.py` rebuilds each player's lore, ink, hand size, board (with damage) and discard after every turn of a finished game log. `lorcana_boardstate_partial.py` does the same for an in-progress log. They're made for reviewing your own games with Claude.
 
 ```bash
-python3 run.py pod --decks meta_decks/a.txt meta_decks/b.txt meta_decks/c.txt [meta_decks/d.txt]
-python3 run.py coconut --decks my_decks/coconut_*.txt --allow-unimplemented
-python3 run.py coconut --decks ... --watch --seed 1    # one game's log
-python3 test/test_coconut.py                            # legality, multiplayer rules, Tink, commands
-python3 tools/golden_2p.py                              # 2-player games unchanged
-python3 tools/make_test_coconut_deck.py --coconut sisu --inks Ruby Amethyst --out d.txt
+python3 lorcana_boardstate.py game.txt --annotate annotated.txt   # log with board states interleaved
+python3 lorcana_boardstate.py game.txt --turn 8                   # one turn
+python3 lorcana_boardstate_partial.py live.txt --annotate -       # in-progress log, to stdout
 ```
 
-Both commands share these options: `--games`, `--seed`, `--policies` (one
-per deck), `--iters`, `--no-rotate`, `--watch` and `--allow-unimplemented`.
-`coconut` also takes `--allow-illegal`. By default each seed is played with
-every deck in every seat.
+They read card willpower from `card_lists/master_list-infinity.json` by default (`--cards` overrides it), and warn if no card list can be read.
 
-### Format Coconut
+## Card lists (`card_lists/`)
+- **`card_lists/downloadcardlist.py`** downloads every set from the Lorcast API into `raw/`, then applies `card_fixes.py` and `card_corrections.json` (the log is `fix_log.txt`). It writes two lists:
+  - `master_list-infinity.json`: every set,
+  - `master_list-core.json`: Core, Sets 9-14.
+- **`tools/list_unimplemented.py`** regenerates `unimplemented_cards.tsv`, which is currently empty. Add `--decks a.txt b.txt --check` to gate a set of decklists.
 
-[Format Coconut](https://files.disneylorcana.com/FormatCoconut_Rules.pdf) is
-Ravensburger's multiplayer beta: 3-4 players all against each other, first to
-**25 lore**. This simulator always plays it with 4. Each deck is built around
-a Coconut card that gives its player a static effect all game. Decks are at
-least 60 cards, use up to 3 inks (one must be the Coconut's), and are
-singleton except for 4 copies of the Coconut's own card (Nick Wilde also
-allows 4 Pawpsicle). All sets are legal. Bend to My Will is banned.
-
-- **Deck headers.** Either one line, `Coconut: Tinker Bell - Giant Fairy`,
-  or the `my_decks/` block format: a `COCONUT:` line, then the name, an
-  optional `COCONUT ABILITIES:` paragraph, and a `DECK:` line before the
-  cards. Case, hyphens and spacing in the name don't matter.
-- **Coconut data** lives in `lorcana/coconuts.json`: the 18 beta Coconuts plus
-  Maui - Half-Shark and The Madrigal Family - Every Generation (taken from
-  your deck files). A Coconut that isn't listed there is built from its deck
-  file's header (name, copy limit and the card's inks) and has no effect.
-- **Dual-ink Coconuts** (the Madrigal Family is Amber/Sapphire): both inks
-  count toward the 3-ink limit, and the deck must contain at least one of
-  them.
-- **Effects implemented:** only Tinker Bell - Giant Fairy. Whenever one of
-  your other abilities or actions deals damage to an opposing character, it
-  takes 1 more damage. This is a separate damage instance, so Resist applies
-  again. Challenge damage and "put damage" don't trigger it. Every other
-  Coconut plays without its effect, and `coconut` says so.
-
-### Engine rules with 3+ players (both commands)
-
-- **Setup:** `Game(d0, d1, d2, d3, coconuts=[...], lore_to_win=...)`.
-- **Turns** pass to the left. The starting player skips their first draw.
-- **Leaving the game:** a player who ends their turn with an empty deck
-  leaves, and all their cards and triggered effects go with them (CR 9.2.3).
-  The last player remaining wins.
-- **Challenges and Bodyguard:** you can challenge any opponent's exerted
-  characters. Bodyguard applies per opposing player.
-- **Who "opponent" means:**
-  - "Opposing" board effects and "each opponent" player effects hit every
-    opponent.
-  - "Chosen opponent" effects hit the **leader** (`Game.target_opponent`).
-    This is a heuristic, because the AI doesn't make that choice yet.
-  - "If an opponent has more lore than you" is true when any opponent
-    qualifies.
-- **2-player games are unchanged.** They keep the original rules and code
-  paths, and `tools/golden_2p.py` checks this.
-- **Seat 0 is weak** with the greedy AI: the starting player's skipped draw
-  costs it about half its wins. Keep seat rotation on when comparing decks.
-- **Not yet:**
-  - a multiplayer-aware AI (MCTS plays "paranoid": me against the strongest
-    opponent);
-  - most of the card pool for singleton decks: your `my_decks` Coconut decks
-    are 20-47% unimplemented.
-
-  See `claude/coconut-simulator-plan.md` in the project.
-
-## Diagnosing a losing deck (`analyze`)
-
-`analyze` runs many games with the studied deck piloted by the AI and reports
-what to change. **Use `--a mcts --b mcts`** — under `greedy` the location
-payoffs get inked away and look falsely weak, because greedy doesn't understand
-the location plan. Expect ~16s/game at 150 iters, so 200 games ≈ 55 min; pass
-`--out report.txt` so a long run is saved, and watch the live progress on stderr.
-
-It prints three things:
-
-1. **Per-card contribution** — for each card: how often it's drawn (`seen%`),
-   played when drawn (`play%`), left dead in hand (`dead%`), spent as ink
-   (`ink%`), and the win-rate `delta` between games where it was played vs never
-   drawn. The table is sorted worst-delta-first, so **cut candidates float to
-   the top**. A card that's mostly inked (`ink%` high, `play%` low) is doing
-   filler duty; a strongly negative delta means games went worse when it showed up.
-2. **Tempo & curve** — average ink per turn, the turn each cost bucket first
-   hits the board, and your opening-hand inkable distribution (ink-screw risk).
-3. **Loss patterns** — fast (raced) vs grind (out-of-gas) losses, average lore
-   gap, and how often losses coincide with location flooding or a low-ink
-   opening — with a plain-language READ suggesting the direction to adjust.
-
-Add `--suggest` to A/B test trimming each flagged card (it re-simulates with one
-copy removed and reports the win-rate change). To test real *additions*, edit
-the decklist and re-run `analyze`.
-
-**Deltas are correlational, not causal** — a card can ride along in good draws.
-Treat the table as a prioritized list of hypotheses, then confirm with `--suggest`
-or a decklist edit.
-
-## The trainer (`play`)
-
-You pilot one deck against an MCTS opponent. Each turn you get a numbered
-action menu. Commands:
-
-- **number** — take that action
-- **hint** — run MCTS from your seat; prints moves ranked by visit count with
-  estimated win probability (chess-engine style). Compare its top line to your
-  instinct *before* looking. `--iters 800`+ gives stronger, slower advice.
-- **board / log / quit**
-
-Training loop that works well: play your real-life deck seat, ask `hint` on
-every non-obvious decision, and note the positions where your pick isn't in
-the top 2. Those are your leaks.
-
-## "You may" effects are real choices
-
-Zootopia's draw-then-discard and Sleepy Hollow's banish-for-lore are **not**
-auto-resolved — they appear as separate menu entries the AI evaluates
-independently:
-
-- Moving to Zootopia offers *"[Zootopia: draw then discard]"* vs *"[no draw]"*.
-- Questing at Sleepy Hollow offers *"[banish Sleepy Hollow: +2 lore & Evasive]"*
-  vs *"[keep Sleepy Hollow]"*.
-
-The search discounts wins by how long they take, so it will bank the Sleepy
-Hollow banish for lethal but hold it otherwise.
-
-Data-driven abilities work the same way. Mark a schema entry with
-`"optional": true` and, whenever it would trigger and could do something,
-the engine adds a variant of the triggering action (play, quest, or end turn)
-ending in `("decline", ids)`. The plain action accepts; the variant skips that
-ability; MCTS searches both. The greedy rollout policy always accepts. In the
-trainer menu the variant shows as `[decline: <card>]`. The Set 14 meta cards
-with "you may" text use this (Angela, Peter Pan's Shadow, Max Goof - Karaoke
-Star, Aladdin & Genie, Judy Hopps - Day Camp Instructor / Always Vigilant,
-Priscilla, Owen Burnett, Wildcat, Minnie Mouse - Urban Visionary, Cinderella -
-Unintentional Icon).
-
-## Strength notes
-
-- `random` and `greedy` are shakedown baselines. At 150 iterations MCTS beats
-  greedy from **both** seats — ~62% piloting the location deck (which greedy
-  loses ~86% of the time) and ~100% piloting the toys deck — by finding the
-  location gameplan (Touch the Sky chains, Illuminary lore stacking, Carl/
-  Pocahontas value, Sleepy Hollow cash-ins) that the heuristic misses.
-- Win-probability numbers from `hint` are estimates from greedy rollouts;
-  trust the *ranking* more than the absolute values.
-
-## Please review
-
-Run `python3 run.py manifest` and check each card's listed interpretation plus
-the ASSUMPTIONS section. "Chosen character" triggers (Jessie YODEL, Mickey
-SECRET PATH, Elinor, CHEAP SHOT, ENDLESS WINTER) are still auto-targeted by
-documented heuristics rather than exposed as AI decisions; Carl's "up to 1
-other" move and Pocahontas's returned location are also auto-selected. If any
-reading is wrong, that's the fastest way to catch it before trusting win rates.
-
-Then validate against your real games: replay key turns in `play` mode and see
-whether `hint` agrees with what strong opponents did.
-
-## Layout
+## How it works
 
 ```
-run.py                  entry point
-lorcana/cards.py        card DB + decklist parser
-lorcana/engine.py       state, turn flow, combat, action generation
-lorcana/abilities.py    all per-card logic + ASSUMPTIONS list
-lorcana/policies.py     mulligan / random / greedy (rollout policy)
-lorcana/mcts.py         information-set MCTS with determinization + depth discount
-lorcana/analyze.py      deck diagnostics: per-card, tempo/curve, loss patterns
-lorcana/gauntlet.py     parallel multi-opponent cut testing (multiprocessing)
-lorcana/keywords.py     Phase 1: printed-keyword parser (generic, pool-wide)
-lorcana/schema.py       Phase 2: data-driven ability dispatcher
-lorcana/abilities_manual.json   hand-authored schema ability entries (override auto)
-lorcana/abilities_auto.json     parser-generated entries (reviewable; regenerable)
-tools/parse_abilities.py        Phase 3: offline template parser (never runs in-match)
-lorcana/cli.py          commands
-test/                   all tests (test_*.py), their decks (test/decks/) and golden files
-GENERALIZATION_ROADMAP.md  plan for covering the full card pool
+lorcana/engine.py        game state, turn flow, damage, legal actions, apply()
+lorcana/cards.py         card database and decklist parser
+lorcana/keywords.py      printed keywords (Bodyguard, Evasive, Shift N, ...), read from card text
+lorcana/abilities.py     hand-coded card logic, derived stats, the ASSUMPTIONS list
+lorcana/schema.py        data-driven abilities: conditions, effects and triggers for the JSON entries
+lorcana/legacy.py        more schema effects and engine hooks, added for Sets 1-8
+lorcana/abilities_manual.json, abilities_auto.json   ability entries (manual overrides auto)
+lorcana/policies.py      mulligan, random and greedy policies (greedy also drives MCTS rollouts)
+lorcana/mcts.py          information-set MCTS with determinization
+lorcana/analyze.py, gauntlet.py, deckbuild.py, pod.py, coconut.py   the analysis commands
+lorcana/checkmode.py     LORCANA_CHECK_CACHE=1: slow self-checks for caches and shortcuts
+tools/parse_abilities.py offline parser that generates abilities_auto.json from card text
 ```
+
+**How a card's abilities are implemented.** There are four layers:
+1. **Printed keywords** need no per-card code.
+2. **Hand-written entries** in `abilities_manual.json`.
+3. **Parser-generated entries** in `abilities_auto.json`. `tools/parse_abilities.py` matches card text against templates. It never runs during a game; it produces data you review.
+4. **Hand-coded Python**, for about 195 cards.
+
+How they combine:
+- A card's manual entries replace its auto entries.
+- A hand-coded card ignores its auto entries but still runs its manual ones.
+
+**Sets 1-8 hooks are switched on per game.** Many of the hooks `legacy.py` adds for Sets 1-8 are only switched on for card types that appear in the game's decks, which keeps games without those cards as fast as before.
+- **In tests:** when you put a card into a game by hand, call `legacy.register_names(g, [name])`.
+- **To catch a forgotten call:** `LORCANA_CHECK_CACHE=1` raises an error if a hook is skipped for a card that's in the game.
+
+**"You may" effects are real choices.** A schema entry marked `"optional": true` makes the engine offer the triggering action twice: once accepting the effect, and once with `("decline", ids)`. MCTS searches both; the greedy policy always accepts. In the trainer menu the decline shows as `[decline: <card>]`. Zootopia and Sleepy Hollow work the same way.
+
+**Heuristic choices.** Some "chosen character" effects are auto-targeted by documented heuristics rather than searched; `manifest` lists them under ASSUMPTIONS.
 
 ## Tests and regression checks
 
-Everything test-related lives in `test/`: the `test_*.py` suites, the shared
-Sets 1-8 helper, frozen copies of every deck the checks use (`test/decks/`),
-and the golden files. Each test runs from any folder:
+Everything test-related lives in `test/`: the `test_*.py` suites, the shared Sets 1-8 helper, frozen copies of every deck the checks use (`test/decks/`), and the golden files. Each test runs from any folder.
 
 ```bash
-python3 test/test_mechanics.py          # one suite (prints PASS n FAIL m)
+python3 test/test_mechanics.py               # one suite: prints PASS n FAIL m
 for t in test/test_*.py; do python3 "$t"; done
+LORCANA_CHECK_CACHE=1 python3 test/test_set1.py   # with self-checks on
 ```
 
-Three checks guard refactors and speedups: a change that isn't meant to alter
-play must leave all three unchanged.
+`test_phase3.py`'s "no python/auto overlap" check is a known failure.
+
+Three checks guard refactors and speedups. A change that isn't meant to alter play must leave all three unchanged:
 
 ```bash
-python3 tools/golden_trace.py           # 859 games, every decision and legal-action list (~1.5 min)
-python3 tools/registry_snapshot.py      # which function runs each effect/condition; each card's implementation
+python3 tools/golden_trace.py           # 859 games: every decision and legal-action list (~1.5 min on 2 cores)
+python3 tools/registry_snapshot.py      # which function runs each effect and condition; how each card is implemented
 python3 tools/golden_2p.py              # the older 72-game 2-player replay check
 python3 tools/bench.py --quick          # timings, appended to reports/bench.csv
 ```
 
-After an intended change in play, re-record with `record` (for example
-`python3 tools/golden_trace.py record`) in the same commit as the change.
-`tools/golden_trace.py --coverage` lists the effect and condition types no
-golden game reaches; only unit tests protect those.
+- **After an intended change in play,** re-record in the same commit as the change, for example `python3 tools/golden_trace.py record`.
+- **To find where a game diverges,** run `--dump ID` at both commits and diff the two files.
+- **`tools/golden_trace.py --coverage`** lists the effect and condition types no golden game reaches. Only unit tests protect those.
+- **`tools/smoke_sets.py`** plays random decks from given sets to find crashes.
+
+## Docker and AWS
+The `Dockerfile` builds a Python 3.13 image with `run.py` as its entrypoint. It leaves out tests, notes and run outputs; see `.dockerignore`. `deploy.sh` builds it for linux/amd64 and pushes it to ECR. First set your account, region and repository at the top of the script.
+
+```bash
+docker build -t lorcana-trainer . && docker run --rm lorcana-trainer sim --games 100
+```
+
+## Plans and notes
+Design plans live in the claude.ai project "Lorcana Deck Design":
+- `claude/refactor-plan.md`
+- `claude/engine-speedup-plan.md`
+- `claude/coconut-simulator-plan.md`
+- the deck-search plans
