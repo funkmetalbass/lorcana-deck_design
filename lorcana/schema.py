@@ -1735,7 +1735,7 @@ def _eff_banish_item(g, p, ctx, eff):
     g.emit(f"schema: banishes item {tgt.card.base_name}(P{tgt.owner})")
     g.banish_item(tgt)
     if eff.get("then_owner_draws"):
-        g.draw(1 - p, eff["then_owner_draws"])
+        g.draw(tgt.owner, eff["then_owner_draws"])
 
 
 def _eff_deal_damage_multi(g, p, ctx, eff):
@@ -6017,13 +6017,13 @@ def item_granted_keyword(g, ch, kw):
     for e in g.effects:
         if e["kind"] == "item_keyword" and e["target"] == ch.uid \
                 and e.get("keyword") == kw:
-            if any(i.uid == e.get("source_uid") for q in (0, 1) for i in g.items[q]):
+            if any(i.uid == e.get("source_uid") for q in range(g.n) for i in g.items[q]):
                 return True
     return False
 
 
 def _cond_opponent_has_exerted(g, p, ctx, cond):
-    return any(c.exerted for c in g.my_chars(1 - p))
+    return any(c.exerted for c in g.opp_chars(p))
 
 
 def _cond_named_all_in_play(g, p, ctx, cond):
@@ -6032,7 +6032,7 @@ def _cond_named_all_in_play(g, p, ctx, cond):
 
 
 def _cond_opponent_more_cards(g, p, ctx, cond):
-    return len(g.players[1 - p].hand) > len(g.players[p].hand)
+    return g.max_opp(p, "hand_size") > len(g.players[p].hand)
 
 
 def _cond_char_here(g, p, ctx, cond):
@@ -6138,7 +6138,7 @@ def _eff_camilo(g, p, ctx, eff):
     s = g.eff_strength(me) + 2
     kill = any(c.exerted and c.damage + max(0, s - g.eff_resist(c)) >= g.eff_willpower(c)
                and me.damage + max(0, g.eff_strength(c) - g.eff_resist(me)) < g.eff_willpower(me)
-               for c in g.my_chars(1 - p))
+               for c in g.opp_chars(p))
     if kill:
         g.effects.append({"kind": "challenger", "target": me.uid, "amount": 2, "until": "eot"})
     else:

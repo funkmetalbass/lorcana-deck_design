@@ -1,72 +1,246 @@
 {
-  "_meta": {
-    "format": "Format Coconut (open beta)",
-    "rules_source": "https://files.disneylorcana.com/FormatCoconut_Rules.pdf (July 28, 2026)",
-    "lore_to_win": 25,
-    "min_deck_size": 60,
-    "max_inks": 3,
-    "default_copy_limit": 1,
-    "banned": ["Bend to My Will"],
-    "card_pool": "all sets (master_list-infinity.json)",
-    "text_status_key": {
-      "app": "verbatim from the Lorcana app",
-      "paraphrase": "paraphrased by gamertagmythras.com (Aug 22, 2026); verify against the app before implementing"
-    }
+ "_meta": {
+  "format": "Format Coconut (open beta)",
+  "rules_source": "https://files.disneylorcana.com/FormatCoconut_Rules.pdf (July 28, 2026)",
+  "lore_to_win": 25,
+  "min_deck_size": 60,
+  "max_inks": 3,
+  "default_copy_limit": 1,
+  "banned": [
+   "Bend to My Will"
+  ],
+  "card_pool": "all sets (master_list-infinity.json)",
+  "text_status_key": {
+   "app": "verbatim from the Lorcana app",
+   "paraphrase": "paraphrased by gamertagmythras.com (Aug 22, 2026); verify against the app before implementing",
+   "deck_file": "from the user's deck file (my_decks/), Dec 2026"
+  }
+ },
+ "coconuts": [
+  {
+   "id": "ariel",
+   "name": "Ariel - Spectacular Singer",
+   "ink": "Amber",
+   "copy_limits": {
+    "Ariel - Spectacular Singer": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "When a Princess character of yours sings a song, gain lore equal to her Lore value."
   },
-  "coconuts": [
-    {"id": "ariel", "name": "Ariel - Spectacular Singer", "ink": "Amber",
-     "copy_limits": {"Ariel - Spectacular Singer": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "When a Princess character of yours sings a song, gain lore equal to her Lore value."},
-    {"id": "pocahontas", "name": "Pocahontas - Peacekeeper", "ink": "Amber",
-     "copy_limits": {"Pocahontas - Peacekeeper": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "Once per your turn, pick a character. Until your next turn, they get +1 Lore, can't challenge, and must quest if able."},
-    {"id": "stitch", "name": "Stitch - Rock Star", "ink": "Amber",
-     "copy_limits": {"Stitch - Rock Star": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "Once per your turn, play a character costing 2 or less from hand for free. Play from discard instead if you have a Stitch in play."},
-    {"id": "dumbo", "name": "Dumbo - Ninth Wonder of the Universe", "ink": "Amethyst",
-     "copy_limits": {"Dumbo - Ninth Wonder of the Universe": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "You may use your characters' exert abilities the turn they're played."},
-    {"id": "snow_white", "name": "Snow White - Merry as the Morning", "ink": "Amethyst",
-     "copy_limits": {"Snow White - Merry as the Morning": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "Once per game, reveal your hand. If it holds Snow White and 7+ differently named Seven Dwarfs (hand, discard, and play combined), discard and play. Your characters get +2 Lore for the rest of the game."},
-    {"id": "pooh", "name": "Winnie the Pooh - Hunny Wizard", "ink": "Amethyst",
-     "copy_limits": {"Winnie the Pooh - Hunny Wizard": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "Whenever you play a character with no ability, you may pay 1 ink to draw a card."},
-    {"id": "donald", "name": "Donald Duck - Fred Honeywell", "ink": "Emerald",
-     "copy_limits": {"Donald Duck - Fred Honeywell": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "You pay 1 less ink to use Boost abilities."},
-    {"id": "robin_hood", "name": "Robin Hood - Sneaky Sleuth", "ink": "Emerald",
-     "copy_limits": {"Robin Hood - Sneaky Sleuth": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "Once per game on your turn, deal 1 damage to each opposing character."},
-    {"id": "ursula", "name": "Ursula - Deceiver of All", "ink": "Emerald",
-     "copy_limits": {"Ursula - Deceiver of All": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "Your characters cost +1 to sing songs, and your Ursulas cost +2."},
-    {"id": "mickey", "name": "Mickey Mouse - Brave Little Tailor", "ink": "Ruby",
-     "copy_limits": {"Mickey Mouse - Brave Little Tailor": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "Mickey Mouse character cards in your hand, deck, and discard gain Shift 2."},
-    {"id": "mr_incredible", "name": "Mr. Incredible - Super Strong", "ink": "Ruby",
-     "copy_limits": {"Mr. Incredible - Super Strong": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "When you play a Super character, it gains Rush this turn. You may also exert a chosen opposing character with less Strength."},
-    {"id": "sisu", "name": "Sisu - Emboldened Warrior", "ink": "Ruby",
-     "copy_limits": {"Sisu - Emboldened Warrior": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "Any character with more Strength than each opposing character can quest the turn it's played."},
-    {"id": "moana", "name": "Moana - Curious Explorer", "ink": "Sapphire",
-     "copy_limits": {"Moana - Curious Explorer": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "On your turn, with Moana, Heihei, or Pua in play, you may ink an additional card."},
-    {"id": "mufasa", "name": "Mufasa - Ruler of Pride Rock", "ink": "Sapphire",
-     "copy_limits": {"Mufasa - Ruler of Pride Rock": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "Once per game on your turn, pay 5 ink to put the top 3 cards of your deck into your inkwell facedown and exerted."},
-    {"id": "nick_wilde", "name": "Nick Wilde - Wily Fox", "ink": "Sapphire",
-     "copy_limits": {"Nick Wilde - Wily Fox": 4, "Pawpsicle": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "You may run up to 4 Pawpsicle. Once per turn, banish 4 of your items to gain 4 lore."},
-    {"id": "john_silver", "name": "John Silver - Greedy Treasure Seeker", "ink": "Steel",
-     "copy_limits": {"John Silver - Greedy Treasure Seeker": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "Each of your locations gains Resist +1 for each character there."},
-    {"id": "scar", "name": "Scar - Finally King", "ink": "Steel",
-     "copy_limits": {"Scar - Finally King": 4}, "hook": null, "text_status": "paraphrase",
-     "text": "On your turn, pay 1 less ink for the first Ally character you play."},
-    {"id": "tinker_bell", "name": "Tinker Bell - Giant Fairy", "ink": "Steel",
-     "copy_limits": {"Tinker Bell - Giant Fairy": 4}, "hook": "tinker_bell", "text_status": "app",
-     "text": "Whenever one of your other abilities or actions deals damage to an opposing character, deal 1 damage to that character."}
-  ]
+  {
+   "id": "pocahontas",
+   "name": "Pocahontas - Peacekeeper",
+   "ink": "Amber",
+   "copy_limits": {
+    "Pocahontas - Peacekeeper": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "Once per your turn, pick a character. Until your next turn, they get +1 Lore, can't challenge, and must quest if able."
+  },
+  {
+   "id": "stitch",
+   "name": "Stitch - Rock Star",
+   "ink": "Amber",
+   "copy_limits": {
+    "Stitch - Rock Star": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "Once per your turn, play a character costing 2 or less from hand for free. Play from discard instead if you have a Stitch in play."
+  },
+  {
+   "id": "dumbo",
+   "name": "Dumbo - Ninth Wonder of the Universe",
+   "ink": "Amethyst",
+   "copy_limits": {
+    "Dumbo - Ninth Wonder of the Universe": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "You may use your characters' exert abilities the turn they're played."
+  },
+  {
+   "id": "snow_white",
+   "name": "Snow White - Merry as the Morning",
+   "ink": "Amethyst",
+   "copy_limits": {
+    "Snow White - Merry as the Morning": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "Once per game, reveal your hand. If it holds Snow White and 7+ differently named Seven Dwarfs (hand, discard, and play combined), discard and play. Your characters get +2 Lore for the rest of the game."
+  },
+  {
+   "id": "pooh",
+   "name": "Winnie the Pooh - Hunny Wizard",
+   "ink": "Amethyst",
+   "copy_limits": {
+    "Winnie the Pooh - Hunny Wizard": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "Whenever you play a character with no ability, you may pay 1 ink to draw a card."
+  },
+  {
+   "id": "donald",
+   "name": "Donald Duck - Fred Honeywell",
+   "ink": "Emerald",
+   "copy_limits": {
+    "Donald Duck - Fred Honeywell": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "You pay 1 less ink to use Boost abilities."
+  },
+  {
+   "id": "robin_hood",
+   "name": "Robin Hood - Sneaky Sleuth",
+   "ink": "Emerald",
+   "copy_limits": {
+    "Robin Hood - Sneaky Sleuth": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "Once per game on your turn, deal 1 damage to each opposing character."
+  },
+  {
+   "id": "ursula",
+   "name": "Ursula - Deceiver of All",
+   "ink": "Emerald",
+   "copy_limits": {
+    "Ursula - Deceiver of All": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "Your characters cost +1 to sing songs, and your Ursulas cost +2."
+  },
+  {
+   "id": "mickey",
+   "name": "Mickey Mouse - Brave Little Tailor",
+   "ink": "Ruby",
+   "copy_limits": {
+    "Mickey Mouse - Brave Little Tailor": 4
+   },
+   "hook": null,
+   "text_status": "deck_file",
+   "text": "Mickey Mouse character cards in your hand, deck, and discard gain \"Shift 2 {Ink}\"."
+  },
+  {
+   "id": "mr_incredible",
+   "name": "Mr. Incredible - Super Strong",
+   "ink": "Ruby",
+   "copy_limits": {
+    "Mr. Incredible - Super Strong": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "When you play a Super character, it gains Rush this turn. You may also exert a chosen opposing character with less Strength."
+  },
+  {
+   "id": "sisu",
+   "name": "Sisu - Emboldened Warrior",
+   "ink": "Ruby",
+   "copy_limits": {
+    "Sisu - Emboldened Warrior": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "Any character with more Strength than each opposing character can quest the turn it's played."
+  },
+  {
+   "id": "moana",
+   "name": "Moana - Curious Explorer",
+   "ink": "Sapphire",
+   "copy_limits": {
+    "Moana - Curious Explorer": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "On your turn, with Moana, Heihei, or Pua in play, you may ink an additional card."
+  },
+  {
+   "id": "mufasa",
+   "name": "Mufasa - Ruler of Pride Rock",
+   "ink": "Sapphire",
+   "copy_limits": {
+    "Mufasa - Ruler of Pride Rock": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "Once per game on your turn, pay 5 ink to put the top 3 cards of your deck into your inkwell facedown and exerted."
+  },
+  {
+   "id": "nick_wilde",
+   "name": "Nick Wilde - Wily Fox",
+   "ink": "Sapphire",
+   "copy_limits": {
+    "Nick Wilde - Wily Fox": 4,
+    "Pawpsicle": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "You may run up to 4 Pawpsicle. Once per turn, banish 4 of your items to gain 4 lore."
+  },
+  {
+   "id": "john_silver",
+   "name": "John Silver - Greedy Treasure Seeker",
+   "ink": "Steel",
+   "copy_limits": {
+    "John Silver - Greedy Treasure Seeker": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "Each of your locations gains Resist +1 for each character there."
+  },
+  {
+   "id": "scar",
+   "name": "Scar - Finally King",
+   "ink": "Steel",
+   "copy_limits": {
+    "Scar - Finally King": 4
+   },
+   "hook": null,
+   "text_status": "paraphrase",
+   "text": "On your turn, pay 1 less ink for the first Ally character you play."
+  },
+  {
+   "id": "tinker_bell",
+   "name": "Tinker Bell - Giant Fairy",
+   "ink": "Steel",
+   "copy_limits": {
+    "Tinker Bell - Giant Fairy": 4
+   },
+   "hook": "tinker_bell",
+   "text_status": "app",
+   "text": "Whenever one of your other abilities or actions deals damage to an opposing character, deal 1 damage to that character."
+  },
+  {
+   "id": "madrigal_family",
+   "name": "The Madrigal Family - Every Generation",
+   "ink": "Amber",
+   "inks": [
+    "Amber",
+    "Sapphire"
+   ],
+   "copy_limits": {
+    "The Madrigal Family - Every Generation": 4
+   },
+   "hook": null,
+   "text_status": "deck_file",
+   "text": "During your turn, whenever you remove 1 or more damage from one of your characters, you may ready them. If you do, they can't quest or challenge for the rest of this turn."
+  },
+  {
+   "id": "maui",
+   "name": "Maui - Half-Shark",
+   "ink": "Ruby",
+   "copy_limits": {
+    "Maui - Half-Shark": 4
+   },
+   "hook": null,
+   "text_status": "deck_file",
+   "text": "During your turn, you pay 1 ink less for the first action with cost 4 or more you play."
+  }
+ ]
 }

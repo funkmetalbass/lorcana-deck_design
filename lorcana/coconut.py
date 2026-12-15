@@ -1,10 +1,22 @@
 """Format Coconut: Coconut card data, decklist header, and deck legality.
 
-A Coconut deck file is an ordinary decklist with one extra header line:
+A Coconut deck file is an ordinary decklist with a Coconut header, either
+one line:
 
     Coconut: Tinker Bell - Giant Fairy
     4 Tinker Bell - Giant Fairy
     1 ...
+
+or a block (the my_decks/ format):
+
+    COCONUT:
+    Tinker Bell - Giant Fairy
+
+    COCONUT ABILITIES:
+    (You can have up to 4 copies of Tinker Bell - Giant Fairy in your deck.) ...
+
+    DECK:
+    4 Tinker Bell - Giant Fairy
 
 The Coconut itself is not a card in the deck. It is a digital-only card that
 gives its player a static effect for the whole game (see engine.Game's
@@ -14,6 +26,10 @@ import json, os, re
 
 _DATA = os.path.join(os.path.dirname(__file__), "coconuts.json")
 _HEADER = re.compile(r"^\s*coconut\s*:\s*(.+?)\s*$", re.I)
+_BLOCK = re.compile(r"^\s*coconut\s*:?\s*$", re.I)
+_ABIL = re.compile(r"^\s*coconut abilities\s*:?\s*$", re.I)
+_DECK = re.compile(r"^\s*deck\s*:?\s*$", re.I)
+_COPIES = re.compile(r"you can have (?:up to )?(\d+) copies of (.+?) in your deck", re.I)
 _cache = None
 
 
@@ -34,11 +50,23 @@ def all_coconuts():
     return list(_load()["coconuts"])
 
 
+def _norm(name):
+    """Compare names ignoring case, hyphens and spacing
+    ('Maui - Half Shark' == 'Maui - Half-Shark')."""
+    return " ".join(re.sub(r"[-\u2013\u2014]", " ", name or "").lower().split())
+
+
+def coconut_inks(coco):
+    """A Coconut's inks (a dual-ink Coconut has two)."""
+    return list(coco.get("inks") or [coco["ink"]])
+
+
 def find_coconut(name_or_id):
-    """Look a Coconut up by id ('tinker_bell') or full card name (any case)."""
-    key = (name_or_id or "").strip().lower()
+    """Look a Coconut up by id ('tinker_bell') or card name (case, hyphens
+    and spacing don't matter)."""
+    key = _norm(name_or_id)
     for c in _load()["coconuts"]:
-        if c["id"] == key or c["name"].lower() == key:
+        if c["id"] == (name_or_id or "").strip().lower() or _norm(c["name"]) == key:
             return c
     return None
 
@@ -47,17 +75,67 @@ def is_header_line(line):
     return bool(_HEADER.match(line))
 
 
-def read_coconut_header(path):
-    """Return the Coconut named by a deck file's 'Coconut:' line, or None."""
+def read_coconut_block(path):
+    """(name, ability_text) from a deck file's Coconut header (either format),
+    or (None, None)."""
     from . import sample_decks
     if sample_decks.is_sample(path):
-        return None
+        return None, None
+    name, text, mode = None, [], None
     with open(path) as f:
         for line in f:
-            m = _HEADER.match(line)
-            if m:
-                return m.group(1)
-    return None
+            s = line.strip()
+            m = _HEADER.match(s)
+            if _ABIL.match(s):
+                mode = "text"
+            elif _BLOCK.match(s):
+                mode = "name"
+            elif _DECK.match(s):
+                break
+            elif m and mode is None:
+                return m.group(1), None
+            elif not s:
+                continue
+            elif mode == "name" and name is None:
+                name = s
+            elif mode == "text":
+                text.append(s)
+            elif mode is None and s[:1].isdigit():
+                break           # card lines started: no header
+    return name, (" ".join(text) or None)
+
+
+def read_coconut_header(path):
+    """Return the Coconut named by a deck file's header, or None."""
+    return read_coconut_block(path)[0]
+
+
+def coconut_for_deck(path, db):
+    """The Coconut for a deck file: the coconuts.json entry when known.
+    Otherwise one built from the deck file's own header (name, copy limit
+    from '(You can have up to N copies of X in your deck.)', inks from the
+    card data), with no effect. Returns (coconut or None, note or None)."""
+    name, text = read_coconut_block(path)
+    if not name:
+        return None, None
+    known = find_coconut(name)
+    if known is not None:
+        return known, None
+    card = db.get(name) or next((c for c in db.cards.values()
+                                 if _norm(c.name) == _norm(name)), None)
+    if card is None:
+        return None, f"unknown Coconut '{name}' (no card by that name)"
+    limits = {card.name: 4}
+    m = _COPIES.search(text or "")
+    if m:
+        limits = {card.name: int(m.group(1))}
+    inks = sorted(card.ink_types)
+    coco = {"id": re.sub(r"[^a-z0-9]+", "_", card.name.lower()).strip("_"),
+            "name": card.name, "ink": inks[0], "inks": inks,
+            "copy_limits": limits, "hook": None, "text_status": "deck_file",
+            "text": text or ""}
+    return coco, (f"{card.name} isn't in lorcana/coconuts.json; using the deck "
+                  f"file's text (no effect implemented)")
 
 
 def validate_coconut_deck(cards, coconut):
@@ -82,14 +160,16 @@ def validate_coconut_deck(cards, coconut):
     if n < meta["min_deck_size"]:
         errors.append(f"deck has {n} cards; Coconut needs at least {meta['min_deck_size']}")
     inks = set().union(*(c.ink_types for c in cards)) if cards else set()
-    if coconut["ink"] not in inks:
-        errors.append(f"deck has no {coconut['ink']} cards; it must include the "
-                      f"Coconut's ink ({coconut['ink']})")
-    allowed_inks = inks | {coconut["ink"]}
+    cinks = coconut_inks(coconut)
+    if not inks & set(cinks):
+        errors.append(f"deck has no {' or '.join(cinks)} cards; it must include the "
+                      f"Coconut's ink ({'/'.join(cinks)})")
+    # a dual-ink Coconut's inks both count toward the limit
+    allowed_inks = inks | set(cinks)
     if len(allowed_inks) > meta["max_inks"]:
         # Name the dual-ink cards that are the only source of some ink.
         single = set().union(*(c.ink_types for c in cards if len(c.ink_types) == 1)) \
-            | {coconut["ink"]}
+            | set(cinks)
         culprits = sorted(c.name for c in {c.name: c for c in cards}.values()
                           if len(c.ink_types) > 1 and c.ink_types - single)
         msg = (f"deck uses {len(allowed_inks)} inks {sorted(allowed_inks)}; "
@@ -101,8 +181,9 @@ def validate_coconut_deck(cards, coconut):
     for c in cards:
         counts[c.name] = counts.get(c.name, 0) + 1
     limits = coconut.get("copy_limits", {})
+    limits = {_norm(k): v for k, v in limits.items()}
     for name, k in sorted(counts.items()):
-        lim = limits.get(name, meta["default_copy_limit"])
+        lim = limits.get(_norm(name), meta["default_copy_limit"])
         if k > lim:
             errors.append(f"{k} copies of '{name}' (limit {lim})")
     for name in meta["banned"]:

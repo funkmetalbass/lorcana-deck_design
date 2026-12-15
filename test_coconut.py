@@ -94,7 +94,7 @@ def t_legality():
           ["deck has 4 cards; Coconut needs at least 60"])
     check("unknown Coconut", coconut.validate_coconut_deck(fixed, "Nobody") ==
           ["unknown Coconut 'Nobody'"])
-    check("all 18 Coconuts load", len(coconut.all_coconuts()) == 18)
+    check("all 20 Coconuts load (18 beta + Maui, Madrigals)", len(coconut.all_coconuts()) == 20)
     check("every Coconut card exists", all(C(c["name"]) for c in coconut.all_coconuts()))
     check("header line ignored by the deck parser",
           len(deck_from(["Coconut: Tinker Bell - Giant Fairy", "1 Smash"])) == 1)
@@ -293,6 +293,79 @@ def t_coconut_hook_is_off_in_2p():
     g.deal_damage(t, 1)
     check("no Coconuts -> no hook", t.damage == 1)
 
+
+
+# ---------------------------------------------------------------- headers / commands
+def t_block_header():
+    import glob
+    paths = sorted(glob.glob("my_decks/coconut_*.txt"))
+    check("found the my_decks Coconut decks", len(paths) >= 4, paths)
+    for p in paths:
+        cards, errs, _ = parse_decklist(p, db)
+        check(f"block format parses: {p}", not errs and len(cards) >= 60, errs)
+        coco, note = coconut.coconut_for_deck(p, db)
+        check(f"Coconut resolved: {p}", coco is not None, note)
+        if coco:
+            check(f"legal: {p}", coconut.validate_coconut_deck(cards, coco) == [],
+                  coconut.validate_coconut_deck(cards, coco))
+    lines = ["COCONUT:", "Tinker Bell - Giant Fairy", "", "COCONUT ABILITIES:",
+             "(You can have up to 4 copies of Tinker Bell - Giant Fairy in your deck.) Whenever...",
+             "", "DECK:", "4 Tinker Bell - Giant Fairy", "1 Smash"]
+    check("block header skipped by the parser", len(deck_from(lines)) == 5)
+    check("one-line header still works",
+          coconut.read_coconut_header("coconut_decks/deck-C_tink_pingers.txt")
+          == "Tinker Bell - Giant Fairy")
+
+
+def t_names_and_dual_ink():
+    check("'Half Shark' matches 'Half-Shark'",
+          (coconut.find_coconut("Maui - Half Shark") or {}).get("name") == "Maui - Half-Shark")
+    mad = coconut.find_coconut("The Madrigal Family - Every Generation")
+    check("Madrigal Family is Amber/Sapphire", coconut.coconut_inks(mad) == ["Amber", "Sapphire"])
+    sapph = [db.get("Judy Hopps - Lead Detective")]          # Sapphire only
+    errs = coconut.validate_coconut_deck(sapph * 60, mad)
+    check("dual-ink Coconut: one of its inks is enough",
+          not any("must include" in e for e in errs), errs)
+    # Emerald (Tod) + Steel (Cannons) + the Coconut's Amber and Sapphire = 4
+    errs = coconut.validate_coconut_deck(
+        [C("Tod - Clever Fox"), C("Fire the Cannons!")], mad)
+    check("dual-ink Coconut: both inks count toward 3",
+          any("4 inks" in e for e in errs), errs)
+
+
+def t_commands():
+    import subprocess, sys
+    run = lambda *a: subprocess.run([sys.executable, "run.py", *a], capture_output=True,
+                                    text=True, timeout=600)
+    M = "meta_decks/"
+    four = [M + f for f in ("set14meta_amber-amethyst_merida.txt", "set14meta_amber-emerald_aggro.txt",
+                            "set14meta_amber-steel_aggro.txt", "set14meta_emerald-ruby_actions.txt")]
+    r = run("pod", "--decks", *four[:2])
+    check("pod refuses 2 decks", r.returncode != 0 and "3 or 4 decks" in r.stdout, r.stdout)
+    r = run("pod", "--decks", *four, four[0])
+    check("pod refuses 5 decks", r.returncode != 0 and "3 or 4 decks" in r.stdout, r.stdout)
+    r = run("pod", "--decks", *four[:3], "--games", "1", "--allow-unimplemented")
+    check("pod: 3 players to 20 lore", r.returncode == 0 and
+          "3 players, first to 20 lore" in r.stdout, r.stdout + r.stderr)
+    r = run("pod", "--decks", *four, "--games", "1", "--allow-unimplemented")
+    check("pod: 4 players to 20 lore", "4 players, first to 20 lore" in r.stdout)
+    tests = ["coconut_decks/test_mufasa_sapphire_ruby.txt",
+             "coconut_decks/test_robin_hood_emerald_amber.txt",
+             "coconut_decks/test_sisu_ruby_amethyst.txt"]
+    r = run("pod", "--decks", *tests, "--games", "1")
+    check("pod ignores Coconut lines (with a note)", r.returncode == 0 and
+          "ignores 'Coconut:' lines" in r.stdout, r.stdout)
+    r = run("coconut", "--decks", *tests)
+    check("coconut refuses 3 decks", r.returncode != 0 and "exactly 4 decks" in r.stdout)
+    r = run("coconut", "--decks", *tests, four[0])
+    check("coconut refuses a deck with no Coconut", r.returncode == 2 and
+          "no 'Coconut: <card>' line" in r.stdout, r.stdout)
+    r = run("coconut", "--decks", "coconut_decks/deck-C_tink_pingers.txt", *tests,
+            "--games", "1", "--allow-illegal", "--allow-unimplemented")
+    check("coconut: 4 players to 25 lore", r.returncode == 0 and
+          "4 players, first to 25 lore" in r.stdout, r.stdout + r.stderr)
+    r = run("pod", "--decks", *tests, "--lore", "25")
+    check("pod has no --lore option", r.returncode != 0)
 
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("t_")]
 for t in TESTS:

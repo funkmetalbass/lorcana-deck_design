@@ -147,59 +147,85 @@ The engine is being generalized to the whole master JSON (see
 - The top-level `master_cardlist.json` / `master_legal_cardlist.json` predate
   Hyperia City; nothing uses them by default any more.
 
-## Format Coconut (multiplayer) -- milestone 1
+## Multiplayer: `pod` and `coconut`
 
-[Format Coconut](https://files.disneylorcana.com/FormatCoconut_Rules.pdf) is
-Ravensburger's multiplayer beta: 3-4 players all against each other, first to
-**25 lore**. Each deck is built around a digital-only Coconut card that gives
-its player a static effect all game. Decks are at least 60 cards, use up to 3
-inks (one must be the Coconut's), and are singleton except for 4 copies of the
-Coconut's own card (Nick Wilde also allows 4 Pawpsicle). All sets are legal.
-Bend to My Will is banned.
+Two separate commands, so the format can't be forgotten:
+
+| Command | Players | Lore to win | Coconut header | Coconut effects and deck rules |
+|---|---|---|---|---|
+| `run.py pod` | 3 or 4 decks | 20 | ignored (a note says so) | no |
+| `run.py coconut` | exactly 4 decks | 25 | required in every deck | yes |
+
+Use `run.py sim` for 2-player games.
 
 ```bash
-# 4-player greedy games; each seed is played in all 4 seatings
-python3 run.py pod --decks coconut_decks/deck-C_tink_pingers.txt coconut_decks/test_*.txt \
-    --games 50 --allow-illegal --allow-unimplemented
-python3 run.py pod --decks ... --watch --seed 1       # one game's log
-python3 test_coconut.py                                # legality, multiplayer rules, Tink
-python3 tools/golden_2p.py                             # 2-player games unchanged
+python3 run.py pod --decks meta_decks/a.txt meta_decks/b.txt meta_decks/c.txt [meta_decks/d.txt]
+python3 run.py coconut --decks my_decks/coconut_*.txt --allow-unimplemented
+python3 run.py coconut --decks ... --watch --seed 1    # one game's log
+python3 test_coconut.py                                 # legality, multiplayer rules, Tink, commands
+python3 tools/golden_2p.py                              # 2-player games unchanged
 python3 tools/make_test_coconut_deck.py --coconut sisu --inks Ruby Amethyst --out d.txt
 ```
 
-- **Deck files** take a header line `Coconut: Tinker Bell - Giant Fairy`.
-  `pod` checks every deck against the Coconut rules (`lorcana/coconut.py`,
-  `lorcana/coconuts.json`) and refuses illegal decks unless `--allow-illegal`.
-  It also applies the usual coverage gate.
-- **Engine.** `Game(d0, d1, d2, d3, coconuts=[...], lore_to_win=25)`. With 3+
-  players:
-  - Turns pass to the left. The starting player skips their first draw.
-  - A player who ends their turn with an empty deck leaves the game, and all
-    their cards and triggered effects go with them (CR 9.2.3). Effects with a
-    stated duration run out on schedule.
-  - The last player remaining wins.
-  - Bodyguard applies per opposing player.
+Both commands share these options: `--games`, `--seed`, `--policies` (one
+per deck), `--iters`, `--no-rotate`, `--watch` and `--allow-unimplemented`.
+`coconut` also takes `--allow-illegal`. By default each seed is played with
+every deck in every seat.
 
-  Two-player games keep the original rules and code paths exactly;
-  `tools/golden_2p.py` checks this.
-- **Who "opponent" means.** "Opposing" board effects hit every opponent.
-  "Each opponent" player effects hit every opponent. "Chosen opponent"
-  effects hit the **leader** (`Game.target_opponent`): a heuristic, because the
-  choice isn't yet a decision the AI makes. Conditions such as "if an opponent
-  has more lore than you" are true when any opponent qualifies.
-- **Coconut effects implemented:** Tinker Bell - Giant Fairy. Whenever one of
+### Format Coconut
+
+[Format Coconut](https://files.disneylorcana.com/FormatCoconut_Rules.pdf) is
+Ravensburger's multiplayer beta: 3-4 players all against each other, first to
+**25 lore**. This simulator always plays it with 4. Each deck is built around
+a Coconut card that gives its player a static effect all game. Decks are at
+least 60 cards, use up to 3 inks (one must be the Coconut's), and are
+singleton except for 4 copies of the Coconut's own card (Nick Wilde also
+allows 4 Pawpsicle). All sets are legal. Bend to My Will is banned.
+
+- **Deck headers.** Either one line, `Coconut: Tinker Bell - Giant Fairy`,
+  or the `my_decks/` block format: a `COCONUT:` line, then the name, an
+  optional `COCONUT ABILITIES:` paragraph, and a `DECK:` line before the
+  cards. Case, hyphens and spacing in the name don't matter.
+- **Coconut data** lives in `lorcana/coconuts.json`: the 18 beta Coconuts plus
+  Maui - Half-Shark and The Madrigal Family - Every Generation (taken from
+  your deck files). A Coconut that isn't listed there is built from its deck
+  file's header (name, copy limit and the card's inks) and has no effect.
+- **Dual-ink Coconuts** (the Madrigal Family is Amber/Sapphire): both inks
+  count toward the 3-ink limit, and the deck must contain at least one of
+  them.
+- **Effects implemented:** only Tinker Bell - Giant Fairy. Whenever one of
   your other abilities or actions deals damage to an opposing character, it
   takes 1 more damage. This is a separate damage instance, so Resist applies
-  again. Challenge damage and "put damage" don't trigger it. The other 17
-  Coconuts load and check legality, but have no effect yet (`pod` says so).
-- **Not yet:** a multiplayer-aware AI. MCTS runs "paranoid" (me against the
-  strongest opponent), and greedy has no threat-based targeting. Most of the
-  card pool is also still unimplemented for singleton decks: deck C is 48%
-  unimplemented. See `claude/coconut-simulator-plan.md` in the project.
-- **Seat bias is real.** With the greedy AI and four identical decks, seat 0
-  wins about half as often as the others. Letting seat 0 draw on turn 1
-  removes the gap, so the cause is the starting player's skipped draw. Keep
-  seat rotation on (the default) when comparing decks.
+  again. Challenge damage and "put damage" don't trigger it. Every other
+  Coconut plays without its effect, and `coconut` says so.
+
+### Engine rules with 3+ players (both commands)
+
+- **Setup:** `Game(d0, d1, d2, d3, coconuts=[...], lore_to_win=...)`.
+- **Turns** pass to the left. The starting player skips their first draw.
+- **Leaving the game:** a player who ends their turn with an empty deck
+  leaves, and all their cards and triggered effects go with them (CR 9.2.3).
+  The last player remaining wins.
+- **Challenges and Bodyguard:** you can challenge any opponent's exerted
+  characters. Bodyguard applies per opposing player.
+- **Who "opponent" means:**
+  - "Opposing" board effects and "each opponent" player effects hit every
+    opponent.
+  - "Chosen opponent" effects hit the **leader** (`Game.target_opponent`).
+    This is a heuristic, because the AI doesn't make that choice yet.
+  - "If an opponent has more lore than you" is true when any opponent
+    qualifies.
+- **2-player games are unchanged.** They keep the original rules and code
+  paths, and `tools/golden_2p.py` checks this.
+- **Seat 0 is weak** with the greedy AI: the starting player's skipped draw
+  costs it about half its wins. Keep seat rotation on when comparing decks.
+- **Not yet:**
+  - a multiplayer-aware AI (MCTS plays "paranoid": me against the strongest
+    opponent);
+  - most of the card pool for singleton decks: your `my_decks` Coconut decks
+    are 20-47% unimplemented.
+
+  See `claude/coconut-simulator-plan.md` in the project.
 
 ## Diagnosing a losing deck (`analyze`)
 

@@ -2561,7 +2561,7 @@ def activated_actions(g, p):
     for it in g.items[p]:
         if it.card.name == "Broken Pod" and not it.exerted \
                 and g.players[p].ink_ready >= 1 \
-                and (g.players[0].discard or g.players[1].discard):
+                and any(pl.discard for pl in g.players):
             acts.append(("activate", "renewal_process", it.uid))
             break
     # Magical Hunny Staff GIFT OF THE HIVE: once during your turn, pay 1 Ink
@@ -2676,7 +2676,8 @@ def apply_activated(g, p, action):
         if it is None or it.exerted or g.players[p].ink_ready < 1:
             return
         opp = g.target_opponent(p)
-        target = opp if g.players[opp].discard else p
+        target = opp if g.players[opp].discard else next(
+            (q for q in g.opponents(p) if g.players[q].discard), p)
         if not g.players[target].discard:
             return
         g.pay_ink(p, 1)

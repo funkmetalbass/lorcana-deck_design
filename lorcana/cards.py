@@ -135,14 +135,31 @@ def parse_decklist(path, db):
     return _parse_lines(lines, db)
 
 
+_BLOCK_HEAD = re.compile(r"^(coconut|coconut abilities)\s*:?\s*$", re.I)
+_DECK_HEAD = re.compile(r"^deck\s*:?\s*$", re.I)
+
+
 def _parse_lines(lines, db):
+    """Card lines are '<qty> <name>'. Format Coconut headers are skipped (read
+    by coconut.read_coconut_block): either one line 'Coconut: <name>', or a
+    block -- a 'COCONUT' line, the name, an optional 'COCONUT ABILITIES'
+    block of text -- ending at a 'DECK' line."""
     cards, errors, warnings = [], [], []
+    in_block = False
     for ln, line in enumerate(lines, 1):
         line = line.strip()
         if not line or line.startswith("#"):
             continue
+        if _BLOCK_HEAD.match(line):
+            in_block = True
+            continue
+        if _DECK_HEAD.match(line):
+            in_block = False
+            continue
+        if in_block:
+            continue
         if line.lower().startswith("coconut:"):
-            continue   # Format Coconut header; read by coconut.read_coconut_header
+            continue   # one-line Format Coconut header
         try:
             qty_s, name = line.split(" ", 1)
             qty = int(qty_s)
