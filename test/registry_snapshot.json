@@ -3738,6 +3738,9 @@
   "_chars_here_at_least": [
    "0524bab22351fe51"
   ],
+  "_check_gate": [
+   "0c4d5ea00c2024d9"
+  ],
   "_collect": [
    "de11f6844f2ac9dc"
   ],
@@ -5079,6 +5082,9 @@
   "_gain_lore_tiers": [
    "9d643d6ce0520446"
   ],
+  "_game_card_names": [
+   "8c610da4e88bc552"
+  ],
   "_grant_activation": [
    "96a0cf0166afe556"
   ],
@@ -5293,7 +5299,7 @@
    "f694895ed295174a"
   ],
   "_on": [
-   "34400bccb36f5bce"
+   "3033a309abe24694"
   ],
   "_once_key": [
    "9e46ad1ece7d7626"

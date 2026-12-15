@@ -13,6 +13,7 @@ character of yours" picks your best fit.
 """
 from . import schema as S
 from . import abilities as A
+from .checkmode import ENABLED as _CHECK, CheckFailure
 
 _EFF = {}
 _COND = {}
@@ -106,7 +107,40 @@ def register_names(g, names):
 
 def _on(g, key):
     act = g.__dict__.get("_lg_active")
-    return act is None or key in act
+    if act is None or key in act:
+        return True
+    if _CHECK:
+        _check_gate(g, key)
+    return False
+
+
+def _game_card_names(g):
+    """Every card name anywhere in the game: board (and cards under or
+    boosted), hands, decks, discards and inkwells."""
+    names = set()
+    for objs in (g.chars.values(), g.locs.values(),
+                 [i for q in g.items for i in g.items[q]]):
+        for o in objs:
+            names.add(o.card.name)
+            names.update(c.name for c in getattr(o, "under", ()))
+            names.update(c.name for c in getattr(o, "boosted", ()))
+    for pl in g.players:
+        for zone in (pl.hand, pl.deck, pl.discard, pl.ink_cards):
+            names.update(c.name for c in zone)
+    return names
+
+
+def _check_gate(g, key):
+    """Check mode (LORCANA_CHECK_CACHE=1): the gate just skipped `key`, so no
+    card in the game may use it. Raises if one does -- usually a test that put
+    a card into a game without legacy.register_names."""
+    users = sorted(n for n in _game_card_names(g) if key in active_keys({n}))
+    if users:
+        raise CheckFailure(
+            f"Sets 1-8 hook {key!r} was skipped by the per-game gate, but "
+            f"{', '.join(users[:5])} {'is' if len(users) == 1 else 'are'} in "
+            f"this game. Cards put into a game outside its decks need "
+            f"legacy.register_names(g, names).")
 
 
 def _names_with(trigger):
