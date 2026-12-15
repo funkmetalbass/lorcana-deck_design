@@ -43,7 +43,8 @@ set -euo pipefail
 ROOT=${ROOT:-$(cd "$(dirname "$0")" && pwd)}
 PY=${PY:-python3}
 DB="$ROOT/card_lists/master_list-core.json"
-WORKERS=${WORKERS:-$(nproc)}
+#WORKERS=${WORKERS:-$(nproc)}
+WORKERS=8
 INKS=${INKS:-Ruby,Amethyst}
 TARGET=${TARGET:-0.55}
 LAMBDA=${LAMBDA:-1.0}
