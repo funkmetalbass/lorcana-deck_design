@@ -48,6 +48,7 @@ def main():
             if r.get("Set") in args.sets and db.get(n)]
     rng = random.Random(args.seed)
     bad = 0
+    stuck = 0
     total = args.games + args.mcts
     for i in range(total):
         seed = args.seed * 100000 + i
@@ -60,8 +61,10 @@ def main():
         kind = "mcts" if i >= args.games else "greedy"
         log = []
         try:
-            run_game(a, b, make_policy(kind, 20, 1), make_policy(kind, 20, 2),
+            g = run_game(a, b, make_policy(kind, 20, 1), make_policy(kind, 20, 2),
                      seed=seed, log=log)
+            if g.winner is None:
+                stuck += 1
             unk = [l for l in log if "schema: unknown" in l]
             if unk:
                 bad += 1
@@ -74,7 +77,7 @@ def main():
             traceback.print_exc()
             if bad >= 5:
                 break
-    print(f"smoke: {total} games, {bad} crashed")
+    print(f"smoke: {total} games, {bad} crashed, {stuck} hit the turn cap")
     raise SystemExit(1 if bad else 0)
 
 

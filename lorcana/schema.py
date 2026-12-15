@@ -2719,7 +2719,8 @@ def _eff_grant_trigger_to_chosen(g, p, ctx, eff):
         "kind": "granted_trigger", "target": None, "amount": 0, "owner": p,
         "classification": None, "granted_target": tgt.uid,
         "granted_once": False, "granted_trigger": eff.get("trigger"),
-        "granted_effect": eff.get("effect"), "until": until})
+        "granted_effect": eff.get("effect"),
+        "granted_condition": eff.get("condition"), "until": until})
     g.emit(f"schema: {tgt.card.base_name} gets "
            + (f"{eff.get('amount', 0):+d} {eff['stat']} and " if eff.get("stat") else "")
            + f"a {eff.get('trigger')} ability")
@@ -3184,7 +3185,7 @@ def opposing_aura_stat(g, ch, stat):
     (Don Karnage - Debonair Pirate SO SUAVE: while exerted, each opposing
     damaged character gets -1 Lore)."""
     total = 0
-    for src in g.opp_chars(ch.owner):
+    for src in list(g.opp_chars(ch.owner)) + list(g.opp_locs(ch.owner)):
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "opposing_aura_stat" \
@@ -3192,9 +3193,15 @@ def opposing_aura_stat(g, ch, stat):
                 continue
             if not _char_matches(g, ch, eff.get("filter")):
                 continue
-            if check_condition(g, src.owner, {"card": src.card, "char": src},
+            if check_condition(g, src.owner,
+                               {"card": src.card,
+                                "char": src if _obj_is_char(src) else None,
+                                "source": src},
                                e.get("condition")):
-                total += eff.get("amount", 0)
+                amt = eff.get("amount", 0)
+                if eff.get("per") == "your_locations":   # Triton - Champion
+                    amt *= len(list(g.my_locs(src.owner)))
+                total += amt
     return total
 
 
@@ -3272,6 +3279,8 @@ def has_singer(g, ch):
 def item_has_ward(g, it):
     """Leaning Tower of Cheese-a EXTRA CHEESY: while you have 4 items named
     Leaning Tower of Cheese-a in play, your items gain Ward."""
+    if legacy.items_unchoosable(g, it.owner):      # Aurora - Lore Guardian
+        return True
     for src in g.items[it.owner]:
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
@@ -6967,7 +6976,8 @@ def dispatch_banish(g, ch, cause="damage"):
     abilities.on_banish, by which point the character is already off the
     board, so conditions read the post-banish state."""
     ents = list(entries_for(ch.card.name, "on_banish")) \
-        + granted_entries(g, ch, "on_banish")      # Fairy Godmother - MA
+        + granted_entries(g, ch, "on_banish") \
+        + legacy.static_granted(g, ch, "on_banish")  # Flotsam - Ursula's "Baby"
     if ents:
         _run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch,
                            "cause": cause}, ents)
@@ -7194,6 +7204,8 @@ def location_aura_stat(g, ch, stat):
                 continue
             if eff.get("own_only") and ch.owner != loc.owner:
                 continue
+            if eff.get("filter") and not _char_matches(g, ch, eff["filter"]):
+                continue
             total += eff.get("amount", 0)
     return total
 
@@ -7208,7 +7220,7 @@ def note_card_under(g, p, obj):
         g.turn_flags.add(("under_this_turn", uid))
 
 
-def dispatch_banished_here(g, ch):
+def dispatch_banished_here(g, ch, cause=None):
     """'Whenever a character is banished while here' on the location the
     character was at (Motunui - Island Paradise)."""
     loc = g.locs.get(getattr(ch, "location", None))
@@ -7217,7 +7229,7 @@ def dispatch_banished_here(g, ch):
     ents = entries_for(loc.card.name, "on_banished_here")
     if ents:
         _run(g, loc.owner, {"card": loc.card, "char": ch, "source": loc,
-                            "loc": loc}, ents)
+                            "loc": loc, "cause": cause}, ents)
 
 
 def dispatch_ally_banished(g, ch, cause="damage"):
@@ -7280,6 +7292,7 @@ def dispatch_location_banished(g, loc):
     if ents:
         _run(g, loc.owner,
              {"card": loc.card, "loc": loc, "source": loc}, ents)
+    legacy.dispatch_own_location_banished(g, loc)   # Triton - Young Prince
 
 
 def cannot_be_challenged(g, defender):

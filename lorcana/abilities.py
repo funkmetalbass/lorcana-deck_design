@@ -600,6 +600,7 @@ def singer_value(g, ch):
         v = max(v, ch.card.cost + bonus)
     # Atlantica - Concert Hall: "+2 cost to sing songs while here"
     v += schema.location_aura_stat(g, ch, "sing")
+    v += schema.team_static_stat(g, ch, "sing")       # Record Player HIT PARADE
     return v
 
 
@@ -2108,6 +2109,7 @@ def on_quest(g, ch, sh_banish=False, choice=None):
                 g.effects.append({"kind": "str", "target": tgt.uid,
                                   "amount": amt, "until": "eot"})
                 g.emit(f"Support: {tgt.card.base_name} +{amt} str this turn")
+                schema.legacy.dispatch_support_chosen(g, ch, tgt)  # Prince Phillip - GD
                 # Rapunzel - Ready for Adventure ACT OF KINDNESS: whenever one
                 # of your characters is chosen for Support, shield them: until
                 # the start of your next turn, the next damage they'd take is
@@ -2166,7 +2168,7 @@ def on_banish(g, ch, cause="damage"):
     # data-driven "when this character is banished" triggers
     schema.dispatch_banish(g, ch, cause)
     schema.dispatch_leave_play(g, ch)
-    schema.dispatch_banished_here(g, ch)       # Motunui - Island Paradise
+    schema.dispatch_banished_here(g, ch, cause)   # Motunui - Island Paradise
     schema.dispatch_ally_banished(g, ch, cause)
     # Belle - Snowfield Strategist WINTER STOCKPILE: whenever one of your
     # characters is banished, you may put that card from your discard into your
@@ -3136,6 +3138,7 @@ def on_challenge_banish(g, attacker, defender, atk_dies, def_dies):
     if def_dies and defender is not None:
         schema.dispatch_challenged_banished(g, defender, attacker)
         schema.legacy.dispatch_challenged_banished_here(g, defender, attacker)
+        schema.legacy.dispatch_banishes_from_here(g, attacker, defender)
         # "Whenever this character banishes another character in a challenge"
         # (Raya - Headstrong), from the attacker's side.
         schema.dispatch_banishes_in_challenge(g, attacker, defender)
@@ -3354,6 +3357,11 @@ def play_param_options(g, p, card):
                 # your discard to shift for free
                 if schema.alt_shift_available(g, p, card):
                     opts.append((("shift", c.uid), ("alt_shift", True)))
+    # "Shift: Discard ..." (Sets 4-5): a discard cost instead of ink
+    elif schema.legacy.discard_shift_spec(card) is not None:
+        for c in g.my_chars(p):
+            if schema.legacy.discard_shift_onto(g, p, card, c):
+                opts.append((("shift", c.uid), ("discard_shift", True)))
     # Combo Shift N: may shift onto a character named after either half of the
     # combo name (e.g. Sulley & Boo -> a 'Sulley' or a 'Boo').
     elif combo_shift_cost(card) is not None:

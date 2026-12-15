@@ -502,7 +502,8 @@ class Game:
             return True
         # printed "This character can't exert to sing songs" (Dopey)
         from . import schema as _s
-        return _s.static_self_keyword(self, ch, "cant_sing")
+        return _s.static_self_keyword(self, ch, "cant_sing") \
+            or _s.legacy.others_cant_sing(self, ch)   # Ursula - Sea Witch Queen
 
     def _no_solo_sing(self, ch):
         """Can't sing songs without Sing Together (Meilin Lee - Lead
@@ -719,7 +720,6 @@ class Game:
             return
         ch.damage += amount
         self.turn_flags.add(("char_damaged", ch.owner))   # Marie A LITTLE TREAT
-        _sch5.legacy.dispatch_damaged(self, ch, amount)  # Beast - Relentless
         self.emit(f"{ch.card.base_name}(P{ch.owner}) takes {amount} dmg "
                   f"({ch.damage}/{self.eff_willpower(ch)})")
         # "Whenever one of your actions deals damage to an opposing character"
@@ -737,6 +737,9 @@ class Game:
                     self._in_action_watcher = False
         if ch.uid in self.chars and ch.damage >= self.eff_willpower(ch):
             self.banish_char(ch)
+        # after the banish check, so a chain of "whenever dealt damage"
+        # triggers (two Hydras) always ends
+        _sch5.legacy.dispatch_damaged(self, ch, amount)  # Beast - Relentless
         if self.coconuts is not None and source_kind != "coconut":
             if source_player is None:
                 if self._src_stack:
@@ -757,6 +760,9 @@ class Game:
         n = min(n, ch.damage)
         if n <= 0:
             return 0
+        from . import schema as _svs
+        if _svs.legacy.damage_locked(self):        # Vision Slab TRAPPED!
+            return 0
         ch.damage -= n
         self.turn_flags.add(("healed", ch.owner))   # "if you removed damage this turn"
         self.emit(f"{ch.card.base_name} heals {n}")
@@ -773,7 +779,9 @@ class Game:
         n = min(n, src.damage)
         if n <= 0:
             return 0
-        self.remove_damage(src, n)
+        n = self.remove_damage(src, n)
+        if n <= 0:
+            return 0
         dst.damage += n
         self.emit(f"moves {n} damage {src.card.base_name} -> "
                   f"{dst.card.base_name}(P{dst.owner})")
@@ -955,7 +963,7 @@ class Game:
                     if pl.ink_drops >= 2:
                         acts.append(("play", card.name, params))
                     continue
-                if pd.get("alt_shift"):
+                if pd.get("alt_shift") or pd.get("discard_shift"):
                     acts.append(("play", card.name, params))   # free
                     continue
                 if "shift" in pd or "shift_item" in pd:
@@ -1171,6 +1179,8 @@ class Game:
             # characters with cost 2 or less
             if schema.location_protected_from(self, loc, attacker):
                 continue
+            if schema.legacy.location_unchallengeable(self, loc):   # The Wall
+                continue
             out.append(("loc", loc.uid))
         return out
 
@@ -1356,6 +1366,7 @@ class Game:
             choice = action[2] if len(action) > 2 else None
             ch.exerted = True
             self.turn_flags.add(("quested", p))      # Inkcaster Skates
+            self.turn_flags.add(("quested_uid", ch.uid))   # Isabela - Golden Child
             self.gain_lore(p, self.eff_lore(ch), f"{ch.card.base_name} quests")
             if self.winner is None:
                 abilities.on_quest(self, ch, sh_banish=(choice == "sh_banish"),
@@ -1530,6 +1541,11 @@ class Game:
             free = True
             from . import schema as _sa
             _sa.pay_alt_shift(self, p, card)
+        if params.get("discard_shift"):
+            # "Shift: Discard a song card" and kin
+            free = True
+            from . import schema as _sds
+            _sds.legacy.pay_discard_shift(self, p, card)
         if not free:
             if shift_uid is not None or params.get("shift_item") is not None:
                 paid = self.shift_price(p, card, params)

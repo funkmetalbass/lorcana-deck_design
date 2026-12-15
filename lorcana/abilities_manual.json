@@ -12285,5 +12285,1691 @@
    "optional": true,
    "source": "<strong>[SHOW ME THE WAY]</strong> Whenever a character quests while here, you may draw a card, then choose and discard a card."
   }
+ ],
+ "Alma Madrigal - Family Matriarch": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "tutor_to_top",
+    "filter": {
+     "card_type": "character",
+     "classification": "Madrigal"
+    }
+   },
+   "optional": true,
+   "source": "<strong>[TO THE TABLE]</strong> When you play this character, you may search your deck for a Madrigal character card and reveal that card to all players. Shuffle your deck and put that card on top of it."
+  }
+ ],
+ "Cinderella - Melody Weaver": [
+  {
+   "trigger": "on_sing",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "stat": "lore",
+    "amount": 1,
+    "exclude_self": true,
+    "filter": {
+     "classification": "Princess"
+    }
+   },
+   "source": "<strong>Singer</strong> 9 <em>(This character counts as cost 9 to sing songs.)</em><br>\n<strong>[BEAUTIFUL VOICE]</strong> Whenever this character sings a song, your other Princess characters get +1 Lore this turn."
+  }
+ ],
+ "Cogsworth - Majordomo": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "strongest_opposing",
+    "duration": "until_your_next"
+   },
+   "optional": true,
+   "condition": {
+    "type": "opposing_char_present"
+   },
+   "source": "<strong>[AS YOU WERE!]</strong> Whenever this character quests, you may give chosen character -2 Strength until the start of your next turn."
+  }
+ ],
+ "Gaston - Despicable Dealer": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 2,
+    "filter": "character"
+   },
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "hand_has_type",
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "<strong>[DUBIOUS RECRUITMENT]</strong> [Exert] — You pay 2 Ink less for the next character you play this turn."
+  }
+ ],
+ "Golden Harp - Enchanter of the Land": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "banish_self"
+   },
+   "condition": {
+    "type": "not",
+    "cond": {
+     "type": "song_played_this_turn"
+    }
+   },
+   "source": "<strong>[STOLEN AWAY]</strong> At the end of your turn, if you didn't play a song this turn, banish this character."
+  }
+ ],
+ "Goofy - Musketeer Swordsman": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "ready_self",
+    "no_quest": true
+   },
+   "played_filter": {
+    "keyword": "bodyguard"
+   },
+   "source": "<strong>[EN GAWRSH!]</strong> Whenever you play a character with <strong>Bodyguard</strong>, ready this character. He can't quest for the rest of this turn."
+  }
+ ],
+ "Mickey Mouse - Leader of the Band": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "support",
+    "target": "chosen_character",
+    "duration": "eot"
+   },
+   "source": "<strong>Support</strong> <em>(Whenever this character quests, you may add their Strength to another chosen character's Strength this turn.)</em><br>\n<strong>[STRIKE UP THE MUSIC]</strong> When you play this character, chosen character gains <strong>Support</strong> this turn."
+  }
+ ],
+ "Mickey Mouse - Musketeer Captain": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw_count",
+    "filter": {
+     "keyword": "bodyguard"
+    }
+   },
+   "optional": true,
+   "condition": {
+    "type": "played_via_shift"
+   },
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named Mickey Mouse.)</em><br>\n<strong>Bodyguard</strong>, <strong>Support</strong><br>\n<strong>[MUSKETEERS UNITED]</strong> When you play this character, if you used <strong>Shift</strong> to play him, you may draw a card for each character with <strong>Bodyguard</strong> you have in play."
+  }
+ ],
+ "Minnie Mouse - Musketeer Champion": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_chosen",
+    "filter": {
+     "min_strength": 5
+    }
+   },
+   "source": "<strong>Bodyguard</strong> <em>(This character may enter play exerted. An opposing character who challenges one of your characters must choose one with <strong>Bodyguard</strong> if able.)</em><br>\n<strong>[DRAMATIC ENTRANCE]</strong> When you play this character, banish chosen opposing character with 5 Strength or more."
+  }
+ ],
+ "Mirabel Madrigal - Gift of the Family": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "stat": "lore",
+    "amount": 1,
+    "exclude_self": true,
+    "filter": {
+     "classification": "Madrigal"
+    }
+   },
+   "source": "<strong>Support</strong> <em>(Whenever this character quests, you may add their Strength to another chosen character's Strength this turn.)</em><br>\n<strong>[SAVING THE MIRACLE]</strong> Whenever this character quests, your other Madrigal characters get +1 Lore this turn."
+  }
+ ],
+ "Prince Eric - Ursula's Groom": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "bodyguard"
+   },
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Ursula"
+   },
+   "source": "<strong>Shift</strong> 4 <em>(You may pay 4 Ink to play this on top of one of your characters named Prince Eric.)</em><br>\n<strong>[UNDER VANESSA'S SPELL]</strong> While you have a character named Ursula in play, this character gains <strong>Bodyguard</strong> and gets +2 Willpower. <em>(An opposing character who challenges one of your characters must choose one with <strong>Bodyguard</strong> if able.)</em>"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "will",
+    "amount": 2
+   },
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Ursula"
+   },
+   "source": "<strong>Shift</strong> 4 <em>(You may pay 4 Ink to play this on top of one of your characters named Prince Eric.)</em><br>\n<strong>[UNDER VANESSA'S SPELL]</strong> While you have a character named Ursula in play, this character gains <strong>Bodyguard</strong> and gets +2 Willpower. <em>(An opposing character who challenges one of your characters must choose one with <strong>Bodyguard</strong> if able.)</em>"
+  }
+ ],
+ "Ursula - Eric's Bride": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "discard_shift",
+    "count": 1,
+    "filter": {
+     "card_type": "song"
+    }
+   },
+   "source": "<strong>Shift</strong>: Discard a song card <em>(You may discard a song card to play this on top of one of your characters named Ursula.)</em><br>\n<strong>[VANESSA'S DESIGN]</strong> Whenever this character quests, chosen opponent reveals their hand and discards a non-character card of your choice."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "reveal_hand_discard_type",
+    "filter": {
+     "card_type": "non_character"
+    }
+   },
+   "source": "<strong>Shift</strong>: Discard a song card <em>(You may discard a song card to play this on top of one of your characters named Ursula.)</em><br>\n<strong>[VANESSA'S DESIGN]</strong> Whenever this character quests, chosen opponent reveals their hand and discards a non-character card of your choice."
+  }
+ ],
+ "First Aid": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_each_own",
+    "amount": 1
+   },
+   "source": "Remove up to 1 damage from each of your characters."
+  }
+ ],
+ "Sign the Scroll": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "punisher",
+    "lore": 2
+   },
+   "source": "Each opponent may choose and discard a card. For each opponent who doesn't, you gain 2 lore."
+  }
+ ],
+ "Miracle Candle": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "gain_lore",
+      "amount": 2
+     },
+     {
+      "type": "heal_location",
+      "amount": 2
+     }
+    ]
+   },
+   "cost": {
+    "banish_self": true
+   },
+   "condition": {
+    "type": "own_matching",
+    "filter": {},
+    "min": 3
+   },
+   "source": "<strong>[ABUELA'S GIFT]</strong> Banish this item — If you have 3 or more characters in play, gain 2 lore and remove up to 2 damage from chosen location."
+  }
+ ],
+ "Record Player": [
+  {
+   "trigger": "on_song_played",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -2,
+    "target": "strongest_opposing",
+    "duration": "until_your_next"
+   },
+   "optional": true,
+   "condition": {
+    "type": "opposing_char_present"
+   },
+   "source": "<strong>[LOOK AT THIS!]</strong> Whenever you play a song, chosen character gets -2 Strength until the start of your next turn.<br>\n<strong>[HIT PARADE]</strong> Your characters named Stitch count as having +1 cost to sing songs."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "sing",
+    "amount": 1,
+    "name": "Stitch",
+    "include_self": true
+   },
+   "source": "<strong>[LOOK AT THIS!]</strong> Whenever you play a song, chosen character gets -2 Strength until the start of your next turn.<br>\n<strong>[HIT PARADE]</strong> Your characters named Stitch count as having +1 cost to sing songs."
+  }
+ ],
+ "The Underworld - River Styx": [
+  {
+   "trigger": "on_quest_here",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "optional": true,
+   "cost": {
+    "ink": 3
+   },
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 1,
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "<strong>[SAVE A SOUL]</strong> Whenever a character quests while here, you may pay 3 Ink to return a character card from your discard to your hand."
+  }
+ ],
+ "Bruno Madrigal - Out of the Shadows": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "grant_trigger_to_chosen",
+    "trigger": "on_banish",
+    "effect": {
+     "type": "banished_to_hand"
+    },
+    "condition": {
+     "type": "ctx_banished_in_challenge"
+    }
+   },
+   "source": "<strong>[IT WAS YOUR VISION]</strong> When you play this character, chosen character gains \"When this character is banished in a challenge, you may return this card to your hand\" this turn."
+  }
+ ],
+ "Elsa - Storm Chaser": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "grants": {
+     "challenger": 2,
+     "rush": 0
+    }
+   },
+   "cost": {
+    "exert": true
+   },
+   "source": "<strong>[TEMPEST]</strong> [Exert] — Chosen character gains <strong>Challenger</strong> +2 and <strong>Rush</strong> this turn. <em>(They get +2 Strength while challenging. They can challenge the turn they're played.)</em>"
+  }
+ ],
+ "Flotsam - Ursula's \"Baby\"": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banished_to_hand"
+   },
+   "condition": {
+    "type": "ctx_banished_in_challenge"
+   },
+   "source": "<strong>[QUICK ESCAPE]</strong> When this character is banished in a challenge, return this card to your hand.<br>\n<strong>[OMINOUS PAIR]</strong> Your characters named Jetsam gain \"When this character is banished in a challenge, return this card to your hand.\""
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_grant_trigger",
+    "trigger": "on_banish",
+    "filter": {
+     "name": "Jetsam"
+    },
+    "effect": {
+     "type": "banished_to_hand"
+    },
+    "granted_condition": {
+     "type": "ctx_banished_in_challenge"
+    }
+   },
+   "source": "<strong>[QUICK ESCAPE]</strong> When this character is banished in a challenge, return this card to your hand.<br>\n<strong>[OMINOUS PAIR]</strong> Your characters named Jetsam gain \"When this character is banished in a challenge, return this card to your hand.\""
+  }
+ ],
+ "Flotsam & Jetsam - Entangling Eels": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "discard_shift",
+    "count": 2,
+    "onto": [
+     "Flotsam",
+     "Jetsam"
+    ]
+   },
+   "source": "<strong>Shift</strong>: Discard 2 cards <em>(You may discard 2 cards to play this on top of one of your characters named Flotsam or Jetsam.)</em><br>\n<em>(This character counts as being named both Flotsam and Jetsam.)</em>"
+  }
+ ],
+ "Isabela Madrigal - Golden Child": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 3
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "your_turn"
+     },
+     {
+      "type": "no_other_quested"
+     }
+    ]
+   },
+   "source": "<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[LADIES FIRST]</strong> During your turn, if no other character has quested this turn, this character gets +3 Lore.<br>\n<strong>[LEAVE IT TO ME]</strong> Whenever this character quests, your other characters can't quest for the rest of this turn."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "others_no_quest"
+   },
+   "source": "<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[LADIES FIRST]</strong> During your turn, if no other character has quested this turn, this character gets +3 Lore.<br>\n<strong>[LEAVE IT TO ME]</strong> Whenever this character quests, your other characters can't quest for the rest of this turn."
+  }
+ ],
+ "Magic Broom - Illuminary Keeper": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "banish_source_then",
+    "then": {
+     "type": "draw",
+     "amount": 1
+    }
+   },
+   "optional": true,
+   "source": "<strong>[NICE AND TIDY]</strong> Whenever you play another character, you may banish this character to draw a card."
+  }
+ ],
+ "Mrs. Potts - Enchanted Teapot": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "optional": true,
+   "condition": {
+    "type": "any_of",
+    "any_of": [
+     {
+      "type": "named_character_in_play",
+      "name": "Lumiere"
+     },
+     {
+      "type": "named_character_in_play",
+      "name": "Cogsworth"
+     }
+    ]
+   },
+   "source": "<strong>[IT'LL TURN OUT ALL RIGHT]</strong> When you play this character, if you have a character named Lumiere or Cogsworth in play, you may draw a card."
+  }
+ ],
+ "Pepa Madrigal - Weather Maker": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_no_ready"
+   },
+   "optional": true,
+   "condition": {
+    "type": "opposing_char_present"
+   },
+   "source": "<strong>[IT LOOKS LIKE RAIN]</strong> When you play this character, you may exert chosen opposing character. That character can't ready at the start of their next turn unless they're at a location."
+  }
+ ],
+ "Peter Pan - Shadow Finder": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "rush",
+    "filter": {
+     "keyword": "evasive"
+    }
+   },
+   "source": "<strong>Rush</strong> <em>(This character can challenge the turn they're played.)</em><br>\n<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[FLY, OF COURSE!]</strong> Your other characters with <strong>Evasive</strong> gain <strong>Rush</strong>."
+  }
+ ],
+ "Ursula - Sea Witch Queen": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named Ursula.)</em><br>\n<strong>[NOW I AM THE RULER!]</strong> Whenever this character quests, exert chosen character.<br>\n<strong>[YOU'LL LISTEN TO ME!]</strong> Other characters can't exert to sing songs."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "others_cant_sing"
+   },
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named Ursula.)</em><br>\n<strong>[NOW I AM THE RULER!]</strong> Whenever this character quests, exert chosen character.<br>\n<strong>[YOU'LL LISTEN TO ME!]</strong> Other characters can't exert to sing songs."
+  }
+ ],
+ "Yen Sid - Powerful Sorcerer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "optional": true,
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Magic Broom"
+   },
+   "source": "<strong>[TIMELY INTERVENTION]</strong> When you play this character, if you have a character named Magic Broom in play, you may draw a card.<br>\n<strong>[ARCANE STUDY]</strong> While you have 2 or more Broom characters in play, this character gets +2 Lore."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 2
+   },
+   "condition": {
+    "type": "own_matching",
+    "filter": {
+     "classification": "Broom"
+    },
+    "min": 2
+   },
+   "source": "<strong>[TIMELY INTERVENTION]</strong> When you play this character, if you have a character named Magic Broom in play, you may draw a card.<br>\n<strong>[ARCANE STUDY]</strong> While you have 2 or more Broom characters in play, this character gets +2 Lore."
+  }
+ ],
+ "Ursula's Plan": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opp_exert_one_no_ready"
+   },
+   "source": "Each opponent chooses and exerts one of their characters. Those characters can't ready at the start of their next turn."
+  }
+ ],
+ "Mystical Rose": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "buff_yours_filtered",
+      "stat": "lore",
+      "amount": 2,
+      "count": 1,
+      "filter": {
+       "name": "Beast"
+      }
+     },
+     {
+      "type": "if",
+      "condition": {
+       "type": "named_character_in_play",
+       "name": "Belle"
+      },
+      "then": {
+       "type": "move_damage_to_opposing",
+       "amount": 3
+      }
+     }
+    ]
+   },
+   "cost": {
+    "banish_self": true
+   },
+   "condition": {
+    "type": "own_matching",
+    "filter": {
+     "name": "Beast"
+    }
+   },
+   "source": "<strong>[DISPEL THE ENTANGLEMENT]</strong> Banish this item — Chosen character named Beast gets +2 Lore this turn. If you have a character named Belle in play, move up to 3 damage counters from chosen character to chosen opposing character."
+  }
+ ],
+ "Triton's Trident": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_per_hand"
+   },
+   "cost": {
+    "banish_self": true
+   },
+   "condition": {
+    "type": "hand_size_at_least",
+    "count": 3
+   },
+   "source": "<strong>[SYMBOL OF POWER]</strong> Banish this item — Chosen character gets +1 Strength this turn for each card in your hand."
+  }
+ ],
+ "Ursula's Lair - Eye of the Storm": [
+  {
+   "trigger": "on_banished_here",
+   "effect": {
+    "type": "return_banished_char_to_hand"
+   },
+   "optional": true,
+   "condition": {
+    "type": "ctx_banished_in_challenge"
+   },
+   "source": "<strong>[SLIPPERY HALLS]</strong> Whenever a character is banished in a challenge while here, you may return them to your hand.<br>\n<strong>[SEAT OF POWER]</strong> Characters named Ursula get +1 Lore while here."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_stat",
+    "stat": "lore",
+    "amount": 1,
+    "filter": {
+     "name": "Ursula"
+    }
+   },
+   "source": "<strong>[SLIPPERY HALLS]</strong> Whenever a character is banished in a challenge while here, you may return them to your hand.<br>\n<strong>[SEAT OF POWER]</strong> Characters named Ursula get +1 Lore while here."
+  }
+ ],
+ "Cri-Kee - Lucky Cricket": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "stat": "str",
+    "amount": 3,
+    "exclude_self": true
+   },
+   "source": "<strong>[SPREADING GOOD FORTUNE]</strong> When you play this character, your other characters get +3 Strength this turn."
+  }
+ ],
+ "Diablo - Devoted Herald": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "discard_shift",
+    "count": 1,
+    "filter": {
+     "card_type": "action"
+    }
+   },
+   "source": "<strong>Shift</strong>: Discard an action card <em>(You may discard an action card to play this on top of one of your characters named Diablo.)</em><br>\n<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[CIRCLE FAR AND WIDE]</strong> During each opponent's turn, whenever they draw a card while this character is exerted, you may draw a card."
+  },
+  {
+   "trigger": "on_opponent_draw",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "optional": true,
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "self_exerted"
+     },
+     {
+      "type": "opponents_turn"
+     }
+    ]
+   },
+   "source": "<strong>Shift</strong>: Discard an action card <em>(You may discard an action card to play this on top of one of your characters named Diablo.)</em><br>\n<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[CIRCLE FAR AND WIDE]</strong> During each opponent's turn, whenever they draw a card while this character is exerted, you may draw a card."
+  }
+ ],
+ "Diablo - Maleficent's Spy": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "reveal_hand"
+   },
+   "source": "<strong>[SCOUT AHEAD]</strong> When you play this character, you may look at each opponent's hand."
+  }
+ ],
+ "Gunther - Interior Designer": [
+  {
+   "trigger": "on_challenged_banished",
+   "effect": {
+    "type": "opp_return_one"
+   },
+   "source": "<strong>[SAD-EYED PUPPY]</strong> When this character is challenged and banished, each opponent chooses one of their characters and returns that card to their hand."
+  }
+ ],
+ "Hades - Double Dealer": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "play_same_name_free"
+   },
+   "cost": {
+    "exert": true,
+    "banish_own_char": true
+   },
+   "condition": {
+    "type": "hand_shares_name_with_board"
+   },
+   "source": "<strong>[HERE'S THE TRADE-OFF]</strong> [Exert], Banish one of your other characters — Play a character with the same name as the banished character for free."
+  }
+ ],
+ "Hera - Queen of the Gods": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "ward",
+    "name": "Zeus"
+   },
+   "source": "<strong>Ward</strong> <em>(Opponents can't choose this character except to challenge.)</em><br>\n<strong>[PROTECTIVE GODDESS]</strong> Your characters named Zeus gain <strong>Ward</strong>.<br>\n<strong>[YOU'RE A TRUE HERO]</strong> Your characters named Hercules gain <strong>Evasive</strong>. <em>(Only characters with <strong>Evasive</strong> can challenge them.)</em>"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "evasive",
+    "name": "Hercules"
+   },
+   "source": "<strong>Ward</strong> <em>(Opponents can't choose this character except to challenge.)</em><br>\n<strong>[PROTECTIVE GODDESS]</strong> Your characters named Zeus gain <strong>Ward</strong>.<br>\n<strong>[YOU'RE A TRUE HERO]</strong> Your characters named Hercules gain <strong>Evasive</strong>. <em>(Only characters with <strong>Evasive</strong> can challenge them.)</em>"
+  }
+ ],
+ "Jasmine - Desert Warrior": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_discard",
+    "amount": 1
+   },
+   "source": "<strong>[CUNNING MANEUVER]</strong> When you play this character and whenever she's challenged, each opponent chooses and discards a card."
+  },
+  {
+   "trigger": "on_challenged",
+   "effect": {
+    "type": "opponent_discard",
+    "amount": 1
+   },
+   "source": "<strong>[CUNNING MANEUVER]</strong> When you play this character and whenever she's challenged, each opponent chooses and discards a card."
+  }
+ ],
+ "Megara - Captivating Cynic": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "discard_or_banish_self"
+   },
+   "source": "<strong>[SHADY DEAL]</strong> When you play this character, choose and discard a card or banish this character."
+  }
+ ],
+ "Megara - Liberated One": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "ready_self"
+   },
+   "optional": true,
+   "played_filter": {
+    "name": "Hercules"
+   },
+   "source": "<strong>Ward</strong> <em>(Opponents can't choose this character except to challenge.)</em><br>\n<strong>[PEOPLE ALWAYS DO CRAZY THINGS]</strong> Whenever you play a character named Hercules, you may ready this character."
+  }
+ ],
+ "Panic - Immortal Sidekick": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "challenge_protection",
+    "scope": "classification",
+    "classification": "Villain"
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "self_exerted"
+     },
+     {
+      "type": "named_character_in_play",
+      "name": "Pain"
+     }
+    ]
+   },
+   "source": "<strong>[REPORTING FOR DUTY]</strong> While this character is exerted, if you have a character named Pain in play, your Villain characters can't be challenged."
+  }
+ ],
+ "Pegasus - Cloud Racer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "mass_grant",
+    "keywords": {
+     "evasive": 0
+    },
+    "duration": "until_your_next"
+   },
+   "condition": {
+    "type": "played_via_shift"
+   },
+   "source": "<strong>Shift</strong> 3 <em>(You may pay 3 Ink to play this on top of one of your characters named Pegasus.)</em><br>\n<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[HOP ON!]</strong> When you play this character, if you used <strong>Shift</strong> to play him, your characters gain <strong>Evasive</strong> until the start of your next turn."
+  }
+ ],
+ "Pete - Born to Cheat": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "return_to_hand",
+    "side": "opposing",
+    "filter": {
+     "max_strength": 2
+    }
+   },
+   "condition": {
+    "type": "self_strength_at_least",
+    "count": 5
+   },
+   "source": "<strong>[I CLOBBER YOU!]</strong> Whenever this character quests while he has 5 Strength or more, return chosen character with 2 Strength or less to their player's hand."
+  }
+ ],
+ "The Fates - Only One Eye": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "noop"
+   },
+   "source": "<strong>[ALL WILL BE SEEN]</strong> When you play this character, look at the top card of each opponent's deck."
+  }
+ ],
+ "The Muses - Proclaimers of Heroes": [
+  {
+   "trigger": "on_song_played",
+   "effect": {
+    "type": "return_to_hand",
+    "side": "opposing",
+    "filter": {
+     "max_strength": 2
+    }
+   },
+   "optional": true,
+   "source": "<strong>Ward</strong> <em>(Opponents can't choose this character except to challenge.)</em><br>\n<strong>[THE GOSPEL TRUTH]</strong> Whenever you play a song, you may return chosen character with 2 Strength or less to their player's hand."
+  }
+ ],
+ "Zeus - Mr. Lightning Bolts": [
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "pump_by_chosen_strength"
+   },
+   "source": "<strong>[TARGET PRACTICE]</strong> Whenever this character challenges another character, he gets +Strength equal to the Strength of chosen character this turn."
+  }
+ ],
+ "Dodge!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "grant_keyword",
+      "keyword": "ward",
+      "target": "best_quester",
+      "duration": "until_your_next"
+     },
+     {
+      "type": "grant_keyword",
+      "keyword": "evasive",
+      "target": "best_quester",
+      "duration": "until_your_next"
+     }
+    ]
+   },
+   "source": "Chosen character gains <strong>Ward</strong> and <strong>Evasive</strong> until the start of your next turn. <em>(Opponents can't choose them except to challenge. Only characters with <strong>Evasive</strong> can challenge them.)</em>"
+  }
+ ],
+ "Ursula's Trickery": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "punisher",
+    "draw": 1
+   },
+   "source": "Each opponent may choose and discard a card. For each opponent who doesn't, you draw a card."
+  }
+ ],
+ "We Don't Talk About Bruno": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "bounce_discard_random"
+   },
+   "source": "<em>(A character with cost 5 or more can [Exert] to sing this song for free.)</em><br>\nReturn chosen character to their player's hand, then that player discards a card at random."
+  }
+ ],
+ "Hidden Inkcaster": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "<strong>[FRESH INK]</strong> When you play this item, draw a card.<br>\n<strong>[UNEXPECTED TREASURE]</strong> All cards in your hand count as having Inkwell."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "hand_all_inkable"
+   },
+   "source": "<strong>[FRESH INK]</strong> When you play this item, draw a card.<br>\n<strong>[UNEXPECTED TREASURE]</strong> All cards in your hand count as having Inkwell."
+  }
+ ],
+ "Vision Slab": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "condition": {
+    "type": "opposing_damaged_present"
+   },
+   "source": "<strong>[DANGER REVEALED]</strong> At the start of your turn, if an opposing character has damage, gain 1 lore.<br>\n<strong>[TRAPPED!]</strong> Damage counters can't be removed."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "damage_lock"
+   },
+   "source": "<strong>[DANGER REVEALED]</strong> At the start of your turn, if an opposing character has damage, gain 1 lore.<br>\n<strong>[TRAPPED!]</strong> Damage counters can't be removed."
+  }
+ ],
+ "Ursula's Garden - Full of the Unfortunate": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "opposing_aura_stat",
+    "stat": "lore",
+    "amount": -1
+   },
+   "condition": {
+    "type": "exerted_char_here"
+   },
+   "source": "<strong>[ABANDON HOPE]</strong> While you have an exerted character here, opposing characters get -1 Lore."
+  }
+ ],
+ "Fa Zhou - Mulan's Father": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "cant_challenge"
+   },
+   "source": "<strong>[WAR INJURY]</strong> This character can't challenge.<br>\n<strong>[HEAD OF THE HOUSEHOLD]</strong> [Exert] — Ready chosen character named Mulan. She can't quest for the rest of this turn."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "ready_chosen",
+    "no_quest": true,
+    "filter": {
+     "name": "Mulan"
+    }
+   },
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "own_matching",
+    "filter": {
+     "name": "Mulan",
+     "exerted": true
+    }
+   },
+   "source": "<strong>[WAR INJURY]</strong> This character can't challenge.<br>\n<strong>[HEAD OF THE HOUSEHOLD]</strong> [Exert] — Ready chosen character named Mulan. She can't quest for the rest of this turn."
+  }
+ ],
+ "Flynn Rider - Frenemy": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 3
+   },
+   "condition": {
+    "type": "strongest_char"
+   },
+   "source": "<strong>[NARROW ADVANTAGE]</strong> At the start of your turn, if you have a character in play with more Strength than each opposing character, gain 3 lore."
+  }
+ ],
+ "Li Shang - Valorous General": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "discard_shift",
+    "count": 1,
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "<strong>Shift</strong>: Discard a character card <em>(You may discard a character card to play this on top of one of your characters named Li Shang.)</em><br>\n<strong>[LEAD THE CHARGE]</strong> Your characters with 4 Strength or more get +1 Lore."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "lore",
+    "amount": 1,
+    "include_self": true,
+    "min_strength": 4
+   },
+   "source": "<strong>Shift</strong>: Discard a character card <em>(You may discard a character card to play this on top of one of your characters named Li Shang.)</em><br>\n<strong>[LEAD THE CHARGE]</strong> Your characters with 4 Strength or more get +1 Lore."
+  }
+ ],
+ "Namaari - Heir of Fang": [
+  {
+   "trigger": "on_challenge_damage_dealt",
+   "effect": {
+    "type": "deal_damage_ctx_amount",
+    "exclude_triggering": true
+   },
+   "optional": true,
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "<strong>[TWO-WEAPON FIGHTING]</strong> During your turn, whenever this character deals damage to another character in a challenge, you may deal the same amount of damage to another chosen character."
+  }
+ ],
+ "Noi - Acrobatic Baby": [
+  {
+   "trigger": "on_play_action",
+   "effect": {
+    "type": "set_turn_flag",
+    "flag": "no_chal_dmg"
+   },
+   "source": "<strong>[FANCY FOOTWORK]</strong> Whenever you play an action, this character takes no damage from challenges this turn."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "no_challenge_damage"
+   },
+   "condition": {
+    "type": "turn_flag",
+    "flag": "no_chal_dmg"
+   },
+   "source": "<strong>[FANCY FOOTWORK]</strong> Whenever you play an action, this character takes no damage from challenges this turn."
+  }
+ ],
+ "Raya - Fierce Protector": [
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "gain_lore_count",
+    "per": "own_damaged_other"
+   },
+   "source": "<strong>[DON'T CROSS ME]</strong> Whenever this character challenges another character, gain 1 lore for each other damaged character you have in play."
+  }
+ ],
+ "Raya - Guardian of the Dragon Gem": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ready_at_location_lore",
+    "lore": false
+   },
+   "source": "<strong>[WE HAVE TO COME TOGETHER]</strong> When you play this character, ready chosen character of yours at a location. They can't quest for the rest of this turn."
+  }
+ ],
+ "Sisu - Empowered Sibling": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_all",
+    "side": "opposing",
+    "filter": {
+     "max_strength": 2
+    }
+   },
+   "source": "<strong>Shift</strong> 6 <em>(You may pay 6 Ink to play this on top of one of your characters named Sisu.)</em><br>\n<strong>[I GOT THIS!]</strong> When you play this character, banish all opposing characters with 2 Strength or less."
+  }
+ ],
+ "The Plank": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "banish_chosen",
+      "filter": {
+       "classification": "Hero"
+      },
+      "condition": {
+       "type": "opposing_matching",
+       "filter": {
+        "classification": "Hero"
+       }
+      }
+     },
+     {
+      "type": "ready_chosen",
+      "no_quest": true,
+      "filter": {
+       "classification": "Villain"
+      },
+      "condition": {
+       "type": "own_matching",
+       "filter": {
+        "classification": "Villain",
+        "exerted": true
+       }
+      }
+     }
+    ]
+   },
+   "cost": {
+    "ink": 2,
+    "banish_self": true
+   },
+   "condition": {
+    "type": "any_of",
+    "any_of": [
+     {
+      "type": "opposing_matching",
+      "filter": {
+       "classification": "Hero"
+      }
+     },
+     {
+      "type": "own_matching",
+      "filter": {
+       "classification": "Villain",
+       "exerted": true
+      }
+     }
+    ]
+   },
+   "source": "<strong>[WALK! 2]</strong> Ink, Banish this item — Choose one:<br>\n• Banish chosen Hero character.<br>\n• Ready chosen Villain character. They can't quest for the rest of this turn."
+  }
+ ],
+ "Vitalisphere": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "grants": {
+     "rush": 0,
+     "str": 2
+    }
+   },
+   "cost": {
+    "ink": 1,
+    "banish_self": true
+   },
+   "condition": {
+    "type": "own_matching",
+    "filter": {
+     "ready": true
+    }
+   },
+   "source": "<strong>[EXTRACT OF RUBY 1]</strong> Ink, Banish this item — Chosen character gains <strong>Rush</strong> and gets +2 Strength this turn. <em>(They can challenge the turn they're played.)</em>"
+  }
+ ],
+ "Snuggly Duckling - Disreputable Pub": [
+  {
+   "trigger": "on_challenge_from_here",
+   "effect": {
+    "type": "gain_lore_by_attacker_strength"
+   },
+   "source": "<strong>[ROUTINE RUCKUS]</strong> Whenever a character with 3 Strength or more challenges another character while here, gain 1 lore. If the challenging character has 6 Strength or more, gain 3 lore instead."
+  }
+ ],
+ "Training Grounds - Impossible Pillar": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_here",
+    "amount": 1
+   },
+   "cost": {
+    "ink": 1
+   },
+   "condition": {
+    "type": "char_here"
+   },
+   "source": "<strong>[STRENGTH OF MIND 1]</strong> Ink — Chosen character here gets +1 Strength this turn."
+  }
+ ],
+ "Ariel - Treasure Collector": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 2
+   },
+   "condition": {
+    "type": "more_items_than_opponents"
+   },
+   "source": "<strong>Ward</strong> <em>(Opponents can't choose this character except to challenge.)</em><br>\n<strong>[THE GIRL WHO HAS EVERYTHING]</strong> While you have more items in play than each opponent, this character gets +2 Lore."
+  }
+ ],
+ "Aurora - Lore Guardian": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "items_unchoosable"
+   },
+   "source": "<strong>Shift</strong> 2 <em>(You may pay 2 Ink to play this on top of one of your characters named Aurora.)</em><br>\n<strong>[PRESERVER]</strong> Opponents can't choose your items for abilities or effects.<br>\n<strong>[ROYAL INVENTORY]</strong> [Exert] one of your items — Look at the top card of your deck and put it on either the top or the bottom of your deck."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "exert_item_then",
+    "then": {
+     "type": "scry_one"
+    }
+   },
+   "cost": {
+    "ink": 0
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "items_in_play_at_least",
+      "count": 1
+     },
+     {
+      "type": "ready_item_present"
+     }
+    ]
+   },
+   "source": "<strong>Shift</strong> 2 <em>(You may pay 2 Ink to play this on top of one of your characters named Aurora.)</em><br>\n<strong>[PRESERVER]</strong> Opponents can't choose your items for abilities or effects.<br>\n<strong>[ROYAL INVENTORY]</strong> [Exert] one of your items — Look at the top card of your deck and put it on either the top or the bottom of your deck."
+  }
+ ],
+ "Olaf - Carrot Enthusiast": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "discard_shift",
+    "count": 1,
+    "filter": {
+     "card_type": "item"
+    }
+   },
+   "source": "<strong>Shift</strong>: Discard an item card <em>(You may discard an item card to play this on top of one of your characters named Olaf.)</em><br>\n<strong>[CARROTS ALL AROUND!]</strong> Whenever he quests, each of your other characters gets +Strength equal to this character's Strength this turn."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "stat": "str",
+    "amount": "source_strength",
+    "exclude_self": true
+   },
+   "source": "<strong>Shift</strong>: Discard an item card <em>(You may discard an item card to play this on top of one of your characters named Olaf.)</em><br>\n<strong>[CARROTS ALL AROUND!]</strong> Whenever he quests, each of your other characters gets +Strength equal to this character's Strength this turn."
+  }
+ ],
+ "Pascal - Inquisitive Pet": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "reorder_top",
+    "count": 3
+   },
+   "source": "<strong>[COLORFUL TACTICS]</strong> When you play this character, look at the top 3 cards of your deck and put them back in any order."
+  }
+ ],
+ "Prince Phillip - Gallant Defender": [
+  {
+   "trigger": "on_support_chosen",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "resist",
+    "target": "triggering",
+    "duration": "eot",
+    "amount": 1
+   },
+   "source": "<strong>Support</strong> <em>(Whenever this character quests, you may add their Strength to another chosen character's Strength this turn.)</em><br>\n<strong>[BEST DEFENSE]</strong> Whenever one of your characters is chosen for <strong>Support</strong>, they gain <strong>Resist</strong> +1 this turn. <em>(Damage dealt to them is reduced by 1.)</em>"
+  }
+ ],
+ "The Queen - Diviner": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "look_take_item_maybe_play",
+    "count": 4
+   },
+   "cost": {
+    "exert": true
+   },
+   "source": "<strong>[CONSULT THE SPELLBOOK]</strong> [Exert] — Look at the top 4 cards of your deck. You may reveal an item card and put it into your hand. If that item costs 3 or less, you may play it for free instead and it enters play exerted. Put the rest on the bottom of your deck in any order."
+  }
+ ],
+ "Triton - Champion of Atlantica": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "opposing_aura_stat",
+    "stat": "str",
+    "amount": -1,
+    "per": "your_locations"
+   },
+   "source": "<strong>Shift</strong> 6 <em>(You may pay 6 Ink to play this on top of one of your characters named Triton.)</em><br>\n<strong>[IMPOSING PRESENCE]</strong> Opposing characters get -1 Strength for each location you have in play."
+  }
+ ],
+ "Triton - Discerning King": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 3
+   },
+   "cost": {
+    "exert": true,
+    "banish_own_item": true
+   },
+   "source": "<strong>[CONSIGN TO THE DEPTHS]</strong> [Exert], Banish one of your items — Gain 3 lore."
+  }
+ ],
+ "Triton - Young Prince": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "<strong>[SUPERIOR SWIMMER]</strong> During your turn, this character gains <strong>Evasive</strong>. <em>(They can challenge characters with <strong>Evasive</strong>.)</em><br>\n<strong>[KEEPER OF ATLANTICA]</strong> Whenever one of your locations is banished, you may put that card into your inkwell facedown and exerted."
+  },
+  {
+   "trigger": "on_own_location_banished",
+   "effect": {
+    "type": "banished_loc_to_inkwell"
+   },
+   "optional": true,
+   "source": "<strong>[SUPERIOR SWIMMER]</strong> During your turn, this character gains <strong>Evasive</strong>. <em>(They can challenge characters with <strong>Evasive</strong>.)</em><br>\n<strong>[KEEPER OF ATLANTICA]</strong> Whenever one of your locations is banished, you may put that card into your inkwell facedown and exerted."
+  }
+ ],
+ "Glean": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item_owner_lore",
+    "amount": 2
+   },
+   "source": "Banish chosen item. Its player gains 2 lore."
+  }
+ ],
+ "Treasures Untold": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "return_from_discard",
+      "filter": {
+       "card_type": "item"
+      }
+     },
+     {
+      "type": "return_from_discard",
+      "filter": {
+       "card_type": "item"
+      }
+     }
+    ]
+   },
+   "source": "<em>(A character with cost 6 or more can [Exert] to sing this song for free.)</em><br>\nReturn up to 2 item cards from your discard into your hand."
+  }
+ ],
+ "Field of Ice": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "resist",
+    "target": "triggering",
+    "duration": "until_your_next",
+    "amount": 1
+   },
+   "include_self": true,
+   "source": "<strong>[ICY DEFENSE]</strong> Whenever you play a character, they gain <strong>Resist</strong> +1 until the start of your next turn. <em>(Damage dealt to them is reduced by 1.)</em>"
+  }
+ ],
+ "Great Stone Dragon": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "source": "<strong>[ASLEEP]</strong> This item enters play exerted.<br>\n<strong>[AWAKEN]</strong> [Exert] — Put a character card from your discard into your inkwell facedown and exerted."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "discard_char_to_inkwell"
+   },
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 1,
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "source": "<strong>[ASLEEP]</strong> This item enters play exerted.<br>\n<strong>[AWAKEN]</strong> [Exert] — Put a character card from your discard into your inkwell facedown and exerted."
+  }
+ ],
+ "Ice Block": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -1,
+    "target": "strongest_opposing",
+    "duration": "eot"
+   },
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "opposing_char_present"
+   },
+   "source": "<strong>[CHILLY LABOR]</strong> [Exert] — Chosen character gets -1 Strength this turn."
+  }
+ ],
+ "Ariel's Grotto - A Secret Place": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_location_lore",
+    "amount": 2
+   },
+   "condition": {
+    "type": "items_in_play_at_least",
+    "count": 3
+   },
+   "source": "<strong>[TREASURE TROVE]</strong> While you have 3 or more items in play, this location gets +2 Lore."
+  }
+ ],
+ "Winter Camp - Medical Tent": [
+  {
+   "trigger": "on_quest_here",
+   "effect": {
+    "type": "heal_triggering",
+    "amount": 2,
+    "amount_if": 4,
+    "bonus_filter": {
+     "classification": "Hero"
+    }
+   },
+   "source": "<strong>[HELP THE WOUNDED]</strong> Whenever a character quests while here, remove up to 2 damage from them. If they're a Hero character, remove up to 4 damage instead."
+  }
+ ],
+ "Aladdin - Brave Rescuer": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "discard_shift",
+    "count": 1,
+    "filter": {
+     "card_type": "location"
+    }
+   },
+   "source": "<strong>Shift</strong>: Discard a location card <em>(You may discard a location card to play this on top of one of your characters named Aladdin.)</em><br>\n<strong>[CRASHING THROUGH]</strong> Whenever this character quests, you may banish chosen item."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "banish_item"
+   },
+   "optional": true,
+   "source": "<strong>Shift</strong>: Discard a location card <em>(You may discard a location card to play this on top of one of your characters named Aladdin.)</em><br>\n<strong>[CRASHING THROUGH]</strong> Whenever this character quests, you may banish chosen item."
+  }
+ ],
+ "Donald Duck - Buccaneer": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "stat": "lore",
+    "amount": 1,
+    "exclude_self": true
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "<strong>[BOARDING PARTY]</strong> During your turn, whenever this character banishes a character in a challenge, your other characters get +1 Lore this turn."
+  }
+ ],
+ "LeFou - Opportunistic Flunky": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_free_if"
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "your_turn"
+     },
+     {
+      "type": "banished_in_challenge_this_turn",
+      "side": "opposing"
+     }
+    ]
+   },
+   "source": "<strong>[I LEARNED FROM THE BEST]</strong> During your turn, you may play this character for free if an opposing character was banished in a challenge this turn."
+  }
+ ],
+ "Luisa Madrigal - Rock of the Family": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "condition": {
+    "type": "your_other_character_count",
+    "min": 1
+   },
+   "source": "<strong>[I'M THE STRONG ONE]</strong> While you have another character in play, this character gets +2 Strength."
+  }
+ ],
+ "Magic Broom - Brigade Commander": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2,
+    "per": "other_named"
+   },
+   "name": "Magic Broom",
+   "source": "<strong>Resist</strong> +1 <em>(Damage dealt to this character is reduced by 1.)</em><br>\n<strong>[ARMY OF BROOMS]</strong> This character gets +2 Strength for each other character named Magic Broom you have in play."
+  }
+ ],
+ "Mickey Mouse - Playful Sorcerer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "damage_count",
+    "filter": {
+     "classification": "Broom"
+    }
+   },
+   "source": "<strong>Shift</strong> 3 <em>(You may pay 3 Ink to play this on top of one of your characters named Mickey Mouse.)</em><br>\n<strong>Resist</strong> +1 <em>(Damage dealt to this character is reduced by 1.)</em><br>\n<strong>[SWEEP AWAY]</strong> When you play this character, deal damage to chosen character equal to the number of Broom characters you have in play."
+  }
+ ],
+ "Piglet - Sturdy Swordsman": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "challenge_ready"
+   },
+   "condition": {
+    "type": "hand_empty"
+   },
+   "source": "<strong>Resist</strong> +1 <em>(Damage dealt to this character is reduced by 1.)</em><br>\n<strong>[NOT SO SMALL ANYMORE]</strong> While you have no cards in your hand, this character can challenge ready characters."
+  }
+ ],
+ "Rajah - Royal Protector": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "challenge_protection",
+    "scope": "self",
+    "attacker_filter": {
+     "max_cost": 4
+    }
+   },
+   "condition": {
+    "type": "hand_empty"
+   },
+   "source": "<strong>[STEADY GAZE]</strong> While you have no cards in your hand, characters with cost 4 or less can't challenge this character."
+  }
+ ],
+ "Avalanche": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "damage_each",
+      "amount": 1
+     },
+     {
+      "type": "banish_location"
+     }
+    ]
+   },
+   "source": "Deal 1 damage to each opposing character. You may banish chosen location."
+  }
+ ],
+ "Triton's Decree": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opp_damage_own",
+    "amount": 2
+   },
+   "source": "Each opponent chooses one of their characters and deals 2 damage to them."
+  }
+ ],
+ "Fortisphere": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "optional": true,
+   "source": "<strong>[RESOURCEFUL]</strong> When you play this item, you may draw a card.<br>\n<strong>[EXTRACT OF STEEL 1]</strong> Ink, Banish this item — Chosen character of yours gains <strong>Bodyguard</strong> until the start of your next turn. <em>(An opposing character who challenges one of your characters must choose one with <strong>Bodyguard</strong> if able.)</em>"
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "bodyguard",
+    "target": "best_quester",
+    "duration": "until_your_next"
+   },
+   "cost": {
+    "ink": 1,
+    "banish_self": true
+   },
+   "source": "<strong>[RESOURCEFUL]</strong> When you play this item, you may draw a card.<br>\n<strong>[EXTRACT OF STEEL 1]</strong> Ink, Banish this item — Chosen character of yours gains <strong>Bodyguard</strong> until the start of your next turn. <em>(An opposing character who challenges one of your characters must choose one with <strong>Bodyguard</strong> if able.)</em>"
+  }
+ ],
+ "Imperial Bow": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "filter_classification": "Hero",
+    "grants": {
+     "challenger": 2,
+     "evasive": 0
+    }
+   },
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "condition": {
+    "type": "you_have_classification",
+    "any_of": [
+     "Hero"
+    ]
+   },
+   "source": "<strong>[WITHIN RANGE]</strong> [Exert], 1 Ink — Chosen Hero character gains <strong>Challenger</strong> +2 and <strong>Evasive</strong> this turn. <em>(They get +2 Strength while challenging. They can challenge characters with <strong>Evasive</strong>.)</em>"
+  }
+ ],
+ "RLS Legacy's Cannon": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "damage_char_or_loc",
+    "amount": 2
+   },
+   "cost": {
+    "exert": true,
+    "ink": 2,
+    "discard": 1
+   },
+   "condition": {
+    "type": "opponent_target_present",
+    "kinds": [
+     "character",
+     "location"
+    ]
+   },
+   "source": "<strong>[BA-BOOM!]</strong> [Exert], 2 Ink, Discard a card — Deal 2 damage to chosen character or location."
+  }
+ ],
+ "The Wall - Border Fortress": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "protect_other_locations"
+   },
+   "source": "<strong>[PROTECT THE REALM]</strong> While you have an exerted character here, your other locations can't be challenged."
+  }
+ ],
+ "Thebes - The Big Olive": [
+  {
+   "trigger": "on_banish_from_here",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "IF YOU CAN MAKE IT HERE... During your turn, whenever a character banishes another character in a challenge while here, gain 2 lore."
+  }
  ]
 }
