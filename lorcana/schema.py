@@ -825,7 +825,7 @@ def _char_matches(g, ch, filt):
         return False
     if filt.get("has_boost") and abilities.boost_cost(ch.card) is None:
         return False
-    return True
+    return legacy.extra_matches(g, ch, filt)
 
 
 def _eff_look_at_top(g, p, ctx, eff):
@@ -897,6 +897,7 @@ def _eff_return_to_hand(g, p, ctx, eff):
     g.chars.pop(tgt.uid, None)
     g.players[tgt.owner].hand.append(tgt.card)
     g.emit(f"schema: returns {tgt.card.base_name}(P{tgt.owner}) to hand")
+    legacy.note_returned(g, tgt)
 
 
 def _return_permanent(g, p, eff, filt, side, zones):
@@ -1366,6 +1367,7 @@ def _eff_ready_chosen(g, p, ctx, eff):
     # "ready ANOTHER chosen character" would happily ready the quester.
     src = ctx.get("source") or ctx.get("char")
     pool = [c for c in g.my_chars(p) if c.exerted
+            and _char_matches(g, c, eff.get("filter"))
             and not (eff.get("exclude_self") and src is not None
                      and c.uid == getattr(src, "uid", None))]
     if not pool:
@@ -1924,6 +1926,7 @@ def _eff_grant_triggered_ability(g, p, ctx, eff):
         "granted_once": bool(eff.get("once")),
         "granted_trigger": eff.get("trigger"),
         "granted_effect": eff.get("effect"),
+        "granted_condition": eff.get("condition"),
         "until": "eot" if eff.get("duration", "eot") == "eot" else p,
     })
     g.emit(f"schema: grants a {eff.get('trigger')} ability to "
@@ -1948,6 +1951,7 @@ def granted_entries(g, ch, trigger):
         if want and not has_classification(g, ch, want):
             continue
         out.append({"trigger": trigger, "effect": e.get("granted_effect"),
+                    "condition": e.get("granted_condition"),
                     "_granted": e})
     return out
 
@@ -2251,7 +2255,8 @@ def _eff_banish_own_then(g, p, ctx, eff):
     (Sid Phillips PLAYTIME'S OVER)."""
     me = ctx.get("char")
     pool = [c for c in g.my_chars(p)
-            if me is None or c.uid != me.uid]
+            if (me is None or c.uid != me.uid)
+            and _char_matches(g, c, eff.get("filter"))]
     if not pool:
         return
     victim = min(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c),
@@ -4964,6 +4969,7 @@ def _eff_return_own_then(g, p, ctx, eff):
     g.players[p].hand.append(tgt.card)
     g.players[p].discard.extend(list(tgt.under) + list(tgt.boosted))
     g.emit(f"schema: returns own {tgt.card.base_name} to hand")
+    legacy.note_returned(g, tgt)
     then = eff.get("then")
     if then and (not eff.get("then_if_classification")
                  or eff["then_if_classification"] in tgt.card.classifications):
@@ -6958,7 +6964,8 @@ def dispatch_banish(g, ch, cause="damage"):
     """'When this character is banished' triggers. Called from
     abilities.on_banish, by which point the character is already off the
     board, so conditions read the post-banish state."""
-    ents = entries_for(ch.card.name, "on_banish")
+    ents = list(entries_for(ch.card.name, "on_banish")) \
+        + granted_entries(g, ch, "on_banish")      # Fairy Godmother - MA
     if ents:
         _run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch,
                            "cause": cause}, ents)
@@ -7558,6 +7565,8 @@ def team_static_keyword_amount(g, ch, kw):
             want = eff.get("classification")
             if want and want not in ch.card.classifications:
                 continue
+            if eff.get("filter") and not legacy._matches(g, ch, eff["filter"]):
+                continue
             name = eff.get("name")
             if name and ch.card.base_name != name:
                 continue
@@ -7652,6 +7661,8 @@ def team_static_stat(g, ch, stat):
                 continue
             want = eff.get("classification")
             if want and not has_classification(g, ch, want):
+                continue
+            if eff.get("filter") and not legacy._matches(g, ch, eff["filter"]):
                 continue
             ink = eff.get("ink")
             if ink and ink not in str(ch.card.ink_type):

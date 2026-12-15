@@ -85,23 +85,34 @@ def _heal_each_filtered(g, p, ctx, eff):
 
 
 def _matches(g, c, filt):
-    if not filt:
-        return True
-    if filt.get("classification") \
-            and not S.has_classification(g, c, filt["classification"]):
-        return False
-    if filt.get("name") and c.card.base_name != filt["name"]:
-        return False
+    """Character filter: schema._char_matches plus the keys below (which
+    _char_matches also accepts, via extra_matches)."""
+    return S._char_matches(g, c, filt)
+
+
+EXTRA_KEYS = ("exerted", "ready", "keyword", "classification_any", "shifted",
+              "challenged_this_turn", "undamaged", "granted_classification")
+
+
+def extra_matches(g, c, filt):
+    """The filter keys Sets 1-8 cards added to _char_matches."""
     if filt.get("exerted") and not c.exerted:
         return False
     if filt.get("ready") and c.exerted:
         return False
     if filt.get("keyword") and not _has_kw(g, c, filt["keyword"]):
         return False
-    rest = {k: v for k, v in filt.items()
-            if k not in ("classification", "name", "exerted", "ready",
-                         "keyword")}
-    return S._char_matches(g, c, rest)
+    if filt.get("classification_any") and not any(
+            S.has_classification(g, c, x) for x in filt["classification_any"]):
+        return False
+    if filt.get("shifted") and not c.under:
+        return False
+    if filt.get("challenged_this_turn") \
+            and ("was_challenged", c.uid) not in g.turn_flags:
+        return False
+    if filt.get("undamaged") and c.damage > 0:
+        return False
+    return True
 
 
 def _has_kw(g, c, kw):
@@ -222,6 +233,292 @@ def _buff_yours_filtered(g, p, ctx, eff):
     g.emit(f"schema: {n} of your characters buffed")
 
 
+@effect("reveal_top_play_free")
+def _reveal_top_play_free(g, p, ctx, eff):
+    """Reveal the top card; if it matches, you may play it for free
+    (optionally exerted); otherwise it stays on top (Mufasa - Betrayed
+    Leader, Mulan - Reflecting)."""
+    pl = g.players[p]
+    if not pl.deck:
+        return
+    top = pl.deck[-1]
+    if not S._card_matches(top, eff.get("filter")):
+        g.emit(f"schema: reveals {top.name}, leaves it on top")
+        return
+    pl.deck.pop()
+    g.emit(f"schema: reveals and plays {top.name} for free")
+    g._play_card(p, top, {}, free=True)
+    if eff.get("exerted") and top.is_character:
+        obj = next((c for c in g.my_chars(p) if c.card is top), None)
+        if obj is not None:
+            obj.exerted = True
+
+
+@effect("cost_reduce_per")
+def _cost_reduce_per(g, p, ctx, eff):
+    """'You pay N less for the next <type> you play this turn', N counted
+    now (Zero to Hero: the characters you have in play)."""
+    per = eff.get("per")
+    if per == "your_characters":
+        n = len(list(g.my_chars(p)))
+    else:
+        n = 0
+    n *= eff.get("amount", 1)
+    if n > 0:
+        g.discounts.append({"owner": p, "amount": n,
+                            "filt": eff.get("filter", "character")})
+
+
+@effect("debuff_multi")
+def _debuff_multi(g, p, ctx, eff):
+    """Up to N chosen opposing characters get -X <stat> (Painting the Roses
+    Red). Heuristic: the strongest ones."""
+    picked = []
+    for _ in range(eff.get("count", 2)):
+        tgt = A._best_opp_char(
+            g, p, cond=lambda gg, c: c.uid not in picked,
+            key=lambda c: (g.eff_strength(c), g.eff_lore(c)))
+        if tgt is None:
+            break
+        picked.append(tgt.uid)
+        g.effects.append({"kind": eff.get("stat", "str"), "target": tgt.uid,
+                          "amount": -eff.get("amount", 1),
+                          "until": "eot" if eff.get("duration", "eot") == "eot"
+                          else p})
+
+
+def _return_own(g, p, ch):
+    g.chars.pop(ch.uid, None)
+    g.players[p].hand.append(ch.card)
+    g.players[p].discard.extend(list(ch.under) + list(ch.boosted))
+    g.emit(f"schema: returns own {ch.card.base_name} to hand")
+    note_returned(g, ch)
+
+
+@effect("mim_bounce")
+def _mim_bounce(g, p, ctx, eff):
+    """'Banish her or return another N chosen characters of yours to your
+    hand' (Madam Mim - Fox / Snake / Purple Dragon). Heuristic: return
+    when you have N others worth less than her (exerted ones first, then
+    the cheapest), else banish her."""
+    me = _src(ctx)
+    n = eff.get("count", 1)
+    others = [c for c in g.my_chars(p)
+              if me is None or c.uid != getattr(me, "uid", None)]
+    if len(others) >= n:
+        others.sort(key=lambda c: (not c.exerted, c.card.cost, g.eff_lore(c)))
+        for c in others[:n]:
+            _return_own(g, p, c)
+        return
+    if me is not None and me.uid in g.chars:
+        g.emit(f"schema: {me.card.base_name} banishes herself")
+        g.banish_char(me, cause="effect")
+
+
+@effect("shuffle_char_draw")
+def _shuffle_char_draw(g, p, ctx, eff):
+    """Shuffle another chosen character card into its player's deck; that
+    player draws N (Yzma - Scary Beyond All Reason). Heuristic: the best
+    opposing character."""
+    me = _src(ctx)
+    tgt = A._best_opp_char(g, p, cond=lambda gg, c: me is None
+                           or c.uid != getattr(me, "uid", None))
+    if tgt is None:
+        return
+    q = tgt.owner
+    g.chars.pop(tgt.uid, None)
+    pl = g.players[q]
+    pl.deck.append(tgt.card)
+    pl.discard.extend(list(tgt.under) + list(tgt.boosted))
+    g.rng.shuffle(pl.deck)
+    g.emit(f"schema: shuffles {tgt.card.base_name} into P{q}'s deck")
+    g.draw(q, eff.get("amount", 2))
+
+
+@effect("exert_own_then")
+def _exert_own_then(g, p, ctx, eff):
+    """Exert one of your ready characters as a cost, then run 'then'
+    (Binding Contract). Heuristic: your ready character that matters
+    least (lowest Lore, then Strength)."""
+    me = _src(ctx)
+    pool = [c for c in g.my_chars(p) if not c.exerted
+            and (me is None or c.uid != getattr(me, "uid", None))]
+    if not pool:
+        return
+    c = min(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c)))
+    c.exerted = True
+    if eff.get("then"):
+        S.apply_effect(g, p, ctx, eff["then"])
+
+
+@effect("opponent_discard_hand")
+def _opponent_discard_hand(g, p, ctx, eff):
+    """The triggering character's player discards their hand (Belle -
+    Hidden Archer: the challenging character's player)."""
+    ch = ctx.get("char")
+    qs = [ch.owner] if ch is not None and ch.owner != p \
+        else S._opp_players(g, p, ctx, "each")
+    for q in qs:
+        for c in list(g.players[q].hand):
+            g.players[q].hand.remove(c)
+            g.discard_card(q, c)
+        g.emit(f"schema: P{q} discards their hand")
+
+
+@effect("discard_two_or_action")
+def _discard_two_or_action(g, p, ctx, eff):
+    """Each opponent chooses and discards either 2 cards or 1 action card
+    (Lucifer - Cunning Cat). Their choice: one action if they have one and
+    more than one card, else two cards."""
+    for q in S._opp_players(g, p, ctx, "each"):
+        hand = g.players[q].hand
+        acts_ = [c for c in hand if c.is_action]
+        if acts_ and len(hand) > 1:
+            pick = [min(acts_, key=lambda c: c.cost)]
+        else:
+            pick = []
+            for _ in range(min(2, len(hand))):
+                c = A._worst_hand_card(g, q)
+                hand.remove(c)
+                pick.append(c)
+            hand.extend(pick)
+        for c in pick:
+            hand.remove(c)
+            g.discard_card(q, c)
+            g.emit(f"schema: P{q} discards {c.name}")
+
+
+@effect("discard_char_for_lore")
+def _discard_char_for_lore(g, p, ctx, eff):
+    """Choose and discard a character card; gain lore equal to its Lore
+    (The Queen - Disguised Peddler). Heuristic: the highest-Lore one."""
+    hand = g.players[p].hand
+    pool = [c for c in hand if c.is_character]
+    if not pool:
+        return
+    c = max(pool, key=lambda c: (c.lore, -c.cost))
+    hand.remove(c)
+    g.discard_card(p, c)
+    if c.lore:
+        g.gain_lore(p, c.lore, "discarded character's Lore")
+
+
+@effect("bounce_play_cheaper")
+def _bounce_play_cheaper(g, p, ctx, eff):
+    """Return chosen character of yours to your hand to play another
+    character with the same cost or less for free (Bibbidi Bobbidi Boo).
+    Heuristic: the pairing with the costliest replacement; ties return an
+    exerted character."""
+    hand = g.players[p].hand
+    best = None
+    for c in g.my_chars(p):
+        opts = [h for h in hand if h.is_character and h.cost <= c.card.cost]
+        if not opts:
+            continue
+        h = max(opts, key=lambda h: h.cost)
+        key = (h.cost, c.exerted, -c.card.cost)
+        if best is None or key > best[0]:
+            best = (key, c, h)
+    if best is None:
+        return
+    _, c, h = best
+    _return_own(g, p, c)
+    hand.remove(h)
+    g.emit(f"schema: plays {h.name} for free")
+    g._play_card(p, h, {}, free=True)
+
+
+@effect("gain_lore_count")
+def _gain_lore_count(g, p, ctx, eff):
+    """Gain N lore for each X (Pack Tactics: damaged opposing character)."""
+    per = eff.get("per")
+    if per == "opposing_damaged":
+        n = sum(1 for c in g.opp_chars(p) if c.damage > 0)
+    elif per == "your_characters":
+        n = len(list(g.my_chars(p)))
+    else:
+        n = 0
+    n *= eff.get("amount", 1)
+    if n:
+        g.gain_lore(p, n, "count")
+
+
+@effect("drain_if_ahead")
+def _drain_if_ahead(g, p, ctx, eff):
+    """Each opponent with more lore than you loses N (Lady Tremaine -
+    Overbearing Matriarch)."""
+    me = g.players[p].lore
+    for q in g.opponents(p):
+        if g.players[q].lore > me:
+            amt = min(eff.get("amount", 1), g.players[q].lore)
+            g.players[q].lore -= amt
+            g.emit(f"schema: P{q} loses {amt} lore")
+
+
+@effect("self_damage_then")
+def _self_damage_then(g, p, ctx, eff):
+    """Deal N damage to chosen character of yours to run 'then' (Teeth and
+    Ambitions). Heuristic: a character that survives it, least valuable
+    first; else your least valuable."""
+    n = eff.get("amount", 2)
+    pool = list(g.my_chars(p))
+    if not pool:
+        return
+    safe = [c for c in pool if g.eff_willpower(c) - c.damage > n]
+    c = min(safe or pool, key=lambda c: (g.eff_lore(c), c.card.cost))
+    ctx.setdefault("damaged_uids", set()).add(c.uid)
+    g.deal_damage(c, n)
+    if eff.get("then") and g.winner is None:
+        S.apply_effect(g, p, ctx, eff["then"])
+
+
+@effect("buff_per_damage")
+def _buff_per_damage(g, p, ctx, eff):
+    """Chosen character gets +1 Strength this turn for each 1 damage on them
+    (Sword in the Stone). Heuristic: your ready character with the most
+    damage."""
+    pool = [c for c in g.my_chars(p) if c.damage > 0]
+    if not pool:
+        return
+    c = max(pool, key=lambda c: (not c.exerted, c.damage))
+    g.effects.append({"kind": "str", "target": c.uid,
+                      "amount": c.damage * eff.get("amount", 1), "until": "eot"})
+
+
+@effect("each_ink_char")
+def _each_ink_char(g, p, ctx, eff):
+    """Each player chooses one of their characters and puts it into their
+    inkwell facedown and exerted (Falling Down the Rabbit Hole). Each
+    picks their least valuable."""
+    for q in g.seat_order(p):
+        pool = list(g.my_chars(q))
+        if not pool:
+            continue
+        c = min(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c), c.card.cost))
+        g.chars.pop(c.uid, None)
+        g.players[q].discard.extend(list(c.under) + list(c.boosted))
+        S._ink_facedown(g, q, c.card)
+        g.emit(f"schema: P{q} inks {c.card.base_name}")
+
+
+@effect("heal_source")
+def _heal_source(g, p, ctx, eff):
+    """Remove up to N damage from the ability's own character, also from a
+    watcher (King Louie - Jungle VIP)."""
+    me = _src(ctx)
+    if me is not None and S._obj_is_char(me) and me.uid in g.chars:
+        g.remove_damage(me, eff.get("amount", 1))
+
+
+@effect("heal_multi")
+def _heal_multi(g, p, ctx, eff):
+    """Remove N damage each from up to M chosen characters (Gumbo Pot)."""
+    pool = sorted([c for c in g.my_chars(p) if c.damage > 0],
+                  key=lambda c: (g.eff_lore(c), c.damage), reverse=True)
+    for c in pool[:eff.get("count", 2)]:
+        g.remove_damage(c, eff.get("amount", 1))
+
+
 # ---------------------------------------------------------------------
 # Conditions
 # ---------------------------------------------------------------------
@@ -243,6 +540,34 @@ def _own_matching(g, p, ctx, cond):
             and not (cond.get("other") and me is not None
                      and c.uid == getattr(me, "uid", None)))
     return n >= cond.get("min", 1)
+
+
+@condition("opponent_lore_at_least")
+def _opponent_lore_at_least(g, p, ctx, cond):
+    return any(g.players[q].lore >= cond.get("amount", 1) for q in g.opponents(p))
+
+
+@condition("opponent_hand_empty")
+def _opponent_hand_empty(g, p, ctx, cond):
+    return any(not g.players[q].hand for q in g.opponents(p))
+
+
+@condition("self_strength_at_least")
+def _self_strength_at_least(g, p, ctx, cond):
+    me = ctx.get("char")
+    return me is not None and g.eff_strength(me) >= cond.get("count", 1)
+
+
+@condition("challenge_target_damaged")
+def _challenge_target_damaged(g, p, ctx, cond):
+    """This character is challenging a damaged character right now (Raya -
+    Leader of Heart)."""
+    cc = getattr(g, "challenge_ctx", None)
+    me = ctx.get("char")
+    if not cc or me is None or cc[0] != me.uid:
+        return False
+    d = g.chars.get(cc[1])
+    return d is not None and d.damage > 0
 
 
 # ---------------------------------------------------------------------
@@ -363,8 +688,74 @@ def dispatch_challenger_banished(g, attacker, defender):
                ents)
 
 
+def note_returned(g, ch):
+    """A character went from play to its owner's hand. 'Whenever one of your
+    other characters is returned to your hand from play' watchers (Merlin -
+    Shapeshifter). Fired by the schema return effects."""
+    for src in list(g.my_chars(ch.owner)):
+        if src.uid == ch.uid:
+            continue
+        ents = S.entries_for(src.card.name, "on_ally_returned")
+        if ents:
+            S._run(g, ch.owner, {"card": src.card, "char": ch, "source": src},
+                   ents)
+
+
+def dispatch_readied(g, chars):
+    """'Whenever you ready this character' (Christopher Robin - Adventurer),
+    fired for the characters the ready step readied."""
+    for ch in chars:
+        if ch.uid not in g.chars:
+            continue
+        ents = S.entries_for(ch.card.name, "on_ready_self")
+        if ents:
+            S._run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch},
+                   ents)
+
+
+def dispatch_damaged(g, ch):
+    """'Whenever an opposing character is damaged' watchers (Beast -
+    Relentless). Called after damage lands, from deal_damage and from
+    challenge damage."""
+    for q in g.opponents(ch.owner):
+        for src in list(g.my_chars(q)):
+            ents = S.entries_for(src.card.name, "on_opposing_damaged")
+            if ents:
+                S._run(g, q, {"card": src.card, "char": ch, "source": src},
+                       ents)
+
+
+def dispatch_discard(g, p, card):
+    """'Whenever your opponent discards' watchers (Prince John - Greediest
+    of All), one call per card."""
+    for q in g.opponents(p):
+        for src in list(g.my_chars(q)) + list(g.items[q]):
+            ents = S.entries_for(src.card.name, "on_opponent_discard")
+            if ents:
+                S._run(g, q, {"card": src.card,
+                              "char": src if S._obj_is_char(src) else None,
+                              "source": src}, ents)
+
+
+def redirect_damage(g, ch, amount):
+    """Beast - Selfless Protector SHIELD ANOTHER: damage another of your
+    characters would be dealt goes onto him as damage counters instead
+    (after the victim's Resist). Returns what the victim still takes."""
+    for src, e, eff in _statics(g, list(g.my_chars(ch.owner)),
+                                "redirect_damage_to_self"):
+        if src.uid == ch.uid or not _live(g, src, e):
+            continue
+        n = max(0, amount - g.eff_resist(ch))
+        if n:
+            src.damage += n
+            g.emit(f"{src.card.base_name} takes {n} damage for {ch.card.base_name}")
+            g.check_banish(src)
+        return 0
+    return amount
+
+
 S._EFFECTS.update(_EFF)
 S._CONDITIONS.update(_COND)
 
 STATIC_TYPES = {"opposing_cant_quest", "opposing_aura_keyword",
-                "challenge_protection", "extra_ink"}
+                "challenge_protection", "extra_ink", "redirect_damage_to_self"}

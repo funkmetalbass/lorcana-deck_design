@@ -2276,6 +2276,10 @@ def replace_damage(g, ch, amount, challenge=False, source=None):
             g.effects.remove(e)
             g.emit(f"ACT OF KINDNESS prevents damage to {ch.card.base_name}")
             return 0
+    # Beast - Selfless Protector SHIELD ANOTHER (and kin): redirect to him
+    amount = schema.legacy.redirect_damage(g, ch, amount)
+    if amount <= 0:
+        return 0
     # Lilo EXTRA LAYERS: during each opponent's turn, the first time this
     # character would take damage, she takes no damage instead.
     if name == "Lilo - Bundled Up" and g.active != ch.owner:
@@ -2328,6 +2332,8 @@ def defender_returns_when_challenged(g, attacker, defender):
 
 def on_challenge(g, attacker, defender):
     """Called after a character-vs-character challenge resolves."""
+    if defender is not None:
+        g.turn_flags.add(("was_challenged", defender.uid))    # Last Stand
     # "Whenever an opposing character challenges" watchers on the defending
     # side (Merida - Gifted Archer FIERCE PROTECTION).
     from . import schema
@@ -2419,6 +2425,7 @@ def _bottom_from_discard(g, chooser, target_player, why):
 
 def on_discard(g, p, card):
     """Fired when a card goes from hand to discard."""
+    schema.legacy.dispatch_discard(g, p, card)    # Prince John - Greediest
     from . import schema as _sch
     _sch.dispatch_discard(g, p, card)
     # Rapunzel & Flynn Rider FRESH START: during your turn, whenever you
@@ -2646,7 +2653,8 @@ def activated_actions(g, p):
                 acts.append(("activate", "medallion", it.uid))
     # Aladdin ONLY THE BOLD: while there's a card under Aladdin, your Reckless
     # characters gain "[Exert] -- Gain 1 lore."
-    if any(c.card.name == "Aladdin - Barreling Through" and c.boosted
+    if any((c.card.name == "Aladdin - Barreling Through" and c.boosted)
+           or c.card.name == "Cogsworth - Talking Clock"
            for c in g.my_chars(p)):
         for c in g.my_chars(p):
             if has_reckless(g, c) and not c.exerted and g.is_dry(c):
@@ -3391,6 +3399,8 @@ def play_param_options(g, p, card):
 # covered by keywords/vanilla, or by schema entries, need not be listed.
 # =====================================================================
 HAND_IMPLEMENTED = {
+    # Sets 1-8
+    "Cogsworth - Talking Clock",      # WAIT A MINUTE (with ONLY THE BOLD)
     # Sets 1-8 cards whose text matches an implemented card exactly.
     "Marshmallow - Persistent Guardian",
     "Stampede",

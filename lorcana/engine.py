@@ -558,6 +558,7 @@ class Game:
                         key=lambda c: (self.eff_lore(c), self.eff_strength(c)),
                         reverse=True)
             _allowed = {c.uid for c in ex[:n]}
+        _readied = []
         for ch in self.my_chars(p):
             if _allowed is not None and ch.exerted and ch.uid not in _allowed:
                 continue
@@ -570,6 +571,8 @@ class Game:
             # consumed (Demona - Betrayer of the Clan STONE BY DAY).
             if schema.static_no_ready(self, ch):
                 continue
+            if ch.exerted:
+                _readied.append(ch)
             ch.exerted = False
         for it in self.items[p]:
             if schema.blocks_item_ready(self, it, p):
@@ -578,6 +581,7 @@ class Game:
         # expire "until start of [p]'s next turn" effects
         self.effects = [e for e in self.effects if e.get("until") != p]
         self.emit(f"-- Turn {self.turn}: Player {p} readies --")
+        schema.legacy.dispatch_readied(self, _readied)   # Christopher Robin
         # Set step: start-of-turn triggers, then location lore
         abilities.start_of_turn(self, p)
         if self.winner is not None:
@@ -713,6 +717,7 @@ class Game:
             return
         ch.damage += amount
         self.turn_flags.add(("char_damaged", ch.owner))   # Marie A LITTLE TREAT
+        _sch5.legacy.dispatch_damaged(self, ch)          # Beast - Relentless
         self.emit(f"{ch.card.base_name}(P{ch.owner}) takes {amount} dmg "
                   f"({ch.damage}/{self.eff_willpower(ch)})")
         # "Whenever one of your actions deals damage to an opposing character"
@@ -1475,6 +1480,10 @@ class Game:
             dmg_to_atk = 0
         defender.damage += dmg_to_def
         attacker.damage += dmg_to_atk
+        if dmg_to_def > 0:
+            _sch4.legacy.dispatch_damaged(self, defender)
+        if dmg_to_atk > 0:
+            _sch4.legacy.dispatch_damaged(self, attacker)
         if dmg_to_def > 0:
             _sch4.dispatch_challenge_damage_dealt(self, attacker, defender,
                                                   dmg_to_def)
