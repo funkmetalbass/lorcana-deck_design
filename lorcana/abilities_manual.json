@@ -16089,5 +16089,2298 @@
    },
    "source": "<strong>[MOUNTAIN DEFENSE]</strong> During your turn, the first time you move a character here, you may deal 1 damage to chosen character. If the moved character is a Knight, deal 2 damage instead."
   }
+ ],
+ "Owl - Pirate Lookout": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -1,
+    "target": "strongest_opposing",
+    "duration": "until_your_next"
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "your_turn"
+     },
+     {
+      "type": "opposing_char_present"
+     }
+    ]
+   },
+   "source": "<strong>[WELL SPOTTED]</strong> During your turn, whenever a card is put into your inkwell, chosen opposing character gets -1 Strength until the start of your next turn."
+  }
+ ],
+ "Lilo - Escape Artist": [
+  {
+   "trigger": "on_turn_start_in_discard",
+   "effect": {
+    "type": "play_self_from_discard_exerted"
+   },
+   "optional": true,
+   "source": "<strong>[NO PLACE I'D RATHER BE]</strong> At the start of your turn, if this card is in your discard, you may play her and she enters play exerted."
+  }
+ ],
+ "Winnie the Pooh - Hunny Pirate": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 1,
+    "filter": "class:Pirate"
+   },
+   "source": "<strong>Support</strong> <em>(Whenever this character quests, you may add their Strength to another chosen character's Strength this turn.)</em><br>\n<br>\n<strong>[WE'RE PIRATES, YOU SEE]</strong> Whenever this character quests, you pay 1 Ink less for the next Pirate character you play this turn."
+  }
+ ],
+ "Dale - Friend in Need": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_self"
+   },
+   "condition": {
+    "type": "not",
+    "cond": {
+     "type": "named_character_in_play",
+     "name": "Chip"
+    }
+   },
+   "source": "<strong>[CHIP'S PARTNER]</strong> This character enters play exerted unless you have a character named Chip in play."
+  }
+ ],
+ "Chief Bogo - Gazelle Fan": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "singer",
+    "amount": 6
+   },
+   "condition": {
+    "type": "named_character_in_play",
+    "name": "Gazelle"
+   },
+   "source": "<strong>[YOU LIKE GAZELLE TOO?]</strong> While you have a character named Gazelle in play, this character gains <strong>Singer</strong> 6. <em>(He counts as cost 6 to sing songs.)</em>"
+  }
+ ],
+ "Chip 'n' Dale - Recovery Rangers": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "shift_onto_names",
+    "names": [
+     "Chip",
+     "Dale"
+    ]
+   },
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named Chip or Dale.)</em><br>\n<em>(This character counts as being named both Chip and Dale.)</em><br>\n<strong>[SEARCH AND RESCUE]</strong> During your turn, whenever a card is put into your inkwell, you may return a character card from your discard to your hand."
+  },
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character"
+    }
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "optional": true,
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named Chip or Dale.)</em><br>\n<em>(This character counts as being named both Chip and Dale.)</em><br>\n<strong>[SEARCH AND RESCUE]</strong> During your turn, whenever a card is put into your inkwell, you may return a character card from your discard to your hand."
+  }
+ ],
+ "Judy Hopps - Resourceful Rabbit": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "ready_chosen",
+    "exclude_self": true
+   },
+   "optional": true,
+   "source": "<strong>Support</strong> <em>(Whenever this character quests, you may add their Strength to another chosen character's Strength this turn.)</em><br>\n<br>\n<strong>[NEED SOME HELP?]</strong> At the end of your turn, you may ready another chosen character of yours."
+  }
+ ],
+ "Tiana - Restaurant Owner": [
+  {
+   "trigger": "on_ally_challenged_pre",
+   "effect": {
+    "type": "tax_or_debuff",
+    "amount": 3,
+    "ink": 3
+   },
+   "condition": {
+    "type": "source_exerted"
+   },
+   "source": "<strong>[SPECIAL RESERVATION]</strong> Whenever a character of yours is challenged while this character is exerted, the challenging character gets -3 Strength this turn unless their player pays 3 Ink."
+  }
+ ],
+ "Grand Councilwoman - Federation Leader": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "stat": "lore",
+    "amount": 1,
+    "exclude_self": true,
+    "filter": {
+     "classification": "Alien"
+    }
+   },
+   "source": "<strong>[FIND IT!]</strong> Whenever this character quests, your other Alien characters get +1 Lore this turn."
+  }
+ ],
+ "Dale - Mischievous Ranger": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "mill_self",
+      "amount": 3
+     },
+     {
+      "type": "stat_mod",
+      "stat": "str",
+      "amount": -3,
+      "target": "strongest_opposing",
+      "duration": "until_your_next"
+     }
+    ]
+   },
+   "optional": true,
+   "condition": {
+    "type": "opposing_char_present"
+   },
+   "source": "<strong>[NUTS ABOUT PRANKS]</strong> When you play this character, you may put the top 3 cards of your deck into your discard to give chosen character -3 Strength until the start of your next turn."
+  }
+ ],
+ "Nani - Caring Sister": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "str",
+    "amount": -1,
+    "target": "strongest_opposing",
+    "duration": "until_your_next"
+   },
+   "cost": {
+    "ink": 2
+   },
+   "condition": {
+    "type": "opposing_char_present"
+   },
+   "source": "<strong>Support</strong> <em>(Whenever this character quests, you may add their Strength to another chosen character's Strength this turn.)</em><br>\n<strong>[I AM SO SORRY 2]</strong> Ink — Chosen character gets -1 Strength until the start of your next turn."
+  }
+ ],
+ "Simba - Pride Protector": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "ready_yours_filtered",
+    "exclude_self": true
+   },
+   "optional": true,
+   "condition": {
+    "type": "self_exerted"
+   },
+   "source": "<strong>Shift</strong> 3 <em>(You may pay 3 Ink to play this on top of one of your characters named Simba.)</em><br>\n<strong>[UNDERSTAND THE BALANCE]</strong> At the end of your turn, if this character is exerted, you may ready your other characters."
+  }
+ ],
+ "Kanga - Nurturing Mother": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "protect_chosen_own"
+   },
+   "source": "<strong>[SAFE AND SOUND]</strong> Whenever this character quests, choose a character of yours and that character can't be challenged until the start of your next turn."
+  }
+ ],
+ "Rabbit - Indignant Pirate": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 1
+   },
+   "optional": true,
+   "condition": {
+    "type": "you_have_damaged_character"
+   },
+   "source": "<strong>[BE MORE CAREFUL]</strong> When you play this character, you may remove up to 1 damage from chosen character."
+  }
+ ],
+ "Mr. Litwak - Arcade Owner": [
+  {
+   "trigger": "on_play_character",
+   "effect": {
+    "type": "ready_self_locked"
+   },
+   "optional": true,
+   "once_per_turn": true,
+   "condition": {
+    "type": "source_exerted"
+   },
+   "source": "<strong>[THE GANG'S ALL HERE]</strong> Once during your turn, whenever you play another character, you may ready this character. He can't quest or challenge for the rest of this turn."
+  }
+ ],
+ "Jim Hawkins - Honorable Pirate": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_at_top",
+    "count": 4,
+    "take": 4,
+    "filter": {
+     "card_type": "character",
+     "classification": "Pirate"
+    }
+   },
+   "source": "<strong>Bodyguard</strong> <em>(This character may enter play exerted. An opposing character who challenges one of your characters must choose one with <strong>Bodyguard</strong> if able.)</em><br>\n<strong>[HIRE A CREW]</strong> When you play this character, look at the top 4 cards of your deck. You may reveal any number of Pirate character cards and put them into your hand. Put the rest on the bottom of your deck in any order."
+  }
+ ],
+ "Rescue Rangers Away!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "debuff_count",
+    "duration": "until_your_next"
+   },
+   "source": "Count the number of characters you have in play. Chosen character loses Strength equal to that number until the start of your next turn."
+  }
+ ],
+ "Safe and Sound": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "protect_chosen_own"
+   },
+   "source": "Chosen character of yours can't be challenged until the start of your next turn."
+  }
+ ],
+ "Naveen's Ukulele": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "grants": {
+     "sing_bonus": 3
+    }
+   },
+   "cost": {
+    "ink": 1,
+    "banish_self": true
+   },
+   "condition": {
+    "type": "hand_has_type",
+    "filter": {
+     "card_type": "song"
+    }
+   },
+   "source": "<strong>[MAKE IT SING 1]</strong> Ink, Banish this item — Chosen character counts as having +3 cost to sing songs this turn."
+  }
+ ],
+ "Pooh Pirate Ship": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "character",
+     "classification": "Pirate"
+    }
+   },
+   "cost": {
+    "exert": true,
+    "ink": 3
+   },
+   "condition": {
+    "type": "discard_count_at_least",
+    "count": 1,
+    "filter": {
+     "card_type": "character",
+     "classification": "Pirate"
+    }
+   },
+   "source": "<strong>[MAKE A RESCUE]</strong> [Exert], 3 Ink — Return a Pirate character card from your discard to your hand."
+  }
+ ],
+ "Scrump": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "exert_own_then",
+    "then": {
+     "type": "stat_mod",
+     "stat": "str",
+     "amount": -2,
+     "target": "strongest_opposing",
+     "duration": "until_your_next"
+    }
+   },
+   "cost": {
+    "ink": 0
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "own_matching",
+      "filter": {
+       "ready": true
+      }
+     },
+     {
+      "type": "opposing_char_present"
+     }
+    ]
+   },
+   "source": "<strong>[I MADE HER]</strong> [Exert] one of your characters — Chosen character gets -2 Strength until the start of your next turn."
+  }
+ ],
+ "Hundred Acre Island - Pooh's Home": [
+  {
+   "trigger": "on_banished_here",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "condition": {
+    "type": "opponents_turn"
+   },
+   "source": "<strong>[FRIENDS FOREVER]</strong> During an opponent's turn, whenever a character is banished here, gain 1 lore."
+  }
+ ],
+ "Sugar Rush Speedway - Finish Line": [
+  {
+   "trigger": "on_move_here",
+   "effect": {
+    "type": "banish_source_loc_then",
+    "then": {
+     "type": "sequence",
+     "effects": [
+      {
+       "type": "gain_lore",
+       "amount": 3
+      },
+      {
+       "type": "draw",
+       "amount": 3
+      }
+     ]
+    }
+   },
+   "optional": true,
+   "condition": {
+    "type": "moved_from_location"
+   },
+   "source": "<strong>[BRING IT HOME, LITTLE ONE!]</strong> When you move a character here from another location, you may banish this location to gain 3 lore and draw 3 cards."
+  }
+ ],
+ "Hades - Lord of the Dead": [
+  {
+   "trigger": "on_ally_banished",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 2
+   },
+   "condition": {
+    "type": "opponents_turn"
+   },
+   "source": "<strong>[SOUL COLLECTOR]</strong> Whenever one of your other characters is banished during the opponent's turn, gain 2 lore."
+  }
+ ],
+ "Madam Mim - Tiny Adversary": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "challenger",
+    "amount": 1
+   },
+   "source": "<strong>Challenger</strong> +1 <em>(While challenging, this character gets +1 Strength.)</em><br>\n<strong>[ZIM ZABBERIM ZIM]</strong> Your other characters gain <strong>Challenger</strong> +1."
+  }
+ ],
+ "Juju - Mama Odie's Companion": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 1
+   },
+   "source": "<strong>[BEES' KNEES]</strong> When you play this character, move 1 damage counter from chosen character to chosen opposing character."
+  }
+ ],
+ "The Carpenter - Dinner Companion": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "optional": true,
+   "source": "<strong>[I'LL GET YOU!]</strong> When this character is banished, you may exert chosen character."
+  }
+ ],
+ "Tinker Bell - Queen of the Azurite Fairies": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "stat": "lore",
+    "amount": 1,
+    "exclude_self": true,
+    "filter": {
+     "classification": "Fairy"
+    }
+   },
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named Tinker Bell.)</em><br>\n<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[SHINING EXAMPLE]</strong> Whenever this character quests, your other Fairy characters get +1 Lore this turn."
+  }
+ ],
+ "Rafiki - Ethereal Guide": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "optional": true,
+   "source": "<strong>Shift</strong> 7 <em>(You may pay 7 Ink to play this on top of one of your characters named Rafiki.)</em><br>\n<strong>[ASTRAL ATTUNEMENT]</strong> During your turn, whenever a card is put into your inkwell, you may draw a card."
+  }
+ ],
+ "Sisu - Uniting Dragon": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "reveal_chain",
+    "filter": {
+     "card_type": "character",
+     "classification": "Dragon"
+    }
+   },
+   "source": "<strong>[TRUST BUILDS TRUST]</strong> Whenever this character quests, reveal the top card of your deck. If it's a Dragon character card, put it into your hand and repeat this effect. Otherwise, put it on either the top or the bottom of your deck."
+  }
+ ],
+ "Madam Mim - Truly Marvelous": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "cost": {
+    "ink": 2,
+    "discard": 1
+   },
+   "source": "<strong>[OH, BAT GIZZARDS 2]</strong> Ink, Choose and discard a card — Gain 1 lore."
+  }
+ ],
+ "Yzma - Conniving Chemist": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "hand_to_n",
+    "count": 3
+   },
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "not",
+    "cond": {
+     "type": "hand_size_at_least",
+     "count": 3
+    }
+   },
+   "source": "<strong>[FEEL THE POWER]</strong> [Exert] — If you have fewer than 3 cards in your hand, draw until you have 3 cards in your hand."
+  }
+ ],
+ "Mama Odie - Solitary Sage": [
+  {
+   "trigger": "on_song_played",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 2
+   },
+   "optional": true,
+   "source": "<strong>[I HAVE TO DO EVERYTHING AROUND HERE]</strong> Whenever you play a song, you may move up to 2 damage counters from chosen character to chosen opposing character."
+  }
+ ],
+ "Peter Pan - Shadow Catcher": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "<strong>[GOTCHA!]</strong> During your turn, whenever a card is put into your inkwell, exert chosen opposing character."
+  }
+ ],
+ "Mad Hatter - Eccentric Host": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "scry_player"
+   },
+   "optional": true,
+   "source": "<strong>[WE'LL HAVE TO LOOK INTO THIS]</strong> Whenever this character quests, you may look at the top card of chosen player's deck. Put it on top of their deck or into their discard."
+  }
+ ],
+ "A Very Merry Unbirthday": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponents_mill",
+    "amount": 2
+   },
+   "source": "<em>(A character with cost 1 or more can [Exert] to sing this song for free.)</em><br>\nEach opponent puts the top 2 cards of their deck into their discard."
+  }
+ ],
+ "Genie - Wonderful Trickster": [
+  {
+   "trigger": "on_play_card",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named Genie.)</em><br>\n<strong>[YOUR REWARD AWAITS]</strong> Whenever you play a card, draw a card.<br>\n<strong>[FORBIDDEN TREASURE]</strong> At the end of your turn, put all the cards in your hand on the bottom of your deck in any order."
+  },
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "hand_to_bottom"
+   },
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named Genie.)</em><br>\n<strong>[YOUR REWARD AWAITS]</strong> Whenever you play a card, draw a card.<br>\n<strong>[FORBIDDEN TREASURE]</strong> At the end of your turn, put all the cards in your hand on the bottom of your deck in any order."
+  }
+ ],
+ "Making Magic": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "move_damage_to_opposing",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ]
+   },
+   "source": "Move 1 damage counter from chosen character to chosen opposing character. Draw a card."
+  }
+ ],
+ "Lose the Way": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_discard_lock"
+   },
+   "source": "Exert chosen character. Then, you may choose and discard a card. If you do, the exerted character can't ready at the start of their next turn."
+  }
+ ],
+ "Seeking the Half Crown": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1,
+    "per": "own_classification",
+    "classification": "Sorcerer"
+   },
+   "source": "For each Sorcerer character you have in play, you pay 1 Ink less to play this action.<br>\nDraw 2 cards."
+  },
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 2
+   },
+   "source": "For each Sorcerer character you have in play, you pay 1 Ink less to play this action.<br>\nDraw 2 cards."
+  }
+ ],
+ "Maleficent's Staff": [
+  {
+   "trigger": "on_opposing_returned",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "<strong>[BACK, FOOLS!]</strong> Whenever one of your opponents' characters, items, or locations is returned to their hand from play, gain 1 lore."
+  }
+ ],
+ "Mad Hatter's Teapot": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "opponents_mill",
+    "amount": 1
+   },
+   "cost": {
+    "exert": true,
+    "ink": 1
+   },
+   "source": "<strong>[NO ROOM, NO ROOM]</strong> [Exert], 1 Ink — Each opponent puts the top card of their deck into their discard."
+  }
+ ],
+ "Pixie Dust": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "grants": {
+     "challenger": 2,
+     "evasive": 0
+    },
+    "count": 1,
+    "duration": "until_your_next",
+    "exclude_self": false
+   },
+   "cost": {
+    "exert": true,
+    "ink": 2
+   },
+   "source": "<strong>[FAITH AND TRUST]</strong> [Exert], 2 Ink — Chosen character gains <strong>Challenger</strong> +2 and <strong>Evasive</strong> until the start of your next turn. <em>(While challenging, they get +2 Strength. Only characters with <strong>Evasive</strong> can challenge them.)</em>"
+  }
+ ],
+ "Mystical Tree - Mama Odie's Home": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "move_damage_from_here",
+    "amount": 1
+   },
+   "optional": true,
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "char_here_matching",
+      "filter": {
+       "damaged": true
+      }
+     },
+     {
+      "type": "opposing_char_present"
+     }
+    ]
+   },
+   "source": "<strong>[NOT BAD]</strong> At the start of your turn, you may move 1 damage counter from chosen character here to chosen opposing character.<br>\n<br>\n<strong>[HARD-EARNED WISDOM]</strong> At the start of your turn, if you have a character named Mama Odie here, gain 1 lore."
+  },
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "condition": {
+    "type": "char_here_matching",
+    "filter": {
+     "name": "Mama Odie"
+    }
+   },
+   "source": "<strong>[NOT BAD]</strong> At the start of your turn, you may move 1 damage counter from chosen character here to chosen opposing character.<br>\n<br>\n<strong>[HARD-EARNED WISDOM]</strong> At the start of your turn, if you have a character named Mama Odie here, gain 1 lore."
+  }
+ ],
+ "Captain Hook - Underhanded": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "opposing_cant_quest",
+    "filter": {
+     "classification": "Pirate"
+    }
+   },
+   "condition": {
+    "type": "self_exerted"
+   },
+   "source": "<strong>[INSPIRES DREAD]</strong> While this character is exerted, opposing Pirate characters can't quest.<br>\n<strong>[UPPER HAND]</strong> Whenever this character is challenged, draw a card."
+  },
+  {
+   "trigger": "on_challenged",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "<strong>[INSPIRES DREAD]</strong> While this character is exerted, opposing Pirate characters can't quest.<br>\n<strong>[UPPER HAND]</strong> Whenever this character is challenged, draw a card."
+  }
+ ],
+ "Stitch - Alien Buccaneer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "discard_to_top",
+    "filter": {
+     "card_type": "action"
+    }
+   },
+   "optional": true,
+   "condition": {
+    "type": "played_via_shift"
+   },
+   "source": "<strong>Shift</strong> 3 <em>(You may pay 3 Ink to play this on top of one of your characters named Stitch.)</em><br>\n<strong>[READY FOR ACTION]</strong> When you play this character, if you used <strong>Shift</strong> to play him, you may put an action card from your discard on the top of your deck."
+  }
+ ],
+ "Go Go Tomago - Darting Dynamo": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore_opp_damage"
+   },
+   "optional": true,
+   "cost": {
+    "ink": 2
+   },
+   "condition": {
+    "type": "opposing_damaged_present"
+   },
+   "source": "<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[STOP WHINING, WOMAN UP]</strong> When you play this character, you may pay 2 Ink to gain lore equal to the damage on chosen opposing character."
+  }
+ ],
+ "Honey Lemon - Chemical Genius": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_discard",
+    "amount": 1
+   },
+   "optional": true,
+   "cost": {
+    "ink": 2
+   },
+   "source": "<strong>[HERE'S THE BEST PART]</strong> When you play this character, you may pay 2 Ink to have each opponent choose and discard a card."
+  }
+ ],
+ "Daisy Duck - Pirate Captain": [
+  {
+   "trigger": "on_ally_quest",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "include_self": true,
+   "quester_filter": {
+    "classification": "Pirate",
+    "at_location": true
+   },
+   "source": "<strong>[DISTANT SHORES]</strong> Whenever one of your Pirate characters quests while at a location, draw a card."
+  }
+ ],
+ "Jasmine - Royal Commodore": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "return_all_exerted"
+   },
+   "condition": {
+    "type": "played_via_shift"
+   },
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named Jasmine.)</em><br>\n<strong>[RULER OF THE SEAS]</strong> When you play this character, if you used <strong>Shift</strong> to play her, return all other exerted characters to their players' hands."
+  }
+ ],
+ "Peter Pan - Never Land Prankster": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "source": "<strong>[LOOK INNOCENT]</strong> This character enters play exerted.<br>\n<strong>[CAN'T TAKE A JOKE?]</strong> While this character is exerted, each opposing player can't gain lore unless one of their characters has challenged this turn."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "opponents_no_lore_gain"
+   },
+   "condition": {
+    "type": "self_exerted"
+   },
+   "source": "<strong>[LOOK INNOCENT]</strong> This character enters play exerted.<br>\n<strong>[CAN'T TAKE A JOKE?]</strong> While this character is exerted, each opposing player can't gain lore unless one of their characters has challenged this turn."
+  }
+ ],
+ "Alistair Krei - Ambitious Entrepreneur": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "condition": {
+    "type": "opponent_has_item"
+   },
+   "source": "<strong>[AN EYE FOR TECH]</strong> When you play this character, if an opponent has an item in play, gain 1 lore."
+  }
+ ],
+ "Bellwether - Assistant Mayor": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "grant_keyword_opposing",
+    "keyword": "reckless",
+    "duration": "until_your_next"
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "your_turn"
+     },
+     {
+      "type": "opposing_char_present"
+     }
+    ]
+   },
+   "source": "<strong>[FEAR ALWAYS WORKS]</strong> During your turn, whenever a card is put into your inkwell, chosen opposing character gains <strong>Reckless</strong> during their next turn. <em>(They can't quest and must challenge if able.)</em>"
+  }
+ ],
+ "Basil - Disguised Detective": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "opponent_discard",
+    "amount": 1
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "cost": {
+    "ink": 1
+   },
+   "optional": true,
+   "source": "<strong>Shift</strong> 4 <em>(You may pay 4 Ink to play this on top of one of your characters named Basil.)</em><br>\n<strong>[TWISTS AND TURNS]</strong> During your turn, whenever a card is put into your inkwell, you may pay 1 Ink to have chosen opponent choose and discard a card."
+  }
+ ],
+ "Bend to My Will": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opponent_discard_hand"
+   },
+   "source": "Each opponent discards all cards in their hand."
+  }
+ ],
+ "Prepare to Board!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "buff_own_bonus_if",
+    "amount": 2,
+    "amount_if": 3,
+    "bonus_filter": {
+     "classification": "Pirate"
+    }
+   },
+   "source": "Chosen character gets +2 Strength this turn. If a Pirate character is chosen, they get +3 Strength instead."
+  }
+ ],
+ "Heffalumps and Woozles": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "quest_lock",
+      "count": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ]
+   },
+   "source": "<em>(A character with cost 2 or more can [Exert] to sing this song for free.)</em><br>\nChosen opposing character can't quest during their next turn. Draw a card."
+  }
+ ],
+ "You Came Back": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ready_chosen"
+   },
+   "source": "Ready chosen character."
+  }
+ ],
+ "MegaBot": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "enters_exerted"
+   },
+   "source": "<strong>[HAPPY FACE]</strong> This item enters play exerted.<br>\n<strong>[DESTROY!]</strong> [Exert], Banish this item — Choose one:<br>\n* Banish chosen item.<br>\n* Banish chosen damaged character."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "banish_item",
+      "condition": {
+       "type": "opponent_target_present",
+       "kinds": [
+        "item"
+       ]
+      }
+     },
+     {
+      "type": "banish_chosen",
+      "filter": {
+       "damaged": true
+      },
+      "condition": {
+       "type": "opposing_damaged_present"
+      }
+     }
+    ]
+   },
+   "cost": {
+    "exert": true,
+    "banish_self": true
+   },
+   "condition": {
+    "type": "any_of",
+    "any_of": [
+     {
+      "type": "opponent_target_present",
+      "kinds": [
+       "item"
+      ]
+     },
+     {
+      "type": "opposing_damaged_present"
+     }
+    ]
+   },
+   "source": "<strong>[HAPPY FACE]</strong> This item enters play exerted.<br>\n<strong>[DESTROY!]</strong> [Exert], Banish this item — Choose one:<br>\n* Banish chosen item.<br>\n* Banish chosen damaged character."
+  }
+ ],
+ "Galactic Communicator": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "return_to_hand",
+    "side": "opposing",
+    "filter": {
+     "max_strength": 2
+    }
+   },
+   "cost": {
+    "ink": 1,
+    "banish_self": true
+   },
+   "condition": {
+    "type": "opposing_matching",
+    "filter": {
+     "max_strength": 2
+    }
+   },
+   "source": "<strong>[RESOURCE ALLOCATION 1]</strong> Ink, Banish this item — Return chosen character with 2 Strength or less to their player's hand."
+  }
+ ],
+ "Transport Pod": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "free_move_to_location"
+   },
+   "optional": true,
+   "condition": {
+    "type": "has_movable_char"
+   },
+   "source": "<strong>[GIVE 'EM A SHOW]</strong> At the start of your turn, you may move a character of yours to a location for free."
+  }
+ ],
+ "Owl Island - Secluded Entrance": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "here_play_discount",
+    "card_type": "action",
+    "amount": 1,
+    "per_char": true,
+    "first_action_only": true
+   },
+   "source": "<strong>[TEAMWORK]</strong> For each character you have here, you pay 1 Ink less for the first action you play each turn.<br>\n<strong>[LOTS TO LEARN]</strong> Whenever you play a second action in a turn, gain 3 lore."
+  },
+  {
+   "trigger": "on_play_action",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 3
+   },
+   "condition": {
+    "type": "actions_played_this_turn",
+    "exactly": 2
+   },
+   "source": "<strong>[TEAMWORK]</strong> For each character you have here, you pay 1 Ink less for the first action you play each turn.<br>\n<strong>[LOTS TO LEARN]</strong> Whenever you play a second action in a turn, gain 3 lore."
+  }
+ ],
+ "Mickey Mouse - Pirate Captain": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_chosen_turn",
+    "filter_classification": "Pirate",
+    "grants": {
+     "str": 2,
+     "no_challenge_damage": 0
+    }
+   },
+   "condition": {
+    "type": "you_have_classification",
+    "any_of": [
+     "Pirate"
+    ]
+   },
+   "source": "<strong>Shift</strong> 3 <em>(You may pay 3 Ink to play this on top of one of your characters named Mickey Mouse.)</em><br>\n<strong>[MARINER'S MIGHT]</strong> Whenever this character quests, chosen Pirate character gets +2 Strength and gains \"This character takes no damage from challenges\" this turn."
+  }
+ ],
+ "Kakamora - Pirate Pitcher": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "grants": {
+     "evasive": 0
+    },
+    "count": 1,
+    "duration": "until_your_next",
+    "exclude_self": false,
+    "filter": {
+     "classification": "Pirate"
+    }
+   },
+   "source": "<strong>[DIZZYING SPEED]</strong> When you play this character, chosen Pirate character gains <strong>Evasive</strong> until the start of your next turn. <em>(Only characters with <strong>Evasive</strong> can challenge them.)</em>"
+  }
+ ],
+ "Raya - Kumandran Rider": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "ready_chosen",
+    "exclude_self": true,
+    "no_quest": true
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "once_per_turn": true,
+   "optional": true,
+   "source": "<strong>[COME ON, LET'S DO THIS]</strong> Once during your turn, whenever a card is put into your inkwell, you may ready another chosen character of yours. They can't quest for the rest of this turn."
+  }
+ ],
+ "Wendy Darling - Courageous Captain": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 1
+   },
+   "condition": {
+    "type": "own_matching",
+    "filter": {
+     "classification": "Pirate"
+    },
+    "other": true
+   },
+   "source": "<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[LOOK LIVELY, CREW!]</strong> While you have another Pirate character in play, this character gets +1 Strength and +1 Lore."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "condition": {
+    "type": "own_matching",
+    "filter": {
+     "classification": "Pirate"
+    },
+    "other": true
+   },
+   "source": "<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[LOOK LIVELY, CREW!]</strong> While you have another Pirate character in play, this character gets +1 Strength and +1 Lore."
+  }
+ ],
+ "John Silver - Ferocious Friend": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "damage_ready_other",
+    "amount": 1
+   },
+   "optional": true,
+   "source": "<strong>[YOU HAVE TO CHART YOUR OWN COURSE]</strong> Whenever this character quests, you may deal 1 damage to one of your other characters. If you do, ready that character. They cannot quest this turn."
+  }
+ ],
+ "Vanellope Von Schweetz - Gutsy Go-Getter": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "gain_lore",
+      "amount": 1
+     }
+    ]
+   },
+   "condition": {
+    "type": "self_at_location"
+   },
+   "source": "<strong>[AS READY AS I'LL EVER BE]</strong> At the start of your turn, if this character is at a location, draw a card and gain 1 lore."
+  }
+ ],
+ "Moana - Self-Taught Sailor": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "cant_challenge"
+   },
+   "condition": {
+    "type": "not",
+    "cond": {
+     "type": "you_have_classification",
+     "any_of": [
+      "Captain"
+     ]
+    }
+   },
+   "source": "<strong>[LEARNING THE ROPES]</strong> This character can't challenge unless you have a Captain character in play."
+  }
+ ],
+ "Minnie Mouse - Pirate Lookout": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "location"
+    }
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "once_per_turn": true,
+   "optional": true,
+   "source": "<strong>[LAND, HO!]</strong> Once during your turn, whenever a card is put into your inkwell, you may return a location card from your discard to your hand."
+  }
+ ],
+ "Moana - Kakamora Leader": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "move_n_to_location",
+    "count": 99,
+    "lore_per": 1
+   },
+   "optional": true,
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "played_via_shift"
+     },
+     {
+      "type": "you_have_location"
+     }
+    ]
+   },
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named Moana.)</em><br>\n<strong>[GATHERING FORCES]</strong> When you play this character, you may move any number of your characters to the same location for free. Gain 1 lore for each character you moved."
+  }
+ ],
+ "Maui - Half-Shark": [
+  {
+   "trigger": "on_challenges",
+   "effect": {
+    "type": "return_from_discard",
+    "filter": {
+     "card_type": "action"
+    }
+   },
+   "optional": true,
+   "source": "<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[CHEEEEOHOOOO!]</strong> Whenever this character challenges another character, you may return an action card from your discard to your hand.<br>\n<strong>[WAYFINDING]</strong> Whenever you play an action, gain 1 lore."
+  },
+  {
+   "trigger": "on_play_action",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "source": "<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[CHEEEEOHOOOO!]</strong> Whenever this character challenges another character, you may return an action card from your discard to your hand.<br>\n<strong>[WAYFINDING]</strong> Whenever you play an action, gain 1 lore."
+  }
+ ],
+ "Hades - Strong Arm": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "banish_chosen"
+   },
+   "cost": {
+    "exert": true,
+    "ink": 3,
+    "banish_own_char": true
+   },
+   "condition": {
+    "type": "opposing_char_present"
+   },
+   "source": "<strong>[WHAT ARE YOU GONNA DO?]</strong> [Exert], 3 Ink, Banish one of your characters — Banish chosen character."
+  }
+ ],
+ "Tigger - In the Crow's Nest": [
+  {
+   "trigger": "on_play_action",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "stat_mod",
+      "stat": "str",
+      "amount": 1,
+      "target": "self"
+     },
+     {
+      "type": "stat_mod",
+      "stat": "lore",
+      "amount": 1,
+      "target": "self"
+     }
+    ]
+   },
+   "source": "<strong>Evasive</strong> <em>(Only characters with <strong>Evasive</strong> can challenge this character.)</em><br>\n<strong>[SWASH YOUR BUCKLES]</strong> Whenever you play an action, this character gets +1 Strength and +1 Lore this turn."
+  }
+ ],
+ "Scar - Heartless Hunter": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "self_damage_then",
+    "amount": 2,
+    "then": {
+     "type": "deal_damage",
+     "amount": 2,
+     "exclude_previous": true
+    }
+   },
+   "condition": {
+    "type": "opposing_char_present"
+   },
+   "source": "<strong>[BARED TEETH]</strong> When you play this character, deal 2 damage to chosen character of yours to deal 2 damage to chosen character."
+  }
+ ],
+ "Thievery": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "drain_gain",
+    "amount": 1
+   },
+   "source": "Chosen opponent loses 1 lore. Gain 1 lore."
+  }
+ ],
+ "The Islands I Pulled from the Sea": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "tutor_to_hand",
+    "filter": {
+     "card_type": "location"
+    }
+   },
+   "source": "<em>(A character with cost 3 or more can [Exert] to sing this song for free.)</em><br>\nSearch your deck for a location card, reveal that card to all players, and put it into your hand. Then, shuffle your deck."
+  }
+ ],
+ "Gold Coin": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "ready_chosen",
+    "no_quest": true
+   },
+   "cost": {
+    "exert": true,
+    "ink": 1,
+    "banish_self": true
+   },
+   "condition": {
+    "type": "own_matching",
+    "filter": {
+     "exerted": true
+    }
+   },
+   "source": "<strong>[GLITTERING ACCESS]</strong> [Exert], 1 Ink, Banish this item — Ready chosen character of yours. They can't quest for the rest of this turn."
+  }
+ ],
+ "Card Soldier's Spear": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_stat",
+    "stat": "str",
+    "amount": 1,
+    "include_self": true,
+    "filter": {
+     "damaged": true
+    }
+   },
+   "source": "<strong>[A SUITABLE WEAPON]</strong> Your damaged characters get +1 Strength."
+  }
+ ],
+ "Flotilla - Coconut Armada": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "drain_gain",
+    "amount": 1
+   },
+   "condition": {
+    "type": "char_here"
+   },
+   "source": "<strong>[TINY THIEVES]</strong> At the start of your turn, if you have a character here, all opponents lose 1 lore and you gain lore equal to the lore lost this way."
+  }
+ ],
+ "Skull Rock - Isolated Fortress": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_stat",
+    "stat": "str",
+    "amount": 1
+   },
+   "source": "<strong>[FAMILIAR GROUND]</strong> Characters get +1 Strength while here.<br>\n<strong>[SAFE HAVEN]</strong> At the start of your turn, if you have a Pirate character here, gain 1 lore."
+  },
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "condition": {
+    "type": "char_here_matching",
+    "filter": {
+     "classification": "Pirate"
+    }
+   },
+   "source": "<strong>[FAMILIAR GROUND]</strong> Characters get +1 Strength while here.<br>\n<strong>[SAFE HAVEN]</strong> At the start of your turn, if you have a Pirate character here, gain 1 lore."
+  }
+ ],
+ "Aunt Cass - Biggest Fan": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "grants": {
+     "lore": 1
+    },
+    "count": 1,
+    "duration": "eot",
+    "exclude_self": false,
+    "filter": {
+     "classification": "Inventor"
+    }
+   },
+   "source": "<strong>[HAPPY TO HELP]</strong> Whenever this character quests, chosen Inventor character gets +1 Lore this turn."
+  }
+ ],
+ "Gadget Hackwrench - Creative Thinker": [
+  {
+   "trigger": "on_play_item",
+   "effect": {
+    "type": "stat_mod",
+    "stat": "lore",
+    "amount": 1,
+    "target": "self"
+   },
+   "source": "<strong>[BRAINSTORM]</strong> Whenever you play an item, this character gets +1 Lore this turn."
+  }
+ ],
+ "Gadget Hackwrench - Brilliant Bosun": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_cost_reduction",
+    "classification": "Inventor",
+    "card_type": "character",
+    "amount": 1
+   },
+   "condition": {
+    "type": "items_in_play_at_least",
+    "count": 3
+   },
+   "source": "<strong>Shift</strong> 4 <em>(You may pay 4 Ink to play this on top of one of your characters named Gadget Hackwrench.)</em><br>\n<strong>[MECHANICALLY SAVVY]</strong> While you have 3 or more items in play, you pay 1 Ink less to play Inventor characters."
+  }
+ ],
+ "Zipper - Astute Decoy": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "grants": {
+     "resist": 1
+    },
+    "count": 1,
+    "duration": "until_your_next",
+    "exclude_self": true
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "<strong>Ward</strong> <em>(Opponents can't choose this character except to challenge.)</em><br>\n<strong>[RUN INTERFERENCE]</strong> During your turn, whenever a card is put into your inkwell, another chosen character gains <strong>Resist</strong> +1 until the start of your next turn. <em>(Damage dealt to them is reduced by 1.)</em>"
+  }
+ ],
+ "Oswald - The Lucky Rabbit": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "reveal_top_play_free",
+    "filter": {
+     "card_type": "item"
+    },
+    "exerted": true,
+    "else_bottom": true
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "optional": true,
+   "source": "<strong>[FAVORABLE CHANCE]</strong> During your turn, whenever a card is put into your inkwell, you may reveal the top card of your deck. If it's an item card, you may play that item for free and it enters play exerted. Otherwise, put it on the bottom of your deck."
+  }
+ ],
+ "Yokai - Enigmatic Inventor": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "return_own_item_then",
+    "then": {
+     "type": "cost_reduce",
+     "amount": 2,
+     "filter": "item"
+    }
+   },
+   "optional": true,
+   "condition": {
+    "type": "items_in_play_at_least",
+    "count": 1
+   },
+   "source": "<strong>[TIME TO UPGRADE]</strong> Whenever this character quests, you may return one of your items to your hand to pay 2 Ink less for the next item you play this turn."
+  }
+ ],
+ "Pleakley - Scientific Expert": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ink_own_chosen"
+   },
+   "source": "<strong>[REPORTING FOR DUTY]</strong> When you play this character, put chosen character of yours into your inkwell facedown and exerted."
+  }
+ ],
+ "Hiro Hamada - Robotics Prodigy": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "tutor_to_top",
+    "filter": {
+     "any_of": [
+      {
+       "card_type": "item"
+      },
+      {
+       "card_type": "character",
+       "classification": "Robot"
+      }
+     ]
+    }
+   },
+   "cost": {
+    "exert": true,
+    "ink": 2
+   },
+   "source": "<strong>[SWEET TECH]</strong> [Exert], 2 Ink — Search your deck for an item card or a Robot character card and reveal it to all players. Shuffle your deck and put that card on top of it."
+  }
+ ],
+ "Heihei - Not-So-Tricky Chicken": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_item_no_ready"
+   },
+   "source": "<strong>[EAT ANYTHING]</strong> When you play this character, exert chosen opposing item. It can't ready at the start of its next turn.<br>\n<strong>[OUT TO LUNCH]</strong> During your turn, this character gains <strong>Evasive</strong>. <em>(They can challenge characters with <strong>Evasive</strong>.)</em>"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "<strong>[EAT ANYTHING]</strong> When you play this character, exert chosen opposing item. It can't ready at the start of its next turn.<br>\n<strong>[OUT TO LUNCH]</strong> During your turn, this character gains <strong>Evasive</strong>. <em>(They can challenge characters with <strong>Evasive</strong>.)</em>"
+  }
+ ],
+ "Nick Wilde - Soggy Fox": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 2
+   },
+   "condition": {
+    "type": "own_matching",
+    "filter": {
+     "keyword": "support"
+    },
+    "other": true
+   },
+   "source": "<strong>[NICE TO HAVE A PARTNER]</strong> While you have another character with <strong>Support</strong> in play, this character gets +2 Strength."
+  }
+ ],
+ "Wasabi - Methodical Engineer": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_item_owner_lore",
+    "amount": 1
+   },
+   "optional": true,
+   "condition": {
+    "type": "opponent_target_present",
+    "kinds": [
+     "item"
+    ]
+   },
+   "source": "<strong>[BLADES OF FURY]</strong> When you play this character, you may banish chosen item. Its player gains 1 lore.<br>\n<strong>[QUICK REFLEXES]</strong> During your turn, this character gains <strong>Evasive</strong>. <em>(They can challenge characters with <strong>Evasive</strong>.)</em>"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "evasive"
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "<strong>[BLADES OF FURY]</strong> When you play this character, you may banish chosen item. Its player gains 1 lore.<br>\n<strong>[QUICK REFLEXES]</strong> During your turn, this character gains <strong>Evasive</strong>. <em>(They can challenge characters with <strong>Evasive</strong>.)</em>"
+  }
+ ],
+ "Nick Wilde - Sly Fox": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "challenge_protection",
+    "scope": "self"
+   },
+   "condition": {
+    "type": "items_in_play_at_least",
+    "count": 1
+   },
+   "source": "<strong>Shift</strong> 1 <em>(You may pay 1 Ink to play this on top of one of your characters named Nick Wilde.)</em><br>\n<strong>[CAN'T TOUCH ME]</strong> While you have an item in play, this character can't be challenged."
+  }
+ ],
+ "Tadashi Hamada - Baymax Inventor": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 1,
+    "per": "items_in_play"
+   },
+   "source": "<strong>[LET'S GET BACK TO WORK]</strong> This character gets +1 Strength and +1 Willpower for each item you have in play."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "will",
+    "amount": 1,
+    "per": "items_in_play"
+   },
+   "source": "<strong>[LET'S GET BACK TO WORK]</strong> This character gets +1 Strength and +1 Willpower for each item you have in play."
+  }
+ ],
+ "Hiro Hamada - Team Leader": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "resist",
+    "amount": 1,
+    "classification": "Inventor"
+   },
+   "source": "<strong>[I NEED TO UPGRADE ALL OF YOU]</strong> Your other Inventor characters gain <strong>Resist</strong> +1. <em>(Damage dealt to them is reduced by 1.)</em><br>\n<br>\n<strong>[SHAPE THE FUTURE 2]</strong> Ink — Look at the top card of your deck. Put it on either the top or the bottom of your deck."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "scry_one"
+   },
+   "cost": {
+    "ink": 2
+   },
+   "source": "<strong>[I NEED TO UPGRADE ALL OF YOU]</strong> Your other Inventor characters gain <strong>Resist</strong> +1. <em>(Damage dealt to them is reduced by 1.)</em><br>\n<br>\n<strong>[SHAPE THE FUTURE 2]</strong> Ink — Look at the top card of your deck. Put it on either the top or the bottom of your deck."
+  }
+ ],
+ "Tadashi Hamada - Gifted Roboticist": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "put_top_into_inkwell"
+     },
+     {
+      "type": "banished_to_inkwell"
+     }
+    ]
+   },
+   "optional": true,
+   "condition": {
+    "type": "opponents_turn"
+   },
+   "source": "<strong>[SOMEONE HAS TO HELP]</strong> During an opponent's turn, when this character is banished, you may put the top card of your deck into your inkwell facedown. Then, put this card into your inkwell facedown."
+  }
+ ],
+ "Baymax - Personal Healthcare Companion": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "condition": {
+    "type": "you_have_classification",
+    "any_of": [
+     "Inventor"
+    ]
+   },
+   "source": "<strong>[FULLY CHARGED]</strong> If you have an Inventor character in play, you pay 1 Ink less to play this character.<br>\n<strong>[YOU SAID 'OW' 2]</strong> Ink — Remove up to 1 damage from another chosen character."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 1
+   },
+   "cost": {
+    "ink": 2
+   },
+   "condition": {
+    "type": "you_have_damaged_character"
+   },
+   "source": "<strong>[FULLY CHARGED]</strong> If you have an Inventor character in play, you pay 1 Ink less to play this character.<br>\n<strong>[YOU SAID 'OW' 2]</strong> Ink — Remove up to 1 damage from another chosen character."
+  }
+ ],
+ "Baymax - Armored Companion": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "heal_then_lore_per",
+    "amount": 2
+   },
+   "optional": true,
+   "source": "<strong>[THE TREATMENT IS WORKING]</strong> When you play this character and whenever he quests, you may remove up to 2 damage from another chosen character of yours. Gain 1 lore for each 1 damage removed this way."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "heal_then_lore_per",
+    "amount": 2
+   },
+   "optional": true,
+   "source": "<strong>[THE TREATMENT IS WORKING]</strong> When you play this character and whenever he quests, you may remove up to 2 damage from another chosen character of yours. Gain 1 lore for each 1 damage removed this way."
+  }
+ ],
+ "Yokai - Scientific Supervillain": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "free_play_named",
+    "name": "Microbots"
+   },
+   "source": "<strong>Shift</strong> 6 <em>(You may pay 6 Ink to play this on top of one of your characters named Yokai.)</em><br>\n<strong>[NEUROTRANSMITTER]</strong> You may play items named Microbots for free.<br>\n<strong>[TECHNICAL GAIN]</strong> Whenever this character quests, draw a card for each opposing character with Strength."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "draw_count",
+    "side": "opposing",
+    "filter": {
+     "min_strength": 1
+    }
+   },
+   "source": "<strong>Shift</strong> 6 <em>(You may pay 6 Ink to play this on top of one of your characters named Yokai.)</em><br>\n<strong>[NEUROTRANSMITTER]</strong> You may play items named Microbots for free.<br>\n<strong>[TECHNICAL GAIN]</strong> Whenever this character quests, draw a card for each opposing character with Strength."
+  }
+ ],
+ "Alice - Savvy Sailor": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "grants": {
+     "lore": 1,
+     "ward": 0
+    },
+    "count": 1,
+    "duration": "until_your_next",
+    "exclude_self": true
+   },
+   "source": "<strong>Ward</strong> <em>(Opponents can't choose this character except to challenge.)</em><br>\n<strong>[AHOY!]</strong> Whenever this character quests, another chosen character of yours gets +1 Lore and gains <strong>Ward</strong> until the start of your next turn."
+  }
+ ],
+ "We Could Be Immortals": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "buff_yours_filtered",
+      "grants": {
+       "resist": 6
+      },
+      "filter": {
+       "classification": "Inventor"
+      }
+     },
+     {
+      "type": "action_to_inkwell"
+     }
+    ]
+   },
+   "source": "<em>(A character with cost 4 or more can [Exert] to sing this song for free.)</em><br>\nYour Inventor characters gain <strong>Resist</strong> +6 this turn. Then, put this card into your inkwell facedown and exerted. <em>(Damage dealt to them is reduced by 6.)</em>"
+  }
+ ],
+ "Sail the Azurite Sea": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "extra_ink_turn",
+      "amount": 1
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ]
+   },
+   "source": "This turn, you may put an additional card from your hand into your inkwell facedown. Draw a card."
+  }
+ ],
+ "Helping Hand": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "grant_keyword",
+      "keyword": "support",
+      "target": "chosen_character",
+      "duration": "eot"
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ]
+   },
+   "source": "Chosen character gains <strong>Support</strong> this turn. Draw a card. <em>(Whenever they quest, you may add their Strength to another chosen character's Strength this turn.)</em>"
+  }
+ ],
+ "Prepare Your Bot": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "ready_item",
+      "condition": {
+       "type": "exerted_item"
+      }
+     },
+     {
+      "type": "ready_chosen",
+      "no_quest": true,
+      "filter": {
+       "classification": "Robot"
+      },
+      "condition": {
+       "type": "own_matching",
+       "filter": {
+        "classification": "Robot",
+        "exerted": true
+       }
+      }
+     }
+    ]
+   },
+   "source": "Choose one:<br>\n* Ready chosen item.<br>\n* Ready chosen Robot character. They can't quest for the rest of this turn."
+  }
+ ],
+ "Baymax's Healthcare Chip": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "choose_one",
+    "options": [
+     {
+      "type": "heal_chosen",
+      "amount": 1
+     },
+     {
+      "type": "heal_chosen",
+      "amount": 3,
+      "condition": {
+       "type": "you_have_classification",
+       "any_of": [
+        "Robot"
+       ]
+      }
+     }
+    ]
+   },
+   "cost": {
+    "exert": true
+   },
+   "condition": {
+    "type": "you_have_damaged_character"
+   },
+   "source": "10,000 MEDICAL PROCEDURES [Exert] — Choose one:<br>\n* Remove up to 1 damage from chosen character.<br>\n* If you have a Robot character in play, remove up to 3 damage from chosen character."
+  }
+ ],
+ "Microbots": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "debuff_per_named_items",
+    "name": "Microbots"
+   },
+   "condition": {
+    "type": "opposing_char_present"
+   },
+   "source": "<strong>[LIMITLESS APPLICATIONS]</strong> You may have any number of cards named Microbots in your deck.<br>\n<strong>[INSPIRED TECH]</strong> When you play this item, chosen character gets -1 Strength this turn for each item named Microbots you have in play."
+  }
+ ],
+ "Jumbo Pop": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "heal_each_own",
+      "amount": 2
+     },
+     {
+      "type": "draw",
+      "amount": 1
+     }
+    ]
+   },
+   "cost": {
+    "banish_self": true
+   },
+   "source": "<strong>[HERE YOU GO]</strong> Banish this item — Remove up to 2 damage from each of your characters. Draw a card."
+  }
+ ],
+ "Rescue Rangers Submarine - Mobile Headquarters": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "put_top_into_inkwell"
+   },
+   "optional": true,
+   "condition": {
+    "type": "char_here"
+   },
+   "source": "<strong>[PLANNING SESSION]</strong> At the start of your turn, if you have a character here, you may put the top card of your deck into your inkwell facedown and exerted."
+  }
+ ],
+ "Institute of Technology - Prestigious University": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_aura_stat",
+    "stat": "will",
+    "amount": 1,
+    "filter": {
+     "classification": "Inventor"
+    }
+   },
+   "source": "<strong>[WELCOME TO THE LAB]</strong> Inventor characters get +1 Willpower while here.<br>\n<strong>[PUSH THE BOUNDARIES]</strong> At the start of your turn, if you have a character here, gain 1 lore."
+  },
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "gain_lore",
+    "amount": 1
+   },
+   "condition": {
+    "type": "char_here"
+   },
+   "source": "<strong>[WELCOME TO THE LAB]</strong> Inventor characters get +1 Willpower while here.<br>\n<strong>[PUSH THE BOUNDARIES]</strong> At the start of your turn, if you have a character here, gain 1 lore."
+  }
+ ],
+ "Kakamora - Long-Range Specialist": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "damage_char_or_loc",
+    "amount": 1
+   },
+   "optional": true,
+   "condition": {
+    "type": "own_matching",
+    "filter": {
+     "classification": "Pirate"
+    },
+    "other": true
+   },
+   "source": "<strong>[A LITTLE HELP]</strong> When you play this character, if you have another Pirate character in play, you may deal 1 damage to chosen character or location."
+  }
+ ],
+ "Kakamora - Pirate Chief": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "kakamora_chief"
+   },
+   "optional": true,
+   "source": "<strong>[COCONUT LEADER]</strong> Whenever this character quests, you may draw a card. Then, choose and discard a card to deal 1 damage to chosen character or location. If a Pirate character card was discarded, deal 3 damage to that character or location instead."
+  }
+ ],
+ "Jim Hawkins - Stubborn Cabin Boy": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "grant_keyword",
+    "keyword": "challenger",
+    "target": "self",
+    "duration": "eot",
+    "amount": 2
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "<strong>[COME HERE, COME HERE, COME HERE!]</strong> During your turn, whenever a card is put into your inkwell, this character gets <strong>Challenger</strong> +2 this turn. <em>(While challenging, this character gets +2 Strength.)</em>"
+  }
+ ],
+ "Mr. Big - Shrewd Tycoon": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "challenge_protection",
+    "scope": "self",
+    "attacker_filter": {
+     "min_strength": 2
+    }
+   },
+   "source": "<strong>[REPUTATION]</strong> This character can't be challenged by characters with 2 Strength or more."
+  }
+ ],
+ "Mr. Smee - Captain of the Jolly Roger": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "damage_count",
+    "filter": {
+     "classification": "Pirate"
+    },
+    "exclude_self": true
+   },
+   "optional": true,
+   "condition": {
+    "type": "opposing_char_present"
+   },
+   "source": "<strong>Shift</strong> 4 <em>(You may pay 4 Ink to play this on top of one of your characters named Mr. Smee.)</em><br>\n<strong>[RAISE THE COLORS]</strong> When you play this character, you may deal damage to chosen character equal to the number of your other Pirate characters in play."
+  }
+ ],
+ "Jim Hawkins - Rigging Specialist": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "damage_char_or_loc",
+    "amount": 1
+   },
+   "optional": true,
+   "source": "<strong>Shift</strong> 3 <em>(You may pay 3 Ink to play this on top of one of your characters named Jim Hawkins.)</em><br>\n<strong>[BATTLE STATION]</strong> When you play this character, you may deal 1 damage to chosen character or location."
+  }
+ ],
+ "Billy Bones - Space Sailor": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "banish_loc_or_item"
+   },
+   "optional": true,
+   "condition": {
+    "type": "opponent_target_present",
+    "kinds": [
+     "item",
+     "location"
+    ]
+   },
+   "source": "<strong>[KEEP IT HIDDEN]</strong> When this character is banished, you may banish chosen item or location."
+  }
+ ],
+ "Mickey Mouse - Night Watch": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "resist",
+    "amount": 1,
+    "name": "Pluto"
+   },
+   "source": "<strong>[SUPPORT]</strong> Your Pluto characters get <strong>Resist</strong> +1. <em>(Damage dealt to them is reduced by 1.)</em>"
+  }
+ ],
+ "Wreck-It Ralph - Ham Hands": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "banish_loc_or_item",
+    "then": {
+     "type": "gain_lore",
+     "amount": 2
+    }
+   },
+   "optional": true,
+   "condition": {
+    "type": "opponent_target_present",
+    "kinds": [
+     "item",
+     "location"
+    ]
+   },
+   "source": "<strong>[I WRECK THINGS]</strong> Whenever this character quests, you may banish chosen item or location to gain 2 lore."
+  }
+ ],
+ "Captain Amelia - Commander of the Legacy": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "challenge_protection",
+    "scope": "self",
+    "attacker_filter": {
+     "classification": "Pirate"
+    }
+   },
+   "source": "<strong>[DRIVELING GALOOTS]</strong> This character can't be challenged by Pirate characters.<br>\n<strong>[EVERYTHING SHIPSHAPE]</strong> While being challenged, your other characters gain <strong>Resist</strong> +1. <em>(Damage dealt to them is reduced by 1.)</em>"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "resist",
+    "amount": 1
+   },
+   "condition": {
+    "type": "being_challenged"
+   },
+   "source": "<strong>[DRIVELING GALOOTS]</strong> This character can't be challenged by Pirate characters.<br>\n<strong>[EVERYTHING SHIPSHAPE]</strong> While being challenged, your other characters gain <strong>Resist</strong> +1. <em>(Damage dealt to them is reduced by 1.)</em>"
+  }
+ ],
+ "Jafar - Power-Hungry Vizier": [
+  {
+   "trigger": "on_card_inked",
+   "effect": {
+    "type": "deal_damage",
+    "amount": 1
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "your_turn"
+     },
+     {
+      "type": "opposing_char_present"
+     }
+    ]
+   },
+   "source": "<strong>[YOU WILL BE PAID WHEN THE TIME COMES]</strong> During your turn, whenever a card is put into your inkwell, deal 1 damage to chosen character."
+  }
+ ],
+ "John Silver - Stern Captain": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "damage_each",
+    "amount": 1,
+    "filter": {
+     "ready": true
+    }
+   },
+   "source": "<strong>Shift</strong> 5 <em>(You may pay 5 Ink to play this on top of one of your characters named John Silver.)</em><br>\n<strong>Resist</strong> +2 <em>(Damage dealt to this character is reduced by 2.)</em><br>\n<strong>[DON'T JUST SIT THERE!]</strong> At the start of your turn, deal 1 damage to each opposing ready character."
+  }
+ ],
+ "Twin Fire": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "deal_damage",
+      "amount": 2
+     },
+     {
+      "type": "if",
+      "condition": {
+       "type": "all_of",
+       "all_of": [
+        {
+         "type": "opposing_char_present"
+        },
+        {
+         "type": "hand_size_at_least",
+         "count": 2
+        }
+       ]
+      },
+      "then": {
+       "type": "discard_type_then",
+       "then": {
+        "type": "deal_damage",
+        "amount": 2,
+        "exclude_previous": true
+       }
+      }
+     }
+    ]
+   },
+   "source": "Deal 2 damage to chosen character. Then, you may choose and discard a card to deal 2 damage to another chosen character."
+  }
+ ],
+ "Ambush!": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_own_deal_strength"
+   },
+   "source": "[Exert] one of your characters to deal damage equal to their Strength to chosen character."
+  }
+ ],
+ "Unfortunate Situation": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "opp_damage_own",
+    "amount": 4
+   },
+   "source": "Each opponent chooses one of their characters and deals 4 damage to them."
+  }
+ ],
+ "King's Sensor Core": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "team_keyword",
+    "keyword": "resist",
+    "amount": 1,
+    "include_self": true,
+    "filter": {
+     "classification_any": [
+      "Prince",
+      "King"
+     ]
+    }
+   },
+   "source": "<strong>[SYMBOL OF ROYALTY]</strong> Your Prince and King characters gain <strong>Resist</strong> +1. <em>(Damage dealt to them is reduced by 1.)</em><br>\n<strong>[ROYAL SEARCH]</strong> [Exert], 2 Ink — Reveal the top card of your deck. If it's a Prince or King character card, you may put that card into your hand. Otherwise, put it on the top of your deck."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "reveal_top_maybe_hand",
+    "filter": {
+     "any_of": [
+      {
+       "card_type": "character",
+       "classification": "Prince"
+      },
+      {
+       "card_type": "character",
+       "classification": "King"
+      }
+     ]
+    }
+   },
+   "cost": {
+    "exert": true,
+    "ink": 2
+   },
+   "source": "<strong>[SYMBOL OF ROYALTY]</strong> Your Prince and King characters gain <strong>Resist</strong> +1. <em>(Damage dealt to them is reduced by 1.)</em><br>\n<strong>[ROYAL SEARCH]</strong> [Exert], 2 Ink — Reveal the top card of your deck. If it's a Prince or King character card, you may put that card into your hand. Otherwise, put it on the top of your deck."
+  }
+ ],
+ "Training Dummy": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_yours_filtered",
+    "grants": {
+     "bodyguard": 0
+    },
+    "count": 1,
+    "duration": "until_your_next",
+    "exclude_self": false
+   },
+   "cost": {
+    "exert": true,
+    "ink": 2
+   },
+   "source": "<strong>[HANDLE WITH CARE]</strong> [Exert], 2 Ink — Chosen character gains <strong>Bodyguard</strong> until the start of your next turn. <em>(An opposing character who challenges one of your characters must choose one with <strong>Bodyguard</strong> if able.)</em>"
+  }
+ ],
+ "Treasure Mountain - Azurite Sea Island": [
+  {
+   "trigger": "on_turn_start",
+   "effect": {
+    "type": "damage_char_or_loc_here"
+   },
+   "source": "<strong>[SECRET WEAPON]</strong> At the start of your turn, deal damage to chosen character or location equal to the number of characters here."
+  }
+ ],
+ "Galactic Council Chamber - Courtroom": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "location_unchallengeable_if"
+   },
+   "condition": {
+    "type": "char_here_matching",
+    "filter": {
+     "classification_any": [
+      "Alien",
+      "Robot"
+     ]
+    }
+   },
+   "source": "<strong>[FEDERATION DECREE]</strong> While you have an Alien or Robot character here, this location can't be challenged."
+  }
  ]
 }

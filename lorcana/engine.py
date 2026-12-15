@@ -584,6 +584,7 @@ class Game:
         self.effects = [e for e in self.effects if e.get("until") != p]
         self.emit(f"-- Turn {self.turn}: Player {p} readies --")
         schema.legacy.dispatch_readied(self, _readied)   # Christopher Robin
+        schema.legacy.start_of_turn_from_discard(self, p)  # Lilo - Escape Artist
         # Set step: start-of-turn triggers, then location lore
         abilities.start_of_turn(self, p)
         if self.winner is not None:
@@ -641,6 +642,10 @@ class Game:
             self.emit(f"P{p} draws {n}")
 
     def gain_lore(self, p, n, why=""):
+        from . import schema as _sgl
+        if n > 0 and _sgl.legacy.lore_gain_blocked(self, p):   # Peter Pan - NLP
+            self.emit(f"P{p} can't gain lore ({why})")
+            return
         self.players[p].lore += n
         self.emit(f"P{p} +{n} lore ({why}) -> {self.players[p].lore}")
         if self.players[p].lore >= self.lore_to_win and self.winner is None:
@@ -1422,6 +1427,7 @@ class Game:
                     _schema.note_move_discount_used(self, ch)
                 _d += _schema.legacy.move_discount(self, ch, loc)
                 self.pay_ink(p, max(0, loc.card.move_cost - _d))
+            self.last_move_from = ch.location
             ch.location = loc.uid
             self.emit(f"{ch.card.base_name} moves to {loc.card.base_name}")
             abilities.on_move(self, ch, loc, zoo_draw=(choice != "zoo_skip"))
@@ -1436,6 +1442,9 @@ class Game:
         # run after the challenge and read this snapshot
         self.last_challenge = (attacker.uid, uid,
                                _d is not None and _d.damage > 0)
+        if _d is not None:
+            from . import schema as _spc
+            _spc.legacy.pre_challenge(self, attacker, _d)   # Tiana - RO
         # "While being challenged" statics (Enchantress TRUE FORM) read this.
         self.challenge_ctx = (attacker.uid, uid)
         try:
@@ -1661,6 +1670,8 @@ class Game:
             _sh.dispatch_shifted_onto(self, p, shifted_from, obj)
         if card.is_action:
             pl.discard.append(card)
+            from . import schema as _sac
+            _sac.legacy.after_action(self, p, card)   # We Could Be Immortals
         # record what type was played this turn (for Pocahontas / Carl triggers).
         # Recorded AFTER on_play so a card's own play-trigger doesn't see itself.
         if card.is_character:
@@ -1679,6 +1690,8 @@ class Game:
             self.turn_flags.add(("played_loc", p))
         # "whenever you pay N ink or less to play a card" triggers (free counts as 0)
         abilities.on_pay_to_play(self, p, card, paid if not free else 0)
+        from . import schema as _scp
+        _scp.legacy.dispatch_card_played(self, p, card, obj)   # Genie - WT
 
 
 def _sch3_any_discard_play(g, p):

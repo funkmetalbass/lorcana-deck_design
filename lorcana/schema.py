@@ -934,6 +934,7 @@ def _return_permanent(g, p, eff, filt, side, zones):
         g.locs.pop(obj.uid, None)
     g.players[owner].hand.append(obj.card)
     g.emit(f"schema: returns {obj.card.base_name}(P{owner}) to hand")
+    legacy.note_returned(g, obj)
     if eff.get("then_owner_draws"):
         # Edna Mode - Fashion Designer: "its player draws a card"
         g.draw(owner, eff["then_owner_draws"])
@@ -3630,6 +3631,7 @@ def _eff_banish_own_item_then(g, p, ctx, eff):
 
 
 def _move_char_to(g, ch, loc, why=""):
+    g.last_move_from = ch.location
     ch.location = loc.uid
     g.emit(f"schema: {ch.card.base_name} moves to {loc.card.base_name} (free)"
            + (f" {why}" if why else ""))
@@ -7439,6 +7441,11 @@ def blocks_item_ready(g, item, owner):
         for e in entries_for(src.card.name, "static"):
             if e.get("effect", {}).get("type") == "opposing_items_cant_ready":
                 return True
+    if any(e.get("kind") == "no_ready" and e.get("target") == item.uid
+           for e in g.effects):                     # Heihei - NSTC
+        g.effects = [e for e in g.effects
+                     if not (e.get("kind") == "no_ready" and e.get("target") == item.uid)]
+        return True
     return False
 
 

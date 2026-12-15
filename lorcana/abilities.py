@@ -744,6 +744,8 @@ def discount_applies(d, card):
         return card.is_location
     if isinstance(f, str) and f.startswith("name:"):
         return card.name == f[5:]          # Merlin's Wand
+    if isinstance(f, str) and f.startswith("class:"):
+        return card.is_character and f[6:] in card.classifications
     if f == "princess_queen":
         return card.is_character and (
             "Princess" in card.classifications or "Queen" in card.classifications)
