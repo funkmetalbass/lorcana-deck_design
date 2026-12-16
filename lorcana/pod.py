@@ -8,6 +8,7 @@ from collections import Counter
 
 from .engine import Game
 from .policies import default_mulligan
+from .runner import fmt_action
 
 
 def run_pod(decks, policies, seed=None, coconuts=None, lore_to_win=25,
@@ -21,7 +22,6 @@ def run_pod(decks, policies, seed=None, coconuts=None, lore_to_win=25,
     g.start(mulligan_fn=lambda game, p: default_mulligan(game, p))
     rng = random.Random(seed)
     cap = turn_cap if turn_cap is not None else 60 * n
-    from .cli import fmt_action
     while g.winner is None and g.turn < cap:
         a = policies[g.active](g, rng)
         if log is not None:

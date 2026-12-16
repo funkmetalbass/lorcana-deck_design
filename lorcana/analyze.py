@@ -30,12 +30,8 @@ from collections import defaultdict
 
 from .engine import Game
 from .policies import default_mulligan
+from .runner import make_policy  # noqa: F401  (gauntlet and deckbuild import it from here)
 from . import mcts
-
-
-def make_policy(name, iters, seed):
-    from .cli import make_policy as _mp
-    return _mp(name, iters, seed)
 
 
 class DeckTracker:

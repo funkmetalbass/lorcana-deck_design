@@ -30,7 +30,7 @@ from multiprocessing import Pool
 from .cards import CardDB, parse_decklist
 from .engine import Game
 from .policies import default_mulligan
-from .analyze import make_policy
+from .analyze import apply_cut, make_policy
 
 
 # ---------------------------------------------------------------------
@@ -61,7 +61,6 @@ def _apply_cut(deck, cut_name):
 
     The backfill must never create a 5th copy of any card -- delegated to
     analyze.pick_filler, which also breaks ties deterministically."""
-    from .analyze import apply_cut
     out, _note = apply_cut(deck, cut_name)
     return out
 

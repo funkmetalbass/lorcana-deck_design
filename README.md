@@ -40,7 +40,7 @@ A **decklist** is a text file with one `<count> <card name>` line per card, for 
 ## Repository layout
 
 ```
-run.py                     entry point for every command (lorcana/cli.py)
+run.py                     entry point for every command (lorcana/cli/)
 lorcana/                   the engine, AI and analysis code (see "How it works")
 card_lists/                card lists built from the Lorcast API, and the build pipeline
 meta_decks/                the 15 Set 14 Core meta decklists
@@ -200,7 +200,11 @@ lorcana/schema/          data-driven abilities: the effect, condition and trigge
 lorcana/abilities_manual.json, abilities_auto.json   ability entries (manual overrides auto)
 lorcana/policies.py      mulligan, random and greedy policies (greedy also drives MCTS rollouts)
 lorcana/mcts.py          information-set MCTS with determinization
-lorcana/analyze.py, gauntlet.py, deckbuild.py, pod.py, coconut.py   the analysis commands
+lorcana/analyze.py, gauntlet.py, deckbuild.py, pod.py   the analysis commands
+lorcana/coconut.py       Format Coconut rules (the Coconut cards' effects, deck rules)
+lorcana/cli/             the command line: one module per group of commands, each adding its subparsers
+lorcana/runner.py        run a 2-player game, make a policy, format actions (used by the CLI, tools, tests)
+lorcana/card_coverage.py which source implements each card; the coverage gate
 lorcana/checkmode.py     LORCANA_CHECK_CACHE=1: slow self-checks for caches and shortcuts
 lorcana/memo.py          per-decision memo: stats computed once while legal_actions() or the greedy policy reads the game
 tools/parse_abilities.py offline parser that generates abilities_auto.json from card text

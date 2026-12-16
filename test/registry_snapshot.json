@@ -3706,7 +3706,7 @@
    "6faf1032be15273c"
   ],
   "_apply_cut": [
-   "e1aa8313c62e3818"
+   "8ff1ff2c385c4b3d"
   ],
   "_attacker_damaged": [
    "3ab099b893d1be44"
@@ -5917,7 +5917,7 @@
    "75b15895e5da559e"
   ],
   "_run_multiplayer": [
-   "5ad187555df4828d"
+   "02ce22b60223d5d8"
   ],
   "_run_signature": [
    "9a7a5fac30c1ab41"
@@ -6148,7 +6148,7 @@
    "04e1ee25cc9af9a0"
   ],
   "card_sources": [
-   "31b677006d2059a5"
+   "f662f98f90051fc9"
   ],
   "challenge_damage": [
    "9b9bb9d8cb68201b"
@@ -6175,19 +6175,19 @@
    "a099081f0e687138"
   ],
   "cmd_analyze": [
-   "06256c1ac926937b"
+   "6eeb115dcaa101c9"
   ],
   "cmd_coconut": [
    "ab74b8bfec955b71"
   ],
   "cmd_coverage": [
-   "fbc280ba3ca1f3fd"
+   "3b73caea8b8b80f0"
   ],
   "cmd_deckbuild": [
-   "2a30454cfe47cd49"
+   "9f7f5344c55c69f7"
   ],
   "cmd_gauntlet": [
-   "462da3e768eb9ed5"
+   "69f47fdc6cfce8dd"
   ],
   "cmd_manifest": [
    "8aaf58ca9cd3c370"
@@ -6639,7 +6639,7 @@
    "bb4082a4b0867aef"
   ],
   "load_pod": [
-   "ad23985989a2862b"
+   "bad3cfaa5a9c3b83"
   ],
   "load_pool": [
    "03ddfa1a7e6478ec"
@@ -6690,11 +6690,10 @@
    "aab03361e60771ae"
   ],
   "main": [
-   "c653587240cecbfe"
+   "641894623d043468"
   ],
   "make_policy": [
-   "3b45dd35dadbf32c",
-   "c7a74a364c1f8999"
+   "3b45dd35dadbf32c"
   ],
   "mcts_policy_factory": [
    "eea215fe341bc209"
@@ -6808,7 +6807,7 @@
    "5e0dc68257ee8c88"
   ],
   "parse_decklist_path": [
-   "b0e95677bc8719e1"
+   "723c4f5e3fcc812e"
   ],
   "parse_keywords": [
    "96211fcc39a9d354"
@@ -6867,6 +6866,13 @@
   "redirect_damage": [
    "149c1dee19007462"
   ],
+  "register": [
+   "037dc772c606b44c",
+   "325c67b569cdc1eb",
+   "816b671d210232b3",
+   "883a929d387b2dba",
+   "bd17da98b7d0e5e3"
+  ],
   "register_names": [
    "33abb73f546974cc"
   ],
@@ -6910,7 +6916,7 @@
    "a05a5d7c7daeb969"
   ],
   "run_pod": [
-   "a02c43eb51e92ff9"
+   "a069ea95bd7aff86"
   ],
   "sample_text": [
    "c047dc0ca64739fc"
