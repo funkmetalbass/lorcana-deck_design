@@ -15,6 +15,21 @@ from . import schema as S
 from . import abilities as A
 from .checkmode import ENABLED as _CHECK, CheckFailure
 # @@legacy-moved@@
+from .schema.conditions import (  # noqa: F401,E402  (moved to schema/conditions.py)
+    _any_in_play, _attacker_damaged, _challenge_target_damaged,
+    _challenge_target_matches, _challenges_this_turn_exactly,
+    _char_here_matching, _chars_here_at_least, _damaged_char_here,
+    _damaged_in_play_at_least, _exerted_char_here, _hand_has_type,
+    _hand_shares_name_with_board, _inked_this_turn, _inked_this_turn_exactly,
+    _last_challenge_target_damaged, _more_cards_than_opponents,
+    _more_items_than_opponents, _moved_from_location, _no_other_quested,
+    _not, _opponent_discard_count, _opponent_hand_empty,
+    _opponent_lore_at_least, _opponent_target_present, _opposing_matching,
+    _own_damaged_this_turn, _own_location_damaged, _own_matching,
+    _played_not_song, _ready_item_present, _self_challenging, _self_reckless,
+    _self_strength_at_least, _shifted_card_matches, _source_damaged,
+    _strongest_char, _turn_flag
+)
 from .schema.dispatch import (  # noqa: F401,E402  (moved to schema/dispatch.py)
     _dispatch_damaged, _ink_count, after_action, dispatch_ally_sing,
     dispatch_banishes_from_here, dispatch_card_played,
@@ -51,25 +66,9 @@ from .schema.gate import (  # noqa: F401,E402  (moved to schema/gate.py; its cac
     register_names
 )
 
-# What legacy.py registers (tools/golden_trace.py --coverage reports on it).
-# Registration itself goes through schema's @effect / @condition, which raise
-# if a type is registered twice.
-_EFF = {}
-_COND = {}
-
-
-def effect(name):
-    def deco(fn):
-        _EFF[name] = fn
-        return S.effect(name)(fn)
-    return deco
-
-
-def condition(name):
-    def deco(fn):
-        _COND[name] = fn
-        return S.condition(name)(fn)
-    return deco
+# Effects and conditions register through schema's @effect / @condition
+# (schema/tables.py), which raise if a type is registered twice.
+from .schema.tables import effect, condition  # noqa: E402
 
 
 # ---------------------------------------------------------------------
@@ -2553,258 +2552,6 @@ def _beyond_the_horizon(g, p, ctx, eff):
 # ---------------------------------------------------------------------
 # Conditions
 # ---------------------------------------------------------------------
-@condition("hand_has_type")
-def _hand_has_type(g, p, ctx, cond):
-    return any(S._card_matches(c, cond.get("filter")) for c in g.players[p].hand)
-
-
-@condition("opposing_matching")
-def _opposing_matching(g, p, ctx, cond):
-    return any(_matches(g, c, cond.get("filter")) for c in g.opp_chars(p))
-
-
-@condition("own_matching")
-def _own_matching(g, p, ctx, cond):
-    me = ctx.get("source") or ctx.get("char")
-    n = sum(1 for c in g.my_chars(p)
-            if _matches(g, c, cond.get("filter"))
-            and not (cond.get("other") and me is not None
-                     and c.uid == getattr(me, "uid", None)))
-    return n >= cond.get("min", 1)
-
-
-@condition("opponent_lore_at_least")
-def _opponent_lore_at_least(g, p, ctx, cond):
-    return any(g.players[q].lore >= cond.get("amount", 1) for q in g.opponents(p))
-
-
-@condition("opponent_hand_empty")
-def _opponent_hand_empty(g, p, ctx, cond):
-    return any(not g.players[q].hand for q in g.opponents(p))
-
-
-@condition("self_strength_at_least")
-def _self_strength_at_least(g, p, ctx, cond):
-    me = ctx.get("char")
-    return me is not None and g.eff_strength(me) >= cond.get("count", 1)
-
-
-@condition("challenge_target_damaged")
-def _challenge_target_damaged(g, p, ctx, cond):
-    """This character is challenging a damaged character right now (Raya -
-    Leader of Heart)."""
-    cc = getattr(g, "challenge_ctx", None)
-    me = ctx.get("char")
-    if not cc or me is None or cc[0] != me.uid:
-        return False
-    d = g.chars.get(cc[1])
-    return d is not None and d.damage > 0
-
-
-@condition("not")
-def _not(g, p, ctx, cond):
-    return not S.check_condition(g, p, ctx, cond.get("cond"))
-
-
-@condition("challenge_target_matches")
-def _challenge_target_matches(g, p, ctx, cond):
-    """This character is challenging a matching character right now (Peter
-    Pan - Pirate's Bane: a Pirate)."""
-    cc = getattr(g, "challenge_ctx", None)
-    me = ctx.get("char")
-    if not cc or me is None or cc[0] != me.uid:
-        return False
-    d = g.chars.get(cc[1])
-    return d is not None and S._char_matches(g, d, cond.get("filter"))
-
-
-@condition("own_location_damaged")
-def _own_location_damaged(g, p, ctx, cond):
-    return any(l.damage > 0 for l in g.my_locs(p))
-
-
-@condition("opponent_target_present")
-def _opponent_target_present(g, p, ctx, cond):
-    """An opposing character, location or item exists to aim at."""
-    kinds = cond.get("kinds", ["character"])
-    if "character" in kinds and any(True for _ in g.opp_chars(p)):
-        return True
-    if "location" in kinds and any(True for _ in g.opp_locs(p)):
-        return True
-    if "item" in kinds and any(g.items[q] for q in g.opponents(p)):
-        return True
-    return False
-
-
-@condition("turn_flag")
-def _turn_flag(g, p, ctx, cond):
-    me = ctx.get("source") or ctx.get("char")
-    return ("lflag", cond.get("flag"), getattr(me, "uid", None)) in g.turn_flags
-
-
-@condition("no_other_quested")
-def _no_other_quested(g, p, ctx, cond):
-    """No character other than this one has quested this turn (Isabela
-    Madrigal - Golden Child)."""
-    me = ctx.get("char")
-    return not any(isinstance(f, tuple) and len(f) == 2 and f[0] == "quested_uid"
-                   and (me is None or f[1] != me.uid) for f in g.turn_flags)
-
-
-@condition("hand_shares_name_with_board")
-def _hand_shares_name_with_board(g, p, ctx, cond):
-    """A character card in hand shares a name with another of your
-    characters in play (Hades - Double Dealer)."""
-    me = ctx.get("source") or ctx.get("char")
-    if ctx.get("banished_name"):       # re-checked after the cost was paid
-        names = {ctx["banished_name"]}
-    else:
-        names = {c.card.base_name for c in g.my_chars(p)
-                 if me is None or c.uid != getattr(me, "uid", None)}
-    return any(c.is_character and c.base_name in names for c in g.players[p].hand)
-
-
-@condition("exerted_char_here")
-def _exerted_char_here(g, p, ctx, cond):
-    loc = ctx.get("source")
-    return any(c.exerted and c.location == getattr(loc, "uid", -1)
-               for c in g.my_chars(p))
-
-
-@condition("strongest_char")
-def _strongest_char(g, p, ctx, cond):
-    """You have a character with more Strength than each opposing character
-    (Flynn Rider - Frenemy)."""
-    mine_ = [g.eff_strength(c) for c in g.my_chars(p)]
-    theirs = [g.eff_strength(c) for c in g.opp_chars(p)]
-    return bool(mine_) and max(mine_) > max(theirs or [-1])
-
-
-@condition("ready_item_present")
-def _ready_item_present(g, p, ctx, cond):
-    return any(not i.exerted for i in g.items[p])
-
-
-@condition("more_items_than_opponents")
-def _more_items_than_opponents(g, p, ctx, cond):
-    n = len(g.items[p])
-    return all(n > len(g.items[q]) for q in g.opponents(p))
-
-
-@condition("self_reckless")
-def _self_reckless(g, p, ctx, cond):
-    me = ctx.get("char")
-    return me is not None and A.has_reckless(g, me)
-
-
-@condition("last_challenge_target_damaged")
-def _last_challenge_target_damaged(g, p, ctx, cond):
-    """The challenge that just happened was against a damaged character
-    (snapshot taken as it began)."""
-    lc = getattr(g, "last_challenge", None)
-    return bool(lc and lc[2])
-
-
-@condition("self_challenging")
-def _self_challenging(g, p, ctx, cond):
-    cc = getattr(g, "challenge_ctx", None)
-    me = ctx.get("char")
-    return bool(cc and me is not None and cc[0] == me.uid)
-
-
-@condition("damaged_char_here")
-def _damaged_char_here(g, p, ctx, cond):
-    loc = ctx.get("source")
-    return any(c.damage > 0 and c.location == getattr(loc, "uid", -1)
-               for c in g.my_chars(p))
-
-
-@condition("chars_here_at_least")
-def _chars_here_at_least(g, p, ctx, cond):
-    loc = ctx.get("source")
-    return sum(1 for c in g.my_chars(p)
-               if c.location == getattr(loc, "uid", -1)) >= cond.get("count", 1)
-
-
-@condition("inked_this_turn_exactly")
-def _inked_this_turn_exactly(g, p, ctx, cond):
-    return _ink_count(g, p) == cond.get("count", 2)
-
-
-@condition("moved_from_location")
-def _moved_from_location(g, p, ctx, cond):
-    return getattr(g, "last_move_from", None) is not None
-
-
-@condition("char_here_matching")
-def _char_here_matching(g, p, ctx, cond):
-    loc = ctx.get("source")
-    return any(c.location == getattr(loc, "uid", -1)
-               and S._char_matches(g, c, cond.get("filter"))
-               for c in g.my_chars(p))
-
-
-@condition("opponent_discard_count")
-def _opponent_discard_count(g, p, ctx, cond):
-    return any(len(g.players[q].discard) >= cond.get("count", 1)
-               for q in g.opponents(p))
-
-
-@condition("more_cards_than_opponents")
-def _more_cards_than_opponents(g, p, ctx, cond):
-    n = len(g.players[p].hand)
-    return all(n > len(g.players[q].hand) for q in g.opponents(p))
-
-
-@condition("attacker_damaged")
-def _attacker_damaged(g, p, ctx, cond):
-    a = ctx.get("attacker")
-    return a is not None and a.damage > 0
-
-
-@condition("played_not_song")
-def _played_not_song(g, p, ctx, cond):
-    c = ctx.get("played_card")
-    return c is not None and not getattr(c, "is_song", False)
-
-
-@condition("shifted_card_matches")
-def _shifted_card_matches(g, p, ctx, cond):
-    ch = ctx.get("char")
-    return ch is not None and S._card_matches(ch.card, cond.get("filter"))
-
-
-@condition("own_damaged_this_turn")
-def _own_damaged_this_turn(g, p, ctx, cond):
-    return ("char_damaged", p) in g.turn_flags
-
-
-@condition("any_in_play")
-def _any_in_play(g, p, ctx, cond):
-    return any(S._char_matches(g, c, cond.get("filter")) for c in g.chars.values())
-
-
-@condition("challenges_this_turn_exactly")
-def _challenges_this_turn_exactly(g, p, ctx, cond):
-    n = max([f[2] for f in g.turn_flags if isinstance(f, tuple) and len(f) == 3
-             and f[0] == "chal_n" and f[1] == p] or [0])
-    return n == cond.get("count", 2)
-
-
-@condition("source_damaged")
-def _source_damaged(g, p, ctx, cond):
-    src = ctx.get("source")
-    return bool(getattr(src, "damage", 0))
-
-
-@condition("damaged_in_play_at_least")
-def _damaged_in_play_at_least(g, p, ctx, cond):
-    return sum(1 for c in g.chars.values() if c.damage > 0) >= cond.get("count", 5)
-
-
-@condition("inked_this_turn")
-def _inked_this_turn(g, p, ctx, cond):
-    return "inked" in g.turn_flags or _ink_count(g, p) > 0
 
 
 # ---------------------------------------------------------------------

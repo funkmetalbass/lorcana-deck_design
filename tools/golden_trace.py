@@ -446,15 +446,19 @@ def overall(results):
 
 def report_coverage(cov, played, specs):
     from lorcana import schema as S
-    from lorcana import legacy
+    from lorcana.schema import gate
     _init()
     raw = _W["raw"]
+    # effect/condition types that some Sets 1-8 card's entries use
+    old_cards = {n for n, r in raw.items() if str(r.get("Set", "")).isdigit()
+                 and int(r["Set"]) <= 8}
+    old_keys = gate.active_keys(old_cards)
     for kind, table in (("effect", S._EFFECTS), ("condition", S._CONDITIONS)):
         keys = set(table)
         hit = {k for k, v in (cov or {}).get(kind, {}).items() if v}
-        lk = set(legacy._EFF if kind == "effect" else legacy._COND)
+        lk = keys & old_keys
         print(f"{kind} types run: {len(hit & keys)}/{len(keys)}"
-              f"  (Sets 1-8 / legacy.py: {len(hit & lk)}/{len(lk)})")
+              f"  (used by Sets 1-8 cards: {len(hit & lk)}/{len(lk)})")
         print(f"  never run (only unit tests can catch a break here):\n    "
               + "\n    ".join(", ".join(sorted(keys - hit)[i:i + 6])
                               for i in range(0, len(keys - hit), 6)))
