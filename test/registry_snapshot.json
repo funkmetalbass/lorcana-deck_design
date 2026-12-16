@@ -3352,7 +3352,7 @@
    "873888ecba4de298"
   ],
   "Game.__init__": [
-   "2fc310569c72a52c"
+   "353d729b26c56aa6"
   ],
   "Game._add_may_variants": [
    "62d11a7326147001"
@@ -3368,6 +3368,9 @@
   ],
   "Game._challenge_inner": [
    "48a34c29c6a3b955"
+  ],
+  "Game._check_own": [
+   "1abf20fe21d4c68c"
   ],
   "Game._drops_removed": [
    "6185926767c7943c"
@@ -3385,7 +3388,7 @@
    "104d518f2225054f"
   ],
   "Game._own": [
-   "abf7d4a9920b1947"
+   "93fcb8b9200e9d8f"
   ],
   "Game._play_card": [
    "9d915711eefb1b1a"
@@ -3421,7 +3424,7 @@
    "6a2dabf8dad01822"
   ],
   "Game.clone": [
-   "c831693be3a6f5a2"
+   "e43dfd920cc34719"
   ],
   "Game.consume_discounts": [
    "a2f89a098422f485"
@@ -3502,10 +3505,10 @@
    "eba160382380b4e0"
   ],
   "Game.my_chars": [
-   "aad7d5430d444eca"
+   "13a7037b3e43665c"
   ],
   "Game.my_locs": [
-   "f4087d36640e8790"
+   "1ae4b5e2e91cd892"
   ],
   "Game.next_player": [
    "40cd24cc9664ec27"
@@ -3514,13 +3517,13 @@
    "9217f198be5a6e30"
   ],
   "Game.opp_chars": [
-   "88b4f487dea8ef62"
+   "7eb733597e249e7f"
   ],
   "Game.opp_items": [
    "8ba4a350e0e577e0"
   ],
   "Game.opp_locs": [
-   "76c2eabe984a1198"
+   "1125efbaf96ab3eb"
   ],
   "Game.opponents": [
    "aea374a1000e48c2"
@@ -3541,7 +3544,7 @@
    "23ad533232a8429f"
   ],
   "Game.set_card": [
-   "82e4965f0e02d1b3"
+   "637cec3ddaed6a21"
   ],
   "Game.shift_price": [
    "e39e92dfb9dbedb6"
@@ -3586,28 +3589,31 @@
    "709c5043fea28cbe"
   ],
   "_BoardDict.__delitem__": [
-   "25bd6d864d2d044f"
+   "b585a646ee163f16"
   ],
   "_BoardDict.__init__": [
-   "667076f6ba557b37"
+   "241c283220768c6f"
   ],
   "_BoardDict.__setitem__": [
-   "26c838e223973192"
+   "2a43e0e94e01cf76"
   ],
   "_BoardDict.clear": [
-   "ab680d5873d87331"
+   "6e40cbb741a04849"
   ],
   "_BoardDict.pop": [
-   "c3120dc9633e7664"
+   "335f4af1fdc14736"
   ],
   "_BoardDict.popitem": [
-   "df8a475112c0cbe9"
+   "13b225da1081c193"
   ],
   "_BoardDict.setdefault": [
-   "d5487d051a6377b6"
+   "d07b43fdd4012aaf"
   ],
   "_BoardDict.update": [
-   "98ef2bcae6f24d85"
+   "60f0b9933a4ff7dd"
+  ],
+  "_BoardVersion.__init__": [
+   "2908c89656d32c58"
   ],
   "_E": [
    "11f50938e88c1f56"
@@ -3628,7 +3634,7 @@
    "c093bb8a90fda4f2"
   ],
   "_ItemList._bump": [
-   "d0b90e4df4f5bdab"
+   "e74b6a137bfbfe8e"
   ],
   "_ItemList.append": [
    "b6947ae2d2222107"
@@ -3655,19 +3661,19 @@
    "06bbdb8ee749da27"
   ],
   "_ItemsDict.__delitem__": [
-   "fc4606d976ca988d"
+   "a9531e6a6dd26826"
   ],
   "_ItemsDict.__init__": [
-   "77fc95e8e7d0b279"
+   "2aaa79c1e6a337d5"
   ],
   "_ItemsDict.__setitem__": [
-   "b1c44b1cf1d48b2b"
+   "36eb08817e6b87e5"
   ],
   "_ItemsDict.clear": [
-   "ab680d5873d87331"
+   "6e40cbb741a04849"
   ],
   "_ItemsDict.pop": [
-   "c3120dc9633e7664"
+   "335f4af1fdc14736"
   ],
   "_ItemsDict.setdefault": [
    "575530fe10708781"
@@ -6661,7 +6667,7 @@
    "f6ad71776ac6bb1c"
   ],
   "static_holders": [
-   "c3295620f8652316"
+   "12493da6dc2a4fa0"
   ],
   "static_location_keyword": [
    "f79beb8d666809c2"

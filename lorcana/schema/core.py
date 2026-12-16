@@ -460,10 +460,10 @@ def _build_static_holders(g, key):
 
 def static_holders(g):
     """The permanents with static abilities, rebuilt only when the board
-    changes (chars, locs or items version; see engine._BoardDict,
-    _ItemsDict and Game.set_card). With LORCANA_CHECK_CACHE=1 every call
+    changes (the game's shared board version; see engine._BoardVersion
+    and Game.set_card). With LORCANA_CHECK_CACHE=1 every call
     also rebuilds from scratch and checks the cache against it."""
-    key = (g.chars.version, g.locs.version, g.items.version)
+    key = g._board_v.n
     h = g._static_cache
     if h is None or h.key != key:
         h = _build_static_holders(g, key)

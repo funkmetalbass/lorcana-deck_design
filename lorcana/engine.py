@@ -20,79 +20,90 @@ from .memo import frozen
 LORE_TO_WIN = 20
 
 
+class _BoardVersion:
+    """One counter for the whole board: every change to chars, locs or items
+    (or a card swapped in place, Game.set_card) adds 1 to .n. Caches of the
+    board (my_chars and friends, schema.static_holders) key on it."""
+    __slots__ = ("n",)
+
+    def __init__(self):
+        self.n = 0
+
+
 class _BoardDict(dict):
     """dict that counts mutations so my_chars()/my_locs() can cache safely.
 
     chars/locs are mutated from engine.py, abilities.py and schema.py.
     Centralising invalidation here means a future call site cannot silently
     stale the cache the way an explicit bump at each known mutation would.
+    Every mutation bumps the game's shared _BoardVersion.
     """
-    __slots__ = ("version",)
+    __slots__ = ("_v",)
 
-    def __init__(self, *a, **k):
-        super().__init__(*a, **k)
-        self.version = 0
+    def __init__(self, it=(), v=None):
+        super().__init__(it)
+        self._v = v if v is not None else _BoardVersion()
 
     def __setitem__(self, k, v):
-        self.version += 1
+        self._v.n += 1
         super().__setitem__(k, v)
 
     def __delitem__(self, k):
-        self.version += 1
+        self._v.n += 1
         super().__delitem__(k)
 
     def pop(self, *a):
-        self.version += 1
+        self._v.n += 1
         return super().pop(*a)
 
     def popitem(self):
-        self.version += 1
+        self._v.n += 1
         return super().popitem()
 
     def clear(self):
-        self.version += 1
+        self._v.n += 1
         super().clear()
 
     def update(self, *a, **k):
-        self.version += 1
+        self._v.n += 1
         super().update(*a, **k)
 
     def setdefault(self, *a):
-        self.version += 1
+        self._v.n += 1
         return super().setdefault(*a)
 
 
 class _ItemsDict(dict):
-    """player -> that player's items, counting every change in .version.
+    """player -> that player's items, counting every change.
 
     Like _BoardDict for chars/locs: any change to what items are in play
-    (a list mutated, or a player's list replaced) bumps one version, so caches
-    of the board can key on (chars.version, locs.version, items.version).
+    (a list mutated, or a player's list replaced) bumps the game's shared
+    _BoardVersion, so caches of the board can key on one number.
     """
-    __slots__ = ("version",)
+    __slots__ = ("_v",)
 
-    def __init__(self, *a, **k):
-        super().__init__(*a, **k)
-        self.version = 0
+    def __init__(self, it=(), v=None):
+        super().__init__(it)
+        self._v = v if v is not None else _BoardVersion()
         for q, v in list(super().items()):
             super().__setitem__(q, _ItemList(v, self))
 
     def __setitem__(self, q, v):
-        self.version += 1
+        self._v.n += 1
         if not (isinstance(v, _ItemList) and v._owner is self):
             v = _ItemList(v, self)
         super().__setitem__(q, v)
 
     def __delitem__(self, q):
-        self.version += 1
+        self._v.n += 1
         super().__delitem__(q)
 
     def pop(self, *a):
-        self.version += 1
+        self._v.n += 1
         return super().pop(*a)
 
     def clear(self):
-        self.version += 1
+        self._v.n += 1
         super().clear()
 
     def update(self, *a, **k):
@@ -106,7 +117,8 @@ class _ItemsDict(dict):
 
 
 class _ItemList(list):
-    """One player's items; every change bumps the owning _ItemsDict's version."""
+    """One player's items; every change bumps the owning _ItemsDict's board
+    version."""
     __slots__ = ("_owner",)
 
     def __init__(self, it=(), owner=None):
@@ -115,7 +127,7 @@ class _ItemList(list):
 
     def _bump(self):
         if self._owner is not None:
-            self._owner.version += 1
+            self._owner._v.n += 1
 
     def append(self, x):
         self._bump()
@@ -340,12 +352,14 @@ class Game:
         self.turn = 0            # global half-turn counter, +1 each player turn
         self.winner = None       # 0, 1, or None
         self.uid_seq = 0
-        self.chars = _BoardDict()   # uid -> CharInPlay
-        self.locs = _BoardDict()    # uid -> LocInPlay
+        self._board_v = _BoardVersion()   # bumped by any board change
+        self.chars = _BoardDict(v=self._board_v)   # uid -> CharInPlay
+        self.locs = _BoardDict(v=self._board_v)    # uid -> LocInPlay
         self._own_cache = None
         self._static_cache = None   # schema.static_holders(): permanents with statics
         self._memo = None           # per-decision memo while frozen (lorcana/memo.py)
-        self.items = _ItemsDict((q, []) for q in range(self.n))   # player -> ItemInPlay list
+        self.items = _ItemsDict(((q, []) for q in range(self.n)),
+                                v=self._board_v)   # player -> ItemInPlay list
         # dicts: kind,target,amount,until(player) / 'eot'. Usually empty, so
         # hot scans are written `any(... for e in g.effects) if g.effects else
         # False`, which skips building a generator (speedup S3a).
@@ -378,12 +392,16 @@ class Game:
         g.coconuts = self.coconuts; g.lore_to_win = self.lore_to_win
         g.active = self.active; g.turn = self.turn; g.winner = self.winner
         g.uid_seq = self.uid_seq
-        g.chars = _BoardDict((u, c.clone()) for u, c in self.chars.items())
-        g.locs = _BoardDict((u, l.clone()) for u, l in self.locs.items())
+        g._board_v = _BoardVersion()
+        g.chars = _BoardDict(((u, c.clone()) for u, c in self.chars.items()),
+                             v=g._board_v)
+        g.locs = _BoardDict(((u, l.clone()) for u, l in self.locs.items()),
+                            v=g._board_v)
         g._own_cache = None
         g._static_cache = None
         g._memo = None
-        g.items = _ItemsDict((q, [i.clone() for i in its]) for q, its in self.items.items())
+        g.items = _ItemsDict(((q, [i.clone() for i in its])
+                              for q, its in self.items.items()), v=g._board_v)
         g.effects = [dict(e) for e in self.effects]
         g.cards_played = list(self.cards_played)
         g.action_ctx = self.action_ctx
@@ -429,12 +447,7 @@ class Game:
         assigning obj.card: it bumps the board version, so caches keyed on the
         board (the static-ability holders) see the change."""
         obj.card = card
-        if obj.uid in self.chars:
-            self.chars.version += 1
-        elif obj.uid in self.locs:
-            self.locs.version += 1
-        else:
-            self.items.version += 1
+        self._board_v.n += 1
 
     def _own(self):
         """Per-owner char/loc lists, rebuilt only when the board changes.
@@ -444,9 +457,11 @@ class Game:
         lists, so a reference taken before a banish still sees the pre-banish
         snapshot, matching the old copy-every-time semantics.
         """
-        cv, lv = self.chars.version, self.locs.version
+        bv = self._board_v.n
         c = self._own_cache
-        if c is not None and c[0] == cv and c[1] == lv:
+        if c is not None and c[0] == bv:
+            if _CHECK:
+                self._check_own(c)
             return c
         cs = [[] for _ in range(self.n)]
         ls = [[] for _ in range(self.n)]
@@ -454,21 +469,33 @@ class Game:
             cs[ch.owner].append(ch)
         for lo in self.locs.values():
             ls[lo.owner].append(lo)
-        c = (cv, lv, cs, ls, {})
+        c = (bv, cs, ls, {})
         self._own_cache = c
         return c
 
+    def _check_own(self, c):
+        """Check mode: the cached per-owner lists match the board."""
+        if self.chars._v is not self._board_v or self.locs._v is not self._board_v \
+                or self.items._v is not self._board_v:
+            raise CheckFailure("chars/locs/items was replaced by a container "
+                               "that doesn't share the game's board version")
+        for q in range(self.n):
+            if [x.uid for x in c[1][q]] != [x.uid for x in self.chars.values() if x.owner == q] \
+                    or [x.uid for x in c[2][q]] != [x.uid for x in self.locs.values() if x.owner == q]:
+                raise CheckFailure("my_chars/my_locs cache is stale: the board "
+                                   "changed without a version bump")
+
     def my_chars(self, p):
         c = self._own_cache
-        if c is None or c[0] != self.chars.version or c[1] != self.locs.version:
+        if c is None or c[0] != self._board_v.n or _CHECK:
             c = self._own()
-        return c[2][p]
+        return c[1][p]
 
     def my_locs(self, p):
         c = self._own_cache
-        if c is None or c[0] != self.chars.version or c[1] != self.locs.version:
+        if c is None or c[0] != self._board_v.n or _CHECK:
             c = self._own()
-        return c[3][p]
+        return c[2][p]
 
     # ---------- multiplayer helpers ----------
     # With 2 players each of these returns exactly what the old "1 - p" code
@@ -487,11 +514,11 @@ class Game:
     def opp_chars(self, p):
         """Every opposing character (all living opponents)."""
         c = self._own_cache
-        if c is None or c[0] != self.chars.version or c[1] != self.locs.version:
+        if c is None or c[0] != self._board_v.n or _CHECK:
             c = self._own()
         if self.n == 2:
-            return c[2][1 - p]
-        cache = c[4]
+            return c[1][1 - p]
+        cache = c[3]
         key = ("c", p)
         if key not in cache:
             cache[key] = [c for q in self.opponents(p) for c in self.my_chars(q)]
@@ -499,11 +526,11 @@ class Game:
 
     def opp_locs(self, p):
         c = self._own_cache
-        if c is None or c[0] != self.chars.version or c[1] != self.locs.version:
+        if c is None or c[0] != self._board_v.n or _CHECK:
             c = self._own()
         if self.n == 2:
-            return c[3][1 - p]
-        cache = c[4]
+            return c[2][1 - p]
+        cache = c[3]
         key = ("l", p)
         if key not in cache:
             cache[key] = [l for q in self.opponents(p) for l in self.my_locs(q)]

@@ -12,6 +12,8 @@ Current checks:
                while a card that uses it is actually in the game
   schema/core.py static_holders: the cached list of permanents with static
                abilities differs from a fresh scan of the board
+  engine.py Game._own: the cached my_chars/my_locs lists differ from the board,
+               or a board container doesn't share the game's board version
   memo.py @memoized: a memo hit differs from computing the value again
   memo.py frozen: the game state changed inside a read-only window
   engine.py Game.apply: called inside a read-only window
