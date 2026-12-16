@@ -3352,7 +3352,7 @@
    "873888ecba4de298"
   ],
   "Game.__init__": [
-   "69af13e97df92aaf"
+   "3cc1afa70a97dea3"
   ],
   "Game._add_may_variants": [
    "62d11a7326147001"
@@ -3375,6 +3375,9 @@
   "Game._hand_card": [
    "9d7e5fc18cbd6382"
   ],
+  "Game._legal_actions": [
+   "f1b1290e7177fb26"
+  ],
   "Game._no_sing": [
    "d91016b198465bc1"
   ],
@@ -3391,7 +3394,7 @@
    "12a32ae344334aa0"
   ],
   "Game.apply": [
-   "1e6462bd7179dbf7"
+   "598324452850c796"
   ],
   "Game.banish_char": [
    "ddb3b7426b43ee0d"
@@ -3418,7 +3421,7 @@
    "6a2dabf8dad01822"
   ],
   "Game.clone": [
-   "3b87468216a08c93"
+   "c831693be3a6f5a2"
   ],
   "Game.consume_discounts": [
    "a2f89a098422f485"
@@ -3487,7 +3490,7 @@
    "ce36a13c6c44eedf"
   ],
   "Game.legal_actions": [
-   "a45015fd2a6d9307"
+   "382a379be5fae132"
   ],
   "Game.loc_lore": [
    "ee7e0e869fdc179b"
@@ -5127,6 +5130,9 @@
   "_format_report": [
    "1a031d7b187af9b7"
   ],
+  "_fp": [
+   "52cbae33c80dbdd3"
+  ],
   "_free_play": [
    "12f3be2b4d4302b1"
   ],
@@ -5165,6 +5171,9 @@
   ],
   "_granted_here_entries": [
    "2d9794629ca9985e"
+  ],
+  "_greedy_choice": [
+   "d9fde736a9793842"
   ],
   "_guitar_target": [
    "14997b04b9d769d8"
@@ -6180,6 +6189,9 @@
   "find_coconut": [
    "cb71dc39db8debfa"
   ],
+  "fingerprint": [
+   "f6af7cffeb64759e"
+  ],
   "fmt_action": [
    "3e2dd038a973eaa3"
   ],
@@ -6192,6 +6204,15 @@
   "format_report": [
    "0904afbce6a81580",
    "8697a86c9f1218e7"
+  ],
+  "frozen.__enter__": [
+   "307c3c5e75a704a2"
+  ],
+  "frozen.__exit__": [
+   "1f5fcfbe33fd92ba"
+  ],
+  "frozen.__init__": [
+   "aa202f45f7000bd9"
   ],
   "genome_inks": [
    "02a585c6eb84eb03"
@@ -6224,7 +6245,7 @@
    "9dcd0019fcb45761"
   ],
   "greedy_policy": [
-   "26599fd04a8db845"
+   "9415c784f6a868b3"
   ],
   "has_adventurous": [
    "fdafa45bc97411cc"
@@ -6362,6 +6383,9 @@
   ],
   "mcts_policy_factory": [
    "eea215fe341bc209"
+  ],
+  "memoized": [
+   "3496f574ed91ee00"
   ],
   "modal_options": [
    "a0de36387474f6f8"
@@ -6640,7 +6664,7 @@
    "c3295620f8652316"
   ],
   "static_location_keyword": [
-   "1f95128c8ed19234"
+   "f79beb8d666809c2"
   ],
   "static_location_lore": [
    "178f287f2197e02d"

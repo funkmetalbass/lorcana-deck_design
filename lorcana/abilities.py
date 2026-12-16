@@ -12,6 +12,8 @@ bottom so the user can audit them.
 """
 import re
 
+from .memo import memoized
+
 
 # ---------------------------------------------------------------------
 # Card-text parsers are memoized by card name.
@@ -155,6 +157,7 @@ def boost_cost(card):
 # =====================================================================
 # Derived stats
 # =====================================================================
+@memoized
 def strength(g, ch):
     s = ch.card.strength or 0
     s += schema.static_self_stat(g, ch, "str")
@@ -197,6 +200,7 @@ def strength(g, ch):
     return s
 
 
+@memoized
 def willpower(g, ch):
     w = ch.card.willpower or 0
     w += schema.static_self_stat(g, ch, "will")
@@ -216,6 +220,7 @@ def willpower(g, ch):
     return w
 
 
+@memoized
 def lore(g, ch):
     l = ch.card.lore
     name = ch.card.name
@@ -280,6 +285,7 @@ def lore(g, ch):
     return max(0, l)
 
 
+@memoized
 def resist(g, ch):
     r = schema.static_self_resist(g, ch)
     r += schema.location_aura_stat(g, ch, "resist")   # Maui's Place of Exile
@@ -374,6 +380,7 @@ def can_challenge_ready(g, attacker, defender):
                for e in g.effects)
 
 
+@memoized
 def challenger_bonus(g, ch):
     b = (schema.team_static_keyword_amount(g, ch, "challenger") or 0) \
         + (schema.static_self_keyword_amount(g, ch, "challenger") or 0)
@@ -412,6 +419,7 @@ def _hunny_count(g, p, exclude_uid=None):
                if c.uid != exclude_uid and is_hunny(g, c))
 
 
+@memoized
 def has_evasive(g, ch):
     if schema.loses_keyword(g, ch, "evasive"):     # Captain Hook - MS
         return False
@@ -458,6 +466,7 @@ def has_alert(g, ch):
     return False
 
 
+@memoized
 def can_challenge_evasive(g, ch):
     """An attacker may challenge Evasive defenders if it has Evasive or Alert."""
     return has_evasive(g, ch) or has_alert(g, ch)
@@ -478,6 +487,7 @@ def has_rush(g, ch):
                for e in g.effects)
 
 
+@memoized
 def has_bodyguard(g, ch):
     if ch.card.kw("Bodyguard"):
         return True
@@ -557,6 +567,7 @@ def has_adventurous(g, ch):
                for e in g.effects)
 
 
+@memoized
 def has_reckless(g, ch):
     """Reckless: can't quest; must challenge each turn if able.
 
@@ -574,6 +585,7 @@ def has_reckless(g, ch):
     return schema.opposing_aura_keyword(g, ch, "reckless")
 
 
+@memoized
 def singer_value(g, ch):
     """Cost this character counts as when singing. Printed Singer N, a
     conditional Singer from its own static (Mickey Mouse - Amber Champion

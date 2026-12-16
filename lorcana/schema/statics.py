@@ -3,6 +3,7 @@ functions rather than triggered: stat and keyword auras, cost changes and
 alternate costs, challenge and quest restrictions, damage protection, shift
 rules, inkwell rules.
 """
+from ..memo import memoized
 from .entries import entries_for
 from .gate import _all_perms, _names_static, _on, _SE, _statics
 from .core import (
@@ -448,8 +449,10 @@ def static_location_keyword(g, loc, kw):
         item = next((i for pl in range(g.n) for i in g.items[pl]
                      if i.uid == item_uid), None)
         if item is None:
-            # the item left play; the grant goes with it
-            g.attachments.pop(item_uid, None)
+            # The item left play and the grant went with it. The entry is
+            # left alone: this is a read (it may run in a frozen window, see
+            # lorcana/memo.py), and uids are never reused, so a stale entry
+            # can never match again.
             continue
         for e in entries_for(item.card.name, "static"):
             eff = e.get("effect", {})
@@ -691,6 +694,7 @@ def location_aura_stat(g, ch, stat):
     return total
 
 
+@memoized
 def cannot_be_challenged(g, defender):
     """Is this character protected from being challenged by a permanent its
     controller has in play (Diablo - Stone Servant VILLAINOUS BOND), or by
@@ -859,6 +863,7 @@ def takes_no_challenge_damage(g, ch):
     return False
 
 
+@memoized
 def blocks_quest_challenge(g, ch):
     """Static restrictions on questing/challenging (Willie the Giant: can't
     do either unless you put a card under him this turn), and Containment

@@ -3,6 +3,7 @@ The greedy player is also the MCTS rollout policy."""
 import random
 
 from . import abilities, combos, schema
+from .memo import frozen
 
 
 def default_mulligan(game, p):
@@ -24,7 +25,14 @@ def random_policy(game, rng):
 
 
 def greedy_policy(game, rng, epsilon=0.10):
-    """Priority-ordered heuristic with epsilon randomness."""
+    """Priority-ordered heuristic with epsilon randomness. It only reads the
+    game, so it runs in one frozen window (lorcana/memo.py) and each stat is
+    computed once per decision."""
+    with frozen(game):
+        return _greedy_choice(game, rng, epsilon)
+
+
+def _greedy_choice(game, rng, epsilon):
     acts = game.legal_actions()
     if rng.random() < epsilon:
         return rng.choice(acts)

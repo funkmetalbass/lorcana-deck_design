@@ -198,6 +198,7 @@ lorcana/policies.py      mulligan, random and greedy policies (greedy also drive
 lorcana/mcts.py          information-set MCTS with determinization
 lorcana/analyze.py, gauntlet.py, deckbuild.py, pod.py, coconut.py   the analysis commands
 lorcana/checkmode.py     LORCANA_CHECK_CACHE=1: slow self-checks for caches and shortcuts
+lorcana/memo.py          per-decision memo: stats computed once while legal_actions() or the greedy policy reads the game
 tools/parse_abilities.py offline parser that generates abilities_auto.json from card text
 ```
 

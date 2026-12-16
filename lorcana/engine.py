@@ -14,6 +14,9 @@ original rules and code paths exactly (see ``Game.opp_chars`` etc.).
 """
 import random
 
+from .checkmode import ENABLED as _CHECK, CheckFailure
+from .memo import frozen
+
 LORE_TO_WIN = 20
 
 
@@ -341,6 +344,7 @@ class Game:
         self.locs = _BoardDict()    # uid -> LocInPlay
         self._own_cache = None
         self._static_cache = None   # schema.static_holders(): permanents with statics
+        self._memo = None           # per-decision memo while frozen (lorcana/memo.py)
         self.items = _ItemsDict((q, []) for q in range(self.n))   # player -> ItemInPlay list
         self.effects = []        # dicts: kind,target,amount,until(player) / 'eot'
         self.turn_flags = set()  # cleared at start of every turn
@@ -375,6 +379,7 @@ class Game:
         g.locs = _BoardDict((u, l.clone()) for u, l in self.locs.items())
         g._own_cache = None
         g._static_cache = None
+        g._memo = None
         g.items = _ItemsDict((q, [i.clone() for i in its]) for q, its in self.items.items())
         g.effects = [dict(e) for e in self.effects]
         g.cards_played = list(self.cards_played)
@@ -1032,6 +1037,12 @@ class Game:
 
     # ---------- action generation ----------
     def legal_actions(self):
+        """Every legal action for the active player. Runs in a frozen
+        (read-only) window so derived stats are computed once."""
+        with frozen(self):
+            return self._legal_actions()
+
+    def _legal_actions(self):
         p = self.active
         pl = self.players[p]
         acts = [("pass",)]
@@ -1109,14 +1120,17 @@ class Game:
                 # Price it as it will be paid: with the card already out of
                 # the discard (an alternate cost that bottoms a discard card,
                 # like Hand-in-the-Box, must not count the card itself).
+                # The probe changes the state, so the memo is off meanwhile.
                 _i = pl.discard.index(card)
                 _was_left = pl.discard_left
+                _memo, self._memo = self._memo, None
                 pl.discard.pop(_i)
                 try:
                     _cost = self.play_cost(p, card)
                 finally:
                     pl.discard.insert(_i, card)
                     pl.discard_left = _was_left   # a probe, not a real move
+                    self._memo = _memo
                 if pl.ink_ready >= _cost:
                     acts.append(("play_discard", card.name))
         # sing / sing together (generic, Phase 1: Singer N counts as cost N;
@@ -1298,6 +1312,9 @@ class Game:
     CHOICE_KINDS = ("decline", "siphon")
 
     def apply(self, action):
+        if _CHECK and self._memo is not None:
+            raise CheckFailure("apply() called inside a frozen (read-only) "
+                               "window; see lorcana/memo.py")
         choices = {}
         while len(action) > 1 and isinstance(action[-1], tuple) and action[-1] \
                 and action[-1][0] in self.CHOICE_KINDS:
