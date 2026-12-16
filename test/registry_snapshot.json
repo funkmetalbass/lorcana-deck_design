@@ -3352,7 +3352,7 @@
    "873888ecba4de298"
   ],
   "Game.__init__": [
-   "6f67ea42427447e3"
+   "1b101a6e965e7b71"
   ],
   "Game._add_may_variants": [
    "62d11a7326147001"
@@ -3385,7 +3385,7 @@
    "abf7d4a9920b1947"
   ],
   "Game._play_card": [
-   "4e884425f9c2c84a"
+   "9d915711eefb1b1a"
   ],
   "Game.all_items": [
    "12a32ae344334aa0"
@@ -3418,7 +3418,7 @@
    "6a2dabf8dad01822"
   ],
   "Game.clone": [
-   "66ed4ac8b0555fc6"
+   "c19fb7f8f094d864"
   ],
   "Game.consume_discounts": [
    "a2f89a098422f485"
@@ -3537,6 +3537,9 @@
   "Game.seat_order": [
    "23ad533232a8429f"
   ],
+  "Game.set_card": [
+   "82e4965f0e02d1b3"
+  ],
   "Game.shift_price": [
    "e39e92dfb9dbedb6"
   ],
@@ -3605,6 +3608,69 @@
   ],
   "_E": [
    "11f50938e88c1f56"
+  ],
+  "_ItemList.__delitem__": [
+   "265d2032eb232e1d"
+  ],
+  "_ItemList.__iadd__": [
+   "a04fe834b3591999"
+  ],
+  "_ItemList.__imul__": [
+   "9542c94d998af0a0"
+  ],
+  "_ItemList.__init__": [
+   "e386054092c87442"
+  ],
+  "_ItemList.__setitem__": [
+   "c093bb8a90fda4f2"
+  ],
+  "_ItemList._bump": [
+   "d0b90e4df4f5bdab"
+  ],
+  "_ItemList.append": [
+   "b6947ae2d2222107"
+  ],
+  "_ItemList.clear": [
+   "17564f7e1ca1c80e"
+  ],
+  "_ItemList.extend": [
+   "6eea99e8c2cef6f7"
+  ],
+  "_ItemList.insert": [
+   "f1ab9ea999a59535"
+  ],
+  "_ItemList.pop": [
+   "b9a631a26d55a497"
+  ],
+  "_ItemList.remove": [
+   "e4fc31f914bbcd1f"
+  ],
+  "_ItemList.reverse": [
+   "5c8ed22497649cf4"
+  ],
+  "_ItemList.sort": [
+   "06bbdb8ee749da27"
+  ],
+  "_ItemsDict.__delitem__": [
+   "fc4606d976ca988d"
+  ],
+  "_ItemsDict.__init__": [
+   "77fc95e8e7d0b279"
+  ],
+  "_ItemsDict.__setitem__": [
+   "b1c44b1cf1d48b2b"
+  ],
+  "_ItemsDict.clear": [
+   "ab680d5873d87331"
+  ],
+  "_ItemsDict.pop": [
+   "c3120dc9633e7664"
+  ],
+  "_ItemsDict.setdefault": [
+   "575530fe10708781"
+  ],
+  "_ItemsDict.update": [
+   "9c7d19ac8c98a12a"
   ],
   "_SE": [
    "18af5369dc409708"
@@ -6079,7 +6145,7 @@
    "d220a5151f4bf0db"
   ],
   "end_of_turn": [
-   "e7e183a040f18c21"
+   "6b07e20fba543d4f"
   ],
   "enforce_coverage": [
    "b543273f57d211db"

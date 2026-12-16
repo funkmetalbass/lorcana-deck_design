@@ -59,6 +59,110 @@ class _BoardDict(dict):
         return super().setdefault(*a)
 
 
+class _ItemsDict(dict):
+    """player -> that player's items, counting every change in .version.
+
+    Like _BoardDict for chars/locs: any change to what items are in play
+    (a list mutated, or a player's list replaced) bumps one version, so caches
+    of the board can key on (chars.version, locs.version, items.version).
+    """
+    __slots__ = ("version",)
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.version = 0
+        for q, v in list(super().items()):
+            super().__setitem__(q, _ItemList(v, self))
+
+    def __setitem__(self, q, v):
+        self.version += 1
+        if not (isinstance(v, _ItemList) and v._owner is self):
+            v = _ItemList(v, self)
+        super().__setitem__(q, v)
+
+    def __delitem__(self, q):
+        self.version += 1
+        super().__delitem__(q)
+
+    def pop(self, *a):
+        self.version += 1
+        return super().pop(*a)
+
+    def clear(self):
+        self.version += 1
+        super().clear()
+
+    def update(self, *a, **k):
+        for q, v in dict(*a, **k).items():
+            self[q] = v
+
+    def setdefault(self, q, v=None):
+        if q not in self:
+            self[q] = [] if v is None else v
+        return super().__getitem__(q)
+
+
+class _ItemList(list):
+    """One player's items; every change bumps the owning _ItemsDict's version."""
+    __slots__ = ("_owner",)
+
+    def __init__(self, it=(), owner=None):
+        super().__init__(it)
+        self._owner = owner
+
+    def _bump(self):
+        if self._owner is not None:
+            self._owner.version += 1
+
+    def append(self, x):
+        self._bump()
+        super().append(x)
+
+    def extend(self, it):
+        self._bump()
+        super().extend(it)
+
+    def insert(self, i, x):
+        self._bump()
+        super().insert(i, x)
+
+    def remove(self, x):
+        self._bump()
+        super().remove(x)
+
+    def pop(self, *a):
+        self._bump()
+        return super().pop(*a)
+
+    def clear(self):
+        self._bump()
+        super().clear()
+
+    def sort(self, *a, **k):
+        self._bump()
+        super().sort(*a, **k)
+
+    def reverse(self):
+        self._bump()
+        super().reverse()
+
+    def __setitem__(self, i, v):
+        self._bump()
+        super().__setitem__(i, v)
+
+    def __delitem__(self, i):
+        self._bump()
+        super().__delitem__(i)
+
+    def __iadd__(self, it):
+        self._bump()
+        return super().__iadd__(it)
+
+    def __imul__(self, n):
+        self._bump()
+        return super().__imul__(n)
+
+
 class CharInPlay:
     __slots__ = ("uid", "card", "owner", "damage", "exerted", "turn_played",
                  "location", "under", "boosted")
@@ -236,7 +340,7 @@ class Game:
         self.chars = _BoardDict()   # uid -> CharInPlay
         self.locs = _BoardDict()    # uid -> LocInPlay
         self._own_cache = None
-        self.items = {q: [] for q in range(self.n)}   # player -> list of ItemInPlay
+        self.items = _ItemsDict((q, []) for q in range(self.n))   # player -> ItemInPlay list
         self.effects = []        # dicts: kind,target,amount,until(player) / 'eot'
         self.turn_flags = set()  # cleared at start of every turn
         self.cards_played = [0] * self.n   # cards played this turn, per player
@@ -269,7 +373,7 @@ class Game:
         g.chars = _BoardDict((u, c.clone()) for u, c in self.chars.items())
         g.locs = _BoardDict((u, l.clone()) for u, l in self.locs.items())
         g._own_cache = None
-        g.items = {q: [i.clone() for i in its] for q, its in self.items.items()}
+        g.items = _ItemsDict((q, [i.clone() for i in its]) for q, its in self.items.items())
         g.effects = [dict(e) for e in self.effects]
         g.cards_played = list(self.cards_played)
         g.action_ctx = self.action_ctx
@@ -308,6 +412,19 @@ class Game:
     def next_uid(self):
         self.uid_seq += 1
         return self.uid_seq
+
+    def set_card(self, obj, card):
+        """Swap the card of a character, location or item in play (Shift onto
+        it, a Temporary Shift reverting). Always use this rather than
+        assigning obj.card: it bumps the board version, so caches keyed on the
+        board (the static-ability holders) see the change."""
+        obj.card = card
+        if obj.uid in self.chars:
+            self.chars.version += 1
+        elif obj.uid in self.locs:
+            self.locs.version += 1
+        else:
+            self.items.version += 1
 
     def _own(self):
         """Per-owner char/loc lists, rebuilt only when the board changes.
@@ -1593,7 +1710,7 @@ class Game:
                     self.players[other.owner].discard.extend(other.boosted)
                     self.emit(f"Duo Shift absorbs {other.card.base_name}")
                 base.under.append(base.card)
-                base.card = card          # same character: keeps damage/exert/dry/location
+                self.set_card(base, card)  # same character: keeps damage/exert/dry/location
                 obj = base
                 if params.get("temporary"):
                     # Temporary Shift: revert to the previous form at end of turn

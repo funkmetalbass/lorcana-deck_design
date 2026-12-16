@@ -3086,7 +3086,7 @@ def end_of_turn(g, p):
         if ch is not None and ch.under:
             old = ch.under.pop()
             g.players[ch.owner].hand.append(ch.card)
-            ch.card = old
+            g.set_card(ch, old)
             g.emit(f"Temporary Shift reverts to {old.base_name}")
     # Milo PRACTICAL KNOWLEDGE: if 2+ cards were put into your discard this
     # turn, draw a card.

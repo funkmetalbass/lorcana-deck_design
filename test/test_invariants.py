@@ -188,4 +188,27 @@ check("no effect writes .boosted directly", not offenders)
 for o in offenders:
     print("   DIRECT .boosted WRITE: %s:%d  %s" % o)
 
+
+# =====================================================================
+# Guard 4: a permanent's card only changes through Game.set_card()
+#
+# Caches of the board (which permanents have static abilities) key on the
+# board versions. Assigning obj.card directly would leave them stale;
+# set_card() swaps the card and bumps the version.
+# =====================================================================
+import re as _re
+card_writes = []
+for path in sorted(glob.glob("lorcana/**/*.py", recursive=True)):
+    with open(path, encoding="utf-8") as f:
+        for line_no, line in enumerate(f, 1):
+            st = line.strip()
+            if st.startswith("#") or not _re.search(r"\.card\s*=[^=]", st):
+                continue
+            if st in ("self.card = card", "obj.card = card"):
+                continue          # constructors, and set_card itself
+            card_writes.append((path, line_no, st[:80]))
+check("a permanent's card changes only through Game.set_card", not card_writes)
+for w in card_writes:
+    print("   DIRECT .card WRITE: %s:%d  %s" % w)
+
 done()
