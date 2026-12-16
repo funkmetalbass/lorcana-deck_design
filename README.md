@@ -117,10 +117,12 @@ python3 run.py --db card_lists/master_list-core.json deckbuild \
 
 - **Search and verification.** The search uses the fast greedy policy, or `--fitness mcts --fit-iters N`. The top decks are then re-scored with MCTS (`--verify-*`), because greedy undervalues decks that need careful sequencing.
 - **`--checkpoint`** makes a run resumable. `tools/ck_top.py` writes the top decks from a checkpoint, and `tools/union_from_checkpoint.py` turns a population into the next stage's pool.
-- **Built-in floors (beware).** `lorcana/analysis/deckbuild.py` hard-codes floors that `run.py deckbuild` applies to every search:
-  - 4× Powerline - World's Greatest Rock Star and 4× Max Goof - Chart Topper (each when it's in the pool and in your inks),
-  - at least 12 songs and 4 one-cost permanents.
-- **`tools/deckbuild_plus.py`** runs the same search with those settings as options: `--force "NAME:N"`, `--min-songs`, `--min-one-drops`, seed decks, and a "no losing matchup" fitness (`--robust-target`, `--robust-lambda`). The Powerline pipeline uses it.
+- **Deck constraints** (all optional; by default nothing is forced):
+  - `--force "NAME:N"` (repeatable): every deck holds at least N copies of NAME, when it's in the pool and in your inks.
+  - `--min-songs N`, `--min-one-drops N`: floors on song copies and on 1-cost characters, locations and items.
+- **`--seed-deck FILE`** (repeatable) puts a decklist, repaired to the constraints, plus two light mutants of it, into the first generation.
+- **"No losing matchup" fitness:** `--robust-lambda L` scores a deck as its mean win rate minus L × the average shortfall below `--robust-target` (default 0.55) across the field. The default, 0, is the plain mean.
+- **Before Dec 16** `run.py deckbuild` forced 4× Powerline - World's Greatest Rock Star, 4× Max Goof - Chart Topper, 12 songs and 4 one-drops into every search, and these options lived in `tools/deckbuild_plus.py`. That script still works and now just passes its options through. The 3-stage scripts spell the old floors out, so their searches are unchanged.
 
 ### `pod` and `coconut`: 3-4 players
 
@@ -160,7 +162,7 @@ These are long, unattended runs. They work out the repo root from their own loca
 
 | Script | What it does | Smoke test |
 |---|---|---|
-| `run_powerline_meta14.sh` | Seven steps: a Powerline deck (2+ copies) vs the Set 14 meta, from preflight and baseline through greedy and MCTS genetic searches to a final check and cut tests (`deckbuild_plus.py`, `pools/`, `seeds/`) | `SMOKE=1 FIELD_GLOB="meta_decks/<3 decks>"` |
+| `run_powerline_meta14.sh` | Seven steps: a Powerline deck (2+ copies) vs the Set 14 meta, from preflight and baseline through greedy and MCTS genetic searches to a final check and cut tests (`pools/`, `seeds/`) | `SMOKE=1 FIELD_GLOB="meta_decks/<3 decks>"` |
 | `run_3stage_emruby.sh`, `run_3stage_emsteel.sh` | Four-stage `deckbuild` funnel for Emerald/Ruby or Emerald/Steel. Each stage's surviving population becomes the next stage's pool (`my_decks/em*_pool_N.txt`) | `SMOKE=1` (a few minutes; pools stay in the run folder) |
 | `test_emerald_steel.sh` | `analyze` an Emerald/Steel deck against every deck in `opponent_decks/`, matchups in parallel (`--workers`, `--games`, `--iters`, `--deck`, `--opp-dir`) | `--games 1 --iters 2` |
 | `test_emerald_steel_v2.sh`, `_v3.sh` | The same for the v2 and v3 decks, one matchup at a time | `GAMES=1 ITERS=2` |

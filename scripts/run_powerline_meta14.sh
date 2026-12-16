@@ -4,7 +4,7 @@
 #
 # Hard constraint: every deck the search makes has >= 2x
 #   Powerline - World's Greatest Rock Star
-# enforced by tools/deckbuild_plus.py (--force), and re-checked on the result.
+# enforced by `run.py deckbuild --force`, and re-checked on the result.
 #
 # Steps
 #   0  preflight   pools built, seeds legal, every card implemented
@@ -78,8 +78,8 @@ fi
 log()  { echo "=== $* [$(date '+%F %T')]" | tee -a "$RUN/run.log"; }
 step() { [ "$FROM" -le "$1" ]; }
 
-BUILD=( "$PY" tools/deckbuild_plus.py --force "$REQUIRE"
-        --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
+# deckbuild options shared by steps 2-4: the Powerline floor and robust fitness
+BUILD_OPTS=( --force "$REQUIRE" --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
 
 # ---------------------------------------------------------------- 0 ---------
 log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks"
@@ -130,7 +130,7 @@ fi
 # ---------------------------------------------------------------- 2 ---------
 if step 2; then
   log "STEP 2 discover: greedy GA over all Core ${INKS} cards"
-  "${BUILD[@]}" "${SEED_ARGS[@]}" -- --db "$DB" deckbuild --pool "$FULL" \
+  "$PY" run.py --db "$DB" deckbuild "${BUILD_OPTS[@]}" "${SEED_ARGS[@]}" --pool "$FULL" \
       --field "${FIELD[@]}" --inks "$INKS" "${G1[@]}" --fitness greedy \
       --workers "$WORKERS" --verify-top 1 --verify-games 1 --verify-iters 1 \
       --checkpoint "$RUN/s2.ck" --out "$RUN/s2_ga.txt" 2>&1 | tee "$RUN/s2.log" | { grep -v '^PROGRESS' || true; }
@@ -147,7 +147,7 @@ if step 3; then
   log "STEP 3 refine: greedy GA, more games per matchup"
   S3_SEEDS=("${SEED_ARGS[@]}")
   for f in "$RUN"/s2_top_*.txt; do [ -e "$f" ] && S3_SEEDS+=(--seed-deck "$f"); done
-  "${BUILD[@]}" "${S3_SEEDS[@]}" -- --db "$DB" deckbuild --pool "$RUN/pool_refine.txt" \
+  "$PY" run.py --db "$DB" deckbuild "${BUILD_OPTS[@]}" "${S3_SEEDS[@]}" --pool "$RUN/pool_refine.txt" \
       --field "${FIELD[@]}" --inks "$INKS" "${G2[@]}" --fitness greedy \
       --workers "$WORKERS" --verify-top 1 --verify-games 1 --verify-iters 1 \
       --checkpoint "$RUN/s3.ck" --out "$RUN/s3_ga.txt" 2>&1 | tee "$RUN/s3.log" | { grep -v '^PROGRESS' || true; }
@@ -161,7 +161,7 @@ if step 4; then
   log "STEP 4 MCTS-fitness GA over the refined union"
   S4_SEEDS=()
   for f in "$RUN"/s3_top_*.txt; do [ -e "$f" ] && S4_SEEDS+=(--seed-deck "$f"); done
-  "${BUILD[@]}" "${S4_SEEDS[@]}" -- --db "$DB" deckbuild --pool "$RUN/pool_mcts.txt" \
+  "$PY" run.py --db "$DB" deckbuild "${BUILD_OPTS[@]}" "${S4_SEEDS[@]}" --pool "$RUN/pool_mcts.txt" \
       --field "${FIELD[@]}" --inks "$INKS" "${G3[@]}" --fitness mcts "${V3[@]}" \
       --workers "$WORKERS" \
       --checkpoint "$RUN/s4.ck" --out "$RUN/s4_champion.txt" 2>&1 | tee "$RUN/s4.log" | { grep -v '^PROGRESS' || true; }

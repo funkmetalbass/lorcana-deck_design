@@ -23,7 +23,10 @@ def cmd_deckbuild(args):
         iters=args.fit_iters, workers=workers, seed=args.seed,
         checkpoint=args.checkpoint, verify_games=args.verify_games,
         verify_iters=args.verify_iters, verify_top=args.verify_top,
-        out_path=args.out)
+        out_path=args.out, force=deckbuild.parse_force(args.force),
+        min_songs=args.min_songs, min_one_drops=args.min_one_drops,
+        seed_decks=args.seed_deck, robust_target=args.robust_target,
+        robust_lambda=args.robust_lambda)
     print(f"\n(deckbuild took {time.time()-t0:.0f}s)")
 
 
@@ -53,4 +56,22 @@ def register(sub):
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--checkpoint", default=None)
     s.add_argument("--out", default=None, help="write the champion decklist here")
+    # deck constraints and search options (formerly tools/deckbuild_plus.py)
+    s.add_argument("--force", action="append", default=[], metavar="NAME:N",
+                   help="every deck holds at least N copies of NAME "
+                        "(repeatable; default: nothing forced)")
+    s.add_argument("--min-songs", type=int, default=0,
+                   help="floor on song copies (default 0 = none)")
+    s.add_argument("--min-one-drops", type=int, default=0,
+                   help="floor on 1-cost character/location/item copies "
+                        "(default 0 = none)")
+    s.add_argument("--seed-deck", action="append", default=[], metavar="FILE",
+                   help="decklist injected into generation 0, repaired to the "
+                        "constraints, plus 2 light mutants (repeatable)")
+    s.add_argument("--robust-target", type=float, default=0.55,
+                   help="target win rate for --robust-lambda (default 0.55)")
+    s.add_argument("--robust-lambda", type=float, default=0.0,
+                   help="fitness = mean - L x mean(max(0, target - win rate vs "
+                        "each opponent)); pushes toward no losing matchup. "
+                        "0 = plain mean over the field (default)")
     s.set_defaults(func=cmd_deckbuild)

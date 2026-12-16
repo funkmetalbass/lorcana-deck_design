@@ -3828,6 +3828,9 @@
   "_check_gate": [
    "42cc1c92b058e3e3"
   ],
+  "_cluster_genomes": [
+   "00f37f922bf79260"
+  ],
   "_collect": [
    "de11f6844f2ac9dc"
   ],
@@ -5128,7 +5131,7 @@
    "9d0f67270ae708d3"
   ],
   "_fit_task": [
-   "a95e426a4f6c8a21"
+   "f024e198d29de438"
   ],
   "_flag_count": [
    "06358d9b03d70aba"
@@ -6184,7 +6187,7 @@
    "3b73caea8b8b80f0"
   ],
   "cmd_deckbuild": [
-   "9f7f5344c55c69f7"
+   "ae94f3aa8767cd0b"
   ],
   "cmd_gauntlet": [
    "69f47fdc6cfce8dd"
@@ -6233,6 +6236,9 @@
   ],
   "conditional_shift": [
    "e694fdbeb0e9ff44"
+  ],
+  "configure": [
+   "c6bc86f5214fb1c7"
   ],
   "consume_granted": [
    "ed5db7b8c91bf093"
@@ -6484,10 +6490,10 @@
    "0d82ae18b16ebdae"
   ],
   "evaluate_population": [
-   "23ab243f531493f6"
+   "cc3a9012d8896a8f"
   ],
   "evolve": [
-   "b540599f7e5a720d"
+   "5a5241622973780c"
   ],
   "extra_ink_allowance": [
    "f875bfa2c129efde"
@@ -6809,6 +6815,9 @@
   "parse_decklist_path": [
    "723c4f5e3fcc812e"
   ],
+  "parse_force": [
+   "aa7c1d429d87fb7a"
+  ],
   "parse_keywords": [
    "96211fcc39a9d354"
   ],
@@ -6863,15 +6872,18 @@
   "read_coconut_header": [
    "8625eb07a3c04224"
   ],
+  "read_seed_deck": [
+   "63b843c4218b10bb"
+  ],
   "redirect_damage": [
    "149c1dee19007462"
   ],
   "register": [
    "037dc772c606b44c",
-   "325c67b569cdc1eb",
    "816b671d210232b3",
    "883a929d387b2dba",
-   "bd17da98b7d0e5e3"
+   "bd17da98b7d0e5e3",
+   "ca0b54f53cfece68"
   ],
   "register_names": [
    "33abb73f546974cc"
@@ -6925,7 +6937,7 @@
    "766ab6a88e2d32d5"
   ],
   "seeded_genomes": [
-   "a0224dd63aebd5a5"
+   "9606eca75e1360c6"
   ],
   "self_resist_per": [
    "fcaac508b670970e"

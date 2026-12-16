@@ -29,6 +29,7 @@ selection pressure on quality instead of on constraint satisfaction.
 import json
 import os
 import random
+import re
 import statistics
 import sys
 import time
@@ -42,14 +43,17 @@ DECK_SIZE = 60
 MAX_COPIES = 4
 MAX_INKS = 2
 
-# Cards every genome must contain, at the given minimum copy count. Enforced in
-# repair(), which is the single chokepoint all genomes pass through (random,
-# seeded, crossover, mutate all end by calling it). The name must match the DB
-# card name EXACTLY or the force silently does nothing.
-FORCE = {
-    "Powerline - World's Greatest Rock Star": 4,   # Ruby, 6-cost
-    "Max Goof - Chart Topper": 4,                  # Emerald, 6-cost
-}
+# The run's deck constraints. evolve() sets them from its arguments (run.py
+# deckbuild --force / --min-songs / --min-one-drops) through configure(); by
+# default nothing is forced and there are no quotas. (Until Dec 16 the defaults
+# forced 4x Powerline - World's Greatest Rock Star and 4x Max Goof - Chart
+# Topper, with 12 songs and 4 one-drops, into every search.)
+#
+# FORCE: cards every genome must contain, at the given minimum copy count.
+# Enforced in repair(), which is the single chokepoint all genomes pass through
+# (random, seeded, crossover, mutate all end by calling it). The name must
+# match the DB card name EXACTLY or the force does nothing (with a warning).
+FORCE = {}
 
 # --- CATEGORY QUOTAS -------------------------------------------------------
 # Minimum COPIES (not distinct names) of a whole category, enforced in repair()
@@ -63,10 +67,46 @@ FORCE = {
 # region of deck-space where the archetype works. A hard floor is a blunt fix
 # for a biased signal -- expect fitness to push back, i.e. these floors will
 # sit exactly AT their minimum rather than finding their own level.
-MIN_SONGS = 12       # song copies (Actions with the Song classification)
-MIN_ONE_DROPS = 4    # 1-cost Character/Location/Item copies (NOT actions)
+MIN_SONGS = 0        # song copies (Actions with the Song classification)
+MIN_ONE_DROPS = 0    # 1-cost Character/Location/Item copies (NOT actions)
 
 _FORCE_WARNED = {}   # warn-once per missing/illegal forced card or unmeetable quota
+
+
+def configure(force=None, min_songs=0, min_one_drops=0):
+    """Set the run's deck constraints: {card name: minimum copies}, and the
+    song and 1-cost-permanent copy floors (0 = none)."""
+    global FORCE, MIN_SONGS, MIN_ONE_DROPS
+    FORCE = dict(force or {})
+    MIN_SONGS = min_songs
+    MIN_ONE_DROPS = min_one_drops
+
+
+def parse_force(specs):
+    """["NAME:N", ...] -> {NAME: N}. The count follows the LAST colon, so card
+    names containing colons work."""
+    force = {}
+    for f in specs:
+        name, _, n = f.rpartition(":")
+        force[name.strip()] = int(n)
+    return force
+
+
+_SEED_LINE = re.compile(r"^\s*(\d+)\s+(.+?)\s*$")
+
+
+def read_seed_deck(path):
+    """A decklist file as a genome {name: copies} (names not checked)."""
+    g = Counter()
+    with open(path) as f:
+        for raw in f:
+            s = raw.strip()
+            if not s or s.startswith("#"):
+                continue
+            m = _SEED_LINE.match(s)
+            if m:
+                g[m.group(2)] += int(m.group(1))
+    return dict(g)
 
 
 def _quota_specs(legal):
@@ -347,7 +387,29 @@ def random_genome(pool, rng, ink_pair=None):
     return repair(g, pool, rng, ink_pair)
 
 
-def seeded_genomes(pool, rng, n, ink_pair=None):
+def seeded_genomes(pool, rng, n, ink_pair=None, seed_decks=()):
+    """Generation 0's seeded half: the seed decks first (each repaired, plus
+    two light mutants of it, so the seed's region of deck-space is explored
+    rather than a single point), then cluster seeds for the rest.
+
+    seed_decks: [(path, genome)], e.g. from read_seed_deck. Repaired, so the
+    forced floors and the ink limits still apply."""
+    names = {c.name for c in pool}
+    out = []
+    for p, g in seed_decks:
+        miss = [k for k in g if k not in names]
+        if miss:
+            print(f"seed deck {os.path.basename(p)}: "
+                  f"{len(miss)} card(s) not in pool, dropped: "
+                  f"{', '.join(miss[:5])}")
+        out.append(repair(dict(g), pool, rng, ink_pair))
+        for _ in range(2):
+            out.append(mutate(dict(out[-1]), pool, rng, 0.15, ink_pair))
+    out = out[:n]
+    return out + _cluster_genomes(pool, rng, n - len(out), ink_pair)
+
+
+def _cluster_genomes(pool, rng, n, ink_pair=None):
     """Structure-aware seeds: build around synergy clusters (shared
     classifications and named-card dependencies) rather than pure noise, so the
     GA doesn't burn its budget climbing out of incoherent decks."""
@@ -399,7 +461,8 @@ def _init_fit(db_path, field_paths):
 
 
 def _fit_task(args):
-    """(gid, serialized_genome, opp_idx, seed, seat0, pol, iters) -> (gid, won)"""
+    """(gid, serialized_genome, opp_idx, seed, seat0, pol, iters)
+    -> (gid, opp_idx, won)"""
     gid, gser, opp_idx, seed, seat0, pol_name, iters = args
     db = _W["db"]
     by_name = db.cards
@@ -410,13 +473,18 @@ def _fit_task(args):
     polU = make_policy(pol_name, iters, seed=seed * 2 + 1)
     polO = make_policy(pol_name, iters, seed=seed * 2 + 2)
     won = _play(deck, deckO, polU, polO, seed, seat0)
-    return (gid, won)
+    return (gid, opp_idx, won)
 
 
 def evaluate_population(genomes, db_path, field_paths, games, pol, iters,
-                        workers, seed0, pool_obj=None, label=None):
+                        workers, seed0, pool_obj=None, label=None, robust=None):
     """Return list of win rates (0..1), one per genome, averaged over the field.
     Every genome faces the SAME seeds, so comparisons between genomes are paired.
+
+    robust=(T, L) with L > 0 scores a genome instead by
+        mean - L * mean(max(0, T - wr_vs_each_opponent)),
+    which pushes the search toward decks with no losing matchup rather than
+    decks that farm the easy ones (formerly tools/deckbuild_plus.py).
 
     If `label` is set, emit a throttled PROGRESS line as games complete (used by
     the verification phase to show games-done / total). Unlabeled calls (the GA
@@ -431,6 +499,8 @@ def evaluate_population(genomes, db_path, field_paths, games, pol, iters,
 
     wins = Counter()
     played = Counter()
+    wins_o = Counter()      # by (gid, opponent), for the robust score
+    played_o = Counter()
     initargs = (db_path, field_paths)
 
     # Progress logging (only when labeled). Log ~1% increments, at least every
@@ -464,23 +534,40 @@ def evaluate_population(genomes, db_path, field_paths, games, pol, iters,
         if "db" not in _W:
             _init_fit(*initargs)
         for t in tasks:
-            gid, won = _fit_task(t)
+            gid, oi, won = _fit_task(t)
             wins[gid] += won
             played[gid] += 1
+            wins_o[(gid, oi)] += won
+            played_o[(gid, oi)] += 1
             _pg_tick()
     elif pool_obj is not None:
         # Reuse the caller's long-lived Pool (see evolve()).
-        for gid, won in pool_obj.imap_unordered(_fit_task, tasks, chunksize=_chunk):
+        for gid, oi, won in pool_obj.imap_unordered(_fit_task, tasks, chunksize=_chunk):
             wins[gid] += won
             played[gid] += 1
+            wins_o[(gid, oi)] += won
+            played_o[(gid, oi)] += 1
             _pg_tick()
     else:
         with Pool(workers, initializer=_init_fit, initargs=initargs) as pool_:
-            for gid, won in pool_.imap_unordered(_fit_task, tasks, chunksize=_chunk):
+            for gid, oi, won in pool_.imap_unordered(_fit_task, tasks, chunksize=_chunk):
                 wins[gid] += won
                 played[gid] += 1
+                wins_o[(gid, oi)] += won
+                played_o[(gid, oi)] += 1
                 _pg_tick()
-    return [wins[i] / played[i] if played[i] else 0.0 for i in range(len(genomes))]
+    if robust is None or robust[1] <= 0:
+        return [wins[i] / played[i] if played[i] else 0.0 for i in range(len(genomes))]
+    T, L = robust
+    out = []
+    nopp = len(field_paths)
+    for gid in range(len(genomes)):
+        wr = [wins_o[(gid, oi)] / played_o[(gid, oi)] if played_o[(gid, oi)] else 0
+              for oi in range(nopp)]
+        mean = sum(wr) / nopp
+        short = sum(max(0.0, T - w) for w in wr) / nopp
+        out.append(mean - L * short)
+    return out
 
 
 # =====================================================================
@@ -568,7 +655,17 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
            generations=15, pop_size=24, games=8, elite=4,
            mut_rate=0.25, pol="greedy", iters=1, workers=None,
            seed=0, checkpoint=None, verify_games=40, verify_iters=100,
-           verify_top=3, out_path=None):
+           verify_top=3, out_path=None, force=None, min_songs=0,
+           min_one_drops=0, seed_decks=(), robust_target=0.55,
+           robust_lambda=0.0):
+    """Run the GA and the MCTS verification; returns (champion, verified
+    fitness, report). force / min_songs / min_one_drops: deck constraints
+    (see configure). seed_decks: decklist paths injected into generation 0.
+    robust_target / robust_lambda: robust fitness when lambda > 0 (see
+    evaluate_population); 0 scores by the plain mean over the field."""
+    configure(force, min_songs, min_one_drops)
+    seeds = [(p, read_seed_deck(p)) for p in seed_decks]
+    robust = (robust_target, robust_lambda) if robust_lambda > 0 else None
     rng = random.Random(seed)
     db = CardDB(db_path)
     pool = load_pool(pool_path, db, ink_pair)
@@ -612,7 +709,11 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
          verify_iters=verify_iters, workers=workers, seed=seed,
          min_songs=MIN_SONGS, min_one_drops=MIN_ONE_DROPS,
          forced=";".join(f"{k}:{v}" for k, v in sorted(FORCE.items())) or "none",
-         games_per_gen=pop_size * len(field_paths) * games)
+         games_per_gen=pop_size * len(field_paths) * games,
+         **({"robust": f"target={robust_target};lambda={robust_lambda}"}
+            if robust else {}),
+         **({"seed_decks": ";".join(os.path.basename(p) for p, _ in seeds)}
+            if seeds else {}))
     _run_start = time.time()
 
     # --- resume? ---
@@ -631,7 +732,10 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
         ";".join(os.path.abspath(p) for p in field_paths),
         games, pol, iters, seed,
         MIN_SONGS, MIN_ONE_DROPS,
-        ";".join(f"{k}:{v}" for k, v in sorted(FORCE.items()))))
+        ";".join(f"{k}:{v}" for k, v in sorted(FORCE.items())))
+        # robust scoring changes every score; plain-mean runs keep the
+        # signature they always had, so their checkpoints still match
+        + ((f"robust:{robust_target}:{robust_lambda}",) if robust else ()))
     if checkpoint and os.path.exists(checkpoint):
         try:
             with open(checkpoint) as f:
@@ -659,7 +763,7 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
             cached_final = None
 
     if pop is None:
-        pop = seeded_genomes(pool, rng, pop_size // 2, ink_pair)
+        pop = seeded_genomes(pool, rng, pop_size // 2, ink_pair, seed_decks=seeds)
         pop += [random_genome(pool, rng, ink_pair) for _ in range(pop_size - len(pop))]
 
     # One Pool for the entire run: the GA generations, the final scoring pass
@@ -679,7 +783,7 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
 
             fits = evaluate_population(pop, db_path, field_paths, games, pol, iters,
                                        workers, seed0=seed + gen * 1000,
-                                       pool_obj=_pool)
+                                       pool_obj=_pool, robust=robust)
             _elapsed = time.time() - _gen_start
 
             order = sorted(range(len(pop)), key=lambda i: -fits[i])
@@ -741,7 +845,8 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
             print("Skipping final-scoring pass; using cached scores from checkpoint.")
         else:
             fits = evaluate_population(pop, db_path, field_paths, games, pol, iters,
-                                       workers, seed0=seed + 999999, pool_obj=_pool)
+                                       workers, seed0=seed + 999999, pool_obj=_pool,
+                                       robust=robust)
             # Persist the final-scoring result so a later verify-only resume can
             # skip this pass. Best-effort: a write failure never fails the run.
             if checkpoint and os.path.exists(checkpoint):
@@ -770,7 +875,7 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
              total_games=len(finalists) * len(field_paths) * verify_games)
         vfits = evaluate_population(finalists, db_path, field_paths, verify_games,
                                     "mcts", verify_iters, workers, seed0=seed + 7,
-                                    pool_obj=_pool, label="verify")
+                                    pool_obj=_pool, label="verify", robust=robust)
         _log("VERIFY", event="done",
              elapsed_min=f"{(time.time() - _verify_start) / 60:.1f}",
              run_total_min=f"{(time.time() - _run_start) / 60:.1f}")

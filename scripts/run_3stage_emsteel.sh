@@ -59,12 +59,20 @@ else
   S4=(--generations 8  --games 64 --pop 12 --elite 4  --fit-iters 12 --verify-top 4 --verify-games 150 --verify-iters 150)
 fi
 
+# The deck constraints this chain has always run with. Until Dec 16 they were
+# built into `run.py deckbuild` (which now forces nothing by default); they are
+# spelled out here so the chain searches exactly as before. Remove or change
+# them to search without the Powerline / Max Goof floors and the quotas.
+# (A forced card that is not ink-legal is skipped with a warning.)
+FLOORS=(--force "Powerline - World's Greatest Rock Star:4" --force "Max Goof - Chart Topper:4"
+        --min-songs 12 --min-one-drops 4)
+
 stage() {   # stage N POOL CHECKPOINT knobs...
   local n=$1 pool=$2 ck=$3; shift 3
   echo "=== STAGE $n START $(date) ==="
   "$PY" run.py --db "$DB" \
     --deck-a "$pool" --deck-b "$pool" \
-    deckbuild \
+    deckbuild "${FLOORS[@]}" \
     --pool "$pool" \
     --field "${FIELD[@]}" \
     --inks Emerald,Steel \
