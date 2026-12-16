@@ -80,7 +80,7 @@ def register_names(g, names):
 
 
 def _on(g, key):
-    act = g.__dict__.get("_lg_active")
+    act = g._lg_active          # set in Game.__init__ and clone
     if act is None or key in act:
         return True
     if _CHECK:

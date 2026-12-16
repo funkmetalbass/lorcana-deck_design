@@ -621,29 +621,11 @@ class Game:
             self.emit(f"Player {left[0]} is the last player remaining and wins")
 
     # ---------- derived stats (delegated to abilities) ----------
+    # eff_willpower, eff_lore, eff_resist, has_evasive, can_challenge_evasive,
+    # has_rush and has_bodyguard are the abilities functions themselves, bound
+    # as methods at the bottom of this module.
     def eff_strength(self, ch):
         return max(0, abilities.strength(self, ch))
-
-    def eff_willpower(self, ch):
-        return abilities.willpower(self, ch)
-
-    def eff_lore(self, ch):
-        return abilities.lore(self, ch)
-
-    def eff_resist(self, ch):
-        return abilities.resist(self, ch)
-
-    def has_evasive(self, ch):
-        return abilities.has_evasive(self, ch)
-
-    def can_challenge_evasive(self, ch):
-        return abilities.can_challenge_evasive(self, ch)
-
-    def has_rush(self, ch):
-        return abilities.has_rush(self, ch)
-
-    def has_bodyguard(self, ch):
-        return abilities.has_bodyguard(self, ch)
 
     def loc_lore(self, loc):
         return abilities.location_lore(self, loc)
@@ -1842,3 +1824,14 @@ def _sch3_any_discard_play(g, p):
 from . import abilities  # noqa: E402
 from . import coconut  # noqa: E402
 from . import schema  # noqa: E402
+
+# Pure delegations, bound as methods: g.eff_lore(ch) calls
+# abilities.lore(g, ch) directly, one Python call instead of two. These run
+# hundreds of thousands of times per search (speedup S5c).
+Game.eff_willpower = abilities.willpower
+Game.eff_lore = abilities.lore
+Game.eff_resist = abilities.resist
+Game.has_evasive = abilities.has_evasive
+Game.can_challenge_evasive = abilities.can_challenge_evasive
+Game.has_rush = abilities.has_rush
+Game.has_bodyguard = abilities.has_bodyguard
