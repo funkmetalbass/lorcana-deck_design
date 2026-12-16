@@ -226,4 +226,45 @@ check("no HAND_ELSEWHERE card also has a lorcana/hand handler", not _both, _both
 _unknown = sorted(n for n in _abilities.HAND_IMPLEMENTED if db.get(n) is None)
 check("every hand-implemented name is a real card", not _unknown, _unknown)
 
+
+# =====================================================================
+# Guard 6: the rules never import the engine
+#
+# Layers: lorcana/state.py (the objects in play) <- the rules (abilities,
+# schema, hand, memo; they call each other, since e.g. Strength depends on
+# statics whose conditions read Strength) <- the engine (engine.py and the
+# modules Game is built from). A rules module importing the engine would
+# bring back the import cycle; they take the game as an argument instead.
+# =====================================================================
+import ast as _ast
+_ENGINE = {"engine", "game", "actions", "play"}       # lorcana.<these>
+_RULES = (["lorcana/state.py", "lorcana/abilities.py", "lorcana/memo.py",
+           "lorcana/checkmode.py", "lorcana/keywords.py", "lorcana/cards.py"]
+          + sorted(glob.glob("lorcana/schema/**/*.py", recursive=True))
+          + sorted(glob.glob("lorcana/hand/**/*.py", recursive=True))
+          + sorted(glob.glob("lorcana/rules/**/*.py", recursive=True)))
+_bad = []
+for _path in _RULES:
+    with open(_path, encoding="utf-8") as _f:
+        _tree = _ast.parse(_f.read())
+    for _n in _ast.walk(_tree):
+        _mods = []
+        if isinstance(_n, _ast.ImportFrom):
+            _base = (_n.module or "").split(".")
+            if _n.level == 0 and _base[0] == "lorcana":
+                _base = _base[1:]
+            elif _n.level == 0:
+                continue
+            if _base and _base[0]:
+                _mods.append(_base[0])
+            else:                      # from . import x / from .. import x
+                _mods += [a.name for a in _n.names]
+        elif isinstance(_n, _ast.Import):
+            _mods += [a.name.split(".")[1] for a in _n.names
+                      if a.name.startswith("lorcana.")]
+        for _m in _mods:
+            if _m in _ENGINE:
+                _bad.append(f"{_path}:{_n.lineno} imports {_m}")
+check("no rules module imports the engine", not _bad, _bad)
+
 done()

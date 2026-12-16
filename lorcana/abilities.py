@@ -14,6 +14,7 @@ import re
 
 from .hand import HAND, STOP, registered_names as _hand_names
 from .memo import memoized
+from .state import LocInPlay
 
 # Dispatch tables of the hooks with hand-coded per-card handlers
 # (lorcana/hand/): stage -> {card name: [handler, ...]}.
@@ -2528,10 +2529,9 @@ ASSUMPTIONS = [
 ]
 
 
-# See the note in engine.py. `from .engine import LocInPlay` stays deferred
-# (single cold call site) so importing abilities never pulls in engine.
+# schema and the hand handlers import this module back, so they are bound
+# here, after every name above exists.
 from . import schema, keywords  # noqa: E402
-from .engine import LocInPlay  # noqa: E402
 # The hand-coded handlers register themselves on import (lorcana/hand/).
 from .hand import on_play as _hand_on_play, on_quest as _hand_on_quest  # noqa: E402,F401
 
