@@ -3267,6 +3267,39 @@
  },
  "format": 1,
  "functions": {
+  "ActionsMixin._add_may_variants": [
+   "62d11a7326147001"
+  ],
+  "ActionsMixin._legal_actions": [
+   "557f427afe35f9b3"
+  ],
+  "ActionsMixin.challenge_targets": [
+   "003e6c74a2c0b561"
+  ],
+  "ActionsMixin.legal_actions": [
+   "f20483bf890f5f9a"
+  ],
+  "ApplyMixin._apply": [
+   "e70dd557d32e055b"
+  ],
+  "ApplyMixin._challenge": [
+   "1448670eab096fc7"
+  ],
+  "ApplyMixin._challenge_damage": [
+   "e32c9e7448264eed"
+  ],
+  "ApplyMixin._challenge_inner": [
+   "48a34c29c6a3b955"
+  ],
+  "ApplyMixin._hand_card": [
+   "9d7e5fc18cbd6382"
+  ],
+  "ApplyMixin._play_card": [
+   "9d915711eefb1b1a"
+  ],
+  "ApplyMixin.apply": [
+   "598324452850c796"
+  ],
   "Card.__init__": [
    "659c277018d43844"
   ],
@@ -3351,104 +3384,8 @@
   "DiscardPile.remove": [
    "873888ecba4de298"
   ],
-  "Game.__init__": [
-   "353d729b26c56aa6"
-  ],
-  "Game._add_may_variants": [
-   "62d11a7326147001"
-  ],
-  "Game._apply": [
-   "e70dd557d32e055b"
-  ],
-  "Game._challenge": [
-   "1448670eab096fc7"
-  ],
-  "Game._challenge_damage": [
-   "e32c9e7448264eed"
-  ],
-  "Game._challenge_inner": [
-   "48a34c29c6a3b955"
-  ],
-  "Game._check_own": [
-   "1abf20fe21d4c68c"
-  ],
-  "Game._drops_removed": [
-   "6185926767c7943c"
-  ],
-  "Game._hand_card": [
-   "9d7e5fc18cbd6382"
-  ],
-  "Game._legal_actions": [
-   "557f427afe35f9b3"
-  ],
-  "Game._no_sing": [
-   "5e6a8a324d87fb71"
-  ],
-  "Game._no_solo_sing": [
-   "104d518f2225054f"
-  ],
-  "Game._own": [
-   "93fcb8b9200e9d8f"
-  ],
-  "Game._play_card": [
-   "9d915711eefb1b1a"
-  ],
-  "Game.all_items": [
-   "12a32ae344334aa0"
-  ],
-  "Game.apply": [
-   "598324452850c796"
-  ],
-  "Game.banish_char": [
-   "ddb3b7426b43ee0d"
-  ],
-  "Game.banish_item": [
-   "78d54fe942ae1a29"
-  ],
-  "Game.banish_loc": [
-   "a7e1e7ac6bba1870"
-  ],
-  "Game.begin_turn": [
-   "34dd1fe0f244e5b9"
-  ],
   "Game.can_challenge_evasive": [
    "7762ccbc2476696e"
-  ],
-  "Game.card_inked": [
-   "a02e7b5af59e4a44"
-  ],
-  "Game.challenge_targets": [
-   "003e6c74a2c0b561"
-  ],
-  "Game.check_banish": [
-   "6a2dabf8dad01822"
-  ],
-  "Game.clone": [
-   "e43dfd920cc34719"
-  ],
-  "Game.consume_discounts": [
-   "a2f89a098422f485"
-  ],
-  "Game.count": [
-   "24f0bf5f20e64fa7"
-  ],
-  "Game.damage_loc": [
-   "3afe0e573a14e0ee"
-  ],
-  "Game.deal_damage": [
-   "32e095a5456beb20"
-  ],
-  "Game.discard_card": [
-   "e6fe243b0f4b1efc"
-  ],
-  "Game.draw": [
-   "9176de426c0902c8"
-  ],
-  "Game.eff_loc_resist": [
-   "e5dd0f83a5d94e8d"
-  ],
-  "Game.eff_loc_willpower": [
-   "59665d4dc7b736f1"
   ],
   "Game.eff_lore": [
    "b606571954e5f321"
@@ -3456,29 +3393,8 @@
   "Game.eff_resist": [
    "a1fb9346471a847e"
   ],
-  "Game.eff_strength": [
-   "f017367572b5e237"
-  ],
   "Game.eff_willpower": [
    "f4e9ec18f57662a4"
-  ],
-  "Game.eliminate": [
-   "63fab60b27de27f5"
-  ],
-  "Game.emit": [
-   "5dedc912fab17ef7"
-  ],
-  "Game.end_turn": [
-   "791e462fc6f9417e"
-  ],
-  "Game.exert": [
-   "d5c39bb2255d8ced"
-  ],
-  "Game.gain_ink_drop": [
-   "5a5ada620f7a71e3"
-  ],
-  "Game.gain_lore": [
-   "7de7586da187bb93"
   ],
   "Game.has_bodyguard": [
    "9bf17666f5d461a3"
@@ -3489,70 +3405,154 @@
   "Game.has_rush": [
    "ec32555f85b8b053"
   ],
-  "Game.is_dry": [
+  "GameCore.__init__": [
+   "353d729b26c56aa6"
+  ],
+  "GameCore._check_own": [
+   "1abf20fe21d4c68c"
+  ],
+  "GameCore._drops_removed": [
+   "6185926767c7943c"
+  ],
+  "GameCore._no_sing": [
+   "5e6a8a324d87fb71"
+  ],
+  "GameCore._no_solo_sing": [
+   "104d518f2225054f"
+  ],
+  "GameCore._own": [
+   "93fcb8b9200e9d8f"
+  ],
+  "GameCore.all_items": [
+   "12a32ae344334aa0"
+  ],
+  "GameCore.banish_char": [
+   "ddb3b7426b43ee0d"
+  ],
+  "GameCore.banish_item": [
+   "78d54fe942ae1a29"
+  ],
+  "GameCore.banish_loc": [
+   "a7e1e7ac6bba1870"
+  ],
+  "GameCore.begin_turn": [
+   "34dd1fe0f244e5b9"
+  ],
+  "GameCore.card_inked": [
+   "a02e7b5af59e4a44"
+  ],
+  "GameCore.check_banish": [
+   "6a2dabf8dad01822"
+  ],
+  "GameCore.clone": [
+   "1693cf5be55e463d"
+  ],
+  "GameCore.consume_discounts": [
+   "a2f89a098422f485"
+  ],
+  "GameCore.count": [
+   "24f0bf5f20e64fa7"
+  ],
+  "GameCore.damage_loc": [
+   "3afe0e573a14e0ee"
+  ],
+  "GameCore.deal_damage": [
+   "32e095a5456beb20"
+  ],
+  "GameCore.discard_card": [
+   "e6fe243b0f4b1efc"
+  ],
+  "GameCore.draw": [
+   "9176de426c0902c8"
+  ],
+  "GameCore.eff_loc_resist": [
+   "e5dd0f83a5d94e8d"
+  ],
+  "GameCore.eff_loc_willpower": [
+   "59665d4dc7b736f1"
+  ],
+  "GameCore.eff_strength": [
+   "f017367572b5e237"
+  ],
+  "GameCore.eliminate": [
+   "63fab60b27de27f5"
+  ],
+  "GameCore.emit": [
+   "5dedc912fab17ef7"
+  ],
+  "GameCore.end_turn": [
+   "791e462fc6f9417e"
+  ],
+  "GameCore.exert": [
+   "d5c39bb2255d8ced"
+  ],
+  "GameCore.gain_ink_drop": [
+   "5a5ada620f7a71e3"
+  ],
+  "GameCore.gain_lore": [
+   "7de7586da187bb93"
+  ],
+  "GameCore.is_dry": [
    "ce36a13c6c44eedf"
   ],
-  "Game.legal_actions": [
-   "f20483bf890f5f9a"
-  ],
-  "Game.loc_lore": [
+  "GameCore.loc_lore": [
    "ee7e0e869fdc179b"
   ],
-  "Game.max_opp": [
+  "GameCore.max_opp": [
    "ed6f13499f79fe74"
   ],
-  "Game.move_damage": [
+  "GameCore.move_damage": [
    "eba160382380b4e0"
   ],
-  "Game.my_chars": [
+  "GameCore.my_chars": [
    "13a7037b3e43665c"
   ],
-  "Game.my_locs": [
+  "GameCore.my_locs": [
    "1ae4b5e2e91cd892"
   ],
-  "Game.next_player": [
+  "GameCore.next_player": [
    "40cd24cc9664ec27"
   ],
-  "Game.next_uid": [
+  "GameCore.next_uid": [
    "9217f198be5a6e30"
   ],
-  "Game.opp_chars": [
+  "GameCore.opp_chars": [
    "7eb733597e249e7f"
   ],
-  "Game.opp_items": [
+  "GameCore.opp_items": [
    "8ba4a350e0e577e0"
   ],
-  "Game.opp_locs": [
+  "GameCore.opp_locs": [
    "1125efbaf96ab3eb"
   ],
-  "Game.opponents": [
+  "GameCore.opponents": [
    "aea374a1000e48c2"
   ],
-  "Game.pay_ink": [
+  "GameCore.pay_ink": [
    "9ec22d2727e30c2f"
   ],
-  "Game.play_cost": [
+  "GameCore.play_cost": [
    "8a4c4b196cd4692e"
   ],
-  "Game.remove_damage": [
+  "GameCore.remove_damage": [
    "3d92f3e6b58b0970"
   ],
-  "Game.remove_ink_drops": [
+  "GameCore.remove_ink_drops": [
    "c6e857e5f107cfbc"
   ],
-  "Game.seat_order": [
+  "GameCore.seat_order": [
    "23ad533232a8429f"
   ],
-  "Game.set_card": [
+  "GameCore.set_card": [
    "637cec3ddaed6a21"
   ],
-  "Game.shift_price": [
+  "GameCore.shift_price": [
    "e39e92dfb9dbedb6"
   ],
-  "Game.start": [
+  "GameCore.start": [
    "2fbda42725847db8"
   ],
-  "Game.target_opponent": [
+  "GameCore.target_opponent": [
    "7b5b0132e71e73f7"
   ],
   "ItemInPlay.__init__": [

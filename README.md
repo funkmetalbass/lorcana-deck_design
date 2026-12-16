@@ -188,7 +188,8 @@ They read card willpower from `card_lists/master_list-infinity.json` by default 
 
 ```
 lorcana/state.py         the objects in play (characters, items, locations), players' zones, board containers
-lorcana/engine.py        Game: turn flow, damage, legal actions, apply()
+lorcana/engine.py        Game, assembled from lorcana/game/: core.py (state, turn flow, zones,
+                         damage, costs), actions.py (legal actions), apply.py (apply an action)
 lorcana/cards.py         card database and decklist parser
 lorcana/keywords.py      printed keywords (Bodyguard, Evasive, Shift N, ...), read from card text
 lorcana/abilities.py     hand-coded hooks (on_play, on_quest, ...), derived stats, the ASSUMPTIONS list
