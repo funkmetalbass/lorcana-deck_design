@@ -1,3 +1,4 @@
 when,commit,python,machine,cpus,greedy_games,greedy_ms_per_game,mcts40_s_per_game,mcts150_s_per_game,note
 2026-12-15T14:32:32,cab576a,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.10GHz,2,210,18.72,18.28,60.76,"Phase 0 baseline (Claude cloud box, 2 cores)"
 2026-12-15T23:05:09,d9f81f8,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.30GHz,2,210,11.00,10.32,,after Phase 3f (schema package)
+2026-12-15T23:53:35,1644cb5,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.30GHz,2,210,8.60,7.96,,after speedup Phase 1 (S1a-S1c)
