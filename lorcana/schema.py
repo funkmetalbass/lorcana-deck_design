@@ -27,6 +27,42 @@ lives in abilities.py (used by the coverage report; no dispatch happens).
 """
 import json, os
 
+
+# ---------------------------------------------------------------------
+# Registration. Every effect and condition type is registered with the
+# @effect / @condition decorators below (schema.py's and legacy.py's alike);
+# registering one key twice raises, so a later definition can never silently
+# replace an earlier one.
+# ---------------------------------------------------------------------
+_EFFECTS = {}       # effect type -> fn(g, p, ctx, eff)
+_CONDITIONS = {}    # condition type -> fn(g, p, ctx) -> bool
+
+
+def _register(table, kind, names, fn):
+    for name in names:
+        old = table.get(name)
+        if old is not None and old is not fn:
+            raise ValueError(f"schema {kind} {name!r} registered twice: "
+                             f"{old.__module__}.{old.__qualname__} and "
+                             f"{fn.__module__}.{fn.__qualname__}")
+        table[name] = fn
+
+
+def effect(*names):
+    """Register the decorated function as the effect type(s) `names`."""
+    def deco(fn):
+        _register(_EFFECTS, "effect", names, fn)
+        return fn
+    return deco
+
+
+def condition(*names):
+    """Register the decorated function as the condition type(s) `names`."""
+    def deco(fn):
+        _register(_CONDITIONS, "condition", names, fn)
+        return fn
+    return deco
+
 _REGISTRY = None
 
 
@@ -147,6 +183,7 @@ def has_schema_entry(card_name):
 # Conditions. Each takes (g, p, ctx) -> bool. ctx may contain 'char'
 # (the acting CharInPlay) and 'card'.
 # ---------------------------------------------------------------------
+@condition("your_other_classification_count")
 def _cond_your_other_classification_count(g, p, ctx, cond):
     me = ctx.get("char")
     n = sum(1 for c in g.my_chars(p)
@@ -155,6 +192,7 @@ def _cond_your_other_classification_count(g, p, ctx, cond):
     return n >= cond.get("min", 1)
 
 
+@condition("your_other_character_count")
 def _cond_your_other_character_count(g, p, ctx, cond):
     """Count characters you control other than the acting one (any
     classification). Powers OHANA-style 'if you have N or more other
@@ -164,31 +202,37 @@ def _cond_your_other_character_count(g, p, ctx, cond):
     return n >= cond.get("min", 1)
 
 
+@condition("you_have_named")
 def _cond_you_have_named(g, p, ctx, cond):
     return any(c.card.base_name == cond["name"] for c in g.my_chars(p))
 
 
+@condition("opponent_ahead")
 def _cond_opponent_ahead(g, p, ctx, cond):
     return g.max_opp(p, "lore") > g.players[p].lore
 
 
+@condition("cards_played_this_turn")
 def _cond_cards_played_this_turn(g, p, ctx, cond):
     """You've played N or more cards this turn (Enigmatic Inkcaster)."""
     return g.cards_played[p] >= cond.get("count", 2)
 
 
+@condition("named_banished_this_turn")
 def _cond_named_banished_this_turn(g, p, ctx, cond):
     """A character with this base name was banished this turn, either side
     (Buzz's Arm MISSING PIECE)."""
     return ("banished_base", cond.get("name")) in g.turn_flags
 
 
+@condition("inkwell_all_exerted")
 def _cond_inkwell_all_exerted(g, p, ctx, cond):
     """All cards in your inkwell are exerted (Randall Boggs). ink_ready is the
     unexerted count, so this is simply having spent everything."""
     return g.players[p].ink_total > 0 and g.players[p].ink_well == 0
 
 
+@condition("has_card_under")
 def _cond_has_card_under(g, p, ctx, cond):
     """There is a card under this character, from Boost or from being shifted
     onto (Ursula - Whisper of Vanessa)."""
@@ -198,6 +242,7 @@ def _cond_has_card_under(g, p, ctx, cond):
     return bool(getattr(ch, "boosted", None) or getattr(ch, "under", None))
 
 
+@condition("you_have_keyword")
 def _cond_you_have_keyword(g, p, ctx, cond):
     """You control a character with the named keyword (Vixey)."""
     kw = cond.get("keyword", "evasive").lower()
@@ -218,6 +263,7 @@ def _cond_you_have_keyword(g, p, ctx, cond):
     return any(fn(g, c) for c in g.my_chars(p))
 
 
+@condition("damage_to_move")
 def _cond_damage_to_move(g, p, ctx, cond):
     """The move_damage ability would actually do something: either one of your
     other characters is damaged, or this one is already at the dump threshold.
@@ -233,6 +279,7 @@ def _cond_damage_to_move(g, p, ctx, cond):
         and any(True for _ in g.opp_chars(p))
 
 
+@condition("damage_would_banish")
 def _cond_damage_would_banish(g, p, ctx, cond):
     """N damage would finish off at least one opposing character.
 
@@ -251,6 +298,7 @@ def _cond_damage_would_banish(g, p, ctx, cond):
     return False
 
 
+@condition("you_have_classification")
 def _cond_you_have_classification(g, p, ctx, cond):
     """You control a character with any of the named classifications.
 
@@ -268,6 +316,7 @@ def _cond_you_have_classification(g, p, ctx, cond):
                if me is None or c.uid != getattr(me, "uid", None))
 
 
+@condition("first_turn_on_the_draw")
 def _cond_first_turn_on_the_draw(g, p, ctx, cond):
     """It is your first turn and you were not the first player.
 
@@ -279,11 +328,13 @@ def _cond_first_turn_on_the_draw(g, p, ctx, cond):
     return p != 0 and g.turn == p + 1
 
 
+@condition("self_undamaged")
 def _cond_self_undamaged(g, p, ctx, cond):
     ch = ctx.get("char")
     return ch is not None and ch.damage == 0
 
 
+@condition("classification_in_play")
 def _cond_classification_in_play(g, p, ctx, cond):
     """A character with this classification is in play, on either side
     (Incrediboy NERDING OUT says 'is in play', not 'you have')."""
@@ -291,22 +342,26 @@ def _cond_classification_in_play(g, p, ctx, cond):
     return any(c.card.classifications & want for c in g.chars.values())
 
 
+@condition("played_via_shift")
 def _cond_played_via_shift(g, p, ctx, cond):
     """This character was played by shifting onto another (Omnidroid V.9)."""
     return bool((ctx.get("params") or {}).get("shift"))
 
 
+@condition("hand_size_at_least")
 def _cond_hand_size_at_least(g, p, ctx, cond):
     """You have N or more cards in hand (Demona STONE BY DAY)."""
     return len(g.players[p].hand) >= cond.get("count", 1)
 
 
+@condition("discarded_this_turn")
 def _cond_discarded_this_turn(g, p, ctx, cond):
     """You discarded a card this turn (Discarded Armor FOUND EQUIPMENT).
     engine.discard_card already keeps this count for Milo."""
     return g.turn_discards.get(p, 0) > 0
 
 
+@condition("opposing_damaged_present")
 def _cond_opposing_damaged_present(g, p, ctx, cond):
     """There is a choosable damaged opposing character. Gates abilities whose
     cost is paid up front (Lord MacGuffin enters exerted) so the cost is never
@@ -316,10 +371,12 @@ def _cond_opposing_damaged_present(g, p, ctx, cond):
         g, p, cond=lambda gg, c: c.damage > 0, notify=False) is not None
 
 
+@condition("opponent_has_more_lore")
 def _cond_opponent_has_more_lore(g, p, ctx, cond):
     return g.max_opp(p, "lore") > g.players[p].lore
 
 
+@condition("opposing_damaged_in_play")
 def _cond_opposing_damaged_in_play(g, p, ctx, cond):
     """An opposing damaged character is in play. Unlike
     opposing_damaged_present this does not care about Ward, because it is a
@@ -327,27 +384,32 @@ def _cond_opposing_damaged_in_play(g, p, ctx, cond):
     return any(c.damage > 0 for c in g.opp_chars(p))
 
 
+@condition("discards_this_turn_at_least")
 def _cond_discards_this_turn_at_least(g, p, ctx, cond):
     """N or more cards were put into your discard this turn (Helga
     Sinclair). engine.turn_discards already counts banishes and discards."""
     return g.turn_discards.get(p, 0) >= cond.get("count", 1)
 
 
+@condition("played_another_character")
 def _cond_played_another_character(g, p, ctx, cond):
     """You played another character this turn (Donald Duck - Distracted
     Traveler). The engine records this flag after each character resolves."""
     return ("played_char", p) in g.turn_flags
 
 
+@condition("named_character_in_play")
 def _cond_named_character_in_play(g, p, ctx, cond):
     return any(c.card.base_name == cond.get("name") for c in g.my_chars(p))
 
 
+@condition("opponents_turn")
 def _cond_opponents_turn(g, p, ctx, cond):
     """It is not your turn (Yao - Snow Warrior)."""
     return g.active != p
 
 
+@condition("character_here")
 def _cond_character_here(g, p, ctx, cond):
     """You have a character at this location (Paradise Falls)."""
     loc = ctx.get("loc")
@@ -356,6 +418,7 @@ def _cond_character_here(g, p, ctx, cond):
     return any(c.location == loc.uid for c in g.my_chars(p))
 
 
+@condition("permanent_with_card_under")
 def _cond_permanent_with_card_under(g, p, ctx, cond):
     """You control a character or location with a card under it
     (Flintheart Glomgold TRY ME)."""
@@ -368,12 +431,14 @@ def _cond_permanent_with_card_under(g, p, ctx, cond):
     return False
 
 
+@condition("self_at_location")
 def _cond_self_at_location(g, p, ctx, cond):
     """This character is at a location (Shenzi I'LL HANDLE THIS)."""
     ch = ctx.get("char")
     return ch is not None and ch.location is not None
 
 
+@condition("being_challenged")
 def _cond_being_challenged(g, p, ctx, cond):
     """This character is the defender in the challenge being resolved
     (Enchantress TRUE FORM). engine._challenge sets challenge_ctx."""
@@ -382,31 +447,37 @@ def _cond_being_challenged(g, p, ctx, cond):
     return ch is not None and cc is not None and cc[1] == ch.uid
 
 
+@condition("self_exerted")
 def _cond_self_exerted(g, p, ctx, cond):
     ch = ctx.get("char")
     return ch is not None and ch.exerted
 
 
+@condition("self_damaged")
 def _cond_self_damaged(g, p, ctx, cond):
     ch = ctx.get("char")
     return ch is not None and ch.damage > 0
 
 
+@condition("your_turn")
 def _cond_your_turn(g, p, ctx, cond):
     return g.active == p
 
 
+@condition("all_of")
 def _cond_all_of(g, p, ctx, cond):
     """Every sub-condition must hold (Milo Thatch: your turn AND 2+ discards)."""
     return all(check_condition(g, p, ctx, c) for c in cond.get("all_of") or [])
 
 
+@condition("classification_banished_this_turn")
 def _cond_classification_banished_this_turn(g, p, ctx, cond):
     """A character with this classification was banished this turn
     (Wind-Up Frog ADDED TRACTION). engine.on_banish records the tags."""
     return ("banished_class", cond.get("name")) in g.turn_flags
 
 
+@condition("you_have_character_with_strength")
 def _cond_you_have_char_with_strength(g, p, ctx, cond):
     """You control a character with Strength >= N (Mulan - Ready for Battle
     FIGHTING SPIRIT)."""
@@ -414,10 +485,12 @@ def _cond_you_have_char_with_strength(g, p, ctx, cond):
     return any(g.eff_strength(c) >= n for c in g.my_chars(p))
 
 
+@condition("you_have_damaged_character")
 def _cond_you_have_damaged_character(g, p, ctx, cond):
     return any(c.damage > 0 for c in g.my_chars(p))
 
 
+@condition("others_with_strength")
 def _cond_others_with_strength(g, p, ctx, cond):
     """N or more OTHER characters of yours with Strength >= X
     (Elisa Maza - Intrepid Investigator)."""
@@ -428,6 +501,7 @@ def _cond_others_with_strength(g, p, ctx, cond):
     return n >= cond.get("count", 1)
 
 
+@condition("keyword_character_here")
 def _cond_keyword_character_here(g, p, ctx, cond):
     """A character with this keyword is at this location (Game Preserve)."""
     from . import abilities
@@ -442,6 +516,7 @@ def _cond_keyword_character_here(g, p, ctx, cond):
     return any(c.location == loc.uid and fn(g, c) for c in g.chars.values())
 
 
+@condition("put_card_under_this_turn")
 def _cond_put_card_under_this_turn(g, p, ctx, cond):
     """You put a card under something this turn. "self" scopes it to this
     character (Willie the Giant, Lady Tremaine); otherwise any of yours
@@ -454,33 +529,39 @@ def _cond_put_card_under_this_turn(g, p, ctx, cond):
     return ("under_this_turn", p) in g.turn_flags
 
 
+@condition("character_banished_this_turn")
 def _cond_character_banished_this_turn(g, p, ctx, cond):
     """Any character was banished this turn, either side
     (Mother Gothel - Underhanded Schemer)."""
     return ("banished_this_turn",) in g.turn_flags
 
 
+@condition("opponent_more_inkwell")
 def _cond_opponent_more_inkwell(g, p, ctx, cond):
     """An opponent has more cards in their inkwell than you
     (Heihei, Webby Vanderquack)."""
     return g.max_opp(p, "ink_total") > g.players[p].ink_total
 
 
+@condition("song_played_this_turn")
 def _cond_song_played_this_turn(g, p, ctx, cond):
     """You played a song this turn (Powerline - Musical Superstar)."""
     return ("song_played", p) in g.turn_flags
 
 
+@condition("opponent_lore_at_most")
 def _cond_opponent_lore_at_most(g, p, ctx, cond):
     return any(g.players[q].lore <= cond.get("amount", 0) for q in g.opponents(p))
 
 
+@condition("opponent_ready_characters")
 def _cond_opponent_ready_characters(g, p, ctx, cond):
     """The opponent has N or more ready (unexerted) characters in play."""
     n = sum(1 for c in g.opp_chars(p) if not c.exerted)
     return n >= cond.get("count", 1)
 
 
+@condition("banished_in_challenge_this_turn")
 def _cond_banished_in_challenge(g, p, ctx, cond):
     """A character was banished in a challenge this turn. "opposing" scopes
     it to the other player's characters (Card Advantage, Chief)."""
@@ -489,6 +570,7 @@ def _cond_banished_in_challenge(g, p, ctx, cond):
     return any(("chal_banish", who) in g.turn_flags for who in range(g.n))
 
 
+@condition("can_move_damage_here")
 def _cond_can_move_damage_here(g, p, ctx, cond):
     """This location has damage and there is somewhere to move it to.
     Without this the ability is offered every turn as a dead action."""
@@ -498,66 +580,16 @@ def _cond_can_move_damage_here(g, p, ctx, cond):
     return any(l.uid != src.uid for l in g.locs.values())
 
 
+@condition("hand_empty")
 def _cond_hand_empty(g, p, ctx, cond):
     return not g.players[p].hand
 
 
+@condition("no_named_character")
 def _cond_no_named_character(g, p, ctx, cond):
     """You do NOT control a character with this name (Launchpad's 'unless')."""
     return not any(c.card.base_name == cond.get("name")
                    for c in g.my_chars(p))
-
-
-_CONDITIONS = {
-    "can_move_damage_here": _cond_can_move_damage_here,
-    "you_have_character_with_strength": _cond_you_have_char_with_strength,
-    "hand_empty": _cond_hand_empty,
-    "no_named_character": _cond_no_named_character,
-    "banished_in_challenge_this_turn": _cond_banished_in_challenge,
-    "opponent_lore_at_most": _cond_opponent_lore_at_most,
-    "opponent_ready_characters": _cond_opponent_ready_characters,
-    "song_played_this_turn": _cond_song_played_this_turn,
-    "opponent_more_inkwell": _cond_opponent_more_inkwell,
-    "character_banished_this_turn": _cond_character_banished_this_turn,
-    "put_card_under_this_turn": _cond_put_card_under_this_turn,
-    "keyword_character_here": _cond_keyword_character_here,
-    "you_have_damaged_character": _cond_you_have_damaged_character,
-    "others_with_strength": _cond_others_with_strength,
-    "all_of": _cond_all_of,
-    "classification_banished_this_turn": _cond_classification_banished_this_turn,
-    "self_damaged": _cond_self_damaged,
-    "your_turn": _cond_your_turn,
-    "self_at_location": _cond_self_at_location,
-    "being_challenged": _cond_being_challenged,
-    "self_exerted": _cond_self_exerted,
-    "character_here": _cond_character_here,
-    "permanent_with_card_under": _cond_permanent_with_card_under,
-    "opponent_has_more_lore": _cond_opponent_has_more_lore,
-    "opposing_damaged_in_play": _cond_opposing_damaged_in_play,
-    "discards_this_turn_at_least": _cond_discards_this_turn_at_least,
-    "played_another_character": _cond_played_another_character,
-    "named_character_in_play": _cond_named_character_in_play,
-    "opponents_turn": _cond_opponents_turn,
-    "discarded_this_turn": _cond_discarded_this_turn,
-    "opposing_damaged_present": _cond_opposing_damaged_present,
-    "hand_size_at_least": _cond_hand_size_at_least,
-    "self_undamaged": _cond_self_undamaged,
-    "classification_in_play": _cond_classification_in_play,
-    "played_via_shift": _cond_played_via_shift,
-    "you_have_classification": _cond_you_have_classification,
-    "first_turn_on_the_draw": _cond_first_turn_on_the_draw,
-    "damage_would_banish": _cond_damage_would_banish,
-    "damage_to_move": _cond_damage_to_move,
-    "inkwell_all_exerted": _cond_inkwell_all_exerted,
-    "has_card_under": _cond_has_card_under,
-    "you_have_keyword": _cond_you_have_keyword,
-    "cards_played_this_turn": _cond_cards_played_this_turn,
-    "named_banished_this_turn": _cond_named_banished_this_turn,
-    "your_other_classification_count": _cond_your_other_classification_count,
-    "your_other_character_count": _cond_your_other_character_count,
-    "you_have_named": _cond_you_have_named,
-    "opponent_ahead": _cond_opponent_ahead,
-}
 
 
 def check_condition(g, p, ctx, cond):
@@ -573,6 +605,7 @@ def check_condition(g, p, ctx, cond):
 # ---------------------------------------------------------------------
 # Effects. Each takes (g, p, ctx, eff).
 # ---------------------------------------------------------------------
+@effect("draw")
 def _eff_draw(g, p, ctx, eff):
     """Draw N. "amount_if" + "if" swap in a larger amount when a condition
     holds (Everyone Knows Juanita: 3 instead of 2 with 10+ in discard)."""
@@ -582,10 +615,12 @@ def _eff_draw(g, p, ctx, eff):
     g.draw(p, n)
 
 
+@effect("gain_lore")
 def _eff_gain_lore(g, p, ctx, eff):
     g.gain_lore(p, eff.get("amount", 1), f"{ctx.get('card').base_name} (schema)")
 
 
+@effect("gain_lore_equal_to_exerted")
 def _eff_gain_lore_equal_to_exerted(g, p, ctx, eff):
     """Gain lore equal to another chosen exerted character's Lore.
     Heuristic choice: your own exerted character with the highest Lore,
@@ -601,6 +636,7 @@ def _eff_gain_lore_equal_to_exerted(g, p, ctx, eff):
         g.gain_lore(p, amt, f"{ctx.get('card').base_name} (WHAT IS MY PATH?)")
 
 
+@effect("cost_reduce")
 def _eff_cost_reduce(g, p, ctx, eff):
     g.discounts.append({"owner": p, "amount": eff.get("amount", 1),
                         "filt": eff.get("filter", "character")})
@@ -644,6 +680,7 @@ def _resolve_target(g, p, ctx, spec):
     return ctx.get("char")
 
 
+@effect("stat_mod")
 def _eff_stat_mod(g, p, ctx, eff):
     """target: self | chosen_opposing | chosen_character;
     stat: str | lore; duration: eot | until_your_next."""
@@ -665,6 +702,7 @@ def _eff_stat_mod(g, p, ctx, eff):
            f"{eff.get('stat', 'str')}")
 
 
+@effect("deal_damage")
 def _eff_deal_damage(g, p, ctx, eff):
     filt = eff.get("filter")
     # "another chosen character" must differ from one already hit by an
@@ -696,6 +734,7 @@ def _eff_deal_damage(g, p, ctx, eff):
                       apply_resist=not eff.get("ignore_resist", False))
 
 
+@effect("opponent_lose_lore")
 def _eff_opponent_lose_lore(g, p, ctx, eff):
     for opp in _opp_players(g, p, ctx, "each"):
         if legacy.lore_protected(g, opp):         # Koda - Talkative Cub
@@ -706,6 +745,7 @@ def _eff_opponent_lose_lore(g, p, ctx, eff):
             g.emit(f"schema: P{opp} loses {amt} lore")
 
 
+@effect("grant_keyword")
 def _eff_grant_keyword(g, p, ctx, eff):
     """Grant a keyword to a target for a duration. Prose-granted keywords are
     deliberately not parsed as printed (see ASSUMPTIONS), so they are modeled
@@ -735,6 +775,7 @@ def _eff_grant_keyword(g, p, ctx, eff):
            + (f" +{eff['amount']}" if eff.get("amount") else ""))
 
 
+@effect("opponent_discard")
 def _eff_opponent_discard(g, p, ctx, eff):
     for opp in _opp_players(g, p, ctx, "each"):
         if legacy.discard_protected(g, opp) \
@@ -820,6 +861,7 @@ def _char_matches(g, ch, filt):
     return legacy.extra_matches(g, ch, filt)
 
 
+@effect("look_at_top")
 def _eff_look_at_top(g, p, ctx, eff):
     """Look at the top N cards; put the best match into hand (or reveal it),
     put the rest on the bottom. Deck top is the END of the list."""
@@ -851,6 +893,7 @@ def _eff_look_at_top(g, p, ctx, eff):
            + (f"took {taken.name}" if taken else "took nothing"))
 
 
+@effect("banish_all")
 def _eff_banish_all(g, p, ctx, eff):
     """Banish every character on a side matching a filter."""
     side = eff.get("side", "opposing")
@@ -865,6 +908,7 @@ def _eff_banish_all(g, p, ctx, eff):
             return
 
 
+@effect("return_to_hand")
 def _eff_return_to_hand(g, p, ctx, eff):
     """Return a chosen character to its owner's hand.
 
@@ -928,6 +972,7 @@ def _return_permanent(g, p, eff, filt, side, zones):
         g.draw(owner, eff["then_owner_draws"])
 
 
+@effect("play_from_discard")
 def _eff_play_from_discard(g, p, ctx, eff):
     """Play a card from your discard for free."""
     pl = g.players[p]
@@ -941,6 +986,7 @@ def _eff_play_from_discard(g, p, ctx, eff):
     g._play_card(p, pick, {}, free=True)
 
 
+@effect("play_from_hand_free")
 def _eff_play_from_hand_free(g, p, ctx, eff):
     """Play a card from hand for free, optionally capped by a cost ceiling.
     'max_cost_delta' is relative to ctx['banished_cost'] when present."""
@@ -963,7 +1009,7 @@ def _eff_play_from_hand_free(g, p, ctx, eff):
     g._play_card(p, pick, {}, free=True)
 
 
-
+@effect("mass_grant_keyword")
 def _eff_mass_grant_keyword(g, p, ctx, eff):
     """Grant a keyword to every character on a side matching a filter
     (Potion of Malice MINDLESS RAGE)."""
@@ -980,6 +1026,7 @@ def _eff_mass_grant_keyword(g, p, ctx, eff):
     g.emit(f"schema: {n} character(s) gain {kw}")
 
 
+@effect("quest_lock")
 def _eff_quest_lock(g, p, ctx, eff):
     """Up to N chosen characters can't quest until the start of your next
     turn (Strange Things). Modeled as a timed effect rather than a turn flag
@@ -1001,6 +1048,7 @@ def _eff_quest_lock(g, p, ctx, eff):
                + ", ".join(c.card.base_name for c in picked))
 
 
+@effect("banish_location")
 def _eff_banish_location(g, p, ctx, eff):
     """Banish chosen opposing location (Battering Ram BREAK THROUGH)."""
     locs = list(g.opp_locs(p))
@@ -1011,6 +1059,7 @@ def _eff_banish_location(g, p, ctx, eff):
     g.banish_loc(tgt)
 
 
+@effect("opponent_scatter")
 def _eff_opponent_scatter(g, p, ctx, eff):
     """Chosen opponent picks 3 of their characters: one to hand, one to the
     bottom of their deck, one to the top (The Family Scattered).
@@ -1114,7 +1163,7 @@ def static_free_discount(g, p, card):
     return min(total, card.cost)
 
 
-
+@effect("draw_then_discard")
 def _eff_draw_then_discard(g, p, ctx, eff):
     """Draw N, then choose and discard N (Violet Parr HEROIC SYNERGY).
     Drawing first matters: the new card is a legal discard."""
@@ -1133,6 +1182,7 @@ def _eff_draw_then_discard(g, p, ctx, eff):
         g.emit(f"schema: discards {card.name}")
 
 
+@effect("return_from_discard")
 def _eff_return_from_discard(g, p, ctx, eff):
     """Return a matching card from your discard to your hand."""
     pl = g.players[p]
@@ -1148,6 +1198,7 @@ def _eff_return_from_discard(g, p, ctx, eff):
         legacy.note_rfd(g, p, pick)               # Fix-It Felix - PSH
 
 
+@effect("return_cards_under")
 def _eff_return_cards_under(g, p, ctx, eff):
     """Return every card under this character to its owner's hand
     (Omnidroid - Ultimate Iteration RETURN ON INVESTMENT)."""
@@ -1161,6 +1212,7 @@ def _eff_return_cards_under(g, p, ctx, eff):
            f"{ch.card.base_name} to hand")
 
 
+@effect("sequence")
 def _eff_sequence(g, p, ctx, eff):
     """Apply several effects as one indivisible resolution. Used for
     activated abilities whose text is more than one sentence, so the whole
@@ -1171,6 +1223,7 @@ def _eff_sequence(g, p, ctx, eff):
             return
 
 
+@effect("put_top_into_inkwell")
 def _eff_put_top_into_inkwell(g, p, ctx, eff):
     """Put the top card of your deck into your inkwell facedown and exerted.
     The inkwell is modelled as two counters, so an exerted card raises the
@@ -1184,6 +1237,7 @@ def _eff_put_top_into_inkwell(g, p, ctx, eff):
     g.emit("schema: puts the top card into the inkwell (exerted)")
 
 
+@effect("exert_all_inkwell")
 def _eff_exert_all_inkwell(g, p, ctx, eff):
     """Exert every card in your inkwell (Sulley, Scream Canister)."""
     pl = g.players[p]
@@ -1193,6 +1247,7 @@ def _eff_exert_all_inkwell(g, p, ctx, eff):
         pl.ink_well = 0
 
 
+@effect("discard_to_bottom")
 def _eff_discard_to_bottom(g, p, ctx, eff):
     """Put cards from your discard on the bottom of your deck. "count" caps
     how many; omit it (or pass "all") to move every match. Returns nothing,
@@ -1215,6 +1270,7 @@ def _eff_discard_to_bottom(g, p, ctx, eff):
                f"on the bottom of the deck")
 
 
+@effect("then_if_moved")
 def _eff_then_if_moved(g, p, ctx, eff):
     """Run an inner effect only if the preceding discard_to_bottom moved its
     full amount."""
@@ -1222,6 +1278,7 @@ def _eff_then_if_moved(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["then"])
 
 
+@effect("discard_hand_then_return")
 def _eff_discard_hand_then_return(g, p, ctx, eff):
     """Discard your hand, then return a card from your discard to your hand
     (Hercules - Young Rescuer HEROIC SACRIFICE). Only worth doing when the
@@ -1240,6 +1297,7 @@ def _eff_discard_hand_then_return(g, p, ctx, eff):
         g.emit(f"schema: returns {pick.name} to hand")
 
 
+@effect("opponent_banish_own")
 def _eff_opponent_banish_own(g, p, ctx, eff):
     """Each opponent chooses and banishes one of their own characters
     (Leviathan's Lair LOST TO THE DUNES). They choose, so they give up the
@@ -1254,6 +1312,7 @@ def _eff_opponent_banish_own(g, p, ctx, eff):
         g.banish_char(victim, cause="effect")
 
 
+@effect("draw_per_card_under")
 def _eff_draw_per_card_under(g, p, ctx, eff):
     """Draw one card for each card that was under the character in ctx
     (Donald Duck - Fred Honeywell WELL WISHES)."""
@@ -1267,6 +1326,7 @@ def _eff_draw_per_card_under(g, p, ctx, eff):
                f"{ch.card.base_name}")
 
 
+@effect("move_other_here")
 def _eff_move_other_here(g, p, ctx, eff):
     """Move one of your other characters to the location in ctx, for free
     (Goofy - Set for Adventure FAMILY VACATION)."""
@@ -1286,6 +1346,7 @@ def _eff_move_other_here(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["then"])
 
 
+@effect("put_top_under_source")
 def _eff_put_top_under_source(g, p, ctx, eff):
     """Put the top card of your deck facedown under the source permanent
     (Graveyard of Christmas Future NEW ARRIVAL)."""
@@ -1302,6 +1363,7 @@ def _eff_put_top_under_source(g, p, ctx, eff):
     g.emit(f"schema: puts a card under {src.card.base_name}")
 
 
+@effect("banish_chosen")
 def _eff_banish_chosen(g, p, ctx, eff):
     """Banish a chosen opposing character (Dragon Fire)."""
     from . import abilities
@@ -1313,6 +1375,7 @@ def _eff_banish_chosen(g, p, ctx, eff):
     g.banish_char(tgt, cause="effect")
 
 
+@effect("exert_all_opposing")
 def _eff_exert_all_opposing(g, p, ctx, eff):
     """Exert every opposing character matching a filter (Ghostly Tale).
     Mass and non-targeted, so it bypasses Ward on purpose."""
@@ -1324,6 +1387,7 @@ def _eff_exert_all_opposing(g, p, ctx, eff):
     g.emit(f"schema: exerts {n} opposing character(s)")
 
 
+@effect("draw_then_discard_random")
 def _eff_draw_then_discard_random(g, p, ctx, eff):
     """Draw N, then discard one at random (Dangerous Plan). The engine has no
     randomness source here beyond the seeded rng, so the worst card is
@@ -1342,6 +1406,7 @@ def _eff_draw_then_discard_random(g, p, ctx, eff):
         g.emit(f"schema: discards {card.name}")
 
 
+@effect("mill_self")
 def _eff_mill_self(g, p, ctx, eff):
     """Put the top N cards of your deck into your discard
     (Preston Whitmore PRICE OF PROGRESS)."""
@@ -1358,6 +1423,7 @@ def _eff_mill_self(g, p, ctx, eff):
         dispatch_self_mill(g, p, milled)
 
 
+@effect("ready_chosen")
 def _eff_ready_chosen(g, p, ctx, eff):
     """Ready one of your exerted characters, optionally locking it out of
     questing for the rest of the turn (It's Gonna Be Great!)."""
@@ -1377,6 +1443,7 @@ def _eff_ready_chosen(g, p, ctx, eff):
         g.turn_flags.add(("no_quest", tgt.uid))
 
 
+@effect("ready_self")
 def _eff_ready_self(g, p, ctx, eff):
     """Ready this character (Little John READY TO RASSLE, Maui I GOT YOUR
     BACK, Shere Khan WILD RAGE). "no_quest" adds the usual rider that the
@@ -1391,6 +1458,7 @@ def _eff_ready_self(g, p, ctx, eff):
         g.turn_flags.add(("no_quest", ch.uid))
 
 
+@effect("put_top_under_self")
 def _eff_put_top_under_self(g, p, ctx, eff):
     """Put the top card of your deck facedown under the character carried in
     ctx (Donald Duck - Fred Honeywell SPIRIT OF GIVING)."""
@@ -1405,6 +1473,7 @@ def _eff_put_top_under_self(g, p, ctx, eff):
     g.emit(f"schema: puts a card under {tgt.card.base_name}")
 
 
+@effect("opponent_discard_per_card_under")
 def _eff_opponent_discard_per_card_under(g, p, ctx, eff):
     """Each opponent discards one card for each card under this character
     (Goofy - Ghost of Jacob Marley GRAVE OUTCOME)."""
@@ -1416,6 +1485,7 @@ def _eff_opponent_discard_per_card_under(g, p, ctx, eff):
         apply_effect(g, p, ctx, {"type": "opponent_discard", "amount": n})
 
 
+@effect("move_self_to_location")
 def _eff_move_self_to_location(g, p, ctx, eff):
     """Move this character to one of your locations for free
     (Colonel Hathi HUP, TWO, THREE, FOUR)."""
@@ -1428,6 +1498,7 @@ def _eff_move_self_to_location(g, p, ctx, eff):
     g.emit(f"schema: moves {ch.card.base_name} to {loc.card.base_name}")
 
 
+@effect("buff_all_yours")
 def _eff_buff_all_yours(g, p, ctx, eff):
     """All your characters get +N to a stat this turn (So Be It!)."""
     n = 0
@@ -1438,6 +1509,7 @@ def _eff_buff_all_yours(g, p, ctx, eff):
     g.emit(f"schema: buffs {n} of your characters")
 
 
+@effect("debuff_all_opposing")
 def _eff_debuff_all_opposing(g, p, ctx, eff):
     """Every opposing character gets -N to a stat (Trust In Me). A mass,
     non-targeted effect, so it bypasses Ward on purpose."""
@@ -1448,6 +1520,7 @@ def _eff_debuff_all_opposing(g, p, ctx, eff):
                           "until": until})
 
 
+@effect("banish_target")
 def _eff_banish_target(g, p, ctx, eff):
     """Banish the character carried in ctx (the challenger, for
     Kuzco NO TOUCHY!)."""
@@ -1490,6 +1563,7 @@ def _option_actionable(g, p, o):
         notify=False) is not None
 
 
+@effect("choose_one")
 def _eff_choose_one(g, p, ctx, eff):
     """Modal "choose one" (Baloo ROLL WITH IT, Tod - Playful Kit).
 
@@ -1561,6 +1635,7 @@ def _eff_choose_one(g, p, ctx, eff):
     apply_effect(g, p, ctx, pick)
 
 
+@effect("damage_conditional")
 def _eff_damage_conditional(g, p, ctx, eff):
     """Deal N damage, or M instead when a condition holds
     (Helga Sinclair - Prepared for Anything)."""
@@ -1572,6 +1647,7 @@ def _eff_damage_conditional(g, p, ctx, eff):
                              "filter": eff.get("filter")})
 
 
+@effect("banish_same_name")
 def _eff_banish_same_name(g, p, ctx, eff):
     """Banish a chosen item or location and every other one sharing its name
     (Sabotage). Targets the opponent's board, most expensive first."""
@@ -1590,6 +1666,7 @@ def _eff_banish_same_name(g, p, ctx, eff):
     g.emit(f"schema: banishes every {name}")
 
 
+@effect("put_top_under_boosted")
 def _eff_put_top_under_boosted(g, p, ctx, eff):
     """Put the top card of your deck facedown under one of your permanents
     with Boost (Emily Quackfaster RECOMMENDED READING)."""
@@ -1611,6 +1688,7 @@ def _eff_put_top_under_boosted(g, p, ctx, eff):
     g.emit(f"schema: puts a card under {tgt.card.base_name}")
 
 
+@effect("damage_counter_each_opposing")
 def _eff_damage_counter_each_opposing(g, p, ctx, eff):
     """Put N damage counters on every opposing character (Bellwether
     VENDETTA). Counters are not damage dealt, so Resist does not apply."""
@@ -1622,6 +1700,7 @@ def _eff_damage_counter_each_opposing(g, p, ctx, eff):
                 return
 
 
+@effect("move_two_to_location")
 def _eff_move_two_to_location(g, p, ctx, eff):
     """Move this character and one other to the same location, for free
     (Russell - Junior Wilderness Explorer)."""
@@ -1647,6 +1726,7 @@ def _eff_move_two_to_location(g, p, ctx, eff):
     g.emit(f"schema: moves {', '.join(moved)} to {loc.card.base_name}")
 
 
+@effect("damage_each")
 def _eff_damage_each(g, p, ctx, eff):
     """Deal N damage to every opposing character matching a filter. A mass,
     non-targeted effect, so it bypasses _best_opp_char and Ward on purpose
@@ -1660,6 +1740,7 @@ def _eff_damage_each(g, p, ctx, eff):
                 return
 
 
+@effect("gain_lore_equal_strength")
 def _eff_gain_lore_equal_strength(g, p, ctx, eff):
     """Gain lore equal to this character's Strength, capped
     (Mulan - Resourceful Recruit)."""
@@ -1671,6 +1752,7 @@ def _eff_gain_lore_equal_strength(g, p, ctx, eff):
         g.gain_lore(p, amount)
 
 
+@effect("exert_chosen")
 def _eff_exert_chosen(g, p, ctx, eff):
     """Exert a chosen opposing character (Boomer - Has the Beak)."""
     from . import abilities
@@ -1683,11 +1765,13 @@ def _eff_exert_chosen(g, p, ctx, eff):
     g.emit(f"schema: exerts {tgt.card.base_name}(P{tgt.owner})")
 
 
+@effect("banish_all_locations")
 def _eff_banish_all_locations(g, p, ctx, eff):
     for loc in list(g.locs.values()):
         g.banish_loc(loc)
 
 
+@effect("reveal_hand")
 def _eff_reveal_hand(g, p, ctx, eff):
     """Chosen player reveals their hand. The engine has perfect information
     internally, so this is informational only and has no mechanical effect."""
@@ -1697,6 +1781,7 @@ def _eff_reveal_hand(g, p, ctx, eff):
                f"({len(g.players[q].hand)} cards)")
 
 
+@effect("grant_keyword_opposing")
 def _eff_grant_keyword_opposing(g, p, ctx, eff):
     """Grant a keyword to a chosen opposing character
     (Stitch - Naughty Experiment)."""
@@ -1710,6 +1795,7 @@ def _eff_grant_keyword_opposing(g, p, ctx, eff):
     g.emit(f"schema: {tgt.card.base_name} gains {eff.get('keyword')}")
 
 
+@effect("buff_your_keyword_chars")
 def _eff_buff_your_keyword_chars(g, p, ctx, eff):
     """Your characters with KEYWORD get +N to a stat this turn
     (Copper - Champion of the Forest)."""
@@ -1728,6 +1814,7 @@ def _eff_buff_your_keyword_chars(g, p, ctx, eff):
     g.emit(f"schema: buffs {n} character(s)")
 
 
+@effect("banish_item")
 def _eff_banish_item(g, p, ctx, eff):
     """Banish chosen opposing item (Benja WE HAVE A CHOICE)."""
     items = [i for i in g.opp_items(p) if not item_has_ward(g, i)]
@@ -1740,6 +1827,7 @@ def _eff_banish_item(g, p, ctx, eff):
         g.draw(tgt.owner, eff["then_owner_draws"])
 
 
+@effect("deal_damage_multi")
 def _eff_deal_damage_multi(g, p, ctx, eff):
     """Deal N damage to up to COUNT different chosen characters
     (Robin Hood EXPERT SHOT). "Up to" tolerates fewer targets."""
@@ -1758,6 +1846,7 @@ def _eff_deal_damage_multi(g, p, ctx, eff):
             return
 
 
+@effect("grant_resist")
 def _eff_grant_resist(g, p, ctx, eff):
     """Grant Resist +N to one of your characters (Discarded Armor)."""
     pool = list(g.my_chars(p))
@@ -1771,6 +1860,7 @@ def _eff_grant_resist(g, p, ctx, eff):
            f"+{eff.get('amount', 1)}")
 
 
+@effect("enter_exerted_for")
 def _eff_enter_exerted_for(g, p, ctx, eff):
     """Optionally enter play exerted for an effect (Lord MacGuffin
     WAIT FOR IT...). The entry is condition-gated, so by the time this runs
@@ -1785,6 +1875,7 @@ def _eff_enter_exerted_for(g, p, ctx, eff):
         apply_effect(g, p, ctx, inner)
 
 
+@effect("conditional_discard")
 def _eff_conditional_discard(g, p, ctx, eff):
     """Discard a card only when the condition holds (Launchpad: discard
     *unless* you control Darkwing Duck)."""
@@ -1802,6 +1893,7 @@ def _eff_conditional_discard(g, p, ctx, eff):
     g.emit(f"schema: discards {card.name}")
 
 
+@effect("discard_to_damage")
 def _eff_discard_to_damage(g, p, ctx, eff):
     """Discard a card as a cost to deal damage (David Xanatos). Skipped when
     the hand is empty, so the damage is never free."""
@@ -1820,6 +1912,7 @@ def _eff_discard_to_damage(g, p, ctx, eff):
                              "target": "chosen_opposing"})
 
 
+@effect("cant_challenge")
 def _eff_cant_challenge(g, p, ctx, eff):
     """Up to N chosen opposing characters can't challenge during their next
     turn. Recorded as a timed effect keyed to the *victim's* next turn, so it
@@ -1842,6 +1935,7 @@ def _eff_cant_challenge(g, p, ctx, eff):
                + " can't challenge next turn")
 
 
+@effect("reveal_top_play_or_discard")
 def _eff_reveal_top_play_or_discard(g, p, ctx, eff):
     """Reveal the top card; play it as if in hand if affordable, otherwise
     put it in the discard (Kristoff's Lute)."""
@@ -1861,6 +1955,7 @@ def _eff_reveal_top_play_or_discard(g, p, ctx, eff):
     g.emit(f"schema: reveals {card.name} and discards it")
 
 
+@effect("play_from_discard_then_bottom")
 def _eff_play_from_discard_then_bottom(g, p, ctx, eff):
     """Play a matching card from your discard for free, then put it on the
     bottom of your deck instead of back in the discard
@@ -1879,6 +1974,7 @@ def _eff_play_from_discard_then_bottom(g, p, ctx, eff):
         pl.deck.insert(0, pick)
 
 
+@effect("ready_chosen_then_grant")
 def _eff_ready_chosen_then_grant(g, p, ctx, eff):
     """Ready a chosen character, lock it out of questing, and hang a one-shot
     triggered ability on that same character (Next Stop, Olympus)."""
@@ -1900,6 +1996,7 @@ def _eff_ready_chosen_then_grant(g, p, ctx, eff):
         apply_effect(g, p, ctx, dict(grant, type="grant_triggered_ability"))
 
 
+@effect("banish_all_items")
 def _eff_banish_all_items(g, p, ctx, eff):
     """Banish every item in play, both sides (I Find 'Em, I Flatten 'Em)."""
     n = 0
@@ -1910,6 +2007,7 @@ def _eff_banish_all_items(g, p, ctx, eff):
     g.emit(f"schema: banishes {n} item(s)")
 
 
+@effect("grant_triggered_ability")
 def _eff_grant_triggered_ability(g, p, ctx, eff):
     """Grant a triggered ability to your characters for a duration
     (Hero Work). Stored as a timed entry in g.effects, so the existing
@@ -1961,6 +2059,7 @@ def consume_granted(g, entry):
         g.effects.remove(src)
 
 
+@effect("banish_up_to_source_strength")
 def _eff_banish_up_to_source_strength(g, p, ctx, eff):
     """Banish every character whose Strength is at most the Strength the
     source had in play (Wreck-it Ralph WHO'S COMIN' WITH ME?).
@@ -1991,6 +2090,7 @@ def _eff_banish_up_to_source_strength(g, p, ctx, eff):
             return
 
 
+@effect("move_damage_to_other_location")
 def _eff_move_damage_to_other_location(g, p, ctx, eff):
     """Move damage counters from this location to another one
     (Carl's House - Flying High). Runs a follow-on only if damage actually
@@ -2015,6 +2115,7 @@ def _eff_move_damage_to_other_location(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["then"])
 
 
+@effect("attach_to_location")
 def _eff_attach_to_location(g, p, ctx, eff):
     """Attach the source item to one of your locations (Bunch Of Balloons).
     The attachment lives on the game, since ItemInPlay uses __slots__ and
@@ -2031,6 +2132,7 @@ def _eff_attach_to_location(g, p, ctx, eff):
     g.emit(f"schema: {src.card.base_name} attaches to {loc.card.base_name}")
 
 
+@effect("ready_singers")
 def _eff_ready_singers(g, p, ctx, eff):
     """Ready the characters that sang this song, when enough of them did
     (I2I). Reads g.singers, which sing_together populates."""
@@ -2050,6 +2152,7 @@ def _eff_ready_singers(g, p, ctx, eff):
         g.emit(f"schema: readies {n} singer(s)")
 
 
+@effect("play_self_from_discard")
 def _eff_play_self_from_discard(g, p, ctx, eff):
     """Play the card in ctx from your discard (Mother Gothel MUMMY'S BACK).
     Costs are paid normally unless the entry says otherwise."""
@@ -2065,6 +2168,7 @@ def _eff_play_self_from_discard(g, p, ctx, eff):
     g._play_card(p, card, {}, free=free)
 
 
+@effect("mirror_damage")
 def _eff_mirror_damage(g, p, ctx, eff):
     """Deal the damage just dealt to up to N other chosen characters
     (Mulan - Elite Archer). The amount comes from ctx, so it tracks whatever
@@ -2088,6 +2192,7 @@ def _eff_mirror_damage(g, p, ctx, eff):
             return
 
 
+@effect("shuffle_reveal_play")
 def _eff_shuffle_reveal_play(g, p, ctx, eff):
     """Shuffle, reveal the top card, play it free if it matches; otherwise
     bottom it and run a consolation effect (Prophetic Vision)."""
@@ -2108,6 +2213,7 @@ def _eff_shuffle_reveal_play(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["otherwise"])
 
 
+@effect("return_self_to_hand")
 def _eff_return_self_to_hand(g, p, ctx, eff):
     """Return the source permanent to its owner's hand."""
     src = ctx.get("source")
@@ -2123,6 +2229,7 @@ def _eff_return_self_to_hand(g, p, ctx, eff):
     g.emit(f"schema: returns {src.card.base_name} to hand")
 
 
+@effect("return_own_exerted_for_lore")
 def _eff_return_own_exerted_for_lore(g, p, ctx, eff):
     """Return one of your exerted characters to hand to gain lore
     (Family Fishing Pole). Picks the least valuable exerted body."""
@@ -2137,6 +2244,7 @@ def _eff_return_own_exerted_for_lore(g, p, ctx, eff):
         g.gain_lore(p, eff["lore"])
 
 
+@effect("banish_own_record_name")
 def _eff_banish_own_record_name(g, p, ctx, eff):
     """Banish one of your characters and remember its name, so a follow-on
     effect can match it (Vine Pod REGENERATE)."""
@@ -2152,6 +2260,7 @@ def _eff_banish_own_record_name(g, p, ctx, eff):
     g.banish_char(victim, cause="effect")
 
 
+@effect("cards_under_to_hand")
 def _eff_cards_under_to_hand(g, p, ctx, eff):
     """Put every card from under this permanent into your hand, then
     optionally banish the permanent (Graveyard of Christmas Future)."""
@@ -2173,6 +2282,7 @@ def _eff_cards_under_to_hand(g, p, ctx, eff):
             g.banish_item(src)
 
 
+@effect("play_same_name_free")
 def _eff_play_same_name_free(g, p, ctx, eff):
     """Play a character from hand sharing a name with the one just banished
     (Vine Pod REGENERATE). ctx['banished_name'] is set by the cost."""
@@ -2188,6 +2298,7 @@ def _eff_play_same_name_free(g, p, ctx, eff):
     g._play_card(p, pick, {}, free=True)
 
 
+@effect("reveal_hand_discard_type")
 def _eff_reveal_hand_discard_type(g, p, ctx, eff):
     """Chosen opponent reveals their hand and discards a card of a type you
     pick (Goldie O'Gilt CLAIM JUMPER). We choose, so take the best one."""
@@ -2204,6 +2315,7 @@ def _eff_reveal_hand_discard_type(g, p, ctx, eff):
     g.emit(f"schema: P{opp} reveals and discards {pick.name}")
 
 
+@effect("discard_to_bottom_for_lore")
 def _eff_discard_to_bottom_for_lore(g, p, ctx, eff):
     """Put a matching card from a player's discard on the bottom of their
     deck to gain lore (Goldie O'Gilt STRIKE GOLD). Targets the opponent's
@@ -2222,6 +2334,7 @@ def _eff_discard_to_bottom_for_lore(g, p, ctx, eff):
         return
 
 
+@effect("dig_reveal_to_hand")
 def _eff_dig_reveal_to_hand(g, p, ctx, eff):
     """Look at the top N, reveal one matching card to hand, bottom the rest
     (Amazu's Inkcaster). A filtered variant of look_at_top."""
@@ -2231,6 +2344,7 @@ def _eff_dig_reveal_to_hand(g, p, ctx, eff):
                              "filter": eff.get("filter")})
 
 
+@effect("banish_own_to_draw")
 def _eff_banish_own_to_draw(g, p, ctx, eff):
     """Banish one of your characters to draw; draw more if it had a card
     under it (Time to Go!). Spends the least valuable body."""
@@ -2248,6 +2362,7 @@ def _eff_banish_own_to_draw(g, p, ctx, eff):
     g.draw(p, n)
 
 
+@effect("banish_own_then")
 def _eff_banish_own_then(g, p, ctx, eff):
     """Banish another of your characters; if you do, run a follow-on effect
     (Sid Phillips PLAYTIME'S OVER)."""
@@ -2265,6 +2380,7 @@ def _eff_banish_own_then(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["then"])
 
 
+@effect("banish_up_to_total_strength")
 def _eff_banish_up_to_total_strength(g, p, ctx, eff):
     """Banish any number of chosen opposing characters whose total Strength
     is at most N (The Leviathan). Greedy: take the strongest that still
@@ -2289,6 +2405,7 @@ def _eff_banish_up_to_total_strength(g, p, ctx, eff):
             return
 
 
+@effect("opponent_lose_lore_per_damage")
 def _eff_opponent_lose_lore_per_damage(g, p, ctx, eff):
     """Each opponent loses lore equal to the damage on one of your damaged
     characters, capped (Nani's Payback)."""
@@ -2301,6 +2418,7 @@ def _eff_opponent_lose_lore_per_damage(g, p, ctx, eff):
         apply_effect(g, p, ctx, {"type": "opponent_lose_lore", "amount": n})
 
 
+@effect("draw_per_damage_then_banish")
 def _eff_draw_per_damage_then_banish(g, p, ctx, eff):
     """Draw cards equal to the damage on one of your characters, then banish
     it (Dinner Bell). Chooses the most damaged body, since it is the one
@@ -2315,6 +2433,7 @@ def _eff_draw_per_damage_then_banish(g, p, ctx, eff):
     g.banish_char(src, cause="effect")
 
 
+@effect("drain_then_draw_per_lore")
 def _eff_drain_then_draw_per_lore(g, p, ctx, eff):
     """Each opponent loses N lore; draw one card per lore actually lost
     (Scrooge McDuck). An opponent already at 0 loses nothing, so no card."""
@@ -2328,6 +2447,7 @@ def _eff_drain_then_draw_per_lore(g, p, ctx, eff):
         g.emit(f"schema: draws {lost} for lore lost")
 
 
+@effect("each_player_gain_lore")
 def _eff_each_player_gain_lore(g, p, ctx, eff):
     """Each player gains N lore, the active player first (I2I)."""
     n = eff.get("amount", 1)
@@ -2337,6 +2457,7 @@ def _eff_each_player_gain_lore(g, p, ctx, eff):
             return
 
 
+@effect("each_player_draw")
 def _eff_each_player_draw(g, p, ctx, eff):
     """Each player draws N, active player first (Miriam Mendelsohn)."""
     n = eff.get("amount", 1)
@@ -2345,6 +2466,7 @@ def _eff_each_player_draw(g, p, ctx, eff):
     g.emit(f"schema: each player draws {n}")
 
 
+@effect("self_to_deck_top")
 def _eff_self_to_deck_top(g, p, ctx, eff):
     """Put this character from play onto the top of its owner's deck
     (Kevin - Flightless Bird). Cards underneath it go to the discard, the
@@ -2361,6 +2483,7 @@ def _eff_self_to_deck_top(g, p, ctx, eff):
     g.emit(f"schema: {ch.card.base_name}(P{owner}) returns to the top of the deck")
 
 
+@effect("move_damage")
 def _eff_move_damage(g, p, ctx, eff):
     """Move up to N damage from one of your characters onto this one, then
     optionally dump the accumulated damage onto an opposing character
@@ -2390,6 +2513,7 @@ def _eff_move_damage(g, p, ctx, eff):
         # Moving damage off a character never banishes it, so no check here.
 
 
+@effect("reveal_and_play")
 def _eff_reveal_and_play(g, p, ctx, eff):
     """Reveal the top card of your deck; play it if you can pay, otherwise
     discard it (Dash Parr FOLLOW ME!).
@@ -2415,105 +2539,6 @@ def _eff_reveal_and_play(g, p, ctx, eff):
     g.emit(f"schema: reveals {card.name} and discards it")
 
 
-_EFFECTS = {
-    "banish_all_items": _eff_banish_all_items,
-    "ready_chosen_then_grant": _eff_ready_chosen_then_grant,
-    "grant_triggered_ability": _eff_grant_triggered_ability,
-    "banish_up_to_source_strength": _eff_banish_up_to_source_strength,
-    "move_damage_to_other_location": _eff_move_damage_to_other_location,
-    "attach_to_location": _eff_attach_to_location,
-    "ready_singers": _eff_ready_singers,
-    "play_self_from_discard": _eff_play_self_from_discard,
-    "mirror_damage": _eff_mirror_damage,
-    "shuffle_reveal_play": _eff_shuffle_reveal_play,
-    "return_self_to_hand": _eff_return_self_to_hand,
-    "return_own_exerted_for_lore": _eff_return_own_exerted_for_lore,
-    "banish_own_record_name": _eff_banish_own_record_name,
-    "cards_under_to_hand": _eff_cards_under_to_hand,
-    "conditional_discard": _eff_conditional_discard,
-    "discard_to_damage": _eff_discard_to_damage,
-    "cant_challenge": _eff_cant_challenge,
-    "reveal_top_play_or_discard": _eff_reveal_top_play_or_discard,
-    "play_from_discard_then_bottom": _eff_play_from_discard_then_bottom,
-    "play_same_name_free": _eff_play_same_name_free,
-    "reveal_hand_discard_type": _eff_reveal_hand_discard_type,
-    "discard_to_bottom_for_lore": _eff_discard_to_bottom_for_lore,
-    "dig_reveal_to_hand": _eff_dig_reveal_to_hand,
-    "banish_own_to_draw": _eff_banish_own_to_draw,
-    "banish_own_then": _eff_banish_own_then,
-    "banish_up_to_total_strength": _eff_banish_up_to_total_strength,
-    "opponent_lose_lore_per_damage": _eff_opponent_lose_lore_per_damage,
-    "draw_per_damage_then_banish": _eff_draw_per_damage_then_banish,
-    "drain_then_draw_per_lore": _eff_drain_then_draw_per_lore,
-    "each_player_gain_lore": _eff_each_player_gain_lore,
-    "sequence": _eff_sequence,
-    "put_top_into_inkwell": _eff_put_top_into_inkwell,
-    "exert_all_inkwell": _eff_exert_all_inkwell,
-    "discard_to_bottom": _eff_discard_to_bottom,
-    "then_if_moved": _eff_then_if_moved,
-    "discard_hand_then_return": _eff_discard_hand_then_return,
-    "opponent_banish_own": _eff_opponent_banish_own,
-    "draw_per_card_under": _eff_draw_per_card_under,
-    "move_other_here": _eff_move_other_here,
-    "put_top_under_source": _eff_put_top_under_source,
-    "banish_chosen": _eff_banish_chosen,
-    "exert_all_opposing": _eff_exert_all_opposing,
-    "draw_then_discard_random": _eff_draw_then_discard_random,
-    "mill_self": _eff_mill_self,
-    "ready_chosen": _eff_ready_chosen,
-    "ready_self": _eff_ready_self,
-    "put_top_under_self": _eff_put_top_under_self,
-    "opponent_discard_per_card_under": _eff_opponent_discard_per_card_under,
-    "move_self_to_location": _eff_move_self_to_location,
-    "buff_all_yours": _eff_buff_all_yours,
-    "debuff_all_opposing": _eff_debuff_all_opposing,
-    "banish_target": _eff_banish_target,
-    "choose_one": _eff_choose_one,
-    "damage_conditional": _eff_damage_conditional,
-    "banish_same_name": _eff_banish_same_name,
-    "put_top_under_boosted": _eff_put_top_under_boosted,
-    "damage_counter_each_opposing": _eff_damage_counter_each_opposing,
-    "move_two_to_location": _eff_move_two_to_location,
-    "damage_each": _eff_damage_each,
-    "gain_lore_equal_strength": _eff_gain_lore_equal_strength,
-    "exert_chosen": _eff_exert_chosen,
-    "banish_all_locations": _eff_banish_all_locations,
-    "reveal_hand": _eff_reveal_hand,
-    "grant_keyword_opposing": _eff_grant_keyword_opposing,
-    "buff_your_keyword_chars": _eff_buff_your_keyword_chars,
-    "banish_item": _eff_banish_item,
-    "deal_damage_multi": _eff_deal_damage_multi,
-    "grant_resist": _eff_grant_resist,
-    "enter_exerted_for": _eff_enter_exerted_for,
-    "draw_then_discard": _eff_draw_then_discard,
-    "return_from_discard": _eff_return_from_discard,
-    "return_cards_under": _eff_return_cards_under,
-    "each_player_draw": _eff_each_player_draw,
-    "self_to_deck_top": _eff_self_to_deck_top,
-    "move_damage": _eff_move_damage,
-    "reveal_and_play": _eff_reveal_and_play,
-    "mass_grant_keyword": _eff_mass_grant_keyword,
-    "quest_lock": _eff_quest_lock,
-    "banish_location": _eff_banish_location,
-    "opponent_scatter": _eff_opponent_scatter,
-    "look_at_top": _eff_look_at_top,
-    "banish_all": _eff_banish_all,
-    "return_to_hand": _eff_return_to_hand,
-    "play_from_discard": _eff_play_from_discard,
-    "play_from_hand_free": _eff_play_from_hand_free,
-    "draw": _eff_draw,
-    "gain_lore": _eff_gain_lore,
-    "gain_lore_equal_to_exerted": _eff_gain_lore_equal_to_exerted,
-    "cost_reduce": _eff_cost_reduce,
-    "stat_mod": _eff_stat_mod,
-    "deal_damage": _eff_deal_damage,
-    "draw_then_discard": _eff_draw_then_discard,
-    "grant_keyword": _eff_grant_keyword,
-    "opponent_lose_lore": _eff_opponent_lose_lore,
-    "opponent_discard": _eff_opponent_discard,
-}
-
-
 # ---------------------------------------------------------------------
 # Hyperia City (Set 14) and Core meta-deck support: ink drops, Stone by Day
 # suppression, "each player's turn" triggers, discard-count payoffs, and
@@ -2521,11 +2546,13 @@ _EFFECTS = {
 # printed card leaves to a player are made by documented heuristics, in the
 # same spirit as the rest of this module.
 # ---------------------------------------------------------------------
+@condition("has_ink_drop")
 def _cond_has_ink_drop(g, p, ctx, cond):
     """You have N or more ink drops (Wasabi - Called into Battle)."""
     return g.players[p].ink_drops >= cond.get("min", 1)
 
 
+@condition("discard_count_at_least")
 def _cond_discard_count_at_least(g, p, ctx, cond):
     """You have N or more cards (optionally of a type) in your discard
     (Rivera Family Photo, Max Goof - Karaoke Star)."""
@@ -2536,6 +2563,7 @@ def _cond_discard_count_at_least(g, p, ctx, cond):
     return n >= cond.get("count", 1)
 
 
+@condition("chars_played_this_turn_at_least")
 def _cond_chars_played_this_turn_at_least(g, p, ctx, cond):
     """You played N or more characters this turn (Nick Wilde - Toy Drive
     Officer). The engine records one ("played_char_n", p, k) flag per play."""
@@ -2545,6 +2573,7 @@ def _cond_chars_played_this_turn_at_least(g, p, ctx, cond):
     return n >= cond.get("count", 2)
 
 
+@condition("your_other_ink_count")
 def _cond_your_other_ink_count(g, p, ctx, cond):
     """You have N or more OTHER characters of an ink in play
     (Mickey Mouse - Amber Champion FRIENDLY CHORUS)."""
@@ -2556,12 +2585,14 @@ def _cond_your_other_ink_count(g, p, ctx, cond):
     return n >= cond.get("min", 1)
 
 
+@condition("you_have_item_named")
 def _cond_you_have_item_named(g, p, ctx, cond):
     """You have an item with this name in play (The Torn Corner)."""
     return any(i.card.name == cond.get("name")
                or i.card.base_name == cond.get("name") for i in g.items[p])
 
 
+@condition("classification_lacks_keyword")
 def _cond_classification_lacks_keyword(g, p, ctx, cond):
     """Some character of yours with this classification does not yet have
     every listed keyword. Stops an activated grant (Demona - Imperious
@@ -2578,6 +2609,7 @@ def _cond_classification_lacks_keyword(g, p, ctx, cond):
     return False
 
 
+@condition("guitar_useful")
 def _cond_guitar_useful(g, p, ctx, cond):
     """A song in hand that some ready, dry character could sing only with
     the Ancestral Guitar bonus (+2 to its singing cost)."""
@@ -2603,6 +2635,7 @@ def _guitar_target(g, p, bonus, songs):
     return best[1] if best else None
 
 
+@condition("has_movable_char")
 def _cond_has_movable_char(g, p, ctx, cond):
     """You have a location and a character not already at it (Hyperia City
     Express EASY COMMUTE has something to do)."""
@@ -2610,18 +2643,7 @@ def _cond_has_movable_char(g, p, ctx, cond):
     return any(c.location != l.uid for l in locs for c in g.my_chars(p))
 
 
-_CONDITIONS.update({
-    "has_movable_char": _cond_has_movable_char,
-    "has_ink_drop": _cond_has_ink_drop,
-    "discard_count_at_least": _cond_discard_count_at_least,
-    "chars_played_this_turn_at_least": _cond_chars_played_this_turn_at_least,
-    "your_other_ink_count": _cond_your_other_ink_count,
-    "you_have_item_named": _cond_you_have_item_named,
-    "classification_lacks_keyword": _cond_classification_lacks_keyword,
-    "guitar_useful": _cond_guitar_useful,
-})
-
-
+@effect("gain_ink_drop")
 def _eff_gain_ink_drop(g, p, ctx, eff):
     """Get ink drops. who: you (default) | each (each player) |
     you_and_opponent ("you and another chosen player" in a 2-player game)."""
@@ -2644,6 +2666,7 @@ def _playable_now(g, ch, p):
     return not ch.exerted and g.is_dry(ch)
 
 
+@effect("stat_mod_multi")
 def _eff_stat_mod_multi(g, p, ctx, eff):
     """Up to N chosen characters get +X to a stat this turn (Lionheart -
     Incumbent Mayor APPROVAL RATING). Heuristic: the characters that can
@@ -2664,6 +2687,7 @@ def _eff_stat_mod_multi(g, p, ctx, eff):
         g.emit(f"schema: {c.card.base_name} {eff.get('amount', 1):+d} {stat}")
 
 
+@effect("discard_type_then_draw")
 def _eff_discard_type_then_draw(g, p, ctx, eff):
     """'You may choose and discard a <type> card. If you do, draw N.'
     (Max Goof - Karaoke Star SWEET REMIX). Heuristic: always, pitching the
@@ -2680,6 +2704,7 @@ def _eff_discard_type_then_draw(g, p, ctx, eff):
     g.draw(p, eff.get("amount", 2))
 
 
+@effect("hand_to_n")
 def _eff_hand_to_n(g, p, ctx, eff):
     """Goliath - Clan Leader DUSK TO DAWN, for the player whose turn just
     ended: above N cards they choose and discard down to N; below N they draw
@@ -2697,6 +2722,7 @@ def _eff_hand_to_n(g, p, ctx, eff):
         g.draw(q, n - len(pl.hand))
 
 
+@effect("grant_trigger_to_chosen")
 def _eff_grant_trigger_to_chosen(g, p, ctx, eff):
     """Chosen character of yours gets an optional stat change and a granted
     triggered ability this turn (Mulan - Martial Arts Master WAY OF THE HERO:
@@ -2724,6 +2750,7 @@ def _eff_grant_trigger_to_chosen(g, p, ctx, eff):
            + f"a {eff.get('trigger')} ability")
 
 
+@effect("grant_keyword_wet")
 def _eff_grant_keyword_wet(g, p, ctx, eff):
     """Chosen character gains a keyword this turn, aimed where it matters:
     for Rush, a ready character played this turn (Mulan - Martial Arts Master
@@ -2740,6 +2767,7 @@ def _eff_grant_keyword_wet(g, p, ctx, eff):
     g.emit(f"schema: {tgt.card.base_name} gains {kw}")
 
 
+@effect("grant_keywords_classification")
 def _eff_grant_keywords_classification(g, p, ctx, eff):
     """Chosen character of a classification gains several keywords
     (Demona - Imperious Spellcaster: chosen Gargoyle gains Rush and Evasive
@@ -2763,6 +2791,7 @@ def _eff_grant_keywords_classification(g, p, ctx, eff):
     g.emit(f"schema: {tgt.card.base_name} gains {', '.join(kws)}")
 
 
+@effect("challenge_ready_chosen")
 def _eff_challenge_ready_chosen(g, p, ctx, eff):
     """Chosen character can challenge ready characters this turn
     (Shere Khan - Khan Industries CEO NEW INCENTIVE). Heuristic: your
@@ -2778,6 +2807,7 @@ def _eff_challenge_ready_chosen(g, p, ctx, eff):
     g.emit(f"schema: {tgt.card.base_name} can challenge ready characters")
 
 
+@effect("opp_no_actions")
 def _eff_opp_no_actions(g, p, ctx, eff):
     """Opponents can't play actions until the start of your next turn
     (Toulouse - Rough and Tumble). Songs are actions, so singing is blocked
@@ -2787,6 +2817,7 @@ def _eff_opp_no_actions(g, p, ctx, eff):
     g.emit("schema: opponents can't play actions until your next turn")
 
 
+@effect("move_own_damage_to_opposing")
 def _eff_move_own_damage_to_opposing(g, p, ctx, eff):
     """Move up to N damage from this character to chosen opposing character
     (Goliath - Transformed Warrior WHEN NIGHT FALLS). Moving damage is not
@@ -2803,6 +2834,7 @@ def _eff_move_own_damage_to_opposing(g, p, ctx, eff):
     g.move_damage(me, tgt, n)
 
 
+@effect("heal_chosen")
 def _eff_heal_chosen(g, p, ctx, eff):
     """Remove up to N damage from chosen character (Judy Hopps - Helpful
     Officer). Heuristic: your most-damaged character."""
@@ -2834,6 +2866,7 @@ def _card_value(g, p, c):
     return v
 
 
+@effect("look_top_hand_ink")
 def _eff_look_top_hand_ink(g, p, ctx, eff):
     """Look at the top 2; one into your hand, the other into your inkwell
     facedown and exerted (Priscilla - Efficient Clerk FILING SYSTEM)."""
@@ -2850,6 +2883,7 @@ def _eff_look_top_hand_ink(g, p, ctx, eff):
            + (f", inks {looked[0].name}" if looked else ""))
 
 
+@effect("look_top_ink_and_place")
 def _eff_look_top_ink_and_place(g, p, ctx, eff):
     """Look at the top 2; one into your inkwell facedown and exerted, the
     other on the top or bottom of your deck (Cinderella - Unintentional Icon
@@ -2874,6 +2908,7 @@ def _eff_look_top_ink_and_place(g, p, ctx, eff):
     g.emit(f"schema: inks {ink.name}{where}")
 
 
+@effect("return_from_inkwell")
 def _eff_return_from_inkwell(g, p, ctx, eff):
     """Minnie Mouse - Urban Visionary ALL BY DESIGN: return a card from your
     inkwell to your hand, then exert all cards in your inkwell. Whether to
@@ -2891,6 +2926,7 @@ def _eff_return_from_inkwell(g, p, ctx, eff):
     g.emit(f"schema: returns {pick.name} from inkwell to hand")
 
 
+@effect("ink_all_cheap")
 def _eff_ink_all_cheap(g, p, ctx, eff):
     """Put all characters with cost N or less into their players' inkwells
     facedown and exerted (Spooky Sight). Mass, so Ward does not apply."""
@@ -2905,6 +2941,7 @@ def _eff_ink_all_cheap(g, p, ctx, eff):
         g.emit(f"schema: inks {len(victims)} character(s) with cost <= {cap}")
 
 
+@effect("bottom_chosen")
 def _eff_bottom_chosen(g, p, ctx, eff):
     """Put chosen opposing character on the bottom of their player's deck
     (Above the Crowd)."""
@@ -2919,6 +2956,7 @@ def _eff_bottom_chosen(g, p, ctx, eff):
     g.emit(f"schema: puts {tgt.card.base_name}(P{tgt.owner}) on the bottom")
 
 
+@effect("opp_discard_to_bottom")
 def _eff_opp_discard_to_bottom(g, p, ctx, eff):
     """Put up to N cards from chosen player's discard on the bottom of their
     deck (Taran - Magically Armed). Heuristic: the opponent, removing their
@@ -2939,6 +2977,7 @@ def _eff_opp_discard_to_bottom(g, p, ctx, eff):
     g.emit(f"schema: bottoms {len(picks)} card(s) from P{opp}'s discard")
 
 
+@effect("cycle_hand")
 def _eff_cycle_hand(g, p, ctx, eff):
     """Put any number of cards from hand on the bottom, then draw that many
     plus 1 (Aladdin & Genie - Mischievous Pals SLEIGHT OF HAND). Heuristic:
@@ -2953,6 +2992,7 @@ def _eff_cycle_hand(g, p, ctx, eff):
     g.draw(p, len(bad) + eff.get("plus", 1))
 
 
+@effect("return_song_played")
 def _eff_return_song_played(g, p, ctx, eff):
     """Return a song card you played this turn (cost <= N) from your discard
     to your hand (Aurora - Delightful Musician MELODIC REFRAIN)."""
@@ -2971,6 +3011,7 @@ def _eff_return_song_played(g, p, ctx, eff):
     g.emit(f"schema: returns {pick.name} from discard to hand")
 
 
+@effect("allow_play_from_discard")
 def _eff_allow_play_from_discard(g, p, ctx, eff):
     """Remember Me: for the rest of this turn you may play characters from
     your discard (engine.legal_actions exposes them as "play_discard")."""
@@ -2978,6 +3019,7 @@ def _eff_allow_play_from_discard(g, p, ctx, eff):
     g.emit("schema: may play characters from discard this turn")
 
 
+@effect("grant_sing_bonus")
 def _eff_grant_sing_bonus(g, p, ctx, eff):
     """Ancestral Guitar FROM THE HEART: chosen character gains Singer and
     counts as having +N cost to sing songs this turn."""
@@ -2991,6 +3033,7 @@ def _eff_grant_sing_bonus(g, p, ctx, eff):
            f"{abilities.singer_value(g, tgt)} this turn")
 
 
+@effect("free_move_to_location")
 def _eff_free_move_to_location(g, p, ctx, eff):
     """Move a character of yours to a location for free (Hyperia City
     Express EASY COMMUTE). Heuristic: prefer a location whose move trigger
@@ -3019,6 +3062,7 @@ def _eff_free_move_to_location(g, p, ctx, eff):
         return
 
 
+@effect("on_milled_play_self")
 def _eff_on_milled_play_self(g, p, ctx, eff):
     """The Torn Corner MEND THE PHOTO: when this card is put into your
     discard from your deck while you have Rivera Family Photo in play, you
@@ -3030,33 +3074,6 @@ def _eff_on_milled_play_self(g, p, ctx, eff):
     pl.discard.remove(card)
     g.emit(f"schema: plays {card.name} from discard (free)")
     g._play_card(p, card, {}, free=True)
-
-
-_EFFECTS.update({
-    "gain_ink_drop": _eff_gain_ink_drop,
-    "stat_mod_multi": _eff_stat_mod_multi,
-    "discard_type_then_draw": _eff_discard_type_then_draw,
-    "hand_to_n": _eff_hand_to_n,
-    "grant_trigger_to_chosen": _eff_grant_trigger_to_chosen,
-    "grant_keyword_wet": _eff_grant_keyword_wet,
-    "grant_keywords_classification": _eff_grant_keywords_classification,
-    "challenge_ready_chosen": _eff_challenge_ready_chosen,
-    "opp_no_actions": _eff_opp_no_actions,
-    "move_own_damage_to_opposing": _eff_move_own_damage_to_opposing,
-    "heal_chosen": _eff_heal_chosen,
-    "look_top_hand_ink": _eff_look_top_hand_ink,
-    "look_top_ink_and_place": _eff_look_top_ink_and_place,
-    "return_from_inkwell": _eff_return_from_inkwell,
-    "ink_all_cheap": _eff_ink_all_cheap,
-    "bottom_chosen": _eff_bottom_chosen,
-    "opp_discard_to_bottom": _eff_opp_discard_to_bottom,
-    "cycle_hand": _eff_cycle_hand,
-    "return_song_played": _eff_return_song_played,
-    "allow_play_from_discard": _eff_allow_play_from_discard,
-    "grant_sing_bonus": _eff_grant_sing_bonus,
-    "free_move_to_location": _eff_free_move_to_location,
-    "on_milled_play_self": _eff_on_milled_play_self,
-})
 
 
 # ---------------------------------------------------------------------
@@ -3299,6 +3316,7 @@ def _flag_count(g, tag, p):
                and len(f) == 3 and f[0] == tag and f[1] == p)
 
 
+@condition("you_have_singer")
 def _cond_you_have_singer(g, p, ctx, cond):
     me = ctx.get("char")
     return any(has_singer(g, c) for c in g.my_chars(p)
@@ -3306,21 +3324,25 @@ def _cond_you_have_singer(g, p, ctx, cond):
                        and c.uid == me.uid))
 
 
+@condition("opponent_discard_has")
 def _cond_opponent_discard_has(g, p, ctx, cond):
     return any(_card_matches(c, cond.get("filter"))
                for q in g.opponents(p) for c in g.players[q].discard)
 
 
+@condition("items_in_play_at_least")
 def _cond_items_in_play_at_least(g, p, ctx, cond):
     return len(g.items[p]) >= cond.get("count", 1)
 
 
+@condition("paid_with_ink_drop")
 def _cond_paid_with_ink_drop(g, p, ctx, cond):
     """You removed an ink drop to play this card (Jousting Match, Intense
     Research, Wasabi - Future Thinker, Madam Mim - Resourceful Trickster)."""
     return bool((ctx.get("params") or {}).get("_drop_used"))
 
 
+@condition("actions_played_this_turn")
 def _cond_actions_played_this_turn(g, p, ctx, cond):
     n = _flag_count(g, "played_action_n", p)
     if cond.get("exactly") is not None:
@@ -3328,22 +3350,27 @@ def _cond_actions_played_this_turn(g, p, ctx, cond):
     return n >= cond.get("min", 1)
 
 
+@condition("char_quested_this_turn")
 def _cond_char_quested_this_turn(g, p, ctx, cond):
     return ("quested", p) in g.turn_flags
 
 
+@condition("opposing_damaged_this_turn")
 def _cond_opposing_damaged_this_turn(g, p, ctx, cond):
     return any(("char_damaged", q) in g.turn_flags for q in g.opponents(p))
 
 
+@condition("got_drop_this_turn")
 def _cond_got_drop_this_turn(g, p, ctx, cond):
     return ("got_drop", p) in g.turn_flags
 
 
+@condition("self_banished_in_challenge")
 def _cond_self_banished_in_challenge(g, p, ctx, cond):
     return ctx.get("cause") == "challenge"
 
 
+@condition("song_name_in_discard")
 def _cond_song_name_in_discard(g, p, ctx, cond):
     """The song being played shares a name with a card in your discard
     (Jukebox ON REPEAT). The song itself is not in the discard yet."""
@@ -3352,6 +3379,7 @@ def _cond_song_name_in_discard(g, p, ctx, cond):
                                     for c in g.players[p].discard)
 
 
+@condition("you_have_highest_cost_char")
 def _cond_you_have_highest_cost_char(g, p, ctx, cond):
     if not g.chars:
         return False
@@ -3359,6 +3387,7 @@ def _cond_you_have_highest_cost_char(g, p, ctx, cond):
     return any(c.card.cost == top for c in g.my_chars(p))
 
 
+@condition("played_item_unique_name")
 def _cond_played_item_unique_name(g, p, ctx, cond):
     """The item just played has a different name than each other item you
     have in play (Ariel - Collector of Oddities, Spyglass Hat)."""
@@ -3369,6 +3398,7 @@ def _cond_played_item_unique_name(g, p, ctx, cond):
                    for i in g.items[p])
 
 
+@condition("can_kill_with_damage")
 def _cond_can_kill_with_damage(g, p, ctx, cond):
     n = cond.get("amount", 1)
     return any(not abilities.has_ward(g, c)
@@ -3376,15 +3406,18 @@ def _cond_can_kill_with_damage(g, p, ctx, cond):
                for c in g.opp_chars(p))
 
 
+@condition("has_same_name_pair")
 def _cond_has_same_name_pair(g, p, ctx, cond):
     names = [c.name for c in g.players[p].hand]
     return any(names.count(n) >= 2 for n in set(names))
 
 
+@condition("opposing_evasive_present")
 def _cond_opposing_evasive_present(g, p, ctx, cond):
     return any(g.has_evasive(c) for c in g.opp_chars(p))
 
 
+@condition("another_location_free")
 def _cond_another_location_free(g, p, ctx, cond):
     me = ctx.get("char") or ctx.get("source")
     if me is None or not _obj_is_char(me) or me.location is None:
@@ -3392,29 +3425,9 @@ def _cond_another_location_free(g, p, ctx, cond):
     return any(l.uid != me.location for l in g.my_locs(p))
 
 
+@condition("not_played_via_shift")
 def _cond_not_played_via_shift(g, p, ctx, cond):
     return (ctx.get("params") or {}).get("shift") is None
-
-
-_CONDITIONS.update({
-    "you_have_singer": _cond_you_have_singer,
-    "opponent_discard_has": _cond_opponent_discard_has,
-    "items_in_play_at_least": _cond_items_in_play_at_least,
-    "paid_with_ink_drop": _cond_paid_with_ink_drop,
-    "actions_played_this_turn": _cond_actions_played_this_turn,
-    "char_quested_this_turn": _cond_char_quested_this_turn,
-    "opposing_damaged_this_turn": _cond_opposing_damaged_this_turn,
-    "got_drop_this_turn": _cond_got_drop_this_turn,
-    "self_banished_in_challenge": _cond_self_banished_in_challenge,
-    "song_name_in_discard": _cond_song_name_in_discard,
-    "you_have_highest_cost_char": _cond_you_have_highest_cost_char,
-    "played_item_unique_name": _cond_played_item_unique_name,
-    "can_kill_with_damage": _cond_can_kill_with_damage,
-    "has_same_name_pair": _cond_has_same_name_pair,
-    "opposing_evasive_present": _cond_opposing_evasive_present,
-    "another_location_free": _cond_another_location_free,
-    "not_played_via_shift": _cond_not_played_via_shift,
-})
 
 
 def _strongest_opp(g, p, cond=None):
@@ -3423,6 +3436,7 @@ def _strongest_opp(g, p, cond=None):
         key=lambda c: (g.eff_strength(c), g.eff_lore(c)))
 
 
+@effect("debuff_no_sing")
 def _eff_debuff_no_sing(g, p, ctx, eff):
     """Chosen character gets -N Strength and can't exert to sing songs until
     the start of your next turn (Mamá Imelda's Blessing). Heuristic: the
@@ -3438,6 +3452,7 @@ def _eff_debuff_no_sing(g, p, ctx, eff):
     g.emit(f"schema: {tgt.card.base_name} -{eff.get('amount', 1)} Str, can't sing")
 
 
+@effect("reveal_top_take_type")
 def _eff_reveal_top_take_type(g, p, ctx, eff):
     """Reveal the top N; every matching card goes to hand, the rest to the
     bottom (Russel - Finding Adventure HIDE AND SEEK)."""
@@ -3453,6 +3468,7 @@ def _eff_reveal_top_take_type(g, p, ctx, eff):
     g.emit(f"schema: reveals {n}, takes {len(took)}")
 
 
+@effect("opp_discard_all_type")
 def _eff_opp_discard_all_type(g, p, ctx, eff):
     """Chosen opponent reveals their hand and discards each matching card
     (Shed Your Weary Load: every non-character card)."""
@@ -3467,6 +3483,7 @@ def _eff_opp_discard_all_type(g, p, ctx, eff):
     g.emit(f"schema: P{opp} discards {len(hit)} card(s)")
 
 
+@effect("no_ready_chosen")
 def _eff_no_ready_chosen(g, p, ctx, eff):
     """Chosen opposing character can't ready at the start of their next turn
     (Tia Victoria). Heuristic: an exerted opponent first (the lock does
@@ -3480,6 +3497,7 @@ def _eff_no_ready_chosen(g, p, ctx, eff):
     g.emit(f"schema: {tgt.card.base_name} won't ready next turn")
 
 
+@effect("bottom_from_discard_or_banish_self")
 def _eff_bottom_from_discard_or_banish_self(g, p, ctx, eff):
     """Put N cards from your discard on the bottom of your deck, or banish
     this character (Mama Imelda LET ME THROUGH). Heuristic: keep her whenever
@@ -3497,6 +3515,7 @@ def _eff_bottom_from_discard_or_banish_self(g, p, ctx, eff):
         g.banish_char(me, cause="effect")
 
 
+@effect("draw_if_name_match")
 def _eff_draw_if_name_match(g, p, ctx, eff):
     """Choose another character and reveal a character card in hand with the
     same name: draw a card (Rapunzel - Outgoing Artist PICTURE PERFECT)."""
@@ -3508,6 +3527,7 @@ def _eff_draw_if_name_match(g, p, ctx, eff):
         g.draw(p, 1)
 
 
+@effect("move_damage_to_opposing")
 def _eff_move_damage_to_opposing(g, p, ctx, eff):
     """Move up to N damage from chosen character to chosen opposing character
     (Mim's Malice). Heuristic: from your most-damaged character onto the
@@ -3525,6 +3545,7 @@ def _eff_move_damage_to_opposing(g, p, ctx, eff):
     g.move_damage(s, tgt, n)
 
 
+@effect("return_two_if_cheap")
 def _eff_return_two_if_cheap(g, p, ctx, eff):
     """Choose 2 characters of yours; if one is cost 3 or less, return both to
     your hand (Un Poco Loco). Heuristic: a used-up (exerted) cheap character
@@ -3545,6 +3566,7 @@ def _eff_return_two_if_cheap(g, p, ctx, eff):
     g.emit(f"schema: returns {a.card.base_name} and {b.card.base_name} to hand")
 
 
+@effect("cost_reduce_name_pair")
 def _eff_cost_reduce_name_pair(g, p, ctx, eff):
     """Reveal 2 cards with the same name: pay N less for the next card with
     that name this turn (Merlin's Wand). Heuristic: the priciest pair."""
@@ -3558,6 +3580,7 @@ def _eff_cost_reduce_name_pair(g, p, ctx, eff):
     g.emit(f"schema: next {pick.name} costs {eff.get('amount', 1)} less")
 
 
+@effect("reveal_top_maybe_hand")
 def _eff_reveal_top_maybe_hand(g, p, ctx, eff):
     """Reveal the top card; if it matches, put it into your hand (always),
     otherwise on the bottom (Belle - Reflective Writer, Abby Park)."""
@@ -3573,6 +3596,7 @@ def _eff_reveal_top_maybe_hand(g, p, ctx, eff):
         g.emit(f"schema: reveals {c.name}, bottoms it")
 
 
+@effect("opponent_discard_or_drop")
 def _eff_opponent_discard_or_drop(g, p, ctx, eff):
     """Each opponent may choose and discard a card; for each who doesn't, you
     get an ink drop (Shere Khan - Opportunistic Tycoon). The opponent's
@@ -3588,6 +3612,7 @@ def _eff_opponent_discard_or_drop(g, p, ctx, eff):
             g.gain_ink_drop(p, eff.get("amount", 1), ctx.get("card").base_name)
 
 
+@effect("this_is_business")
 def _eff_this_is_business(g, p, ctx, eff):
     """Chosen opponent chooses: they reveal and discard a card of your choice
     and get 2 ink drops, or you draw and get 2 ink drops. Heuristic for the
@@ -3608,6 +3633,7 @@ def _eff_this_is_business(g, p, ctx, eff):
         g.gain_ink_drop(p, 2, "This Is Business")
 
 
+@effect("banish_own_item_then")
 def _eff_banish_own_item_then(g, p, ctx, eff):
     """Banish chosen item of yours; if you do, run a follow-up (Honey Lemon -
     Testing the Limits, Chemical Reaction). Heuristic: an item with its own
@@ -3646,6 +3672,7 @@ def _best_location(g, p, exclude=None, classification=None):
     return max(locs, key=k)
 
 
+@effect("move_self_free")
 def _eff_move_self_free(g, p, ctx, eff):
     """Move this character to a location for free, firing move triggers
     (Arthur - Merlin's Assistant, Chief Bogo, Heihei). "other": must be a
@@ -3663,6 +3690,7 @@ def _eff_move_self_free(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["then"])
 
 
+@effect("buff_your_filtered")
 def _eff_buff_your_filtered(g, p, ctx, eff):
     """Your characters matching a filter get +N to a stat this turn
     (Goofy - Dancing Superstar: your other characters with Singer +1 Lore)."""
@@ -3681,6 +3709,7 @@ def _eff_buff_your_filtered(g, p, ctx, eff):
     g.emit(f"schema: {n} character(s) {eff.get('amount', 1):+d} {eff.get('stat', 'lore')}")
 
 
+@effect("look_top_take_rest_discard")
 def _eff_look_top_take_rest_discard(g, p, ctx, eff):
     """Look at the top N; you may take one match into hand; the rest go to
     your discard (Héctor Rivera - Worldwide Sensation BIG HIT)."""
@@ -3699,6 +3728,7 @@ def _eff_look_top_take_rest_discard(g, p, ctx, eff):
         dispatch_self_mill(g, p, looked)
 
 
+@effect("roxanne_move")
 def _eff_roxanne_move(g, p, ctx, eff):
     """Move this character and one of your other characters to the same
     location for free; the other gets +1 Lore this turn (Roxanne)."""
@@ -3719,6 +3749,7 @@ def _eff_roxanne_move(g, p, ctx, eff):
                       "until": "eot"})
 
 
+@effect("self_ping_draw")
 def _eff_self_ping_draw(g, p, ctx, eff):
     """You may deal 1 damage to this character; if you do, draw a card
     (Lady Tremaine - Scornful Snob). Heuristic: only if it survives."""
@@ -3732,6 +3763,7 @@ def _eff_self_ping_draw(g, p, ctx, eff):
     g.emit(f"schema: {me.card.base_name} takes 1 to draw")
 
 
+@effect("no_challenge_damage_chosen")
 def _eff_no_challenge_damage_chosen(g, p, ctx, eff):
     """Chosen character of yours takes no damage while challenging this turn
     (Pushing Boundaries). Heuristic: your strongest character that can still
@@ -3747,6 +3779,7 @@ def _eff_no_challenge_damage_chosen(g, p, ctx, eff):
     g.emit(f"schema: {tgt.card.base_name} takes no damage challenging")
 
 
+@effect("scry_one")
 def _eff_scry_one(g, p, ctx, eff):
     """Look at the top card; leave it on top or put it on the bottom.
     Heuristic: bottom it when you can't cast it soon (cost more than 2 above
@@ -3761,6 +3794,7 @@ def _eff_scry_one(g, p, ctx, eff):
         g.emit(f"schema: bottoms {c.name}")
 
 
+@effect("mass_grant")
 def _eff_mass_grant(g, p, ctx, eff):
     """Your (other) characters gain keywords until the start of your next
     turn (Wasabi - Future Thinker: Resist +1 and Ward)."""
@@ -3776,6 +3810,7 @@ def _eff_mass_grant(g, p, ctx, eff):
     g.emit(f"schema: {n} character(s) gain {', '.join(eff.get('keywords') or {})}")
 
 
+@effect("return_from_discard_then")
 def _eff_return_from_discard_then(g, p, ctx, eff):
     """Return a matching card from your discard to your hand; if you do, run
     a follow-up (Honey Lemon - Ingenious Researcher: get 1 ink drop)."""
@@ -3791,6 +3826,7 @@ def _eff_return_from_discard_then(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["then"])
 
 
+@effect("ink_from_hand")
 def _eff_ink_from_hand(g, p, ctx, eff):
     """Put a card from your hand into your inkwell facedown and exerted
     (Daisy Duck - Savvy Investor, Spyglass Hat). Heuristic: the worst card;
@@ -3804,6 +3840,7 @@ def _eff_ink_from_hand(g, p, ctx, eff):
     g.emit(f"schema: inks {c.name} from hand")
 
 
+@effect("each_reveal_highest")
 def _eff_each_reveal_highest(g, p, ctx, eff):
     """Each player reveals the top card of their deck; the highest-cost
     card(s) go to their owners' hands, the rest to the bottom (Thomas
@@ -3821,6 +3858,7 @@ def _eff_each_reveal_highest(g, p, ctx, eff):
     g.emit("schema: LUCKY BREAK " + ", ".join(f"P{q}:{c.name}" for q, c in tops.items()))
 
 
+@effect("ink_chosen")
 def _eff_ink_chosen(g, p, ctx, eff):
     """Put chosen opposing character (filtered) into its player's inkwell
     facedown and exerted (Scram!, Bellwether)."""
@@ -3834,6 +3872,7 @@ def _eff_ink_chosen(g, p, ctx, eff):
     g.emit(f"schema: puts {tgt.card.base_name}(P{tgt.owner}) into their inkwell")
 
 
+@effect("banish_item_then_ink")
 def _eff_banish_item_then_ink(g, p, ctx, eff):
     """You may banish chosen item; if you do, its player puts the top card of
     their deck into their inkwell (Clarabelle IMPROVE THE VIEW). Heuristic:
@@ -3849,6 +3888,7 @@ def _eff_banish_item_then_ink(g, p, ctx, eff):
         _ink_facedown(g, q, g.players[q].deck.pop())
 
 
+@effect("look3_ink_top_bottom")
 def _eff_look3_ink_top_bottom(g, p, ctx, eff):
     """Look at the top 3: one into your inkwell, one on top, one on the
     bottom (Everything Else Is Obsolete). Heuristic: best on top, worst
@@ -3866,6 +3906,7 @@ def _eff_look3_ink_top_bottom(g, p, ctx, eff):
         pl.deck.insert(0, c)
 
 
+@effect("grant_keyword_best")
 def _eff_grant_keyword_best(g, p, ctx, eff):
     """Chosen character of yours gains a keyword for a duration, aimed by
     purpose: "alert" at your strongest ready character without Evasive or
@@ -3887,6 +3928,7 @@ def _eff_grant_keyword_best(g, p, ctx, eff):
     g.emit(f"schema: {tgt.card.base_name} gains {kw}")
 
 
+@effect("no_challenge_chosen")
 def _eff_no_challenge_chosen(g, p, ctx, eff):
     """Chosen opposing character can't challenge until the start of your
     next turn (Chief Bogo, Mr. Big). Heuristic: their strongest."""
@@ -3900,6 +3942,7 @@ def _eff_no_challenge_chosen(g, p, ctx, eff):
     g.emit(f"schema: {tgt.card.base_name} can't challenge")
 
 
+@effect("draw2_discard_play_location")
 def _eff_draw2_discard_play_location(g, p, ctx, eff):
     """Draw 2, then choose and discard a card; if it was a location you may
     play it from your discard for free (Tiana - Party Hostess). Heuristic:
@@ -3919,6 +3962,7 @@ def _eff_draw2_discard_play_location(g, p, ctx, eff):
         g._play_card(p, c, {}, free=True)
 
 
+@effect("play_location_free")
 def _eff_play_location_free(g, p, ctx, eff):
     """Play a location from your hand or discard for free; if a character
     sang this song, you may move them there for free (People Gonna Come
@@ -3942,6 +3986,7 @@ def _eff_play_location_free(g, p, ctx, eff):
             _move_char_to(g, ch, loc, "(singer)")
 
 
+@effect("chem_ball")
 def _eff_chem_ball(g, p, ctx, eff):
     """Chem Ball burst: get 1 ink drop, then apply the rider."""
     g.gain_ink_drop(p, 1, ctx.get("card").base_name)
@@ -3949,6 +3994,7 @@ def _eff_chem_ball(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["then"])
 
 
+@effect("kit_choice")
 def _eff_kit_choice(g, p, ctx, eff):
     """Kit Cloudkicker - Sure Shot AERIAL ACROBATICS: choose one -- get an ink
     drop, or deal 1 damage to chosen character. Heuristic: the damage only
@@ -3963,13 +4009,12 @@ def _eff_kit_choice(g, p, ctx, eff):
     g.gain_ink_drop(p, 1, "AERIAL ACROBATICS")
 
 
+@condition("opposing_char_present")
 def _cond_opposing_char_present(g, p, ctx, cond):
     return any(not abilities.has_ward(g, c) for c in g.opp_chars(p))
 
 
-_CONDITIONS["opposing_char_present"] = _cond_opposing_char_present
-
-
+@effect("damage_more_if_damaged")
 def _eff_damage_more_if_damaged(g, p, ctx, eff):
     """Deal N damage to chosen character; M instead if it already has damage
     (Air Drop). Heuristic: the best opposing character this banishes,
@@ -3984,46 +4029,6 @@ def _eff_damage_more_if_damaged(g, p, ctx, eff):
     if tgt is None:
         return
     g.deal_damage(tgt, hi if tgt.damage > 0 else lo)
-
-
-_EFFECTS["damage_more_if_damaged"] = _eff_damage_more_if_damaged
-
-
-_EFFECTS.update({
-    "debuff_no_sing": _eff_debuff_no_sing,
-    "reveal_top_take_type": _eff_reveal_top_take_type,
-    "opp_discard_all_type": _eff_opp_discard_all_type,
-    "no_ready_chosen": _eff_no_ready_chosen,
-    "bottom_from_discard_or_banish_self": _eff_bottom_from_discard_or_banish_self,
-    "draw_if_name_match": _eff_draw_if_name_match,
-    "move_damage_to_opposing": _eff_move_damage_to_opposing,
-    "return_two_if_cheap": _eff_return_two_if_cheap,
-    "cost_reduce_name_pair": _eff_cost_reduce_name_pair,
-    "reveal_top_maybe_hand": _eff_reveal_top_maybe_hand,
-    "opponent_discard_or_drop": _eff_opponent_discard_or_drop,
-    "this_is_business": _eff_this_is_business,
-    "banish_own_item_then": _eff_banish_own_item_then,
-    "move_self_free": _eff_move_self_free,
-    "buff_your_filtered": _eff_buff_your_filtered,
-    "look_top_take_rest_discard": _eff_look_top_take_rest_discard,
-    "roxanne_move": _eff_roxanne_move,
-    "self_ping_draw": _eff_self_ping_draw,
-    "no_challenge_damage_chosen": _eff_no_challenge_damage_chosen,
-    "scry_one": _eff_scry_one,
-    "mass_grant": _eff_mass_grant,
-    "return_from_discard_then": _eff_return_from_discard_then,
-    "ink_from_hand": _eff_ink_from_hand,
-    "each_reveal_highest": _eff_each_reveal_highest,
-    "ink_chosen": _eff_ink_chosen,
-    "banish_item_then_ink": _eff_banish_item_then_ink,
-    "look3_ink_top_bottom": _eff_look3_ink_top_bottom,
-    "grant_keyword_best": _eff_grant_keyword_best,
-    "no_challenge_chosen": _eff_no_challenge_chosen,
-    "draw2_discard_play_location": _eff_draw2_discard_play_location,
-    "play_location_free": _eff_play_location_free,
-    "chem_ball": _eff_chem_ball,
-    "kit_choice": _eff_kit_choice,
-})
 
 
 def dispatch_self_mill(g, p, cards):
@@ -4255,61 +4260,58 @@ def dispatch_opponent_quest(g, quester):
                     return
 
 
+@condition("named_exerted_in_play")
 def _cond_named_exerted_in_play(g, p, ctx, cond):
     return any(c.exerted and c.card.base_name == cond.get("name")
                for c in g.my_chars(p))
 
 
+@condition("ink_total_at_least")
 def _cond_ink_total_at_least(g, p, ctx, cond):
     return g.players[p].ink_total >= cond.get("count", 5)
 
 
+@condition("more_inkwell_than_opponent")
 def _cond_more_inkwell_than_opponent(g, p, ctx, cond):
     return g.players[p].ink_total > g.max_opp(p, "ink_total")
 
 
+@condition("named_in_discard")
 def _cond_named_in_discard(g, p, ctx, cond):
     return any(c.base_name == cond.get("name")
                and (not cond.get("card_type") or _card_matches(c, {"card_type": cond["card_type"]}))
                for c in g.players[p].discard)
 
 
+@condition("sang_together")
 def _cond_sang_together(g, p, ctx, cond):
     return bool(ctx.get("together"))
 
 
+@condition("source_exerted")
 def _cond_self_exerted_src(g, p, ctx, cond):
     src = ctx.get("source")
     return src is not None and getattr(src, "exerted", False)
 
 
+@condition("you_have_ready_dry_char")
 def _cond_you_have_ready_dry_char(g, p, ctx, cond):
     return any(not c.exerted and g.is_dry(c) for c in g.my_chars(p))
 
 
+@condition("opposing_classification_present")
 def _cond_opposing_classification_present(g, p, ctx, cond):
     return any(has_classification(g, c, cond.get("classification"))
                and not abilities.has_ward(g, c) for c in g.opp_chars(p))
 
 
+@condition("you_discarded_this_turn")
 def _cond_you_discarded_this_turn(g, p, ctx, cond):
     """You discarded a card (from hand) this turn -- Maximus NO ESCAPE."""
     return ("discarded", p) in g.turn_flags
 
 
-_CONDITIONS.update({
-    "you_discarded_this_turn": _cond_you_discarded_this_turn,
-    "you_have_ready_dry_char": _cond_you_have_ready_dry_char,
-    "opposing_classification_present": _cond_opposing_classification_present,
-    "named_exerted_in_play": _cond_named_exerted_in_play,
-    "ink_total_at_least": _cond_ink_total_at_least,
-    "more_inkwell_than_opponent": _cond_more_inkwell_than_opponent,
-    "named_in_discard": _cond_named_in_discard,
-    "sang_together": _cond_sang_together,
-    "source_exerted": _cond_self_exerted_src,
-})
-
-
+@effect("ready_chosen_locked")
 def _eff_ready_chosen_locked(g, p, ctx, eff):
     """Ready chosen character of yours; it can't quest or challenge for the
     rest of this turn (Celia Mae, Abby Park - Over the Top, Mirabel).
@@ -4336,6 +4338,7 @@ def _eff_ready_chosen_locked(g, p, ctx, eff):
     g.emit(f"schema: readies {tgt.card.base_name} (can't quest or challenge)")
 
 
+@effect("heal_many_for_lore")
 def _eff_heal_many_for_lore(g, p, ctx, eff):
     """Remove up to N damage total from any number of your characters; gain 1
     lore per damage removed (I'm Never Not by Your Side). Heuristic: most
@@ -4352,6 +4355,7 @@ def _eff_heal_many_for_lore(g, p, ctx, eff):
         g.gain_lore(p, total * eff["lore_per"])
 
 
+@effect("heal_then")
 def _eff_heal_then(g, p, ctx, eff):
     """Remove up to N damage from chosen character of yours; if any was
     removed, run a follow-up (Antonio Madrigal: ink the top card; Hana's
@@ -4373,6 +4377,7 @@ def _eff_heal_then(g, p, ctx, eff):
             apply_effect(g, p, ctx, then)
 
 
+@effect("banish_self")
 def _eff_banish_self(g, p, ctx, eff):
     me = ctx.get("source") if _obj_is_char(ctx.get("source")) else ctx.get("char")
     if me is not None and me.uid in g.chars:
@@ -4380,6 +4385,7 @@ def _eff_banish_self(g, p, ctx, eff):
         g.banish_char(me, cause="effect")
 
 
+@effect("grant_to_merged")
 def _eff_grant_to_merged(g, p, ctx, eff):
     """'This character gains <keyword> until the start of your next turn'
     on the character just shifted (Meilin Lee - Superficially Obedient)."""
@@ -4391,6 +4397,7 @@ def _eff_grant_to_merged(g, p, ctx, eff):
                       "amount": eff.get("amount", 0), "until": until})
 
 
+@effect("no_ready_exerted_opposing")
 def _eff_no_ready_exerted_opposing(g, p, ctx, eff):
     """Chosen opposing EXERTED character can't ready at the start of their
     next turn (Ming Lee - Overprotective Parent)."""
@@ -4403,6 +4410,7 @@ def _eff_no_ready_exerted_opposing(g, p, ctx, eff):
                       "until": None})
 
 
+@effect("shift_discount")
 def _eff_shift_discount(g, p, ctx, eff):
     """You pay N less for the next character you shift this turn
     (Mrs. Incredible - Created by the Vine TORRENT)."""
@@ -4410,6 +4418,7 @@ def _eff_shift_discount(g, p, ctx, eff):
                         "filt": "shift"})
 
 
+@effect("punch")
 def _eff_punch(g, p, ctx, eff):
     """Chosen character gains Rush and Challenger +2 this turn (You've Got
     Some Punch). Heuristic: a ready character played this turn (Rush lets
@@ -4433,12 +4442,14 @@ def _distinct_inks(g, p):
     return len(inks)
 
 
+@effect("draw_per_ink")
 def _eff_draw_per_ink(g, p, ctx, eff):
     """Chosen player draws a card for each different ink type of characters
     you have in play (With a Few Good Friends; chosen player = you)."""
     g.draw(p, _distinct_inks(g, p))
 
 
+@effect("one_and_only")
 def _eff_one_and_only(g, p, ctx, eff):
     """Choose a character; banish all other characters with the same name
     (One and Only). Heuristic: the name that banishes the most opposing
@@ -4462,6 +4473,7 @@ def _eff_one_and_only(g, p, ctx, eff):
         g.banish_char(c, cause="effect")
 
 
+@effect("mass_grant_class")
 def _eff_mass_grant_class(g, p, ctx, eff):
     """Your characters of a classification gain keywords (and optionally can
     challenge ready characters) for a duration (Protective Aura, Attack of
@@ -4479,6 +4491,7 @@ def _eff_mass_grant_class(g, p, ctx, eff):
            f"{', '.join(eff.get('keywords') or {})}")
 
 
+@effect("siphon")
 def _eff_siphon(g, p, ctx, eff):
     """Source of the Vine SIPHON: whenever an opposing character quests, you
     gain 1 lore unless their player pays 1 Ink. The questing player's choice
@@ -4542,6 +4555,7 @@ def _opponent_wants_ink_top(g, q):
     return True
 
 
+@effect("laugh_canister")
 def _eff_laugh_canister(g, p, ctx, eff):
     """Laugh Canister COPYCAT: you put your top card into your inkwell; the
     chosen opponent may do the same (their choice, see
@@ -4556,15 +4570,14 @@ def _eff_laugh_canister(g, p, ctx, eff):
         g.emit(f"schema: P{q} declines to ink their top card")
 
 
-_EFFECTS["laugh_canister"] = _eff_laugh_canister
-
-
+@effect("ready_inkwell")
 def _eff_ready_inkwell(g, p, ctx, eff):
     """Ready all cards in your inkwell (Belle & Beast INSPIRING DANCE)."""
     pl = g.players[p]
     pl.ink_well = pl.ink_total
 
 
+@effect("ready_others_no_quest")
 def _eff_ready_others_no_quest(g, p, ctx, eff):
     """Ready your other characters; they can't quest this turn (Belle & Beast
     APPRECIATIVE AUDIENCE)."""
@@ -4577,6 +4590,7 @@ def _eff_ready_others_no_quest(g, p, ctx, eff):
             g.turn_flags.add(("no_quest", c.uid))
 
 
+@effect("quackerjack")
 def _eff_quackerjack(g, p, ctx, eff):
     """Put the top 4 cards into your discard; you may deal 1 damage to chosen
     character per item card milled (Quackerjack EVIL DESIGN)."""
@@ -4595,6 +4609,7 @@ def _eff_quackerjack(g, p, ctx, eff):
             g.deal_damage(tgt, items)
 
 
+@effect("banished_to_inkwell")
 def _eff_banished_to_inkwell(g, p, ctx, eff):
     """When this character is banished, you may put this card into your
     inkwell facedown and exerted (Ellie Fredricksen - Adventure Partner).
@@ -4607,6 +4622,7 @@ def _eff_banished_to_inkwell(g, p, ctx, eff):
         g.emit(f"schema: {card.name} goes into the inkwell")
 
 
+@effect("buff_chosen_turn")
 def _eff_buff_chosen_turn(g, p, ctx, eff):
     """Chosen character of yours gets stat/keyword boosts this turn (Alpha
     WHO WANTS A TREAT?, Translation Collar, The Weedwhacker). Heuristic: your
@@ -4629,6 +4645,7 @@ def _eff_buff_chosen_turn(g, p, ctx, eff):
     g.emit(f"schema: {tgt.card.base_name} gets {eff.get('grants')}")
 
 
+@effect("ink_own_chosen")
 def _eff_ink_own_chosen(g, p, ctx, eff):
     """Put chosen character of yours into your inkwell facedown and exerted
     (Randall Boggs - Scary Smart, mandatory). Heuristic: your lowest-value
@@ -4643,6 +4660,7 @@ def _eff_ink_own_chosen(g, p, ctx, eff):
     g.emit(f"schema: puts own {tgt.card.base_name} into the inkwell")
 
 
+@effect("each_player_ink_top")
 def _eff_each_player_ink_top(g, p, ctx, eff):
     """Each player puts the top N cards of their deck into their inkwell
     (Power Surge; Laugh Canister: you, then the opponent may)."""
@@ -4652,6 +4670,7 @@ def _eff_each_player_ink_top(g, p, ctx, eff):
                 _ink_facedown(g, q, g.players[q].deck.pop())
 
 
+@effect("muntz_quest")
 def _eff_muntz_quest(g, p, ctx, eff):
     """Charles Muntz FIND THAT BIRD!: look at the top card; if it's a
     character named Kevin, take it and gain 3 lore; else top or bottom."""
@@ -4666,6 +4685,7 @@ def _eff_muntz_quest(g, p, ctx, eff):
         _eff_scry_one(g, p, ctx, eff)
 
 
+@effect("permanent_to_inkwell")
 def _eff_permanent_to_inkwell(g, p, ctx, eff):
     """Put chosen item or location into its player's inkwell facedown and
     exerted (We've Got a Lot to Do!). Heuristic: the opponent's costliest."""
@@ -4685,6 +4705,7 @@ def _eff_permanent_to_inkwell(g, p, ctx, eff):
     g.emit(f"schema: puts {obj.card.base_name} into P{obj.owner}'s inkwell")
 
 
+@effect("closet_door")
 def _eff_closet_door(g, p, ctx, eff):
     """Closet Door Portal WHO'S THERE?: look at the top 3; you may play a
     character, item or location with cost 6 or less for free; rest bottom;
@@ -4706,6 +4727,7 @@ def _eff_closet_door(g, p, ctx, eff):
         g._play_card(p, pick, {}, free=True)
 
 
+@effect("discard_type_then")
 def _eff_discard_type_then(g, p, ctx, eff):
     """You may discard a card matching a filter; if you do, run a follow-up
     (Sprout - Experiment 509: discard an Alien or location, deal 2)."""
@@ -4720,6 +4742,7 @@ def _eff_discard_type_then(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["then"])
 
 
+@effect("banish_chosen_class")
 def _eff_banish_chosen_class(g, p, ctx, eff):
     """Banish chosen character of a classification (The Weedwhacker
     CLEAR-CUT: Vineling)."""
@@ -4729,6 +4752,7 @@ def _eff_banish_chosen_class(g, p, ctx, eff):
         g.banish_char(tgt, cause="effect")
 
 
+@effect("return_to_hand_multi")
 def _eff_return_to_hand_multi(g, p, ctx, eff):
     """Return up to N chosen characters/items/locations (Narrow Escape)."""
     for _ in range(eff.get("count", 2)):
@@ -4739,40 +4763,11 @@ def _eff_return_to_hand_multi(g, p, ctx, eff):
             return
 
 
+@effect("staff_next")
 def _eff_staff_next(g, p, ctx, eff):
     """Powhatan's Staff: the next character you play this turn enters play
     exerted and gains Bodyguard until the start of your next turn."""
     g.turn_flags.add(("staff_next", p))
-
-
-_EFFECTS.update({
-    "ready_chosen_locked": _eff_ready_chosen_locked,
-    "heal_many_for_lore": _eff_heal_many_for_lore,
-    "heal_then": _eff_heal_then,
-    "banish_self": _eff_banish_self,
-    "grant_to_merged": _eff_grant_to_merged,
-    "no_ready_exerted_opposing": _eff_no_ready_exerted_opposing,
-    "shift_discount": _eff_shift_discount,
-    "punch": _eff_punch,
-    "draw_per_ink": _eff_draw_per_ink,
-    "one_and_only": _eff_one_and_only,
-    "mass_grant_class": _eff_mass_grant_class,
-    "siphon": _eff_siphon,
-    "ready_inkwell": _eff_ready_inkwell,
-    "ready_others_no_quest": _eff_ready_others_no_quest,
-    "quackerjack": _eff_quackerjack,
-    "banished_to_inkwell": _eff_banished_to_inkwell,
-    "buff_chosen_turn": _eff_buff_chosen_turn,
-    "ink_own_chosen": _eff_ink_own_chosen,
-    "each_player_ink_top": _eff_each_player_ink_top,
-    "muntz_quest": _eff_muntz_quest,
-    "permanent_to_inkwell": _eff_permanent_to_inkwell,
-    "closet_door": _eff_closet_door,
-    "discard_type_then": _eff_discard_type_then,
-    "banish_chosen_class": _eff_banish_chosen_class,
-    "return_to_hand_multi": _eff_return_to_hand_multi,
-    "staff_next": _eff_staff_next,
-})
 
 
 # ---------------------------------------------------------------------
@@ -4822,61 +4817,58 @@ def dispatch_location_challenged_banished(g, loc):
                                 "loc": loc}, ents)
 
 
+@condition("any_of")
 def _cond_any_of(g, p, ctx, cond):
     return any(check_condition(g, p, ctx, c) for c in cond.get("any_of") or [])
 
 
+@condition("healed_this_turn")
 def _cond_healed_this_turn(g, p, ctx, cond):
     return ("healed", p) in g.turn_flags
 
 
+@condition("you_have_char_with_willpower")
 def _cond_you_have_char_with_willpower(g, p, ctx, cond):
     me = ctx.get("char") if cond.get("other") else None
     return any(g.eff_willpower(c) >= cond.get("min", 4) for c in g.my_chars(p)
                if me is None or c.uid != me.uid)
 
 
+@condition("opponent_more_chars")
 def _cond_opponent_more_chars(g, p, ctx, cond):
     return len(list(g.opp_chars(p))) > len(list(g.my_chars(p)))
 
 
+@condition("played_class_this_turn")
 def _cond_played_class_this_turn(g, p, ctx, cond):
     return ("played_class", p, cond.get("classification")) in g.turn_flags
 
 
+@condition("song_was_sung")
 def _cond_song_was_sung(g, p, ctx, cond):
     return bool(getattr(g, "singers", None))
 
 
+@condition("classification_count_at_least")
 def _cond_classification_count_at_least(g, p, ctx, cond):
     return sum(1 for c in g.my_chars(p)
                if has_classification(g, c, cond.get("classification"))) \
         >= cond.get("count", 1)
 
 
+@condition("item_in_discard")
 def _cond_item_in_discard(g, p, ctx, cond):
     src = ctx.get("source")
     return any(c.is_item and (src is None or c is not getattr(src, "card", None))
                for c in g.players[p].discard)
 
 
+@condition("exerted_item")
 def _cond_exerted_item(g, p, ctx, cond):
     return any(i.exerted for i in g.items[p])
 
 
-_CONDITIONS.update({
-    "any_of": _cond_any_of,
-    "healed_this_turn": _cond_healed_this_turn,
-    "you_have_char_with_willpower": _cond_you_have_char_with_willpower,
-    "opponent_more_chars": _cond_opponent_more_chars,
-    "played_class_this_turn": _cond_played_class_this_turn,
-    "song_was_sung": _cond_song_was_sung,
-    "classification_count_at_least": _cond_classification_count_at_least,
-    "item_in_discard": _cond_item_in_discard,
-    "exerted_item": _cond_exerted_item,
-})
-
-
+@effect("gain_lore_healed")
 def _eff_gain_lore_healed(g, p, ctx, eff):
     """Gain 1 lore for each 1 damage removed (Isabela Madrigal - Caring
     Cultivator DO NO WRONG)."""
@@ -4885,6 +4877,7 @@ def _eff_gain_lore_healed(g, p, ctx, eff):
         g.gain_lore(p, n, "DO NO WRONG")
 
 
+@effect("heal_self_or_chosen")
 def _eff_heal_self_or_chosen(g, p, ctx, eff):
     """Remove up to N damage: from this character ("self"), or from your
     most-damaged character, falling back to one of your damaged locations
@@ -4906,6 +4899,7 @@ def _eff_heal_self_or_chosen(g, p, ctx, eff):
             l.damage = max(0, l.damage - eff.get("amount", 1))
 
 
+@effect("pump_by_willpower")
 def _eff_pump_by_willpower(g, p, ctx, eff):
     """Chosen character gets +Strength equal to their Willpower this turn
     (Ranger Team-Up). Heuristic: your ready character with the most
@@ -4919,6 +4913,7 @@ def _eff_pump_by_willpower(g, p, ctx, eff):
                       "amount": g.eff_willpower(tgt), "until": "eot"})
 
 
+@effect("shift_from_discard")
 def _eff_shift_from_discard(g, p, ctx, eff):
     """Shift a character from your discard for free (Metamorphosis).
     Heuristic: the most expensive card with a legal Shift target."""
@@ -4940,6 +4935,7 @@ def _eff_shift_from_discard(g, p, ctx, eff):
     g._play_card(p, c, pd, free=True)
 
 
+@effect("char_from_discard_to_top")
 def _eff_char_from_discard_to_top(g, p, ctx, eff):
     """Put a character card from your discard on the top of your deck
     (Safety Rope GRAB HOLD!). Heuristic: the most expensive."""
@@ -4952,6 +4948,7 @@ def _eff_char_from_discard_to_top(g, p, ctx, eff):
     pl.deck.append(c)
 
 
+@effect("banish_self_item_then")
 def _eff_banish_self_item_then(g, p, ctx, eff):
     """Banish this item; then run a follow-up (Safety Rope PACK IT UP)."""
     src = ctx.get("source")
@@ -4962,6 +4959,7 @@ def _eff_banish_self_item_then(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["then"])
 
 
+@effect("return_own_then")
 def _eff_return_own_then(g, p, ctx, eff):
     """Return chosen character of yours (filtered) to your hand; then run a
     follow-up, optionally only if the returned card matches a filter
@@ -4988,6 +4986,7 @@ def _eff_return_own_then(g, p, ctx, eff):
         apply_effect(g, p, ctx, then)
 
 
+@effect("banished_to_hand")
 def _eff_banished_to_hand(g, p, ctx, eff):
     """Return this banished card from your discard to your hand
     (Snow White - Merry as the Morning NEVER FORGOTTEN)."""
@@ -4998,6 +4997,7 @@ def _eff_banished_to_hand(g, p, ctx, eff):
         pl.hand.append(card)
 
 
+@effect("damage_each_own_other")
 def _eff_damage_each_own_other(g, p, ctx, eff):
     """Deal N damage to each of your other characters (Pepa Madrigal -
     Calm Before the Storm STORMY WEATHER)."""
@@ -5009,6 +5009,7 @@ def _eff_damage_each_own_other(g, p, ctx, eff):
             g.deal_damage(c, eff.get("amount", 1))
 
 
+@effect("exert_own_except")
 def _eff_exert_own_except(g, p, ctx, eff):
     """Exert all your characters not named X (Mor'du FEROCIOUS ROAR)."""
     for c in g.my_chars(p):
@@ -5016,6 +5017,7 @@ def _eff_exert_own_except(g, p, ctx, eff):
             c.exerted = True
 
 
+@effect("tutor_then")
 def _eff_tutor_then(g, p, ctx, eff):
     """Search your deck for a matching card, put it into your hand, shuffle;
     then run a follow-up (Don't Be Nervous)."""
@@ -5031,6 +5033,7 @@ def _eff_tutor_then(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff["then"])
 
 
+@effect("conditional")
 def _eff_conditional(g, p, ctx, eff):
     """Run an effect only if a condition holds at this point of the
     resolution (second sentences like 'If you have ..., draw 2')."""
@@ -5038,6 +5041,7 @@ def _eff_conditional(g, p, ctx, eff):
         apply_effect(g, p, ctx, eff.get("then") or {})
 
 
+@effect("each_shuffle_chars_from_discard")
 def _eff_each_shuffle_chars_from_discard(g, p, ctx, eff):
     """Each player shuffles all character cards from their discard into
     their deck (DunBroch Family Tapestry)."""
@@ -5050,6 +5054,7 @@ def _eff_each_shuffle_chars_from_discard(g, p, ctx, eff):
         g.rng.shuffle(pl.deck)
 
 
+@effect("support_with_willpower")
 def _eff_support_with_willpower(g, p, ctx, eff):
     """Add this character's Willpower to another chosen character's Strength
     this turn (Zipper - Big Helper). Heuristic: your strongest ready
@@ -5064,6 +5069,7 @@ def _eff_support_with_willpower(g, p, ctx, eff):
                       "amount": g.eff_willpower(me), "until": "eot"})
 
 
+@effect("ready_item")
 def _eff_ready_item(g, p, ctx, eff):
     """Ready chosen item of yours (Edna Mode - Super Suit Designer).
     Heuristic: the costliest exerted item."""
@@ -5072,6 +5078,7 @@ def _eff_ready_item(g, p, ctx, eff):
         max(pool, key=lambda i: i.card.cost).exerted = False
 
 
+@effect("scry_player")
 def _eff_scry_player(g, p, ctx, eff):
     """Look at the top card of chosen player's deck; top or bottom (Bruno
     Madrigal - Seeing the Future). Heuristic: the opponent's deck, bottoming
@@ -5087,6 +5094,7 @@ def _eff_scry_player(g, p, ctx, eff):
     _eff_scry_one(g, p, ctx, eff)
 
 
+@effect("discard_to_inkwell_each")
 def _eff_discard_to_inkwell_each(g, p, ctx, eff):
     """Each player may put up to N cards from their discard into their
     inkwell facedown and exerted (Kida - Crystal Scion). Heuristic: each
@@ -5099,6 +5107,7 @@ def _eff_discard_to_inkwell_each(g, p, ctx, eff):
             _ink_facedown(g, q, c)
 
 
+@effect("each_ink_two_chars")
 def _eff_each_ink_two_chars(g, p, ctx, eff):
     """Each player chooses 2 of their characters and puts them into their
     inkwell facedown and exerted (Escape Plan). Each picks their least
@@ -5111,6 +5120,7 @@ def _eff_each_ink_two_chars(g, p, ctx, eff):
             g.players[q].discard.extend(list(c.under) + list(c.boosted))
 
 
+@effect("look2_top_bottom")
 def _eff_look2_top_bottom(g, p, ctx, eff):
     """Look at the top 2: one on top, the other on the bottom (Gadget's
     Goggles). Best on top."""
@@ -5124,6 +5134,7 @@ def _eff_look2_top_bottom(g, p, ctx, eff):
     pl.deck.append(keep)
 
 
+@effect("scry_to_discard")
 def _eff_scry_to_discard(g, p, ctx, eff):
     """Look at the top card; leave it or put it into your discard
     (Shepherd's Journal MARGIN NOTES)."""
@@ -5134,6 +5145,7 @@ def _eff_scry_to_discard(g, p, ctx, eff):
         dispatch_self_mill(g, p, [c])
 
 
+@effect("casa_heal")
 def _eff_casa_heal(g, p, ctx, eff):
     """Casa Madrigal HEALING HOME: remove up to 2 damage from the quester,
     then up to 2 from this location."""
@@ -5146,6 +5158,7 @@ def _eff_casa_heal(g, p, ctx, eff):
         loc.damage = max(0, loc.damage - eff.get("amount", 2))
 
 
+@effect("hand_reset_banish_item")
 def _eff_hand_reset_banish_item(g, p, ctx, eff):
     """Syndrome's Remote LEARN FROM THEIR LOSSES: you may banish this item to
     discard your hand and draw 2. Heuristic: with 2 or fewer cards."""
@@ -5158,32 +5171,6 @@ def _eff_hand_reset_banish_item(g, p, ctx, eff):
         pl.hand.remove(c)
         g.discard_card(p, c)
     g.draw(p, 2)
-
-
-_EFFECTS.update({
-    "gain_lore_healed": _eff_gain_lore_healed,
-    "heal_self_or_chosen": _eff_heal_self_or_chosen,
-    "pump_by_willpower": _eff_pump_by_willpower,
-    "shift_from_discard": _eff_shift_from_discard,
-    "char_from_discard_to_top": _eff_char_from_discard_to_top,
-    "banish_self_item_then": _eff_banish_self_item_then,
-    "return_own_then": _eff_return_own_then,
-    "banished_to_hand": _eff_banished_to_hand,
-    "damage_each_own_other": _eff_damage_each_own_other,
-    "exert_own_except": _eff_exert_own_except,
-    "tutor_then": _eff_tutor_then,
-    "conditional": _eff_conditional,
-    "each_shuffle_chars_from_discard": _eff_each_shuffle_chars_from_discard,
-    "support_with_willpower": _eff_support_with_willpower,
-    "ready_item": _eff_ready_item,
-    "scry_player": _eff_scry_player,
-    "discard_to_inkwell_each": _eff_discard_to_inkwell_each,
-    "each_ink_two_chars": _eff_each_ink_two_chars,
-    "look2_top_bottom": _eff_look2_top_bottom,
-    "scry_to_discard": _eff_scry_to_discard,
-    "casa_heal": _eff_casa_heal,
-    "hand_reset_banish_item": _eff_hand_reset_banish_item,
-})
 
 
 # ---------------------------------------------------------------------
@@ -5235,10 +5222,12 @@ def dispatch_any_item_banished(g, it):
             _run(g, p, {"card": src.card, "char": src, "source": src}, ents)
 
 
+@condition("no_challenge_this_turn")
 def _cond_no_challenge_this_turn(g, p, ctx, cond):
     return ("challenged", p) not in g.turn_flags
 
 
+@condition("challenged_this_turn")
 def _cond_challenged_this_turn(g, p, ctx, cond):
     return ("challenged", p) in g.turn_flags
 
@@ -5247,16 +5236,19 @@ def _cond_hand_size_at_least2(g, p, ctx, cond):
     return len(g.players[p].hand) >= cond.get("count", 1)
 
 
+@condition("discard_left_this_turn")
 def _cond_discard_left_this_turn(g, p, ctx, cond):
     """A card left a player's discard this turn (either player's)."""
     return any(pl.discard_left for pl in g.players)
 
 
+@condition("loc_had_exerted_here")
 def _cond_loc_had_exerted_here(g, p, ctx, cond):
     loc = ctx.get("loc") or ctx.get("source")
     return bool(getattr(loc, "had_exerted_here", False))
 
 
+@condition("has_boost_target")
 def _cond_has_boost_target(g, p, ctx, cond):
     me = ctx.get("source")
     return any(abilities.boost_cost(o.card) is not None
@@ -5264,32 +5256,24 @@ def _cond_has_boost_target(g, p, ctx, cond):
                for o in list(g.my_chars(p)) + list(g.my_locs(p)))
 
 
+@condition("opposing_exerted_present")
 def _cond_opposing_exerted_present(g, p, ctx, cond):
     return any(c.exerted and not abilities.has_ward(g, c) for c in g.opp_chars(p))
 
 
+@condition("opposing_bodyguard_or_item")
 def _cond_opposing_bodyguard_or_item(g, p, ctx, cond):
     return any(g.has_bodyguard(c) and not abilities.has_ward(g, c)
                for c in g.opp_chars(p)) or any(
         not item_has_ward(g, i) for i in g.opp_items(p))
 
 
+@condition("opponent_has_item")
 def _cond_opponent_has_item(g, p, ctx, cond):
     return any(not item_has_ward(g, i) for i in g.opp_items(p))
 
 
-_CONDITIONS.update({
-    "opponent_has_item": _cond_opponent_has_item,
-    "no_challenge_this_turn": _cond_no_challenge_this_turn,
-    "challenged_this_turn": _cond_challenged_this_turn,
-    "discard_left_this_turn": _cond_discard_left_this_turn,
-    "loc_had_exerted_here": _cond_loc_had_exerted_here,
-    "has_boost_target": _cond_has_boost_target,
-    "opposing_exerted_present": _cond_opposing_exerted_present,
-    "opposing_bodyguard_or_item": _cond_opposing_bodyguard_or_item,
-})
-
-
+@effect("heal_then_discount")
 def _eff_heal_then_discount(g, p, ctx, eff):
     """Remove up to N damage from chosen character of yours; you pay 1 less
     for the next character you play this turn per damage removed (Reuben -
@@ -5303,6 +5287,7 @@ def _eff_heal_then_discount(g, p, ctx, eff):
         g.discounts.append({"owner": p, "amount": got, "filt": "character"})
 
 
+@effect("return_char_maybe_play")
 def _eff_return_char_maybe_play(g, p, ctx, eff):
     """Return a character card from your discard to your hand; if it's named
     <name>, you may play it for free (Widow Tweed I'VE GOT YOU). Heuristic:
@@ -5319,6 +5304,7 @@ def _eff_return_char_maybe_play(g, p, ctx, eff):
         g._play_card(p, pick, {}, free=True)
 
 
+@effect("protect_chosen")
 def _eff_protect_chosen(g, p, ctx, eff):
     """Chosen character can't be challenged until the start of your next
     turn (Mother Will Protect You). Heuristic: your best quester."""
@@ -5330,6 +5316,7 @@ def _eff_protect_chosen(g, p, ctx, eff):
                       "until": p})
 
 
+@effect("compass")
 def _eff_compass(g, p, ctx, eff):
     """John Smith's Compass YOUR PATH: reveal the top card; a character with
     cost 3 or less or named Pocahontas goes to hand, else to the bottom."""
@@ -5343,6 +5330,7 @@ def _eff_compass(g, p, ctx, eff):
         pl.deck.insert(0, c)
 
 
+@effect("morgana")
 def _eff_morgana(g, p, ctx, eff):
     """Choose an opposing character and move 1 damage from each other
     character to them (Morgana Macawber - Reformed Spellcaster). Heuristic:
@@ -5363,6 +5351,7 @@ def _eff_morgana(g, p, ctx, eff):
             g.move_damage(c, tgt, 1)
 
 
+@effect("lore_from_discard_bottom")
 def _eff_lore_from_discard_bottom(g, p, ctx, eff):
     """Gain lore equal to the Lore of a character card in your discard, then
     put that card on the bottom of your deck (Anna - Soothing Sister WARM
@@ -5377,6 +5366,7 @@ def _eff_lore_from_discard_bottom(g, p, ctx, eff):
     g.gain_lore(p, c.lore, "WARM HEART")
 
 
+@effect("ready_limit")
 def _eff_ready_limit(g, p, ctx, eff):
     """Each opponent can't ready more than N of their characters at the
     start of their next turn (Marshmallow - Cranky Climber ICY BLAST)."""
@@ -5386,6 +5376,7 @@ def _eff_ready_limit(g, p, ctx, eff):
                           "until": None})
 
 
+@effect("snowman")
 def _eff_snowman(g, p, ctx, eff):
     """Chosen opponent chooses YES! (you gain 3 lore) or NO! (they put a
     character of theirs on the bottom of their deck) -- Do You Want to Build
@@ -5407,6 +5398,7 @@ def _eff_snowman(g, p, ctx, eff):
         g.gain_lore(p, 3, "Build A Snowman: YES!")
 
 
+@effect("colors_of_the_wind")
 def _eff_colors_of_the_wind(g, p, ctx, eff):
     """Each player reveals the top card of their deck; draw a card for each
     different ink type revealed (Colors of the Wind)."""
@@ -5417,6 +5409,7 @@ def _eff_colors_of_the_wind(g, p, ctx, eff):
     g.draw(p, len(inks))
 
 
+@effect("evasive_best_until")
 def _eff_evasive_best_until(g, p, ctx, eff):
     """Chosen character of yours gains Evasive until the start of your next
     turn (Mother's Necklace). Your best quester."""
@@ -5428,6 +5421,7 @@ def _eff_evasive_best_until(g, p, ctx, eff):
                       "until": p})
 
 
+@effect("mystical_summon")
 def _eff_mystical_summon(g, p, ctx, eff):
     """Play a character with cost N or less for free; it gains Rush; banish
     it at the end of your turn (Mystical Inkcaster SPECIAL SUMMONS).
@@ -5445,6 +5439,7 @@ def _eff_mystical_summon(g, p, ctx, eff):
                           "amount": 0, "until": "eot"})
 
 
+@effect("return_loc_card")
 def _eff_return_loc_card(g, p, ctx, eff):
     """Return this banished location's card from your discard to your hand
     (The Frozen Vine PERSISTENT PROBLEM)."""
@@ -5455,6 +5450,7 @@ def _eff_return_loc_card(g, p, ctx, eff):
         pl.hand.append(card)
 
 
+@effect("roo_hop")
 def _eff_roo_hop(g, p, ctx, eff):
     """Put this character facedown under one of your characters or locations
     with Boost (Roo - Little Helper HOPPING IN). Heuristic: a character with
@@ -5473,6 +5469,7 @@ def _eff_roo_hop(g, p, ctx, eff):
     dispatch_card_under(g, p, tgt, False)
 
 
+@effect("discard_to_inkwell")
 def _eff_discard_to_inkwell(g, p, ctx, eff):
     """Put a card from your discard into your inkwell facedown and exerted
     (Jiminy Cricket - Ghost of Christmas Past). Heuristic: the cheapest."""
@@ -5484,6 +5481,7 @@ def _eff_discard_to_inkwell(g, p, ctx, eff):
     _ink_facedown(g, p, c)
 
 
+@effect("heal_each_own")
 def _eff_heal_each_own(g, p, ctx, eff):
     """Remove up to N damage from each of your characters (Piglet - Cocoa
     Maker SPECIAL RECIPE)."""
@@ -5492,6 +5490,7 @@ def _eff_heal_each_own(g, p, ctx, eff):
             g.remove_damage(c, eff.get("amount", 2))
 
 
+@effect("darkwing_gadgeteer")
 def _eff_darkwing_gadgeteer(g, p, ctx, eff):
     """Put an item card from your discard on the bottom of your deck; if you
     do, you may play an item with cost 5 or less from your discard for free
@@ -5511,6 +5510,7 @@ def _eff_darkwing_gadgeteer(g, p, ctx, eff):
         g._play_card(p, c, {}, free=True)
 
 
+@effect("top_under_self")
 def _eff_top_under_self(g, p, ctx, eff):
     """Put the top card of your deck facedown under this character (Morty
     Fieldmouse HOLIDAY SPIRIT)."""
@@ -5522,6 +5522,7 @@ def _eff_top_under_self(g, p, ctx, eff):
     dispatch_card_under(g, p, me, False)
 
 
+@effect("under_to_inkwell")
 def _eff_under_to_inkwell(g, p, ctx, eff):
     """Put any number of cards from under your characters and locations into
     your inkwell (Visiting Christmas Past). Heuristic: all of them, except
@@ -5539,6 +5540,7 @@ def _eff_under_to_inkwell(g, p, ctx, eff):
     g.emit(f"schema: inks {n} card(s) from under your permanents")
 
 
+@effect("wipe_out")
 def _eff_wipe_out(g, p, ctx, eff):
     """Put chosen character with Bodyguard or item into their player's
     inkwell (Wipe Out!). Heuristic: the opponent's costliest such target."""
@@ -5556,6 +5558,7 @@ def _eff_wipe_out(g, p, ctx, eff):
     _ink_facedown(g, obj.owner, obj.card)
 
 
+@effect("contain")
 def _eff_contain(g, p, ctx, eff):
     """Containment Unit GOT YOU NOW: choose a character; they can't challenge
     or quest while this item is in play. Heuristic: the opponent's best."""
@@ -5567,6 +5570,7 @@ def _eff_contain(g, p, ctx, eff):
                       "source_uid": src.uid, "until": None})
 
 
+@effect("discard_or_banish_self_item")
 def _eff_discard_or_banish_self_item(g, p, ctx, eff):
     """Containment Unit POWER SUPPLY: choose and discard a card or banish
     this item. Heuristic: discard while the lock holds something and you
@@ -5583,6 +5587,7 @@ def _eff_discard_or_banish_self_item(g, p, ctx, eff):
         g.banish_item(src)
 
 
+@effect("lets_get_dangerous")
 def _eff_lets_get_dangerous(g, p, ctx, eff):
     """Each player shuffles, reveals the top card; a revealed character may
     be played for free (always), otherwise it goes to the bottom
@@ -5599,6 +5604,7 @@ def _eff_lets_get_dangerous(g, p, ctx, eff):
             pl.deck.insert(0, c)
 
 
+@effect("ready_here_locked")
 def _eff_ready_here_locked(g, p, ctx, eff):
     """Ready a character of yours at this location; it can't quest for the
     rest of this turn (Darkwing Tower EVIL VANQUISHED)."""
@@ -5612,6 +5618,7 @@ def _eff_ready_here_locked(g, p, ctx, eff):
     g.turn_flags.add(("no_quest", tgt.uid))
 
 
+@effect("bambi")
 def _eff_bambi(g, p, ctx, eff):
     """Reveal a number of cards from the top equal to the cards under this
     character; characters go to hand, the rest to the bottom (Bambi -
@@ -5621,34 +5628,6 @@ def _eff_bambi(g, p, ctx, eff):
     if n:
         _eff_reveal_top_take_type(g, p, ctx, {"count": n,
                                               "filter": {"card_type": "character"}})
-
-
-_EFFECTS.update({
-    "heal_then_discount": _eff_heal_then_discount,
-    "return_char_maybe_play": _eff_return_char_maybe_play,
-    "protect_chosen": _eff_protect_chosen,
-    "compass": _eff_compass,
-    "morgana": _eff_morgana,
-    "lore_from_discard_bottom": _eff_lore_from_discard_bottom,
-    "ready_limit": _eff_ready_limit,
-    "snowman": _eff_snowman,
-    "colors_of_the_wind": _eff_colors_of_the_wind,
-    "evasive_best_until": _eff_evasive_best_until,
-    "mystical_summon": _eff_mystical_summon,
-    "return_loc_card": _eff_return_loc_card,
-    "roo_hop": _eff_roo_hop,
-    "discard_to_inkwell": _eff_discard_to_inkwell,
-    "heal_each_own": _eff_heal_each_own,
-    "darkwing_gadgeteer": _eff_darkwing_gadgeteer,
-    "top_under_self": _eff_top_under_self,
-    "under_to_inkwell": _eff_under_to_inkwell,
-    "wipe_out": _eff_wipe_out,
-    "contain": _eff_contain,
-    "discard_or_banish_self_item": _eff_discard_or_banish_self_item,
-    "lets_get_dangerous": _eff_lets_get_dangerous,
-    "ready_here_locked": _eff_ready_here_locked,
-    "bambi": _eff_bambi,
-})
 
 
 # ---------------------------------------------------------------------
@@ -5720,38 +5699,35 @@ def _any_card_under(g, p):
     return any(_cards_under(o) for o in list(g.my_chars(p)) + list(g.my_locs(p)))
 
 
+@condition("any_card_under")
 def _cond_any_card_under(g, p, ctx, cond):
     """You have a character or location in play with a card under them."""
     return _any_card_under(g, p)
 
 
+@condition("played_char_min_cost")
 def _cond_played_char_min_cost(g, p, ctx, cond):
     return any(isinstance(f, tuple) and len(f) == 3 and f[0] == "played_char_cost"
                and f[1] == p and f[2] >= cond.get("min", 5) for f in g.turn_flags)
 
 
+@condition("ctx_banished_in_challenge")
 def _cond_ctx_banished_in_challenge(g, p, ctx, cond):
     return ctx.get("cause") == "challenge"
 
 
+@condition("you_have_location")
 def _cond_you_have_location(g, p, ctx, cond):
     return bool(list(g.my_locs(p)))
 
 
+@condition("opposing_matching_present")
 def _cond_opposing_matching_present(g, p, ctx, cond):
     return any(_char_matches(g, c, cond.get("filter"))
                and not abilities.has_ward(g, c) for c in g.opp_chars(p))
 
 
-_CONDITIONS.update({
-    "you_have_location": _cond_you_have_location,
-    "opposing_matching_present": _cond_opposing_matching_present,
-    "any_card_under": _cond_any_card_under,
-    "played_char_min_cost": _cond_played_char_min_cost,
-    "ctx_banished_in_challenge": _cond_ctx_banished_in_challenge,
-})
-
-
+@effect("lore_to_char_with_under")
 def _eff_lore_to_char_with_under(g, p, ctx, eff):
     """Chosen character with a card under them gets +N Lore this turn
     (Scrooge McDuck - On the Right Track). Heuristic: one that can still
@@ -5764,6 +5740,7 @@ def _eff_lore_to_char_with_under(g, p, ctx, eff):
                       "amount": eff.get("amount", 1), "until": "eot"})
 
 
+@effect("top_under_played")
 def _eff_top_under_played(g, p, ctx, eff):
     """Put the top card of your deck facedown under the character or
     location just played (Scrooge McDuck - Cavern Prospector)."""
@@ -5775,6 +5752,7 @@ def _eff_top_under_played(g, p, ctx, eff):
     dispatch_card_under(g, p, obj, False)
 
 
+@effect("reveal_play_exerted")
 def _eff_reveal_play_exerted(g, p, ctx, eff):
     """Reveal the top card; if it's a character you may play it for free
     and it enters play exerted; otherwise bottom it (Simba - King in the
@@ -5789,6 +5767,7 @@ def _eff_reveal_play_exerted(g, p, ctx, eff):
         pl.deck.insert(0, c)
 
 
+@effect("banish_then_opp_reveal")
 def _eff_banish_then_opp_reveal(g, p, ctx, eff):
     """You may banish chosen opposing character; if you do, their player may
     reveal the top card and play it free if it's a character or item, else
@@ -5808,6 +5787,7 @@ def _eff_banish_then_opp_reveal(g, p, ctx, eff):
             pl.deck.insert(0, c)
 
 
+@effect("song_to_top")
 def _eff_song_to_top(g, p, ctx, eff):
     """Put a song card from your discard on the top of your deck (Gazelle).
     Heuristic: the most expensive."""
@@ -5819,6 +5799,7 @@ def _eff_song_to_top(g, p, ctx, eff):
         pl.deck.append(c)
 
 
+@effect("most_cards_discard")
 def _eff_most_cards_discard(g, p, ctx, eff):
     """The player(s) with the most cards in hand choose and discard N
     (Search for Clues)."""
@@ -5835,6 +5816,7 @@ def _eff_most_cards_discard(g, p, ctx, eff):
                 g.discard_card(q, c)
 
 
+@effect("return_banished_then_discard")
 def _eff_return_banished_then_discard(g, p, ctx, eff):
     """You may return that banished card to your hand, then choose and
     discard a card (The Horned King - Wicked Ruler ARISE!). Heuristic: when
@@ -5854,6 +5836,7 @@ def _eff_return_banished_then_discard(g, p, ctx, eff):
         g.discard_card(p, c)
 
 
+@effect("opp_exerts_one")
 def _eff_opp_exerts_one(g, p, ctx, eff):
     """Each opponent chooses and exerts one of their ready characters
     (Gwythaint, Swooping Strike). They choose their least valuable one."""
@@ -5862,6 +5845,7 @@ def _eff_opp_exerts_one(g, p, ctx, eff):
         g.exert(min(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c))))
 
 
+@effect("shuffle_from_discard")
 def _eff_shuffle_from_discard(g, p, ctx, eff):
     """Shuffle a card from chosen player's discard into their deck (Magica
     De Spell - Shadowy and Sinister). Heuristic: the opponent's best
@@ -5875,6 +5859,7 @@ def _eff_shuffle_from_discard(g, p, ctx, eff):
     g.rng.shuffle(opp.deck)
 
 
+@effect("cant_hold_back")
 def _eff_cant_hold_back(g, p, ctx, eff):
     """Exert chosen opposing character and move all damage from all other
     characters to it (Can't Hold It Back Anymore). Heuristic: the one the
@@ -5894,6 +5879,7 @@ def _eff_cant_hold_back(g, p, ctx, eff):
             g.move_damage(c, tgt, c.damage)
 
 
+@effect("exert_no_ready")
 def _eff_exert_no_ready(g, p, ctx, eff):
     """Exert chosen character (filtered); it can't ready at the start of
     their next turn (Fragile as a Flower)."""
@@ -5906,6 +5892,7 @@ def _eff_exert_no_ready(g, p, ctx, eff):
                       "until": None})
 
 
+@effect("item_from_discard_by_detective")
 def _eff_item_from_discard_by_detective(g, p, ctx, eff):
     """If you have a Detective, return an item card from your discard to
     your hand; otherwise put it on the top of your deck (Pluto - Clever
@@ -5922,6 +5909,7 @@ def _eff_item_from_discard_by_detective(g, p, ctx, eff):
         pl.deck.append(c)
 
 
+@effect("look4_one_top")
 def _eff_look4_one_top(g, p, ctx, eff):
     """Look at the top N; one on top, the rest on the bottom (Hen Wen's
     Visions). Best on top."""
@@ -5937,6 +5925,7 @@ def _eff_look4_one_top(g, p, ctx, eff):
     pl.deck.append(best)
 
 
+@effect("look_take_each")
 def _eff_look_take_each(g, p, ctx, eff):
     """Look at the top N; take up to one card for each listed filter; the
     rest to the bottom (Might Solve a Mystery: a character and an item)."""
@@ -5953,6 +5942,7 @@ def _eff_look_take_each(g, p, ctx, eff):
         pl.deck.insert(0, c)
 
 
+@effect("sudden_scare")
 def _eff_sudden_scare(g, p, ctx, eff):
     """Put chosen opposing character into their inkwell facedown; that
     player puts the top card of their deck into their inkwell facedown."""
@@ -5967,6 +5957,7 @@ def _eff_sudden_scare(g, p, ctx, eff):
         _ink_facedown(g, q, g.players[q].deck.pop())
 
 
+@effect("badge")
 def _eff_badge(g, p, ctx, eff):
     """Chosen character gains Resist +1 and the Detective classification
     until the start of your next turn (Detective's Badge). Heuristic: your
@@ -5981,6 +5972,7 @@ def _eff_badge(g, p, ctx, eff):
                       "what": "Detective", "until": p})
 
 
+@effect("headless_horseman")
 def _eff_headless_horseman(g, p, ctx, eff):
     """Each player draws 3, then discards 3 at random; deal 2 damage to a
     chosen opposing character for each action discarded this way."""
@@ -5999,6 +5991,7 @@ def _eff_headless_horseman(g, p, ctx, eff):
             g.deal_damage(tgt, 2 * actions)
 
 
+@effect("games_afoot")
 def _eff_games_afoot(g, p, ctx, eff):
     """Move up to 2 of your characters to the same location for free; that
     location gains Resist +2 until the start of your next turn."""
@@ -6010,28 +6003,6 @@ def _eff_games_afoot(g, p, ctx, eff):
     for c in movers[:2]:
         _move_char_to(g, c, loc)
     g.effects.append({"kind": "resist", "target": loc.uid, "amount": 2, "until": p})
-
-
-_EFFECTS.update({
-    "lore_to_char_with_under": _eff_lore_to_char_with_under,
-    "top_under_played": _eff_top_under_played,
-    "reveal_play_exerted": _eff_reveal_play_exerted,
-    "banish_then_opp_reveal": _eff_banish_then_opp_reveal,
-    "song_to_top": _eff_song_to_top,
-    "most_cards_discard": _eff_most_cards_discard,
-    "return_banished_then_discard": _eff_return_banished_then_discard,
-    "opp_exerts_one": _eff_opp_exerts_one,
-    "shuffle_from_discard": _eff_shuffle_from_discard,
-    "cant_hold_back": _eff_cant_hold_back,
-    "exert_no_ready": _eff_exert_no_ready,
-    "item_from_discard_by_detective": _eff_item_from_discard_by_detective,
-    "look4_one_top": _eff_look4_one_top,
-    "look_take_each": _eff_look_take_each,
-    "sudden_scare": _eff_sudden_scare,
-    "badge": _eff_badge,
-    "headless_horseman": _eff_headless_horseman,
-    "games_afoot": _eff_games_afoot,
-})
 
 
 # ---------------------------------------------------------------------
@@ -6048,38 +6019,35 @@ def item_granted_keyword(g, ch, kw):
     return False
 
 
+@condition("opponent_has_exerted")
 def _cond_opponent_has_exerted(g, p, ctx, cond):
     return any(c.exerted for c in g.opp_chars(p))
 
 
+@condition("named_all_in_play")
 def _cond_named_all_in_play(g, p, ctx, cond):
     have = {c.card.base_name for c in g.my_chars(p)}
     return all(n in have for n in cond.get("names") or [])
 
 
+@condition("opponent_more_cards")
 def _cond_opponent_more_cards(g, p, ctx, cond):
     return g.max_opp(p, "hand_size") > len(g.players[p].hand)
 
 
+@condition("char_here")
 def _cond_char_here(g, p, ctx, cond):
     loc = ctx.get("source")
     return loc is not None and any(c.location == getattr(loc, "uid", None)
                                    for c in g.my_chars(p))
 
 
+@condition("hand_has")
 def _cond_hand_has(g, p, ctx, cond):
     return any(_card_matches(c, cond.get("filter")) for c in g.players[p].hand)
 
 
-_CONDITIONS.update({
-    "hand_has": _cond_hand_has,
-    "opponent_has_exerted": _cond_opponent_has_exerted,
-    "named_all_in_play": _cond_named_all_in_play,
-    "opponent_more_cards": _cond_opponent_more_cards,
-    "char_here": _cond_char_here,
-})
-
-
+@effect("name_and_reveal")
 def _eff_name_and_reveal(g, p, ctx, eff):
     """Name a card, then reveal the top card; if it's the named card, put it
     into your hand and gain N lore, else leave it on top (Bruno Madrigal -
@@ -6098,6 +6066,7 @@ def _eff_name_and_reveal(g, p, ctx, eff):
     g.emit(f"schema: names {named}")
 
 
+@effect("exert_played_draw")
 def _eff_exert_played_draw(g, p, ctx, eff):
     """You may exert the character just played to draw a card (Stitch - Rock
     Star ADORING FANS). Always: a fresh character can't quest yet."""
@@ -6108,6 +6077,7 @@ def _eff_exert_played_draw(g, p, ctx, eff):
     g.draw(p, 1)
 
 
+@effect("ready_class_no_quest")
 def _eff_ready_class_no_quest(g, p, ctx, eff):
     """Ready your other exerted characters of a classification; they can't
     quest for the rest of this turn (Moana - Of Motunui)."""
@@ -6119,6 +6089,7 @@ def _eff_ready_class_no_quest(g, p, ctx, eff):
             g.turn_flags.add(("no_quest", c.uid))
 
 
+@effect("exert_many_no_ready")
 def _eff_exert_many_no_ready(g, p, ctx, eff):
     """Exert up to N chosen opposing characters; they can't ready at the
     start of their next turn (Elsa - Spirit of Winter)."""
@@ -6133,6 +6104,7 @@ def _eff_exert_many_no_ready(g, p, ctx, eff):
                           "until": None})
 
 
+@effect("voice_stealer")
 def _eff_voice_stealer(g, p, ctx, eff):
     """Exert chosen opposing ready character, then you may play a song with
     cost <= that character's cost for free (Ursula - Voice Stealer).
@@ -6154,6 +6126,7 @@ def _eff_voice_stealer(g, p, ctx, eff):
         g._play_card(p, s, {}, free=True)
 
 
+@effect("camilo")
 def _eff_camilo(g, p, ctx, eff):
     """Camilo Madrigal MANY FORMS: at the start of your turn choose +1 Lore or
     Challenger +2 this turn. Heuristic: Challenger when it lets him banish an
@@ -6171,6 +6144,7 @@ def _eff_camilo(g, p, ctx, eff):
         g.effects.append({"kind": "lore", "target": me.uid, "amount": 1, "until": "eot"})
 
 
+@effect("shuffle_self_draw")
 def _eff_shuffle_self_draw(g, p, ctx, eff):
     """Shuffle this character into your deck to draw N (Genie - Supportive
     Friend THREE WISHES)."""
@@ -6185,6 +6159,7 @@ def _eff_shuffle_self_draw(g, p, ctx, eff):
     g.draw(p, eff.get("amount", 3))
 
 
+@effect("exert_and_pump")
 def _eff_exert_and_pump(g, p, ctx, eff):
     """Exert chosen opposing character; chosen character of yours gains
     Challenger +N this turn (Last-Ditch Effort)."""
@@ -6198,6 +6173,7 @@ def _eff_exert_and_pump(g, p, ctx, eff):
                           "amount": eff.get("amount", 2), "until": "eot"})
 
 
+@effect("feather")
 def _eff_feather(g, p, ctx, eff):
     """Choose a character of yours; while this item is in play it gains
     Evasive (The Magic Feather). Heuristic: your best quester without it."""
@@ -6211,6 +6187,7 @@ def _eff_feather(g, p, ctx, eff):
                       "until": None})
 
 
+@effect("item_to_hand")
 def _eff_item_to_hand(g, p, ctx, eff):
     """Return this item to your hand (The Magic Feather GROUNDED)."""
     src = ctx.get("source")
@@ -6219,6 +6196,7 @@ def _eff_item_to_hand(g, p, ctx, eff):
         g.players[p].hand.append(src.card)
 
 
+@effect("reorder_top")
 def _eff_reorder_top(g, p, ctx, eff):
     """Look at the top N and put them back in any order (The Queen - Mirror
     Seeker). Castable cards first, costliest first."""
@@ -6229,12 +6207,14 @@ def _eff_reorder_top(g, p, ctx, eff):
     pl.deck.extend(looked)           # best ends on top (end of list)
 
 
+@effect("play_char_free")
 def _eff_play_char_free(g, p, ctx, eff):
     """Play a character from hand for free (Mickey Mouse - Trumpeter).
     The costliest one."""
     _eff_play_from_hand_free(g, p, ctx, {"filter": {"card_type": "character"}})
 
 
+@effect("lilo_alien")
 def _eff_lilo_alien(g, p, ctx, eff):
     """Chosen Alien character gains Challenger +2 and can challenge ready
     characters this turn (Lilo - Best Explorer Ever GO GET 'EM)."""
@@ -6247,6 +6227,7 @@ def _eff_lilo_alien(g, p, ctx, eff):
         g.effects.append({"kind": kw, "target": tgt.uid, "amount": amt, "until": "eot"})
 
 
+@effect("scar_draw")
 def _eff_scar_draw(g, p, ctx, eff):
     """Scar - Finally King STICK WITH ME: you may draw cards equal to the
     Strength of chosen Ally of yours; then discard 2 and banish that Ally.
@@ -6268,6 +6249,7 @@ def _eff_scar_draw(g, p, ctx, eff):
     g.banish_char(a, cause="effect")
 
 
+@effect("banished_card_to_inkwell")
 def _eff_banished_card_to_inkwell(g, p, ctx, eff):
     """Put the banished character's card into its owner's inkwell (Motunui -
     Island Paradise REINCARNATION). Always: free ink."""
@@ -6278,25 +6260,6 @@ def _eff_banished_card_to_inkwell(g, p, ctx, eff):
     if ch.card in g.players[q].discard:
         g.players[q].discard.remove(ch.card)
         _ink_facedown(g, q, ch.card)
-
-
-_EFFECTS.update({
-    "name_and_reveal": _eff_name_and_reveal,
-    "exert_played_draw": _eff_exert_played_draw,
-    "ready_class_no_quest": _eff_ready_class_no_quest,
-    "exert_many_no_ready": _eff_exert_many_no_ready,
-    "voice_stealer": _eff_voice_stealer,
-    "camilo": _eff_camilo,
-    "shuffle_self_draw": _eff_shuffle_self_draw,
-    "exert_and_pump": _eff_exert_and_pump,
-    "feather": _eff_feather,
-    "item_to_hand": _eff_item_to_hand,
-    "reorder_top": _eff_reorder_top,
-    "play_char_free": _eff_play_char_free,
-    "lilo_alien": _eff_lilo_alien,
-    "scar_draw": _eff_scar_draw,
-    "banished_card_to_inkwell": _eff_banished_card_to_inkwell,
-})
 
 
 def apply_effect(g, p, ctx, eff):

@@ -5463,6 +5463,9 @@
   "_ready_yours_filtered": [
    "bcee71a2fb381e4e"
   ],
+  "_register": [
+   "fc272ad7893f43cc"
+  ],
   "_repeat": [
    "51af70fd444ce0e4"
   ],
@@ -5828,7 +5831,8 @@
    "a5c8a83f4290cf72"
   ],
   "condition": [
-   "d860ae781724fd7c"
+   "4fe7b11aa92c129a",
+   "5e3fe122862b3f28"
   ],
   "conditional_shift": [
    "e694fdbeb0e9ff44"
@@ -6069,7 +6073,8 @@
    "cea40375867347b8"
   ],
   "effect": [
-   "bf133d4cc6cb7068"
+   "cc30644d82308ba7",
+   "d220a5151f4bf0db"
   ],
   "end_of_turn": [
    "40e086c2405733d2"

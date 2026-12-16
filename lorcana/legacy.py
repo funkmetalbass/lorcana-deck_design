@@ -15,6 +15,9 @@ from . import schema as S
 from . import abilities as A
 from .checkmode import ENABLED as _CHECK, CheckFailure
 
+# What legacy.py registers (tools/golden_trace.py --coverage reports on it).
+# Registration itself goes through schema's @effect / @condition, which raise
+# if a type is registered twice.
 _EFF = {}
 _COND = {}
 
@@ -22,14 +25,14 @@ _COND = {}
 def effect(name):
     def deco(fn):
         _EFF[name] = fn
-        return fn
+        return S.effect(name)(fn)
     return deco
 
 
 def condition(name):
     def deco(fn):
         _COND[name] = fn
-        return fn
+        return S.condition(name)(fn)
     return deco
 
 
@@ -3930,11 +3933,6 @@ def redirect_damage(g, ch, amount):
         return 0
     return amount
 
-
-_clash = (set(_EFF) & set(S._EFFECTS)) | (set(_COND) & set(S._CONDITIONS))
-assert not _clash, f"legacy.py redefines schema names: {sorted(_clash)}"
-S._EFFECTS.update(_EFF)
-S._CONDITIONS.update(_COND)
 
 STATIC_TYPES = {"opponents_enter_exerted", "skip_draw", "challenge_ready_filtered", "opponents_need_lore",
                 "shift_cost_reduction", "self_shift_discount_per",
