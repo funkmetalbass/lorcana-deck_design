@@ -12,7 +12,7 @@ bottom so the user can audit them.
 """
 import re
 
-from .hand import HAND, STOP
+from .hand import HAND, STOP, registered_names as _hand_names
 from .memo import memoized
 
 # Dispatch tables of the hooks with hand-coded per-card handlers
@@ -2347,133 +2347,88 @@ def play_param_options(g, p, card):
 
 
 # =====================================================================
-# Coverage registry: card names whose named abilities are implemented in
-# Python here (or in the engine). Used by the coverage report. Cards fully
-# covered by keywords/vanilla, or by schema entries, need not be listed.
+# Hand-implemented cards. Their auto-generated JSON entries are ignored
+# (schema.entries_for), and the coverage tools count them as implemented.
+#   * cards with a handler in lorcana/hand/ are listed automatically;
+#   * HAND_ELSEWHERE lists the rest, whose code lives in the stat functions,
+#     legal_actions / play_param_options, the other hooks here, or engine.py.
+# HAND_IMPLEMENTED (both together) is defined at the bottom of this module,
+# once the handlers have registered.
 # =====================================================================
-HAND_IMPLEMENTED = {
+HAND_ELSEWHERE = frozenset({
     # Sets 1-8
     "Cogsworth - Talking Clock",      # WAIT A MINUTE (with ONLY THE BOLD)
     # Sets 1-8 cards whose text matches an implemented card exactly.
     "Marshmallow - Persistent Guardian",
-    "Stampede",
-    "Be Prepared",
-    "Elsa - The Fifth Spirit",
-    "Donald Duck - Focused Flatfoot",
     "Calhoun - Marine Sergeant",
     # --- amber_sapphire_princess (control variant) ---
-    "Hades - Infernal Schemer",                    # IS THERE A DOWNSIDE inkwell removal
     "Belle - Snowfield Strategist",                # WINTER STOCKPILE banish->ink ramp
     "Moana - Curious Explorer",                    # ANCESTRAL LEGACY ink from discard
     # --- amber_sapphire_princess ---
     "Anna - Braving the Storm",                    # I WAS BORN READY
     "The Queen - Conceited Ruler",                 # ROYAL SUMMONS
-    "Mulan - Considerate Diplomat",                # IMPERIAL INVITATION
-    "Mowgli - Man Cub",                            # HAVE A BETTER LOOK
     "Rapunzel - Ready for Adventure",              # ACT OF KINDNESS
-    "World's Greatest Criminal Mind",              # banish 5+ str
     "Cinderella - Dream Come True",                # WHATEVER YOU WISH FOR
     "Aurora - Dreaming Guardian",                  # PROTECTIVE EMBRACE ward
     "Alice - Growing Girl",                        # GOOD ADVICE + WHAT DID I DO?
-    "Minnie Mouse - Sweetheart Princess",          # ROYAL FAVOR + BYE BYE NOW
     # --- toys v2 / emerald_steel candidates ---
-    "Mike Wazowski - Heroic Climber",              # FIND A FRIEND reveal
     "RC - Remote-Controlled Car",                  # LOW BATTERIES surcharge
-    "Rapunzel & Flynn Rider - Unlikely Pair",      # CLEVER SWAP + FRESH START
     # --- amethyst_emerald_stun ---
-    "Lyle Tiberius Rourke - Adventurer for Hire",  # EYE FOR VALUE + DIRTY TRICKS
-    "Aladdin - Doing His Part",                    # CLEAR IT OUT item banish
-    "Rapunzel - Tower Defender",                   # THE FATE'S DESIGN discard+bounce
-    "Kristoff - Icy Explorer",                     # HIDDEN DEPTHS + STROKE OF LUCK
-    "Chernabog - Unnatural Force",                 # DARK DANCE shuffle+replay
     "Broken Pod",                                  # RENEWAL PROCESS activated
     # --- damage_discard ---
     "Cursed Merfolk - Ursula's Handiwork",        # POOR SOULS on-challenged discard
     "Joshua Sweet - Field Surgeon",               # NO PATIENCE on-challenged discard
-    "Scrooge McDuck - S.H.U.S.H. Agent",          # BACKUP PLAN + ON THE MOVE
-    "Ursula - Deceiver",                          # discard a song on play
-    "You Broke My Smolder",                       # discard hand, draw 2
-    "Snowball Fight",                             # each opp discards + evasive lore
     "Nala - Undaunted Lioness",                   # +1 lore/Resist while undamaged
     "Snow Fort",                                  # team +1 str, Resist on defense
     "Megara - Secret Keeper",                     # I'LL BE FINE while boosted
     "Buzz Lightyear - On the Way",                # SECRET MISSION / WORLD'S GREATEST TOY
     # --- amber_amethyst (aggressive Pocahontas engine) ---
     "Merida - Wisp Conjurer",                     # FOCUSED ENERGY + BECKON
-    "Pocahontas - Guiding the Tribe",             # STAY CLOSE free-play
-    "Pocahontas & Meeko - Adventurous Friends",   # WELCOME RETURN bounce+free
     "Meeko - Skittish Scrounger",                 # BOTTOMLESS PIT eot drawback
-    "Pocahontas - Peacekeeper",                   # CALMING WORDS challenge-lock
     # --- amber_amethyst ---
-    "Dale - Ready for His Shot", "Hades - Looking for a Deal",
-    "Hamm - Piggy Bank", "Ohana Means Family", "Rafiki - Mystical Fighter",
+    "Dale - Ready for His Shot",
+    "Hamm - Piggy Bank", "Rafiki - Mystical Fighter",
     "The Black Cauldron", "Will o' the Wisp - Forest Spirit",
     # --- detectives ---
     "Darkwing Duck & Launchpad - St. Canard's Finest",
-    "Darkwing Duck - Cool Under Pressure", "Darkwing's Chair Set",
-    "Judy Hopps - Lead Detective", "Judy Hopps - On the Case",
-    "Judy Hopps - Uncovering Clues", "Mrs. Incredible - Determined Rescuer",
-    "Nick Wilde - Persistent Investigator", "One Last Hope",
+    "Darkwing Duck - Cool Under Pressure",
+    "Judy Hopps - Lead Detective",
+    "Mrs. Incredible - Determined Rescuer",
+    "Nick Wilde - Persistent Investigator",
     "Pluto - Steel Champion", "Ranger Plane",
-    "The Terror That Flaps in the Night", "The Thunderquack",
+    "The Thunderquack",
     # --- emerald_steel_ping ---
-    "Bobby Zimuruski - Spray Cheese Kid", "Chomp!",
-    "Cruella De Vil - Judgmental Traveler", "Dinky - Has the Brains",
-    "Goofy - Emerald Champion", "Look What You've Done",
-    "Malicious, Mean, and Scary", "Max Goof - Chart Topper",
-    "Shere Khan - Fearsome Tiger",
-    "Tinker Bell - Giant Fairy", "Windstorm",
+    "Goofy - Emerald Champion",
     # --- tink_pan / lilo_stitch / mickie_minnie / ruby_steel_songs ---
-    "A Pirate's Life", "Akood et Emuti", "Angel - Experiment 624",
-    "Angel - Siren Singer", "Ariel - Adventurous Collector",
-    "Ariel - Determined Mermaid", "Be King Undisputed",
+    "Angel - Experiment 624",
+    "Ariel - Adventurous Collector",
+    # Listed, but their named abilities have no code yet (found Dec 16; a fix
+    # would change games, so it waits for its own commit): Angel's UNDERDOG
+    # discount and Max Goof's I JUST WANNA STAY HOME (can't move to locations).
+    "Angel - Siren Singer", "Max Goof - Rockin' Teen",
+    "Ariel - Determined Mermaid",
     "Cheshire Cat - Inexplicable", "Chief Powhatan - Protective Leader",
-    "Develop Your Brain", "Dr. Bushroot - Evil Botanist",
-    "Dumbo - Ninth Wonder of the Universe", "Education or Elimination",
-    "Grab Your Bow", "Gyro-Evac", "He Hurled His Thunderbolt",
-    "Hercules - Mighty Leader", "Like A Bird In the Sky", "Lilo - Bundled Up",
-    "Lilo - Snow Artist", "Look at This Family", "Marching Off to Battle",
-    "Max Goof - Rockin' Teen", "Meilin Lee - Losing Control",
-    "Meilin Lee - Popular Red Panda", "Merlin - Envisioning the Future",
+    "Dr. Bushroot - Evil Botanist",
+    "Dumbo - Ninth Wonder of the Universe",
+    "Gyro-Evac",
+    "Hercules - Mighty Leader", "Lilo - Bundled Up",
+    "Lilo - Snow Artist",
+    "Meilin Lee - Popular Red Panda",
     "Mickey Mouse & Minnie Mouse - Adventuring Duo",
-    "Mickey Mouse - Bob Cratchit", "Mickey Mouse - Detective",
-    "Milo Thatch - Getting His Hands Dirty",
-    "Minnie Mouse - Practical Traveler", "Mother Knows Best",
     "Mr. Incredible - Super Strong", "Mrs. Incredible - Super Stretchy",
-    "Mushu - Stealthy Dragon", "Pete - Ghost of Christmas Future",
-    "Peter Pan & Tinker Bell - Fast Friends", "Peter Pan - Playful Prankster",
-    "Powerline - World's Greatest Rock Star", "Put That Thing Back",
-    "Red Moon Ritual", "Scrooge McDuck - Reformed Ebenezer",
-    "Sisu - Daring Visitor", "Stitch - Carefree Snowboarder",
-    "Strength of a Raging Fire", "The Mob Song", "Tigger - Bouncing All the Way",
-    "Violet Parr - Learning New Powers", "We'll Save Our Village",
+    "Peter Pan & Tinker Bell - Fast Friends",
+    "Powerline - World's Greatest Rock Star",
     # --- Hunny deck ---
-    "Christopher Robin - Hunny Sage",
     "Winnie the Pooh - Hunny Archmage",
     "Winnie the Pooh & Piglet - Hunny Mages",
-    "Eeyore - Hunny Scholar",
     "Owl - Hunny Ranger",
     "Gopher - Hunny Cook",
     "Roo - Hunny Rogue",
-    "Rabbit - Hunny Paladin",
     "Tigger - Hunny Barbarian",
-    "Winnie the Pooh - Having a Think",
-    "Isis Vanderchill - Ice Queen of St. Canard",
-    "Demona - Scourge of the Wyvern Clan",
-    "Let It Go",
     "Junior Woodchuck Guidebook",
-    "Distract", "Come Out and Fight!", "Performance Review",
     "Big Book of Hunny", "Magical Hunny Staff",
     "Hundred Acre Wood - Hunny Campsite",
     # --- Amber/Ruby boost deck ---
-    "Maleficent - Monstrous Dragon",
-    "Gaston - Superior Archer",
-    "Red Alert",
-    "Raging Storm",
-    "The Horseman Strikes!",
-    "Della's Moon Lullaby",
-    "Besties, Assemble!",
-    "Sulley - The New Boss",
     "Sulley & Boo - Scare Buddies",
     "Scrooge McDuck - Ghostly Ebenezer",
     "Hercules - Spectral Demigod",
@@ -2485,22 +2440,7 @@ HAND_IMPLEMENTED = {
     "Medallion Weights",
     "Scrooge's Counting House - Ebenezer's Office",
     # --- pre-existing ---
-    "Lenny - Toy Binoculars",
-    "Elsa - Ice Artisan",
-    "The Queen - Devious Disguise",
-    "Woody - Helping a Friend",
-    "Woody & Buzz Lightyear - Best Buddies",
-    "You've Got a Friend in Me",
-    "Under the Sea",
-    "Get to Safety!",
-    "Winterspell",
-    "Touch the Sky",
-    "The Cold Never Bothered Me",
-    "Gantu - Hamsterviel's Accomplice",
     "Jessie - Lively Cowgirl",            # YODEL (PART OF A FAMILY is schema)
-    "Woody - Jungle Guide",
-    "Carl Fredricksen - On the Move",
-    "Pocahontas - Steadfast Traveler",
     "Mickey Mouse - Expedition Leader",
     "Grandmother Willow - Ancient Advisor",
     "Bullseye - Loyal Horse",
@@ -2519,7 +2459,7 @@ HAND_IMPLEMENTED = {
     "Beast - Snowfield Troublemaker",     # DYNAMIC MANEUVER (Rush is keyword)
     # --- emerald_steel_ping v3 ---
     "Rapunzel - Escaping the Tower",      # THE CALL OF ADVENTURE (activated)
-}
+})
 
 
 # =====================================================================
@@ -2594,3 +2534,7 @@ from . import schema, keywords  # noqa: E402
 from .engine import LocInPlay  # noqa: E402
 # The hand-coded handlers register themselves on import (lorcana/hand/).
 from .hand import on_play as _hand_on_play, on_quest as _hand_on_quest  # noqa: E402,F401
+
+# Every hand-implemented card: those with a handler in lorcana/hand/ (which
+# registered on the import above) plus HAND_ELSEWHERE.
+HAND_IMPLEMENTED = frozenset(_hand_names()) | HAND_ELSEWHERE

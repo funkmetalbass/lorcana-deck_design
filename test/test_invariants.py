@@ -211,4 +211,19 @@ check("a permanent's card changes only through Game.set_card", not card_writes)
 for w in card_writes:
     print("   DIRECT .card WRITE: %s:%d  %s" % w)
 
+
+# =====================================================================
+# Guard 5: the hand-implemented card list stays consistent
+#
+# HAND_IMPLEMENTED = cards with a handler in lorcana/hand/ + HAND_ELSEWHERE.
+# A card that gets a handler should leave HAND_ELSEWHERE, and every name must
+# be a real card (a typo would silently implement nothing).
+# =====================================================================
+from lorcana import abilities as _abilities
+from lorcana.hand import registered_names as _hand_names
+_both = sorted(_abilities.HAND_ELSEWHERE & _hand_names())
+check("no HAND_ELSEWHERE card also has a lorcana/hand handler", not _both, _both)
+_unknown = sorted(n for n in _abilities.HAND_IMPLEMENTED if db.get(n) is None)
+check("every hand-implemented name is a real card", not _unknown, _unknown)
+
 done()

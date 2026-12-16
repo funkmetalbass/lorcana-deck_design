@@ -43,13 +43,14 @@ _HAND = None
 
 
 def _hand_implemented():
+    # No try/except: if abilities.HAND_IMPLEMENTED can't be read (say, an
+    # entries_for call while abilities.py is still importing), fail loudly.
+    # Falling back to an empty set would silently let every Python card's
+    # auto entries run as well.
     global _HAND
     if _HAND is None:
-        try:
-            from ..abilities import HAND_IMPLEMENTED
-            _HAND = set(HAND_IMPLEMENTED)
-        except Exception:
-            _HAND = set()
+        from ..abilities import HAND_IMPLEMENTED
+        _HAND = set(HAND_IMPLEMENTED)
     return _HAND
 
 
