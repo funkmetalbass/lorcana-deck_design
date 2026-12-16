@@ -702,8 +702,8 @@ def cannot_be_challenged(g, defender):
     if protected_here(g, defender):
         return True
     # Mother Will Protect You: "can't be challenged until ..."
-    if any(e["kind"] == "protected" and e["target"] == defender.uid
-           for e in g.effects):
+    if (any(e["kind"] == "protected" and e["target"] == defender.uid
+           for e in g.effects) if g.effects else False):
         return True
     # Boo - In Disguise: can't be challenged while you have an exerted Sulley
     for e in entries_for(defender.card.name, "static"):
@@ -823,8 +823,8 @@ def blocks_item_ready(g, item, owner):
         for e in entries_for(src.card.name, "static"):
             if e.get("effect", {}).get("type") == "opposing_items_cant_ready":
                 return True
-    if any(e.get("kind") == "no_ready" and e.get("target") == item.uid
-           for e in g.effects):                     # Heihei - NSTC
+    if (any(e.get("kind") == "no_ready" and e.get("target") == item.uid
+           for e in g.effects) if g.effects else False):                     # Heihei - NSTC
         g.effects = [e for e in g.effects
                      if not (e.get("kind") == "no_ready" and e.get("target") == item.uid)]
         return True
@@ -850,9 +850,9 @@ def takes_no_challenge_damage(g, ch):
     grant (Pushing Boundaries)."""
     # "while challenging" only: the attacker of the current challenge
     cc = getattr(g, "challenge_ctx", None)
-    if cc and cc[0] == ch.uid and any(
+    if cc and cc[0] == ch.uid and (any(
             e["kind"] == "no_challenge_damage" and e["target"] == ch.uid
-            for e in g.effects):
+            for e in g.effects) if g.effects else False):
         return True
     for e in entries_for(ch.card.name, "static"):
         if e.get("effect", {}).get("type") != "no_challenge_damage":
@@ -1103,8 +1103,8 @@ def extra_ink_allowance(g, p):
     Special)."""
     if not (_on(g, "extra_ink") or _on(g, "extra_ink_turn")):
         return 0
-    n = sum(e.get("amount", 1) for e in g.effects
-            if e.get("kind") == "extra_ink" and e.get("owner") == p)
+    n = (sum(e.get("amount", 1) for e in g.effects
+            if e.get("kind") == "extra_ink" and e.get("owner") == p) if g.effects else 0)
     for src, e, eff in _statics(g, _all_perms(g, p), "extra_ink"):
         if _live(g, src, e):
             n += eff.get("amount", 1)
@@ -1211,7 +1211,7 @@ def discard_protected_always(g, q):
 def global_no_sing(g, ch):
     if not (_on(g, "opponents_cant_sing") or _on(g, "no_sing_all")):
         return False
-    if any(e.get("kind") == "no_sing_global" for e in g.effects):
+    if (any(e.get("kind") == "no_sing_global" for e in g.effects) if g.effects else False):
         return True
     for q in g.opponents(ch.owner):
         for src, e, eff in _statics(g, list(g.my_chars(q)), "opponents_cant_sing"):
@@ -1507,8 +1507,8 @@ def loses_keyword(g, ch, kw):
     Peter Pan loses Evasive; Maui - Soaring Demigod loses Reckless)."""
     if not (_on(g, "lose_keyword") or _on(g, "global_lose_keyword")):
         return False
-    if any(e["kind"] == "lose_" + kw and e["target"] == ch.uid
-           for e in g.effects):
+    if (any(e["kind"] == "lose_" + kw and e["target"] == ch.uid
+           for e in g.effects) if g.effects else False):
         return True
     for src, e, eff in _statics(g, list(g.chars.values()), "global_lose_keyword"):
         if eff.get("keyword") == kw and _matches(g, ch, eff.get("filter")) \
@@ -1538,9 +1538,9 @@ def location_move_discount(g, ch, loc):
 
 def loc_challenge_bonus(g, attacker):
     """+Strength while challenging a location (Olympus Would Be That Way)."""
-    return sum(e["amount"] for e in g.effects
+    return (sum(e["amount"] for e in g.effects
                if e["kind"] == "loc_challenge_str"
-               and e.get("owner") == attacker.owner)
+               and e.get("owner") == attacker.owner) if g.effects else 0)
 
 
 def here_play_discount(g, p, card):

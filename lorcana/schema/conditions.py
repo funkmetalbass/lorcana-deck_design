@@ -476,8 +476,8 @@ def _cond_classification_lacks_keyword(g, p, ctx, cond):
         if want and not has_classification(g, c, want):
             continue
         for kw in kws:
-            if not any(e["kind"] == kw and e["target"] == c.uid
-                       for e in g.effects):
+            if not (any(e["kind"] == kw and e["target"] == c.uid
+                       for e in g.effects) if g.effects else False):
                 return True
     return False
 

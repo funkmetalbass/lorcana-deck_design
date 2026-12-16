@@ -161,8 +161,8 @@ def has_singer(g, ch):
         return True
     if static_self_keyword_amount(g, ch, "singer"):
         return True
-    return any(e["kind"] == "sing_bonus" and e["target"] == ch.uid
-               for e in g.effects)
+    return (any(e["kind"] == "sing_bonus" and e["target"] == ch.uid
+               for e in g.effects) if g.effects else False)
 
 
 def apply_effect(g, p, ctx, eff):

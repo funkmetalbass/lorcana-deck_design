@@ -2708,7 +2708,7 @@
   "classification_banished_this_turn": "_cond_classification_banished_this_turn f97967dd4aa933d6",
   "classification_count_at_least": "_cond_classification_count_at_least be2384c63f271b73",
   "classification_in_play": "_cond_classification_in_play 2267735ac46a1402",
-  "classification_lacks_keyword": "_cond_classification_lacks_keyword 1d898fc34fab88e6",
+  "classification_lacks_keyword": "_cond_classification_lacks_keyword a8cee7c0e923e1cb",
   "ctx_banished_in_challenge": "_cond_ctx_banished_in_challenge c3e098afc58535c8",
   "damage_to_move": "_cond_damage_to_move 2c950ca29d8f0f19",
   "damage_would_banish": "_cond_damage_would_banish eef6b491c03e0b8a",
@@ -2940,7 +2940,7 @@
   "discard_hand_then_return": "_eff_discard_hand_then_return 794b0f93f8d63241",
   "discard_items_lore": "_discard_items_lore 7caca95c5413460c",
   "discard_or_banish_self": "_discard_or_banish_self b780145131c5558d",
-  "discard_or_banish_self_item": "_eff_discard_or_banish_self_item a77f5a282e74b845",
+  "discard_or_banish_self_item": "_eff_discard_or_banish_self_item 1aaa912f0610cab9",
   "discard_own_hand": "_discard_own_hand 7ec25431f306d87c",
   "discard_to_bottom": "_eff_discard_to_bottom 79f7078b22a97d20",
   "discard_to_bottom_for_lore": "_eff_discard_to_bottom_for_lore 18b7d570df931a47",
@@ -3021,7 +3021,7 @@
   "grant_keyword_best": "_eff_grant_keyword_best af4d8984a3cfa576",
   "grant_keyword_opposing": "_eff_grant_keyword_opposing e5e8bf9d3e52854e",
   "grant_keyword_wet": "_eff_grant_keyword_wet e6532f2cd21ec503",
-  "grant_keywords_classification": "_eff_grant_keywords_classification 000620a9cef0380e",
+  "grant_keywords_classification": "_eff_grant_keywords_classification 336c0b0856752673",
   "grant_resist": "_eff_grant_resist b61acae2ac1b7853",
   "grant_sing_bonus": "_eff_grant_sing_bonus 82a326828f27b4f1",
   "grant_to_merged": "_eff_grant_to_merged cd94f2b9b6a7689f",
@@ -3352,7 +3352,7 @@
    "873888ecba4de298"
   ],
   "Game.__init__": [
-   "3cc1afa70a97dea3"
+   "2fc310569c72a52c"
   ],
   "Game._add_may_variants": [
    "62d11a7326147001"
@@ -3379,7 +3379,7 @@
    "f1b1290e7177fb26"
   ],
   "Game._no_sing": [
-   "d91016b198465bc1"
+   "5e6a8a324d87fb71"
   ],
   "Game._no_solo_sing": [
    "104d518f2225054f"
@@ -3406,7 +3406,7 @@
    "a7e1e7ac6bba1870"
   ],
   "Game.begin_turn": [
-   "925eb8a6d66074ca"
+   "34dd1fe0f244e5b9"
   ],
   "Game.can_challenge_evasive": [
    "35efa01e00c3fb22"
@@ -3415,7 +3415,7 @@
    "a02e7b5af59e4a44"
   ],
   "Game.challenge_targets": [
-   "ef98798c521f5b19"
+   "003e6c74a2c0b561"
   ],
   "Game.check_banish": [
    "6a2dabf8dad01822"
@@ -3880,7 +3880,7 @@
    "2267735ac46a1402"
   ],
   "_cond_classification_lacks_keyword": [
-   "1d898fc34fab88e6"
+   "a8cee7c0e923e1cb"
   ],
   "_cond_ctx_banished_in_challenge": [
    "c3e098afc58535c8"
@@ -4489,7 +4489,7 @@
    "794b0f93f8d63241"
   ],
   "_eff_discard_or_banish_self_item": [
-   "a77f5a282e74b845"
+   "1aaa912f0610cab9"
   ],
   "_eff_discard_to_bottom": [
    "79f7078b22a97d20"
@@ -4624,7 +4624,7 @@
    "e6532f2cd21ec503"
   ],
   "_eff_grant_keywords_classification": [
-   "000620a9cef0380e"
+   "336c0b0856752673"
   ],
   "_eff_grant_resist": [
    "b61acae2ac1b7853"
@@ -5194,7 +5194,7 @@
    "b3a4e7aa4887542c"
   ],
   "_has_ward_base": [
-   "1c4434acee78a2e6"
+   "4d27b539b1ec51a4"
   ],
   "_heal_each_filtered": [
    "a0c2889b9d40cc95"
@@ -5785,7 +5785,7 @@
    "09e3aa9dbd852975"
   ],
   "blocks_item_ready": [
-   "2d99ea0d9d3f3c09"
+   "f6063ce10c6d8cf9"
   ],
   "blocks_opponent_play": [
    "8d138c60ccadac87"
@@ -5809,7 +5809,7 @@
    "7762ccbc2476696e"
   ],
   "can_challenge_ready": [
-   "62acf06477ce3059"
+   "508777b1962024e1"
   ],
   "can_challenge_ready_filtered": [
    "ac4ece0160e417a3"
@@ -5827,10 +5827,10 @@
    "fdb121427f7544cc"
   ],
   "cannot_be_challenged": [
-   "fe24633d93d6fc05"
+   "c470d69273684098"
   ],
   "cant_challenge": [
-   "200d41d527a61861"
+   "04e1ee25cc9af9a0"
   ],
   "card_sources": [
    "31b677006d2059a5"
@@ -6178,7 +6178,7 @@
    "b540599f7e5a720d"
   ],
   "extra_ink_allowance": [
-   "534a026853d29d29"
+   "f875bfa2c129efde"
   ],
   "extra_lore_needed": [
    "76fd58325cf23227"
@@ -6230,7 +6230,7 @@
    "e3aed755af515b4f"
   ],
   "global_no_sing": [
-   "f08bcf36005699e6"
+   "82174213c63c9a03"
   ],
   "granted_activations": [
    "97f02fe6359e8f08"
@@ -6248,38 +6248,38 @@
    "9415c784f6a868b3"
   ],
   "has_adventurous": [
-   "fdafa45bc97411cc"
+   "7f31b88ff64ffc1d"
   ],
   "has_alert": [
-   "a0ea285aef617cf0"
+   "8e14b70af0b5b1b1"
   ],
   "has_bodyguard": [
-   "79bc3b1c64b16d53"
+   "9bf17666f5d461a3"
   ],
   "has_classification": [
-   "27dd31127b4c92a5",
-   "b5a390f7d161dec2"
+   "b5a390f7d161dec2",
+   "e8458668e375a4be"
   ],
   "has_evasive": [
-   "0e58745ed0ee08ae"
+   "b1b26bc4b47e016b"
   ],
   "has_hook": [
    "afbdc027d3919708"
   ],
   "has_reckless": [
-   "d5ba5ef1d91571cc"
+   "fb991ccfecb36871"
   ],
   "has_rush": [
-   "57980b59acfc35f5"
+   "ec32555f85b8b053"
   ],
   "has_schema_entry": [
    "c825178b077e19f5"
   ],
   "has_singer": [
-   "9e9014d26fdd1185"
+   "ca24ffdd37c04dc6"
   ],
   "has_support": [
-   "cef2d77aac587a0d"
+   "c31385c5afbd6712"
   ],
   "has_ward": [
    "73bac6840675ad6b"
@@ -6330,7 +6330,7 @@
    "03ddfa1a7e6478ec"
   ],
   "loc_challenge_bonus": [
-   "b6df53d78a4e68f7"
+   "5f0435ac637ef347"
   ],
   "location_aura_keyword": [
    "5b9c898c1b4a42d1"
@@ -6372,7 +6372,7 @@
    "3d6c24fbf0be6f79"
   ],
   "loses_keyword": [
-   "08948a4de9f8d49c"
+   "aab03361e60771ae"
   ],
   "main": [
    "c653587240cecbfe"
@@ -6424,7 +6424,7 @@
    "d810c2fcfdc881aa"
   ],
   "on_challenge": [
-   "f65d2d2c2d5b3d79"
+   "05b2c4e21fad64bd"
   ],
   "on_challenge_banish": [
    "9c40ba164b2942a3"
@@ -6631,7 +6631,7 @@
    "2fcb722d752519bb"
   ],
   "singer_value": [
-   "d3597c79eda1b7a3"
+   "4c0c58fc28813b67"
   ],
   "skip_draw": [
    "2ba82b48812d99e0"
@@ -6709,7 +6709,7 @@
    "90acd0abb802d58a"
   ],
   "takes_no_challenge_damage": [
-   "5443d63b52bd1a39"
+   "e32e7042f8d4efe9"
   ],
   "takes_no_damage": [
    "ab9d2df41dc40f45"

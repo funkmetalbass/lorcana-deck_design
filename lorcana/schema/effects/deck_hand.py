@@ -833,8 +833,8 @@ def _eff_discard_or_banish_self_item(g, p, ctx, eff):
     have 2+ cards; otherwise let the item go."""
     src = ctx.get("source")
     pl = g.players[p]
-    holding = any(e["kind"] == "contained" and e.get("source_uid") == getattr(src, "uid", None)
-                  and e["target"] in g.chars for e in g.effects)
+    holding = (any(e["kind"] == "contained" and e.get("source_uid") == getattr(src, "uid", None)
+                  and e["target"] in g.chars for e in g.effects) if g.effects else False)
     if holding and len(pl.hand) >= 2:
         c = abilities._worst_hand_card(g, p)
         pl.hand.remove(c)

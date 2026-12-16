@@ -376,8 +376,8 @@ def can_challenge_ready(g, attacker, defender):
     if schema.can_challenge_ready_filtered(g, attacker, defender):
         return True
     # One Last Hope: chosen Hero may challenge ready characters this turn
-    return any(e["kind"] == "challenge_ready" and e["target"] == attacker.uid
-               for e in g.effects)
+    return (any(e["kind"] == "challenge_ready" and e["target"] == attacker.uid
+               for e in g.effects) if g.effects else False)
 
 
 @memoized
@@ -405,8 +405,8 @@ def has_classification(g, ch, what):
         for it in g.opp_items(ch.owner):
             if it.card.name == "The Thunderquack":
                 return True
-    return any(e["kind"] == "classification" and e["target"] == ch.uid
-               and e.get("what") == what for e in g.effects)
+    return (any(e["kind"] == "classification" and e["target"] == ch.uid
+               and e.get("what") == what for e in g.effects) if g.effects else False)
 
 
 def is_hunny(g, ch):
@@ -444,7 +444,7 @@ def has_evasive(g, ch):
         return True
     if schema.item_granted_keyword(g, ch, "evasive"):     # The Magic Feather
         return True
-    return any(e["kind"] == "evasive" and e["target"] == ch.uid for e in g.effects)
+    return (any(e["kind"] == "evasive" and e["target"] == ch.uid for e in g.effects) if g.effects else False)
 
 
 def has_alert(g, ch):
@@ -453,7 +453,7 @@ def has_alert(g, ch):
     if ch.card.kw("Alert"):
         return True
     # prose-granted Alert (Angus, Minnie Mouse - Ghost Hunter, ...)
-    if any(e["kind"] == "alert" and e["target"] == ch.uid for e in g.effects):
+    if (any(e["kind"] == "alert" and e["target"] == ch.uid for e in g.effects) if g.effects else False):
         return True
     if schema.team_static_keyword(g, ch, "alert"):     # Robin Hood KEEN-EYED
         return True
@@ -483,8 +483,8 @@ def has_rush(g, ch):
             or schema.team_static_keyword(g, ch, "rush") \
             or schema.location_aura_keyword(g, ch, "rush"):   # Jolly Roger
         return True
-    return any(e["kind"] == "rush" and e["target"] == ch.uid
-               for e in g.effects)
+    return (any(e["kind"] == "rush" and e["target"] == ch.uid
+               for e in g.effects) if g.effects else False)
 
 
 @memoized
@@ -495,8 +495,8 @@ def has_bodyguard(g, ch):
             or schema.static_self_keyword(g, ch, "bodyguard"):   # Bashful - AK
         return True
     # timed grant (Powhatan's Staff STEP FORWARD)
-    return any(e["kind"] == "bodyguard" and e["target"] == ch.uid
-               for e in g.effects)
+    return (any(e["kind"] == "bodyguard" and e["target"] == ch.uid
+               for e in g.effects) if g.effects else False)
 
 
 def _is_emerald(card):
@@ -527,7 +527,7 @@ def _has_ward_base(g, ch):
         for g2 in g.my_chars(ch.owner):
             if g2.card.name == "Goofy - Emerald Champion" and g2.uid != ch.uid:
                 return True
-    return any(e["kind"] == "ward" and e["target"] == ch.uid for e in g.effects)
+    return (any(e["kind"] == "ward" and e["target"] == ch.uid for e in g.effects) if g.effects else False)
 
 
 def action_ink_surcharge(g, ch):
@@ -553,7 +553,7 @@ def cant_challenge(g, ch):
     if schema.static_self_keyword(g, ch, "cant_challenge") \
             or schema.contained(g, ch):
         return True
-    if any(e.get("kind") == "challenge_lock" for e in g.effects):
+    if (any(e.get("kind") == "challenge_lock" for e in g.effects) if g.effects else False):
         return True
     return schema.opposing_cant_challenge(g, ch)
 
@@ -563,8 +563,8 @@ def has_adventurous(g, ch):
     (Mickey Mouse - Best in Town) or granted through g.effects."""
     if ch.card.kw("Adventurous"):
         return True
-    return any(e["kind"] == "adventurous" and e["target"] == ch.uid
-               for e in g.effects)
+    return (any(e["kind"] == "adventurous" and e["target"] == ch.uid
+               for e in g.effects) if g.effects else False)
 
 
 @memoized
@@ -579,8 +579,8 @@ def has_reckless(g, ch):
         return False
     if ch.card.kw("Reckless"):
         return True
-    if any(e["kind"] == "reckless" and e["target"] == ch.uid
-           for e in g.effects):
+    if (any(e["kind"] == "reckless" and e["target"] == ch.uid
+           for e in g.effects) if g.effects else False):
         return True
     return schema.opposing_aura_keyword(g, ch, "reckless")
 
@@ -595,8 +595,8 @@ def singer_value(g, ch):
     sv = schema.static_self_keyword_amount(g, ch, "singer")
     if sv:
         v = max(v, sv)
-    bonus = sum(e["amount"] for e in g.effects
-                if e["kind"] == "sing_bonus" and e["target"] == ch.uid)
+    bonus = (sum(e["amount"] for e in g.effects
+                if e["kind"] == "sing_bonus" and e["target"] == ch.uid) if g.effects else 0)
     if bonus:
         v = max(v, ch.card.cost + bonus)
     # Atlantica - Concert Hall: "+2 cost to sing songs while here"
@@ -613,7 +613,7 @@ def has_support(g, ch):
     if schema.static_self_keyword(g, ch, "support"):
         return True
     # timed grant (Translation Collar)
-    if any(e["kind"] == "support" and e["target"] == ch.uid for e in g.effects):
+    if (any(e["kind"] == "support" and e["target"] == ch.uid for e in g.effects) if g.effects else False):
         return True
     # Alice - Growing Girl GOOD ADVICE: your OTHER characters gain Support.
     for c in g.my_chars(ch.owner):
@@ -2356,8 +2356,8 @@ def on_challenge(g, attacker, defender):
         schema.dispatch_challenged(g, defender, attacker)
     # Medallion Weights: whenever the buffed character challenges another
     # character this turn, you may draw a card.
-    if any(e["kind"] == "medallion_draw" and e["target"] == attacker.uid
-           for e in g.effects):
+    if (any(e["kind"] == "medallion_draw" and e["target"] == attacker.uid
+           for e in g.effects) if g.effects else False):
         g.draw(attacker.owner, 1)
         g.emit("DISCIPLINE AND STRENGTH draws a card")
     # Mr. Incredible LET'S DO THIS!: whenever one of your Super characters

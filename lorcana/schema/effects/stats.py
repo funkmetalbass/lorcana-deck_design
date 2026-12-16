@@ -295,8 +295,8 @@ def _eff_grant_keywords_classification(g, p, ctx, eff):
     kws = eff.get("keywords") or []
     pool = [c for c in g.my_chars(p)
             if (not want or has_classification(g, c, want))
-            and any(not any(e["kind"] == k and e["target"] == c.uid
-                            for e in g.effects) for k in kws)]
+            and any(not (any(e["kind"] == k and e["target"] == c.uid
+                            for e in g.effects) if g.effects else False) for k in kws)]
     if not pool:
         return
     wet = [c for c in pool if not c.exerted and not g.is_dry(c)]

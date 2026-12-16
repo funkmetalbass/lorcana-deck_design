@@ -346,7 +346,10 @@ class Game:
         self._static_cache = None   # schema.static_holders(): permanents with statics
         self._memo = None           # per-decision memo while frozen (lorcana/memo.py)
         self.items = _ItemsDict((q, []) for q in range(self.n))   # player -> ItemInPlay list
-        self.effects = []        # dicts: kind,target,amount,until(player) / 'eot'
+        # dicts: kind,target,amount,until(player) / 'eot'. Usually empty, so
+        # hot scans are written `any(... for e in g.effects) if g.effects else
+        # False`, which skips building a generator (speedup S3a).
+        self.effects = []
         self.turn_flags = set()  # cleared at start of every turn
         self.cards_played = [0] * self.n   # cards played this turn, per player
         self.action_ctx = None       # (player, card) while an action resolves
@@ -626,8 +629,8 @@ class Game:
 
     def _no_sing(self, ch):
         """Can't exert to sing songs (Mamá Imelda's Blessing)."""
-        if any(e["kind"] == "no_sing" and e["target"] == ch.uid
-               for e in self.effects):
+        if (any(e["kind"] == "no_sing" and e["target"] == ch.uid
+               for e in self.effects) if self.effects else False):
             return True
         # printed "This character can't exert to sing songs" (Dopey)
         return schema.static_self_keyword(self, ch, "cant_sing") \
@@ -690,8 +693,8 @@ class Game:
         for ch in self.my_chars(p):
             if _allowed is not None and ch.exerted and ch.uid not in _allowed:
                 continue
-            if any(e["kind"] == "no_ready" and e["target"] == ch.uid
-                   for e in self.effects):
+            if (any(e["kind"] == "no_ready" and e["target"] == ch.uid
+                   for e in self.effects) if self.effects else False):
                 self.effects = [e for e in self.effects
                                 if not (e["kind"] == "no_ready" and e["target"] == ch.uid)]
                 continue
@@ -1247,8 +1250,8 @@ class Game:
         return self._add_may_variants(acts)
 
     def challenge_targets(self, attacker):
-        if any(e["kind"] == "no_challenge" and e["target"] == attacker.uid
-               for e in self.effects):
+        if (any(e["kind"] == "no_challenge" and e["target"] == attacker.uid
+               for e in self.effects) if self.effects else False):
             return []
         if schema.blocks_quest_challenge(self, attacker):
             return []
@@ -1289,7 +1292,7 @@ class Game:
                             if c.owner not in bg_owners or self.has_bodyguard(c)]
         out = [("char", c.uid) for c in char_targets]
         for loc in self.opp_locs(p):
-            if any(e["kind"] == "no_challenge" and e["target"] == loc.uid for e in self.effects):
+            if (any(e["kind"] == "no_challenge" and e["target"] == loc.uid for e in self.effects) if self.effects else False):
                 continue
             # A location may itself gain Evasive (Game Preserve - Protected
             # Land), which restricts who can challenge it.
