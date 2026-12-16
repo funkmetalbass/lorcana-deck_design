@@ -11,6 +11,7 @@
 """
 from .tables import _CONDITIONS, _EFFECTS, STATIC_TYPES
 from .entries import entries_for
+from ..checkmode import ENABLED as _CHECK, CheckFailure
 
 
 def _opp_players(g, p, ctx=None, default="each"):
@@ -304,8 +305,9 @@ def granted_classifications(g, ch):
     """Classifications this character gains from a permanent you control
     (Chief Bogo DEPUTIZE)."""
     out = set()
-    for src in list(g.my_chars(ch.owner)) + list(g.items[ch.owner]) \
-            + list(g.my_locs(ch.owner)):
+    for src in list(static_holders(g).chars[ch.owner]) \
+            + list(static_holders(g).items[ch.owner]) \
+            + list(static_holders(g).locs[ch.owner]):
         if getattr(src, "uid", None) == ch.uid:
             continue
         for e in entries_for(src.card.name, "static"):
@@ -418,6 +420,82 @@ def _has_kw(g, c, kw):
     if kw == "resist":
         return A.resist(g, c) > 0
     return c.card.kw(kw.capitalize()) is not None
+
+
+
+# ---------------------------------------------------------------------
+# Static-ability holders: the permanents that have any "static" entries,
+# cached per board. Scans of static abilities iterate these instead of the
+# whole board, so cards without static abilities cost nothing.
+# ---------------------------------------------------------------------
+class _StaticHolders:
+    """Permanents with static entries, in board order (the same order as
+    g.my_chars / g.my_locs / g.items, filtered)."""
+    __slots__ = ("key", "all_chars", "chars", "locs", "items", "opp")
+
+    def uids(self):
+        return ([c.uid for c in self.all_chars],
+                [[c.uid for c in x] for x in self.chars],
+                [[lo.uid for lo in x] for x in self.locs],
+                [[i.uid for i in x] for x in self.items])
+
+
+def _build_static_holders(g, key):
+    h = _StaticHolders()
+    h.key = key
+    n = g.n
+    h.all_chars = [c for c in g.chars.values() if entries_for(c.card.name, "static")]
+    h.chars = [[] for _ in range(n)]
+    for c in h.all_chars:
+        h.chars[c.owner].append(c)
+    h.locs = [[] for _ in range(n)]
+    for lo in g.locs.values():
+        if entries_for(lo.card.name, "static"):
+            h.locs[lo.owner].append(lo)
+    h.items = [[i for i in g.items[q] if entries_for(i.card.name, "static")]
+               for q in range(n)]
+    h.opp = {}
+    return h
+
+
+def static_holders(g):
+    """The permanents with static abilities, rebuilt only when the board
+    changes (chars, locs or items version; see engine._BoardDict,
+    _ItemsDict and Game.set_card). With LORCANA_CHECK_CACHE=1 every call
+    also rebuilds from scratch and checks the cache against it."""
+    key = (g.chars.version, g.locs.version, g.items.version)
+    h = g._static_cache
+    if h is None or h.key != key:
+        h = _build_static_holders(g, key)
+        g._static_cache = h
+    elif _CHECK:
+        fresh = _build_static_holders(g, key)
+        if fresh.uids() != h.uids():
+            raise CheckFailure("static_holders cache is stale: the board "
+                               "changed without a version bump")
+    return h
+
+
+def static_opp_chars(g, p):
+    """Opposing characters with static abilities, in g.opp_chars(p) order."""
+    h = static_holders(g)
+    if g.n == 2:
+        return h.chars[1 - p]
+    key = ("c", p)
+    if key not in h.opp:
+        h.opp[key] = [c for q in g.opponents(p) for c in h.chars[q]]
+    return h.opp[key]
+
+
+def static_opp_locs(g, p):
+    """Opposing locations with static abilities, in g.opp_locs(p) order."""
+    h = static_holders(g)
+    if g.n == 2:
+        return h.locs[1 - p]
+    key = ("l", p)
+    if key not in h.opp:
+        h.opp[key] = [lo for q in g.opponents(p) for lo in h.locs[q]]
+    return h.opp[key]
 
 
 # Bound at the bottom: these modules import schema themselves.

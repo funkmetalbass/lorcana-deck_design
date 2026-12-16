@@ -340,6 +340,7 @@ class Game:
         self.chars = _BoardDict()   # uid -> CharInPlay
         self.locs = _BoardDict()    # uid -> LocInPlay
         self._own_cache = None
+        self._static_cache = None   # schema.static_holders(): permanents with statics
         self.items = _ItemsDict((q, []) for q in range(self.n))   # player -> ItemInPlay list
         self.effects = []        # dicts: kind,target,amount,until(player) / 'eot'
         self.turn_flags = set()  # cleared at start of every turn
@@ -373,6 +374,7 @@ class Game:
         g.chars = _BoardDict((u, c.clone()) for u, c in self.chars.items())
         g.locs = _BoardDict((u, l.clone()) for u, l in self.locs.items())
         g._own_cache = None
+        g._static_cache = None
         g.items = _ItemsDict((q, [i.clone() for i in its]) for q, its in self.items.items())
         g.effects = [dict(e) for e in self.effects]
         g.cards_played = list(self.cards_played)

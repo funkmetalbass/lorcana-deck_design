@@ -7,7 +7,8 @@ from .entries import entries_for
 from .gate import _all_perms, _names_static, _on, _SE, _statics
 from .core import (
     _card_matches, _char_matches, _live, _matches, _obj_is_char,
-    check_condition, has_classification, has_singer,
+    check_condition, has_classification, has_singer, static_holders,
+    static_opp_chars, static_opp_locs,
 )
 from .activated import activated_entries
 
@@ -48,7 +49,9 @@ def static_free_discount(g, p, card):
     total = cost_reduction_class(g, p, card)
     ctx = {"card": card, "char": None}
     # reductions granted by your permanents to cards with a name
-    for src in list(g.my_chars(p)) + list(g.items[p]) + list(g.my_locs(p)):
+    for src in list(static_holders(g).chars[p]) \
+            + list(static_holders(g).items[p]) \
+            + list(static_holders(g).locs[p]):
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") == "team_cost_reduction" \
@@ -119,7 +122,7 @@ def _option_actionable(g, p, o):
 def global_no_rush(g):
     """Is a 'all characters lose Rush and can't gain Rush' static in play
     (Flash - Efficient Clerk)? Applies to both sides."""
-    for c in g.chars.values():
+    for c in static_holders(g).all_chars:
         for e in entries_for(c.card.name, "static"):
             if e.get("effect", {}).get("type") == "global_lose_rush":
                 return True
@@ -131,7 +134,7 @@ def stone_by_day_suppressed(g, ch):
     the Stone by Day ability."""
     if not has_classification(g, ch, "Gargoyle"):
         return False
-    for c in g.my_chars(ch.owner):
+    for c in static_holders(g).chars[ch.owner]:
         for e in entries_for(c.card.name, "static"):
             if e.get("effect", {}).get("type") == "suppress_stone_by_day":
                 return True
@@ -143,9 +146,9 @@ def opposing_aura_stat(g, ch, stat):
     (Don Karnage - Debonair Pirate SO SUAVE: while exerted, each opposing
     damaged character gets -1 Lore)."""
     total = 0
-    srcs = g.opp_chars(ch.owner)
+    srcs = static_opp_chars(g, ch.owner)
     if _on(g, "exerted_char_here"):       # Ursula's Garden (a location)
-        srcs = list(srcs) + list(g.opp_locs(ch.owner))
+        srcs = list(srcs) + list(static_opp_locs(g, ch.owner))
     for src in srcs:
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
@@ -171,7 +174,7 @@ def item_location_will_aura(g, loc):
     (Hyperia City Express STYLISH CONVENIENCE: your Hyperia City locations
     get +2 Willpower)."""
     total = 0
-    for it in g.items[loc.owner]:
+    for it in static_holders(g).items[loc.owner]:
         for e in entries_for(it.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "location_will_aura":
@@ -188,7 +191,7 @@ def item_has_ward(g, it):
     Leaning Tower of Cheese-a in play, your items gain Ward."""
     if items_unchoosable(g, it.owner):      # Aurora - Lore Guardian
         return True
-    for src in g.items[it.owner]:
+    for src in static_holders(g).items[it.owner]:
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "items_ward_if_count":
@@ -205,7 +208,7 @@ def opposing_enters_damage(g, p, card):
     Tremaine - Scornful Snob: opposing characters with Singer enter play
     with 1 damage)."""
     total = 0
-    for src in g.opp_chars(p):
+    for src in static_opp_chars(g, p):
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "opposing_enters_damage":
@@ -331,7 +334,7 @@ def opponent_has_siphon(g, p):
 def top_card_faceup(g, p):
     """Does player p play with the top card of their deck faceup (an
     opposing Roz - Always Watching)?"""
-    for src in g.opp_chars(p):
+    for src in static_opp_chars(g, p):
         for e in entries_for(src.card.name, "static"):
             if e.get("effect", {}).get("type") == "opp_top_faceup":
                 return True
@@ -362,7 +365,7 @@ def blocks_quest_only(g, ch):
 def location_protected_from(g, loc, attacker):
     """Club Door COOL CATS ONLY: your locations can't be challenged by
     characters with cost N or less."""
-    for it in g.items[loc.owner]:
+    for it in static_holders(g).items[loc.owner]:
         for e in entries_for(it.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") == "locations_protected_from_cost" \
@@ -551,8 +554,9 @@ def static_self_stat(g, ch, stat):
 def strength_floor(g, ch):
     """Does a permanent you control stop this character's Strength being
     reduced below its printed value (Elisa Maza - Transformed Gargoyle)?"""
-    for src in list(g.my_chars(ch.owner)) + list(g.items[ch.owner]) \
-            + list(g.my_locs(ch.owner)):
+    for src in list(static_holders(g).chars[ch.owner]) \
+            + list(static_holders(g).items[ch.owner]) \
+            + list(static_holders(g).locs[ch.owner]):
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "team_strength_floor":
@@ -568,7 +572,7 @@ def strength_floor(g, ch):
 def _team_no_ready(g, ch):
     """Mor'du ROOTED BY FEAR: your characters not named Mor'du can't ready
     at the start of your turn."""
-    for src in g.my_chars(ch.owner):
+    for src in static_holders(g).chars[ch.owner]:
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") == "team_no_ready_except" \
@@ -633,7 +637,7 @@ def colocated_aura_stat(g, ch, stat):
     if ch.location is None:
         return 0
     total = 0
-    for src in g.chars.values():
+    for src in static_holders(g).all_chars:
         if src.location != ch.location:
             continue
         for e in entries_for(src.card.name, "static"):
@@ -650,7 +654,7 @@ def colocated_aura_keyword(g, ch, kw):
     """Keyword granted by a character at the same location, both sides."""
     if ch.location is None:
         return False
-    for src in g.chars.values():
+    for src in static_holders(g).all_chars:
         if src.location != ch.location:
             continue
         for e in entries_for(src.card.name, "static"):
@@ -704,7 +708,8 @@ def cannot_be_challenged(g, defender):
                                     {"card": defender.card, "char": defender},
                                     e.get("condition")):
             return True
-    for src in list(g.my_chars(defender.owner)) + list(g.items[defender.owner]):
+    for src in list(static_holders(g).chars[defender.owner]) \
+            + list(static_holders(g).items[defender.owner]):
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "protect_from_challenge":
@@ -723,7 +728,7 @@ def cannot_be_challenged(g, defender):
 def must_be_chosen(g, p):
     """A character an opponent must target if able
     (John Smith - Undaunted Protector). Returns the character or None."""
-    for src in g.opp_chars(p):
+    for src in static_opp_chars(g, p):
         for e in entries_for(src.card.name, "static"):
             if e.get("effect", {}).get("type") != "must_be_chosen":
                 continue
@@ -739,7 +744,7 @@ def challenge_limit(g, p):
     (Prince Charming - Protector of the Realm). None = no cap. The static
     applies to both players, as printed."""
     for owner in range(g.n):
-        for src in g.my_chars(owner):
+        for src in static_holders(g).chars[owner]:
             for e in entries_for(src.card.name, "static"):
                 eff = e.get("effect", {})
                 if eff.get("type") != "challenge_limit":
@@ -755,7 +760,7 @@ def blocks_quest_by_classification(g, ch):
     """A permanent in play stopping characters of a classification from
     questing (Hans - Brazen Manipulator: King and Queen characters can't
     quest). Applies to both sides, as printed."""
-    for src in list(g.chars.values()):
+    for src in list(static_holders(g).all_chars):
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "classification_cant_quest":
@@ -790,7 +795,7 @@ def blocks_opponent_play(g, p, card):
         if e.get("kind") == "opp_no_actions" and e.get("owner") in g.opponents(p):
             if card.is_action or (card.is_item and e.get("items")):
                 return True
-    for src in list(g.opp_chars(p)):
+    for src in list(static_opp_chars(g, p)):
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "opponent_cant_play":
@@ -810,7 +815,7 @@ def blocks_opponent_play(g, p, card):
 def blocks_item_ready(g, item, owner):
     """An opposing permanent stopping this player's items readying
     (Vincenzo Santorini - On the Run)."""
-    for src in list(g.opp_chars(owner)):
+    for src in list(static_opp_chars(g, owner)):
         for e in entries_for(src.card.name, "static"):
             if e.get("effect", {}).get("type") == "opposing_items_cant_ready":
                 return True
@@ -888,8 +893,9 @@ def team_static_keyword_amount(g, ch, kw):
     a keyword to your team (Beast's Castle - Overrun by the Vine).
     """
     total = None
-    for src in list(g.my_chars(ch.owner)) + list(g.my_locs(ch.owner)) \
-            + list(g.items[ch.owner]):
+    for src in list(static_holders(g).chars[ch.owner]) \
+            + list(static_holders(g).locs[ch.owner]) \
+            + list(static_holders(g).items[ch.owner]):
         if getattr(src, "uid", None) == ch.uid \
                 and not any(e.get("effect", {}).get("include_self")
                             for e in entries_for(src.card.name, "static")):
@@ -925,7 +931,9 @@ def team_static_keyword_amount(g, ch, kw):
 def all_cards_inkable(g, p):
     """Does a permanent you control make every card in your hand inkable
     (Madam Mim - Hummingbird JUST HOW I LIKE IT)?"""
-    for src in list(g.my_chars(p)) + list(g.items[p]) + list(g.my_locs(p)):
+    for src in list(static_holders(g).chars[p]) \
+            + list(static_holders(g).items[p]) \
+            + list(static_holders(g).locs[p]):
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "hand_all_inkable":
@@ -942,7 +950,8 @@ def team_static_stat(g, ch, stat):
     """A stat bonus granted to your OTHER characters (Genie - Of the Lamp)."""
     total = 0
     # items count as sources too (Speaker Stack PUMP IT UP)
-    for src in list(g.my_chars(ch.owner)) + list(g.items[ch.owner]):
+    for src in list(static_holders(g).chars[ch.owner]) \
+            + list(static_holders(g).items[ch.owner]):
         for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") != "team_stat" or eff.get("stat") != stat:
@@ -994,7 +1003,8 @@ def static_location_resist(g, loc):
     """Sum of 'your locations gain Resist +N' from your characters in play."""
     total = 0
     owner = loc.owner
-    for c in list(g.my_chars(owner)) + list(g.items[owner]):   # + Vault Door
+    for c in list(static_holders(g).chars[owner]) \
+            + list(static_holders(g).items[owner]):   # + Vault Door
         for e in entries_for(c.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") == "static_location_resist":

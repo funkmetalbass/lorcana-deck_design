@@ -39,10 +39,12 @@ from .gate import (  # noqa: F401
     active_keys, register_names,
 )
 from .core import (  # noqa: F401
-    _card_matches, _char_matches, _declined, _EXTRA_SET, _has_kw, _live,
-    _matches, _obj_is_char, _once_key, _opp_players, _resolve_target, _run,
-    _run_inner, _src, apply_effect, check_condition, EXTRA_KEYS,
-    extra_matches, granted_classifications, has_classification, has_singer,
+    _build_static_holders, _card_matches, _char_matches, _declined,
+    _EXTRA_SET, _has_kw, _live, _matches, _obj_is_char, _once_key,
+    _opp_players, _resolve_target, _run, _run_inner, _src, _StaticHolders,
+    apply_effect, check_condition, EXTRA_KEYS, extra_matches,
+    granted_classifications, has_classification, has_singer,
+    static_holders, static_opp_chars, static_opp_locs,
     static_self_keyword_amount,
 )
 from .activated import (  # noqa: F401

@@ -3352,7 +3352,7 @@
    "873888ecba4de298"
   ],
   "Game.__init__": [
-   "1b101a6e965e7b71"
+   "69af13e97df92aaf"
   ],
   "Game._add_may_variants": [
    "62d11a7326147001"
@@ -3418,7 +3418,7 @@
    "6a2dabf8dad01822"
   ],
   "Game.clone": [
-   "c19fb7f8f094d864"
+   "3b87468216a08c93"
   ],
   "Game.consume_discounts": [
    "a2f89a098422f485"
@@ -3675,6 +3675,9 @@
   "_SE": [
    "18af5369dc409708"
   ],
+  "_StaticHolders.uids": [
+   "79c528222488660b"
+  ],
   "__getattr__": [
    "04b4323a3129eaf9"
   ],
@@ -3779,6 +3782,9 @@
   ],
   "_build_index": [
    "0a9cbca0f067ab13"
+  ],
+  "_build_static_holders": [
+   "effeeaccb58403ef"
   ],
   "_card_matches": [
    "4a4ae0fb0784d9a6"
@@ -5674,7 +5680,7 @@
    "42f200fd4871fa2c"
   ],
   "_team_no_ready": [
-   "74a6cdc9cad1cff2"
+   "3ae5d61cf70c9898"
   ],
   "_thorough_investigation": [
    "1d5f9dccbc3cbdaa"
@@ -5731,7 +5737,7 @@
    "e032caa011e2b6c0"
   ],
   "all_cards_inkable": [
-   "1421c4975d86b399"
+   "dbe10361189d0b5d"
   ],
   "all_coconuts": [
    "119f19380fc2ae26"
@@ -5770,13 +5776,13 @@
    "09e3aa9dbd852975"
   ],
   "blocks_item_ready": [
-   "73f71dbe0f39f2ae"
+   "2d99ea0d9d3f3c09"
   ],
   "blocks_opponent_play": [
-   "d976a4b17700d560"
+   "8d138c60ccadac87"
   ],
   "blocks_quest_by_classification": [
-   "1bf5e91dabdd2f9f"
+   "71084c81f8004498"
   ],
   "blocks_quest_challenge": [
    "e6000ffeb796f941"
@@ -5812,7 +5818,7 @@
    "fdb121427f7544cc"
   ],
   "cannot_be_challenged": [
-   "526c4a9d3c39f1da"
+   "fe24633d93d6fc05"
   ],
   "cant_challenge": [
    "200d41d527a61861"
@@ -5824,7 +5830,7 @@
    "9b9bb9d8cb68201b"
   ],
   "challenge_limit": [
-   "090c9b7ef3b97bf0"
+   "d82f404dadeb1b0e"
   ],
   "challenge_power": [
    "9b9bb9d8cb68201b"
@@ -5881,10 +5887,10 @@
    "3eb9683472d9c04d"
   ],
   "colocated_aura_keyword": [
-   "13f3bde049061b8c"
+   "8b5e1ab115c3344c"
   ],
   "colocated_aura_stat": [
-   "c495cbece32d21bc"
+   "9d2be37ca78d928f"
   ],
   "combo_mulligan_keeps": [
    "33d5c978f2d1c2c2"
@@ -6200,7 +6206,7 @@
    "2f6f09470a48a167"
   ],
   "global_no_rush": [
-   "296abde82d3027bc"
+   "e3aed755af515b4f"
   ],
   "global_no_sing": [
    "f08bcf36005699e6"
@@ -6209,7 +6215,7 @@
    "97f02fe6359e8f08"
   ],
   "granted_classifications": [
-   "d1a67ec7411a3464"
+   "89a76a3f2fe0b2df"
   ],
   "granted_entries": [
    "b91d9602d0d24836"
@@ -6279,10 +6285,10 @@
    "8f0850cab5550d49"
   ],
   "item_has_ward": [
-   "978031af79fa1f03"
+   "c86c06b88f03e0ff"
   ],
   "item_location_will_aura": [
-   "c2d3643ee3865708"
+   "3adef5f705bdc3fb"
   ],
   "items_unchoosable": [
    "e406099cb6363fad"
@@ -6321,7 +6327,7 @@
    "e50b6156963a7680"
   ],
   "location_protected_from": [
-   "f67da448ab131ec7"
+   "d08131c4bc437fae"
   ],
   "location_resist": [
    "6949138dc2c33ada"
@@ -6364,7 +6370,7 @@
    "7adda77b974ef8ac"
   ],
   "must_be_chosen": [
-   "336a7d3a0f46385f"
+   "43dcf19e9063e5c5"
   ],
   "mutate": [
    "d2b19718e4fabe11"
@@ -6439,13 +6445,13 @@
    "73c99a7d6f98ccf5"
   ],
   "opposing_aura_stat": [
-   "257f19adc1103f2b"
+   "ed444cd340b42e1f"
   ],
   "opposing_cant_challenge": [
    "b730f58159755da4"
   ],
   "opposing_enters_damage": [
-   "4770ade40e120c3c"
+   "63e4e5155d297a3b"
   ],
   "optional_play_ids": [
    "2170831bdc1ca41d"
@@ -6625,10 +6631,13 @@
    "f13559f3742c1376"
   ],
   "static_free_discount": [
-   "9d466d37968c41b2"
+   "a3acb8894a0ad238"
   ],
   "static_granted": [
    "f6ad71776ac6bb1c"
+  ],
+  "static_holders": [
+   "c3295620f8652316"
   ],
   "static_location_keyword": [
    "1f95128c8ed19234"
@@ -6637,10 +6646,16 @@
    "178f287f2197e02d"
   ],
   "static_location_resist": [
-   "65ba3782fcdab945"
+   "62403b6f74ddfebb"
   ],
   "static_no_ready": [
    "62bca6ed7da57517"
+  ],
+  "static_opp_chars": [
+   "04f4375ed22448d7"
+  ],
+  "static_opp_locs": [
+   "a7512fa4ffd7fa13"
   ],
   "static_self_keyword": [
    "5b190ebd48927e55"
@@ -6658,13 +6673,13 @@
    "6a93acc9f729663d"
   ],
   "stone_by_day_suppressed": [
-   "8ef151152bd3fda5"
+   "38070ff72a1383cb"
   ],
   "strength": [
    "7e69b7301fd9ef9c"
   ],
   "strength_floor": [
-   "9076243501d94689"
+   "c751a2bc5a305026"
   ],
   "suggest_swaps": [
    "90acd0abb802d58a"
@@ -6685,10 +6700,10 @@
    "dbebba62ff6e619e"
   ],
   "team_static_keyword_amount": [
-   "81a113d18a7743a1"
+   "9ef3abf9ea4508d7"
   ],
   "team_static_stat": [
-   "ce0d1a9f5d00deff"
+   "b5cb38c68ae48ed7"
   ],
   "temporary_shift_classification": [
    "e8392f4729911b09"
@@ -6697,7 +6712,7 @@
    "e9783b5d51ecfc34"
   ],
   "top_card_faceup": [
-   "3c5678a2d903e617"
+   "83c27529661214c7"
   ],
   "tournament_select": [
    "d060fdd51fe39526"
