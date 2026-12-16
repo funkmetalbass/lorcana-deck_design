@@ -10,6 +10,7 @@ hand-coded here (Phase 2 migrates them to a data schema; see schema.py).
 Every function that embodies a judgment call is listed in ASSUMPTIONS at the
 bottom so the user can audit them.
 """
+import re
 
 
 # ---------------------------------------------------------------------
@@ -56,8 +57,7 @@ def combo_shift_cost(card):
     """
     global _COMBO_RE
     if _COMBO_RE is None:
-        import re as _re
-        _COMBO_RE = _re.compile(r"\bCombo Shift\s+(\d+)\s*Ink\b")
+        _COMBO_RE = re.compile(r"\bCombo Shift\s+(\d+)\s*Ink\b")
     m = _COMBO_RE.search(keywords.clean_text(card.text))
     return int(m.group(1)) if m else None
 
@@ -77,8 +77,7 @@ def duo_shift_cost(card):
     of the combo name (Mickey Mouse & Minnie Mouse)."""
     global _DUO_RE
     if _DUO_RE is None:
-        import re as _re
-        _DUO_RE = _re.compile(r"\bDuo Shift\s+(\d+)")
+        _DUO_RE = re.compile(r"\bDuo Shift\s+(\d+)")
     m = _DUO_RE.search(keywords.clean_text(card.text))
     return int(m.group(1)) if m else None
 
@@ -89,8 +88,7 @@ def temporary_shift_cost(card):
     previous form at the end of the turn."""
     global _TEMP_RE
     if _TEMP_RE is None:
-        import re as _re
-        _TEMP_RE = _re.compile(
+        _TEMP_RE = re.compile(
             r"\bTemporary(?:\s+[A-Z][A-Za-z]*(?:\s+[A-Z][A-Za-z]*)?)?"
             r"\s+Shift\s+(\d+)")
     m = _TEMP_RE.search(keywords.clean_text(card.text))
@@ -108,8 +106,7 @@ def classification_shift(card):
     None. Combo / Duo / Temporary forms have their own parsers."""
     global _CLS_SHIFT_RE
     if _CLS_SHIFT_RE is None:
-        import re as _re
-        _CLS_SHIFT_RE = _re.compile(r"\b([A-Z][A-Za-z]+) Shift\s+(\d+)")
+        _CLS_SHIFT_RE = re.compile(r"\b([A-Z][A-Za-z]+) Shift\s+(\d+)")
     for m in _CLS_SHIFT_RE.finditer(keywords.clean_text(card.text)):
         if m.group(1) not in ("Combo", "Duo", "Temporary"):
             return (m.group(1), int(m.group(2)))
@@ -121,8 +118,7 @@ def temporary_shift_classification(card):
     None for the plain same-name form."""
     global _TEMP_CLS_RE
     if _TEMP_CLS_RE is None:
-        import re as _re
-        _TEMP_CLS_RE = _re.compile(
+        _TEMP_CLS_RE = re.compile(
             r"\bTemporary\s+([A-Z][A-Za-z]*(?:\s+[A-Z][A-Za-z]*)?)\s+Shift\s+\d+")
     m = _TEMP_CLS_RE.search(keywords.clean_text(card.text))
     return m.group(1) if m else None
@@ -151,8 +147,7 @@ def boost_cost(card):
     """Printed 'Boost N Ink' -> N, else None. Generic: read from card text."""
     global _BOOST_RE
     if _BOOST_RE is None:
-        import re as _re
-        _BOOST_RE = _re.compile(r"\bBoost\s+(\d+)\s*Ink\b")
+        _BOOST_RE = re.compile(r"\bBoost\s+(\d+)\s*Ink\b")
     m = _BOOST_RE.search(keywords.clean_text(card.text))
     return int(m.group(1)) if m else None
 
@@ -286,7 +281,6 @@ def lore(g, ch):
 
 
 def resist(g, ch):
-    from . import schema
     r = schema.static_self_resist(g, ch)
     r += schema.location_aura_stat(g, ch, "resist")   # Maui's Place of Exile
     r += schema.team_static_keyword_amount(g, ch, "resist") or 0
@@ -371,7 +365,6 @@ def can_challenge_ready(g, attacker, defender):
             and has_classification(g, defender, "Villain"):
         return True
     # Maximus - Relentless Stallion NO ESCAPE (conditional static)
-    from . import schema
     if schema.static_self_keyword(g, attacker, "challenge_ready"):
         return True
     if schema.can_challenge_ready_filtered(g, attacker, defender):
@@ -382,7 +375,6 @@ def can_challenge_ready(g, attacker, defender):
 
 
 def challenger_bonus(g, ch):
-    from . import schema
     b = (schema.team_static_keyword_amount(g, ch, "challenger") or 0) \
         + (schema.static_self_keyword_amount(g, ch, "challenger") or 0)
     kwv = ch.card.kw("Challenger")
@@ -421,10 +413,9 @@ def _hunny_count(g, p, exclude_uid=None):
 
 
 def has_evasive(g, ch):
-    from . import schema as _s
-    if _s.loses_keyword(g, ch, "evasive"):     # Captain Hook - MS
+    if schema.loses_keyword(g, ch, "evasive"):     # Captain Hook - MS
         return False
-    if _s.colocated_aura_keyword(g, ch, "evasive"):
+    if schema.colocated_aura_keyword(g, ch, "evasive"):
         return True
     if ch.card.kw("Evasive"):
         return True
@@ -456,7 +447,6 @@ def has_alert(g, ch):
     # prose-granted Alert (Angus, Minnie Mouse - Ghost Hunter, ...)
     if any(e["kind"] == "alert" and e["target"] == ch.uid for e in g.effects):
         return True
-    from . import schema
     if schema.team_static_keyword(g, ch, "alert"):     # Robin Hood KEEN-EYED
         return True
     # Judy Hopps LATERAL THINKING: during your turn, your Detective characters
@@ -474,7 +464,6 @@ def can_challenge_evasive(g, ch):
 
 
 def has_rush(g, ch):
-    from . import schema
     # Flash - Efficient Clerk TAKE... YOUR... TIME: all characters lose Rush
     # and can't gain Rush, printed or granted.
     if schema.global_no_rush(g):
@@ -492,7 +481,6 @@ def has_rush(g, ch):
 def has_bodyguard(g, ch):
     if ch.card.kw("Bodyguard"):
         return True
-    from . import schema
     if schema.team_static_keyword(g, ch, "bodyguard") \
             or schema.static_self_keyword(g, ch, "bodyguard"):   # Bashful - AK
         return True
@@ -511,7 +499,6 @@ def has_ward(g, ch):
     for c in g.my_chars(ch.owner):
         if c.card.name == "Aurora - Dreaming Guardian" and c.uid != ch.uid:
             return True
-    from . import schema
     if schema.static_self_keyword(g, ch, "ward") \
             or schema.team_static_keyword(g, ch, "ward") \
             or schema.location_aura_keyword(g, ch, "ward"):   # Fang - River City
@@ -551,7 +538,6 @@ def cant_challenge(g, ch):
     # Adventurous (CR 8.16): this character can't challenge.
     if has_adventurous(g, ch):
         return True
-    from . import schema
     # printed "This character can't challenge" (Percy - Pupsicle) and
     # Containment Unit's lock
     if schema.static_self_keyword(g, ch, "cant_challenge") \
@@ -594,7 +580,6 @@ def singer_value(g, ch):
     FRIENDLY CHORUS), or a timed grant (Ancestral Guitar FROM THE HEART:
     "gains Singer and counts as having +2 cost to sing songs this turn")."""
     v = ch.card.singer_value
-    from . import schema
     sv = schema.static_self_keyword_amount(g, ch, "singer")
     if sv:
         v = max(v, sv)
@@ -611,7 +596,6 @@ def singer_value(g, ch):
 def has_support(g, ch):
     if ch.card.kw("Support"):
         return True
-    from . import schema
     # conditional Support from the character's own static
     # (Nick Wilde - Providing Backup I'VE GOT THIS)
     if schema.static_self_keyword(g, ch, "support"):
@@ -656,7 +640,6 @@ def _free_play_cost1_from_hand(g, p, why, chosen=None, allow_decline=False):
 def can_enter_exerted(card):
     # Bodyguard's rules text allows entering play exerted; Mickey's LONG
     # JOURNEY and Gopher's DOWN THE HOLE are named abilities granting the same.
-    from . import schema
     return (bool(card.kw("Bodyguard"))
             or card.name in ("Mickey Mouse - Expedition Leader",
                              "Gopher - Hunny Cook",
@@ -668,7 +651,6 @@ def can_enter_exerted(card):
 
 
 def location_lore(g, loc):
-    from . import schema
     _schema_bonus = schema.static_location_lore(g, loc)
     l = loc.card.lore
     if loc.card.name == "Illuminary Tunnels - Linked Caverns":
@@ -684,7 +666,6 @@ def location_willpower(g, loc):
     w = loc.card.willpower or 0
     if loc.card.name == "Scrooge's Counting House - Ebenezer's Office":
         w += len(loc.under)
-    from . import schema
     w += schema.item_location_will_aura(g, loc)
     w += schema.team_location_will(g, loc)
     return w
@@ -779,7 +760,6 @@ def _best_opp_char(g, p, cond=lambda g, c: True, key=None, notify=True):
     # covers the Python abilities and the schema alike. Guarded against
     # re-entry: the trigger itself must not re-run while resolving.
     if notify and not getattr(g, "_in_chosen_trigger", False):
-        from . import schema
         g._in_chosen_trigger = True
         try:
             schema.dispatch_chosen_by_opponent(g, pick)
@@ -1735,7 +1715,6 @@ def on_play(g, p, card, obj, params):
             for c in g.players[p].discard:
                 if c.name == loc_name and c.is_location and c.cost <= 3:
                     g.players[p].discard.remove(c)
-                    from .engine import LocInPlay
                     l = LocInPlay(g.next_uid(), c, p)
                     g.locs[l.uid] = l
                     g.emit(f"Get to Safety! plays {c.name} from discard")
@@ -2244,7 +2223,6 @@ def on_banish(g, ch, cause="damage"):
 
 def on_move(g, ch, loc, zoo_draw=True):
     p = ch.owner
-    from . import schema
     schema.dispatch_move(g, ch, loc)
     if loc.card.name == "Zootopia - Police Headquarters":
         flag = ("zoo", loc.uid)
@@ -2355,7 +2333,6 @@ def on_challenge(g, attacker, defender):
         g.turn_flags.add(("was_challenged", defender.uid))    # Last Stand
     # "Whenever an opposing character challenges" watchers on the defending
     # side (Merida - Gifted Archer FIERCE PROTECTION).
-    from . import schema
     schema.dispatch_opposing_challenge(g, attacker)
     schema.dispatch_challenges(g, attacker, defender)
     schema.dispatch_ally_challenges(g, attacker, defender)
@@ -2445,8 +2422,7 @@ def _bottom_from_discard(g, chooser, target_player, why):
 def on_discard(g, p, card):
     """Fired when a card goes from hand to discard."""
     schema.dispatch_discard_watchers(g, p, card)    # Prince John - Greediest
-    from . import schema as _sch
-    _sch.dispatch_discard(g, p, card)
+    schema.dispatch_discard(g, p, card)
     # Rapunzel & Flynn Rider FRESH START: during your turn, whenever you
     # discard a character card (with R&F in play), you may play that character
     # from your discard, paying all costs. Recorded as a turn flag; exposed as
@@ -2476,7 +2452,6 @@ def on_discard_leave(g, p, count=1):
 
 def on_item_banished(g, item):
     """Fired when an item in play is banished."""
-    from . import schema
     schema.dispatch_item_banished(g, item)
     schema.dispatch_own_item_banished(g, item)   # Tinker Bell - VCF
     # Darkwing TAKE THAT!: during your turn, whenever an item is banished,
@@ -2495,7 +2470,6 @@ def on_item_banished(g, item):
 
 def on_boost(g, p, obj):
     """Called after a card is put facedown under a character/location."""
-    from . import schema
     schema.note_card_under(g, p, obj)
     schema.dispatch_card_under(g, p, obj, via_boost=True)
     # Cheshire Cat IT'S LOADS OF FUN: move up to 2 damage from chosen
@@ -3064,7 +3038,6 @@ def start_of_turn(g, p):
 
 
 def end_of_turn(g, p):
-    from . import schema
     schema.dispatch_turn_end(g, p)
     # Cinderella - Dream Come True WHATEVER YOU WISH FOR: at end of your turn,
     # if you played a Princess character this turn, you may put a card from
@@ -3142,7 +3115,6 @@ def end_of_turn(g, p):
 
 def on_challenge_banish(g, attacker, defender, atk_dies, def_dies):
     """Reactions to a challenge's banish outcome (fires on trades too)."""
-    from . import schema
     if def_dies and defender is not None:
         g.turn_flags.add(("chal_banish", defender.owner))
     if atk_dies and attacker is not None:
@@ -3246,7 +3218,6 @@ def play_param_options(g, p, card):
 
     # Modal "choose one" abilities become distinct play actions so MCTS can
     # search the modes instead of a heuristic picking for it.
-    from . import schema
     modes = schema.modal_options(g, p, name, "on_play")
     if modes is not None and len(modes) > 1:
         return [(("mode", m),) for m in modes]
@@ -3355,7 +3326,6 @@ def play_param_options(g, p, card):
     # played onto one of your characters sharing its base name.
     if card.shift_ink is not None:
         base_name = card.base_name
-        from . import schema
         # A card may declare which names it can be shifted ONTO (Tod & Copper
         # shifts onto a character named Tod or Copper).
         onto = set(schema.shift_onto_names(card))
@@ -3670,3 +3640,4 @@ ASSUMPTIONS = [
 # See the note in engine.py. `from .engine import LocInPlay` stays deferred
 # (single cold call site) so importing abilities never pulls in engine.
 from . import schema, keywords  # noqa: E402
+from .engine import LocInPlay  # noqa: E402

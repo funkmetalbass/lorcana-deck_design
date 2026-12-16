@@ -42,7 +42,6 @@ def determinize(game, viewer, rng):
     """Resample what `viewer` can't see. A deck's top card that is public
     (Roz - Always Watching: "each opponent plays with the top card of their
     deck faceup") stays where it is -- both players know it."""
-    from . import schema
     g = game.clone()
     for opp in g.opponents(viewer):
         po = g.players[opp]
@@ -203,3 +202,4 @@ def mcts_policy_factory(iterations=300, seed=None):
         best, _ = search(game, iterations=iterations, rng=rng)
         return best
     return policy
+from . import schema  # noqa: E402

@@ -222,8 +222,7 @@ class Game:
             pl.deck = list(d)
         # Which Sets 1-8 hooks can matter in this game (legacy.py gates its
         # hot-path hooks on it); shared by every clone of the game.
-        from . import schema as _sgate
-        self._lg_active = _sgate.active_keys(
+        self._lg_active = schema.active_keys(
             {c.name for d in decks for c in d})
         self.alive = [True] * self.n
         self.eliminated = []     # seats in the order they left the game
@@ -507,16 +506,14 @@ class Game:
                for e in self.effects):
             return True
         # printed "This character can't exert to sing songs" (Dopey)
-        from . import schema as _s
-        return _s.static_self_keyword(self, ch, "cant_sing") \
-            or _s.others_cant_sing(self, ch) \
-            or _s.global_no_sing(self, ch)     # Gantu, Pete - Space Pirate
+        return schema.static_self_keyword(self, ch, "cant_sing") \
+            or schema.others_cant_sing(self, ch) \
+            or schema.global_no_sing(self, ch)     # Gantu, Pete - Space Pirate
 
     def _no_solo_sing(self, ch):
         """Can't sing songs without Sing Together (Meilin Lee - Lead
         Vocalist BAND LOYALTY)."""
-        from . import schema as _s
-        return _s.static_self_keyword(self, ch, "no_solo_sing")
+        return schema.static_self_keyword(self, ch, "no_solo_sing")
 
     # ---------- setup ----------
     def start(self, mulligan_fn=None):
@@ -550,7 +547,6 @@ class Game:
         # Ready step
         # Readies inkwell cards only; ink drops are counters and persist.
         self.players[p].ink_well = self.players[p].ink_total
-        from . import schema
         # "At the start of your turn" triggers, after ink is available so an
         # effect with a cost can actually pay it.
         schema.dispatch_turn_start(self, p)
@@ -636,27 +632,24 @@ class Game:
                     self.emit(f"Player {p} decks out!")
                 return
             pl.hand.append(pl.deck.pop())
-            from . import schema as _sdr
-            _sdr.dispatch_draw(self, p)        # Jafar - Striking Illusionist
+            schema.dispatch_draw(self, p)        # Jafar - Striking Illusionist
             if p == self.active:
                 # Ink Amplifier: "if it's the second card they've drawn this
                 # turn" -- counted per turn for the active player
                 self.turn_draws = getattr(self, "turn_draws", 0) + 1
                 if self.turn_draws == 2:
-                    from . import schema as _s
-                    _s.dispatch_opponent_second_draw(self, p)
+                    schema.dispatch_opponent_second_draw(self, p)
         if n:
             self.emit(f"P{p} draws {n}")
 
     def gain_lore(self, p, n, why=""):
-        from . import schema as _sgl
-        if n > 0 and _sgl.lore_gain_blocked(self, p):   # Peter Pan - NLP
+        if n > 0 and schema.lore_gain_blocked(self, p):   # Peter Pan - NLP
             self.emit(f"P{p} can't gain lore ({why})")
             return
         self.players[p].lore += n
         self.emit(f"P{p} +{n} lore ({why}) -> {self.players[p].lore}")
         if self.players[p].lore >= self.lore_to_win \
-                + _sgl.extra_lore_needed(self, p) and self.winner is None:
+                + schema.extra_lore_needed(self, p) and self.winner is None:
             self.winner = p
 
     def exert(self, ch):
@@ -667,16 +660,14 @@ class Game:
             return
         ch.exerted = True
         if ch.owner != self.active:
-            from . import schema as _s
-            _s.dispatch_opposing_exerted(self, self.active, ch)
+            schema.dispatch_opposing_exerted(self, self.active, ch)
 
     def card_inked(self, p):
         """A card was just put into player p's inkwell (by inking from hand
         or any effect). Fires "whenever a card is put into your inkwell"
         watchers (Scrooge McDuck - Miserly Ebenezer, Chief Tui)."""
-        from . import schema as _s
-        _s.note_inked(self, p)
-        _s.dispatch_card_inked(self, p)
+        schema.note_inked(self, p)
+        schema.dispatch_card_inked(self, p)
 
     def gain_ink_drop(self, p, n=1, why=""):
         """Player p gets n ink drops (Hyperia City). Each pays 1 ink once."""
@@ -713,13 +704,11 @@ class Game:
         is resolving, else the player whose action is resolving, else the
         active player; kind "action" while an action resolves, else "ability".
         """
-        from . import schema as _sch5
-        if _sch5.takes_no_damage(self, ch):
+        if schema.takes_no_damage(self, ch):
             self.emit(f"{ch.card.base_name} can't be dealt damage")
             return
-        from . import schema as _sch
         if getattr(self, "_in_challenge_damage", False) \
-                and _sch.takes_no_challenge_damage(self, ch):
+                and schema.takes_no_challenge_damage(self, ch):
             self.emit(f"{ch.card.base_name} takes no damage from challenges")
             return
         if amount <= 0:
@@ -744,7 +733,6 @@ class Game:
                 and source_kind in (None, "action"):
             ap, _acard = self.action_ctx
             if ch.owner != ap and ch.damage < self.eff_willpower(ch):
-                from . import schema
                 self._in_action_watcher = True
                 try:
                     schema.dispatch_action_damage(self, ap, ch)
@@ -754,7 +742,7 @@ class Game:
             self.banish_char(ch)
         # after the banish check, so a chain of "whenever dealt damage"
         # triggers (two Hydras) always ends
-        _sch5.dispatch_damaged(self, ch, amount)  # Beast - Relentless
+        schema.dispatch_damaged(self, ch, amount)  # Beast - Relentless
         if self.coconuts is not None and source_kind != "coconut":
             if source_player is None:
                 if self._src_stack:
@@ -765,8 +753,7 @@ class Game:
                     source_player = self.active
             if source_kind is None:
                 source_kind = "action" if self.action_ctx else "ability"
-            from . import coconut as _coco
-            _coco.after_damage(self, ch, amount, source_player, source_kind)
+            coconut.after_damage(self, ch, amount, source_player, source_kind)
 
     def remove_damage(self, ch, n):
         """Remove up to n damage from a character; returns how much was
@@ -775,14 +762,12 @@ class Game:
         n = min(n, ch.damage)
         if n <= 0:
             return 0
-        from . import schema as _svs
-        if _svs.damage_locked(self):        # Vision Slab TRAPPED!
+        if schema.damage_locked(self):        # Vision Slab TRAPPED!
             return 0
         ch.damage -= n
         self.turn_flags.add(("healed", ch.owner))   # "if you removed damage this turn"
         self.emit(f"{ch.card.base_name} heals {n}")
-        from . import schema as _s
-        _s.dispatch_damage_removed(self, ch, n)
+        schema.dispatch_damage_removed(self, ch, n)
         return n
 
     def move_damage(self, src, dst, n):
@@ -830,8 +815,7 @@ class Game:
                 ch.location = None
         self.players[loc.owner].discard.append(loc.card)
         self.players[loc.owner].discard.extend(loc.under)
-        from . import schema as _sch
-        _sch.dispatch_location_banished(self, loc)
+        schema.dispatch_location_banished(self, loc)
         self.emit(f"{loc.card.name} (P{loc.owner}) banished")
 
     def banish_item(self, item):
@@ -874,10 +858,9 @@ class Game:
 
     # ---------- cost computation ----------
     def play_cost(self, p, card):
-        from . import schema as _sch
-        if _sch.alt_cost_available(self, p, card) is not None:
+        if schema.alt_cost_available(self, p, card) is not None:
             return 0
-        cost = card.cost + _sch.cost_increase(self, p, card)
+        cost = card.cost + schema.cost_increase(self, p, card)
         cost -= abilities.static_discount(self, p, card)
         for d in self.discounts:
             if d["owner"] == p and not d.get("static") and abilities.discount_applies(d, card):
@@ -889,16 +872,15 @@ class Game:
         Always Reading (1 less to shift onto her) and "the next character
         you shift this turn" discounts (Mrs. Incredible - Created by the
         Vine)."""
-        from . import schema as _s
         base_obj = self.chars.get(pd.get("shift")) if "shift" in pd else None
         if pd.get("cond_shift"):
-            cost = _s.conditional_shift(self, p, card) or 0
+            cost = schema.conditional_shift(self, p, card) or 0
         else:
             cost = abilities.shift_cost(card) or 0
-        cost -= _s.shift_onto_discount(self, base_obj)
+        cost -= schema.shift_onto_discount(self, base_obj)
         cost -= sum(d["amount"] for d in self.discounts
                     if d["owner"] == p and d.get("filt") == "shift")
-        cost -= _s.shift_discount(self, p, card)
+        cost -= schema.shift_discount(self, p, card)
         return max(0, cost)
 
     def consume_discounts(self, p, card):
@@ -927,8 +909,7 @@ class Game:
 
     def _drops_removed(self, p, n):
         self.turn_flags.add(("drop_removed", p))
-        from . import schema as _s
-        _s.dispatch_drop_removed(self, p, n)
+        schema.dispatch_drop_removed(self, p, n)
 
     # ---------- action generation ----------
     def legal_actions(self):
@@ -937,11 +918,9 @@ class Game:
         acts = [("pass",)]
         seen_names = set()
         # ink (once per turn)
-        from . import schema as _sch7
         if "inked" not in self.turn_flags \
-                or _sch7.can_ink_again(self, p):
-            from . import schema as _sch6
-            _any_inkable = _sch6.all_cards_inkable(self, p)
+                or schema.can_ink_again(self, p):
+            _any_inkable = schema.all_cards_inkable(self, p)
             for card in pl.hand:
                 if (card.inkable or _any_inkable) \
                         and ("ink", card.name) not in seen_names:
@@ -957,8 +936,7 @@ class Game:
                         disc_seen.add(card.name)
         # plays
         for card in pl.hand:
-            from . import schema as _sch3
-            if _sch3.blocks_opponent_play(self, p, card):
+            if schema.blocks_opponent_play(self, p, card):
                 continue
             # Remember Me: no characters sharing a name with one played from
             # the discard this way this turn.
@@ -969,7 +947,7 @@ class Game:
             if key in seen_names:
                 continue
             seen_names.add(key)
-            if not _sch3.play_requirement_met(self, p, card):
+            if not schema.play_requirement_met(self, p, card):
                 continue      # Clawhauser EVERYONE'S BUDDY
             cost = self.play_cost(p, card)
             for params in abilities.play_param_options(self, p, card):
@@ -993,7 +971,7 @@ class Game:
                     # on purpose so search can weigh the upgrade.
                     if "shift" not in pd and base >= 1 and pl.ink_drops >= 1 \
                             and pl.ink_well >= base \
-                            and _sch3.drop_bonus_card(card):
+                            and schema.drop_bonus_card(card):
                         acts.append(("play", card.name,
                                      tuple(params) + (("use_drop", True),)))
         # Remember Me: "for the rest of this turn, you may play characters
@@ -1007,8 +985,7 @@ class Game:
                 disc_seen.add(card.name)
                 if ("remembered", p, card.base_name) in self.turn_flags:
                     continue
-                from . import schema as _sch7
-                if _sch7.blocks_opponent_play(self, p, card):
+                if schema.blocks_opponent_play(self, p, card):
                     continue
                 # Price it as it will be paid: with the card already out of
                 # the discard (an alternate cost that bottoms a discard card,
@@ -1028,8 +1005,7 @@ class Game:
         for card in pl.hand:
             if not card.is_song:
                 continue
-            from . import schema as _sch8
-            if _sch8.blocks_opponent_play(self, p, card):
+            if schema.blocks_opponent_play(self, p, card):
                 continue      # Toulouse: songs are actions
             singers = [c for c in self.my_chars(p)
                        if not c.exerted and self.is_dry(c)
@@ -1053,14 +1029,13 @@ class Game:
         # once per character.
         no_quest = {e["target"] for e in self.effects if e["kind"] == "no_quest"}
         for ch in self.my_chars(p):
-            from . import schema as _sch
-            if _sch.blocks_quest_challenge(self, ch):
+            if schema.blocks_quest_challenge(self, ch):
                 continue
-            if _sch.blocks_quest_by_classification(self, ch):
+            if schema.blocks_quest_by_classification(self, ch):
                 continue
             if not ch.exerted \
-                    and (self.is_dry(ch) or _sch.can_quest_wet(self, ch)) \
-                    and not _sch.blocks_quest_only(self, ch) \
+                    and (self.is_dry(ch) or schema.can_quest_wet(self, ch)) \
+                    and not schema.blocks_quest_only(self, ch) \
                     and not abilities.has_reckless(self, ch) \
                     and ("no_quest", ch.uid) not in self.turn_flags \
                     and ch.uid not in no_quest \
@@ -1122,12 +1097,11 @@ class Game:
         # both choices when the trigger is still available and drawing is possible.
         for ch in self.my_chars(p):
             for loc in self.my_locs(p):
-                from . import schema as _schema
-                _free = _schema.location_free_move_for(self, loc, ch)
+                _free = schema.location_free_move_for(self, loc, ch)
                 _cost = 0 if _free else loc.card.move_cost
                 if _cost:
-                    _cost = max(0, _cost - _schema.move_discount(self, ch)
-                                - _schema.location_move_discount(self, ch, loc))
+                    _cost = max(0, _cost - schema.move_discount(self, ch)
+                                - schema.location_move_discount(self, ch, loc))
                 if ch.location != loc.uid and _cost is not None \
                         and pl.ink_ready >= _cost:
                     if loc.card.name == "Zootopia - Police Headquarters" \
@@ -1143,7 +1117,6 @@ class Game:
         if any(e["kind"] == "no_challenge" and e["target"] == attacker.uid
                for e in self.effects):
             return []
-        from . import schema
         if schema.blocks_quest_challenge(self, attacker):
             return []
         p = attacker.owner
@@ -1182,7 +1155,6 @@ class Game:
             char_targets = [c for c in char_targets
                             if c.owner not in bg_owners or self.has_bodyguard(c)]
         out = [("char", c.uid) for c in char_targets]
-        from . import schema
         for loc in self.opp_locs(p):
             if any(e["kind"] == "no_challenge" and e["target"] == loc.uid for e in self.effects):
                 continue
@@ -1227,7 +1199,6 @@ class Game:
         schema ability, add variants that decline it, so the choice is part
         of the action space and MCTS searches it rather than a heuristic
         deciding. The undecorated action accepts everything."""
-        from . import schema as _s
         p = self.active
         pl = self.players[p]
         extra = []
@@ -1246,24 +1217,24 @@ class Game:
             if a[0] == "play":
                 card = next((c for c in pl.hand if c.name == a[1]), None)
                 if card is not None:
-                    ids = _s.optional_play_ids(self, p, card)
+                    ids = schema.optional_play_ids(self, p, card)
             elif a[0] == "play_discard":
                 card = next((c for c in pl.discard if c.name == a[1]), None)
                 if card is not None:
-                    ids = _s.optional_play_ids(self, p, card)
+                    ids = schema.optional_play_ids(self, p, card)
             elif a[0] == "quest":
                 ch = self.chars.get(a[1])
                 if ch is not None:
-                    ids = _s.optional_quest_ids(self, ch)
+                    ids = schema.optional_quest_ids(self, ch)
             elif a[0] == "pass":
-                ids = _s.optional_turn_end_ids(self, p)
+                ids = schema.optional_turn_end_ids(self, p)
             for sub in (subsets(ids) if ids else ()):
                 extra.append(tuple(a) + (("decline", sub),))
         acts.extend(extra)
         # Source of the Vine SIPHON: the questing player chooses whether to
         # pay 1 Ink. The plain quest pays (when affordable); the variant
         # refuses and gives the opponent the lore.
-        if pl.ink_ready >= 1 and _s.opponent_has_siphon(self, p):
+        if pl.ink_ready >= 1 and schema.opponent_has_siphon(self, p):
             acts.extend([tuple(a) + (("siphon", "refuse"),)
                          for a in acts if a[0] == "quest"])
         return acts
@@ -1289,12 +1260,11 @@ class Game:
             pl.ink_cards.append(card)
             pl.ink_total += 1
             self.card_inked(p)
-            from . import schema as _sd
             # Daisy Duck - Paranormal Investigator STRANGE HAPPENINGS: while
             # she is exerted, cards enter opponents' inkwells exerted
-            if not _sd.opponent_forces_exerted_ink(self, p):
+            if not schema.opponent_forces_exerted_ink(self, p):
                 pl.ink_ready += 1
-            _sd.note_ink(self, p)
+            schema.note_ink(self, p)
             self.turn_flags.add("inked")
             self.emit(f"P{p} inks {card.name}" + (" (from discard)" if from_discard else "")
                       + f" ({pl.ink_ready}/{pl.ink_total})")
@@ -1340,8 +1310,7 @@ class Game:
                 self.singers = []
             if singer.uid in self.chars:
                 abilities.on_sing(self, p, singer, card)
-                from . import schema as _s9
-                _s9.dispatch_sing(self, p, singer, card)
+                schema.dispatch_sing(self, p, singer, card)
             return
 
         if kind == "sing_together":
@@ -1365,10 +1334,9 @@ class Game:
                 self._play_card(p, card, {}, free=True, sung=True)
             finally:
                 self.singers = []
-            from . import schema as _s9
             for c in chosen:
                 if c.uid in self.chars:
-                    _s9.dispatch_sing(self, p, c, card, together=True)
+                    schema.dispatch_sing(self, p, c, card, together=True)
             return
 
         if kind == "quest":
@@ -1429,12 +1397,11 @@ class Game:
             ch = self.chars[action[1]]
             loc = self.locs[action[2]]
             choice = action[3] if len(action) > 3 else None
-            from . import schema as _schema
-            if not _schema.location_free_move_for(self, loc, ch):
-                _d = _schema.move_discount(self, ch)
+            if not schema.location_free_move_for(self, loc, ch):
+                _d = schema.move_discount(self, ch)
                 if _d:
-                    _schema.note_move_discount_used(self, ch)
-                _d += _schema.location_move_discount(self, ch, loc)
+                    schema.note_move_discount_used(self, ch)
+                _d += schema.location_move_discount(self, ch, loc)
                 self.pay_ink(p, max(0, loc.card.move_cost - _d))
             self.last_move_from = ch.location
             ch.location = loc.uid
@@ -1452,8 +1419,7 @@ class Game:
         self.last_challenge = (attacker.uid, uid,
                                _d is not None and _d.damage > 0)
         if _d is not None:
-            from . import schema as _spc
-            _spc.pre_challenge(self, attacker, _d)   # Tiana - RO
+            schema.pre_challenge(self, attacker, _d)   # Tiana - RO
         # "While being challenged" statics (Enchantress TRUE FORM) read this.
         self.challenge_ctx = (attacker.uid, uid)
         try:
@@ -1477,15 +1443,13 @@ class Game:
             loc = self.locs.get(uid)
             if loc is None:
                 return
-            from . import schema as _slb
-            atk += _slb.loc_challenge_bonus(self, attacker)
+            atk += schema.loc_challenge_bonus(self, attacker)
             self.emit(f"{attacker.card.base_name} challenges {loc.card.base_name} for {atk}")
             dmg = max(0, atk - abilities.location_resist(self, loc))
             loc.damage += dmg
             if loc.damage >= self.eff_loc_willpower(loc):
                 self.banish_loc(loc)
-                from . import schema as _slc
-                _slc.dispatch_location_challenged_banished(self, loc)
+                schema.dispatch_location_challenged_banished(self, loc)
             return
         defender = self.chars.get(uid)
         if defender is None:
@@ -1513,21 +1477,20 @@ class Game:
         # rather than in deal_damage: challenge damage is dealt to both sides
         # simultaneously and only then resolved into banishes, so routing it
         # through deal_damage would change the outcome of trades.
-        from . import schema as _sch4
-        if _sch4.takes_no_challenge_damage(self, defender) \
-                or _sch4.takes_no_damage(self, defender):
+        if schema.takes_no_challenge_damage(self, defender) \
+                or schema.takes_no_damage(self, defender):
             dmg_to_def = 0
-        if _sch4.takes_no_challenge_damage(self, attacker) \
-                or _sch4.takes_no_damage(self, attacker):
+        if schema.takes_no_challenge_damage(self, attacker) \
+                or schema.takes_no_damage(self, attacker):
             dmg_to_atk = 0
         defender.damage += dmg_to_def
         attacker.damage += dmg_to_atk
         if dmg_to_def > 0:
-            _sch4.dispatch_damaged(self, defender, dmg_to_def)
+            schema.dispatch_damaged(self, defender, dmg_to_def)
         if dmg_to_atk > 0:
-            _sch4.dispatch_damaged(self, attacker, dmg_to_atk)
+            schema.dispatch_damaged(self, attacker, dmg_to_atk)
         if dmg_to_def > 0:
-            _sch4.dispatch_challenge_damage_dealt(self, attacker, defender,
+            schema.dispatch_challenge_damage_dealt(self, attacker, defender,
                                                   dmg_to_def)
         def_dies = defender.damage >= self.eff_willpower(defender)
         atk_dies = attacker.damage >= self.eff_willpower(attacker)
@@ -1564,13 +1527,11 @@ class Game:
         if params.get("alt_shift"):
             # Maleficent & Diablo FOOLS!: bottom 5 character cards from discard
             free = True
-            from . import schema as _sa
-            _sa.pay_alt_shift(self, p, card)
+            schema.pay_alt_shift(self, p, card)
         if params.get("discard_shift"):
             # "Shift: Discard a song card" and kin
             free = True
-            from . import schema as _sds
-            _sds.pay_discard_shift(self, p, card)
+            schema.pay_discard_shift(self, p, card)
         if not free:
             if shift_uid is not None or params.get("shift_item") is not None:
                 paid = self.shift_price(p, card, params)
@@ -1590,10 +1551,9 @@ class Game:
         params["_drop_used"] = pl.ink_drops < drops_before
         if card in pl.hand:
             pl.hand.remove(card)
-        from . import schema as _sch2
-        _alt = _sch2.alt_cost_available(self, p, card)
+        _alt = schema.alt_cost_available(self, p, card)
         if _alt is not None:
-            _sch2.pay_alt_cost(self, p, card, _alt)
+            schema.pay_alt_cost(self, p, card, _alt)
         self.cards_played[p] += 1
         if card.is_action:
             # count actions this turn (Belle - Exceptional Writer: "whenever
@@ -1601,7 +1561,7 @@ class Game:
             self.turn_flags.add(("played_action_n", p, self.cards_played[p]))
         # "whenever you pay N Ink or less to play a card" (Babyhead). A free
         # play counts as paying 0.
-        _sch2.dispatch_cheap_play(self, p, card, 0 if free else paid)
+        schema.dispatch_cheap_play(self, p, card, 0 if free else paid)
         self.emit(f"P{p} plays {card.name}" + (" (shift)" if shift_uid else "") +
                   (f" paying {paid}" if not free else " (free)"))
 
@@ -1640,12 +1600,11 @@ class Game:
                     self.effects.append({"kind": "temp_shift", "target": base.uid,
                                          "amount": 0, "until": "eot"})
             else:
-                from . import schema as _sch_ex
                 # "This character enters play exerted" (Priscilla -
                 # Efficient Clerk) as well as the optional Bodyguard choice.
                 exerted = bool(params.get("exerted")) \
-                    or _sch_ex.static_enters_exerted(card) \
-                    or _sch_ex.forced_enter_exerted(self, p, card)
+                    or schema.static_enters_exerted(card) \
+                    or schema.forced_enter_exerted(self, p, card)
                 staff = ("staff_next", p) in self.turn_flags
                 if staff:
                     self.turn_flags.discard(("staff_next", p))
@@ -1656,16 +1615,14 @@ class Game:
                     self.effects.append({"kind": "bodyguard", "target": obj.uid,
                                          "amount": 0, "until": p})
                 # Characters that arrive already damaged (Zeus - Defiant God).
-                from . import schema as _schema
-                obj.damage += _schema.static_enters_damage(card) \
-                    + _schema.opposing_enters_damage(self, p, card)
+                obj.damage += schema.static_enters_damage(card) \
+                    + schema.opposing_enters_damage(self, p, card)
                 self.chars[obj.uid] = obj
         elif card.is_location:
             obj = LocInPlay(self.next_uid(), card, p)
             self.locs[obj.uid] = obj
         elif card.is_item:
             obj = ItemInPlay(self.next_uid(), card, p, self.turn)
-            from . import schema
             if schema.static_enters_exerted(card) \
                     or schema.forced_enter_exerted(self, p, card):
                 obj.exerted = True
@@ -1677,12 +1634,10 @@ class Game:
             # "When you shift a character on top of this character" (Grandma
             # Wu, Ming Lee - Overprotective Parent, Meilin Lee - Superficially
             # Obedient): the ability of the card that was shifted onto.
-            from . import schema as _sh
-            _sh.dispatch_shifted_onto(self, p, shifted_from, obj)
+            schema.dispatch_shifted_onto(self, p, shifted_from, obj)
         if card.is_action:
             pl.discard.append(card)
-            from . import schema as _sac
-            _sac.after_action(self, p, card)   # We Could Be Immortals
+            schema.after_action(self, p, card)   # We Could Be Immortals
         # record what type was played this turn (for Pocahontas / Carl triggers).
         # Recorded AFTER on_play so a card's own play-trigger doesn't see itself.
         if card.is_character:
@@ -1701,13 +1656,11 @@ class Game:
             self.turn_flags.add(("played_loc", p))
         # "whenever you pay N ink or less to play a card" triggers (free counts as 0)
         abilities.on_pay_to_play(self, p, card, paid if not free else 0)
-        from . import schema as _scp
-        _scp.dispatch_card_played(self, p, card, obj)   # Genie - WT
+        schema.dispatch_card_played(self, p, card, obj)   # Genie - WT
 
 
 def _sch3_any_discard_play(g, p):
-    from . import schema as _s
-    return _s.allows_discard_play(g, p)
+    return schema.allows_discard_play(g, p)
 
 
 # Imported at the bottom, not the top: engine <-> abilities is a genuine cycle
@@ -1716,3 +1669,5 @@ def _sch3_any_discard_play(g, p):
 # classes are defined. Previously each of the 24 call sites re-ran the import
 # machinery on every call -- millions of _handle_fromlist calls per search.
 from . import abilities  # noqa: E402
+from . import coconut  # noqa: E402
+from . import schema  # noqa: E402
