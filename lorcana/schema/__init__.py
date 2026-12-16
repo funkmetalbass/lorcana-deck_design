@@ -29,9 +29,8 @@ from .tables import (  # noqa: F401
     _CONDITIONS, _EFFECTS, _register, condition, effect, STATIC_TYPES,
 )
 from .entries import (  # noqa: F401
-    _EMPTY, _ENTRIES_CACHE, _hand_implemented, _HERE, AUTO_PATH,
-    entries_for, has_schema_entry, MANUAL_PATH, registry,
-    registry_manual_names,
+    _EMPTY, _hand_implemented, _HERE, AUTO_PATH, entries_for,
+    has_schema_entry, MANUAL_PATH, registry, registry_manual_names,
 )
 from .gate import (  # noqa: F401
     _all_perms, _build_index, _check_gate, _collect, _E, _EMPTY,

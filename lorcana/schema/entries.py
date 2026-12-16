@@ -5,6 +5,7 @@ entries_for(card, trigger) is the hot path; registry() is the merged
 name -> entries table (a card's manual entries replace its auto ones, and
 hand-coded Python cards ignore their auto entries).
 """
+import functools
 import json
 import os
 
@@ -52,10 +53,10 @@ def _hand_implemented():
     return _HAND
 
 
-_ENTRIES_CACHE = {}
 _EMPTY = ()
 
 
+@functools.lru_cache(maxsize=None)
 def entries_for(card_name, trigger):
     # A card implemented in Python must never also run schema entries, or its
     # effects would double-apply. Manual entries are exempt (they are authored
@@ -63,19 +64,14 @@ def entries_for(card_name, trigger):
     #
     # Pure function of (card_name, trigger) over immutable JSON, so memoized:
     # this was rebuilding a list several million times per search. The returned
-    # sequence is SHARED -- callers must treat it as read-only.
-    key = (card_name, trigger)
-    hit = _ENTRIES_CACHE.get(key)
-    if hit is not None:
-        return hit
+    # sequence is SHARED -- callers must treat it as read-only. lru_cache
+    # serves repeat calls in C, without a Python frame (speedup S5b); call it
+    # with positional arguments only, so equal calls share one cache entry.
     if card_name in _hand_implemented() and card_name not in registry_manual_names():
-        out = _EMPTY
-    else:
-        ents = registry().get(card_name) or _EMPTY
-        out = [e for e in ents
-               if isinstance(e, dict) and e.get("trigger") == trigger] or _EMPTY
-    _ENTRIES_CACHE[key] = out
-    return out
+        return _EMPTY
+    ents = registry().get(card_name) or _EMPTY
+    return [e for e in ents
+            if isinstance(e, dict) and e.get("trigger") == trigger] or _EMPTY
 
 
 _MANUAL_NAMES = None
