@@ -27,156 +27,22 @@ lives in abilities.py (used by the coverage report; no dispatch happens).
 """
 import json, os
 
-
-# ---------------------------------------------------------------------
-# Registration. Every effect and condition type is registered with the
-# @effect / @condition decorators below (schema.py's and legacy.py's alike);
-# registering one key twice raises, so a later definition can never silently
-# replace an earlier one.
-# ---------------------------------------------------------------------
-_EFFECTS = {}       # effect type -> fn(g, p, ctx, eff)
-_CONDITIONS = {}    # condition type -> fn(g, p, ctx) -> bool
-
-
-def _register(table, kind, names, fn):
-    for name in names:
-        old = table.get(name)
-        if old is not None and old is not fn:
-            raise ValueError(f"schema {kind} {name!r} registered twice: "
-                             f"{old.__module__}.{old.__qualname__} and "
-                             f"{fn.__module__}.{fn.__qualname__}")
-        table[name] = fn
-
-
-def effect(*names):
-    """Register the decorated function as the effect type(s) `names`."""
-    def deco(fn):
-        _register(_EFFECTS, "effect", names, fn)
-        return fn
-    return deco
-
-
-def condition(*names):
-    """Register the decorated function as the condition type(s) `names`."""
-    def deco(fn):
-        _register(_CONDITIONS, "condition", names, fn)
-        return fn
-    return deco
-
-_REGISTRY = None
-
-
-def _opp_players(g, p, ctx=None, default="each"):
-    """The opponents an "opponent" effect of p's hits.
-
-    With 2 players: the opponent. With more, read the source card's text:
-    "each opponent"/"opponents" -> every living opponent; "chosen opponent",
-    "chosen player" or "an opponent" -> one opponent (g.target_opponent, the
-    leader; see its docstring). Otherwise `default` ("each" or "chosen").
-    """
-    if g.n == 2:
-        return [1 - p]
-    card = (ctx or {}).get("card")
-    t = card.text.lower() if card is not None else ""
-    if "each opponent" in t:
-        mode = "each"
-    elif "chosen opponent" in t or "chosen player" in t:
-        mode = "chosen"
-    else:
-        mode = default
-    if mode == "each":
-        return g.opponents(p)
-    q = g.target_opponent(p)
-    return [q] if q is not None else []
-_HERE = os.path.dirname(__file__)
-MANUAL_PATH = os.path.join(_HERE, "abilities_manual.json")
-AUTO_PATH = os.path.join(_HERE, "abilities_auto.json")   # not present yet
-
-
-def registry():
-    """Load and merge ability data. Manual entries override auto entries."""
-    global _REGISTRY
-    if _REGISTRY is None:
-        merged = {}
-        if os.path.exists(AUTO_PATH):
-            with open(AUTO_PATH) as f:
-                merged.update(json.load(f))
-        if os.path.exists(MANUAL_PATH):
-            with open(MANUAL_PATH) as f:
-                merged.update(json.load(f))
-        # "You may" entries (optional: true) get a stable id so the engine
-        # can offer accept / decline as separate actions for MCTS to search.
-        for name, ents in merged.items():
-            if not isinstance(ents, list):
-                continue
-            for i, e in enumerate(ents):
-                if isinstance(e, dict) and e.get("optional"):
-                    e.setdefault("may_id", f"{name}#{i}")
-        _REGISTRY = merged
-    return _REGISTRY
-
-
-_HAND = None
-
-
-def _hand_implemented():
-    global _HAND
-    if _HAND is None:
-        try:
-            from .abilities import HAND_IMPLEMENTED
-            _HAND = set(HAND_IMPLEMENTED)
-        except Exception:
-            _HAND = set()
-    return _HAND
-
-
-_ENTRIES_CACHE = {}
-_EMPTY = ()
-
-
-def entries_for(card_name, trigger):
-    # A card implemented in Python must never also run schema entries, or its
-    # effects would double-apply. Manual entries are exempt (they are authored
-    # deliberately and are expected to be the single source for that card).
-    #
-    # Pure function of (card_name, trigger) over immutable JSON, so memoized:
-    # this was rebuilding a list several million times per search. The returned
-    # sequence is SHARED -- callers must treat it as read-only.
-    key = (card_name, trigger)
-    hit = _ENTRIES_CACHE.get(key)
-    if hit is not None:
-        return hit
-    if card_name in _hand_implemented() and card_name not in registry_manual_names():
-        out = _EMPTY
-    else:
-        ents = registry().get(card_name) or _EMPTY
-        out = [e for e in ents
-               if isinstance(e, dict) and e.get("trigger") == trigger] or _EMPTY
-    _ENTRIES_CACHE[key] = out
-    return out
-
-
-_MANUAL_NAMES = None
-
-
-def registry_manual_names():
-    global _MANUAL_NAMES
-    if _MANUAL_NAMES is None:
-        names = set()
-        if os.path.exists(MANUAL_PATH):
-            try:
-                with open(MANUAL_PATH) as f:
-                    names = set(k for k in json.load(f).keys()
-                                if not k.startswith("_"))
-            except Exception:
-                names = set()
-        _MANUAL_NAMES = names
-    return _MANUAL_NAMES
-
-
-def has_schema_entry(card_name):
-    ents = registry().get(card_name)
-    return bool(ents)
+# Submodules, lowest layer first; every name they define is re-exported here,
+# so `schema.X` keeps working for the rest of the engine and the tests.
+# @@schema-submodules@@
+from .tables import (  # noqa: F401  (re-exported)
+    _CONDITIONS, _EFFECTS, _register, condition, effect
+)
+from .entries import (  # noqa: F401  (re-exported; the caches stay in entries)
+    AUTO_PATH, MANUAL_PATH, _EMPTY, _ENTRIES_CACHE, _HERE, _hand_implemented, entries_for, has_schema_entry, registry, registry_manual_names
+)
+from .core import (  # noqa: F401  (re-exported)
+    _card_matches, _char_matches, _declined, _obj_is_char, _once_key,
+    _opp_players, _resolve_target, _run, _run_inner, apply_effect,
+    check_condition, granted_classifications, has_classification, has_singer,
+    static_self_keyword_amount
+)
+# @@schema-submodules-end@@
 
 
 # ---------------------------------------------------------------------
@@ -366,7 +232,6 @@ def _cond_opposing_damaged_present(g, p, ctx, cond):
     """There is a choosable damaged opposing character. Gates abilities whose
     cost is paid up front (Lord MacGuffin enters exerted) so the cost is never
     paid for nothing."""
-    from . import abilities
     return abilities._best_opp_char(
         g, p, cond=lambda gg, c: c.damage > 0, notify=False) is not None
 
@@ -504,7 +369,6 @@ def _cond_others_with_strength(g, p, ctx, cond):
 @condition("keyword_character_here")
 def _cond_keyword_character_here(g, p, ctx, cond):
     """A character with this keyword is at this location (Game Preserve)."""
-    from . import abilities
     loc = ctx.get("loc")
     if loc is None:
         return False
@@ -592,16 +456,6 @@ def _cond_no_named_character(g, p, ctx, cond):
                    for c in g.my_chars(p))
 
 
-def check_condition(g, p, ctx, cond):
-    if not cond:
-        return True
-    fn = _CONDITIONS.get(cond.get("type"))
-    if fn is None:
-        g.emit(f"schema: unknown condition {cond.get('type')} (skipped)")
-        return False
-    return fn(g, p, ctx, cond)
-
-
 # ---------------------------------------------------------------------
 # Effects. Each takes (g, p, ctx, eff).
 # ---------------------------------------------------------------------
@@ -640,44 +494,6 @@ def _eff_gain_lore_equal_to_exerted(g, p, ctx, eff):
 def _eff_cost_reduce(g, p, ctx, eff):
     g.discounts.append({"owner": p, "amount": eff.get("amount", 1),
                         "filt": eff.get("filter", "character")})
-
-
-def _resolve_target(g, p, ctx, spec):
-    """Map a target spec string to a CharInPlay (or None)."""
-    if spec in (None, "self"):
-        # In a watcher, ctx["char"] is the card that triggered it and
-        # ctx["source"] is the permanent whose ability this is. "self" means
-        # the ability's owner, so prefer source when the two differ
-        # (Basil - Tenacious Mouse buffs himself, not the Detective played).
-        src = ctx.get("source")
-        if src is not None and _obj_is_char(src):
-            return src
-        return ctx.get("char")
-    if spec == "triggering":
-        # "that character" in a watcher: the character the trigger is about
-        # (ctx["char"]), never the ability's owner
-        return ctx.get("char")
-    if spec == "chosen_opposing":
-        return abilities._best_opp_char(g, p)
-    if spec == "strongest_opposing":
-        # Strength debuffs: aim at their best attacker
-        return abilities._best_opp_char(
-            g, p, key=lambda c: (g.eff_strength(c), g.eff_lore(c)))
-    if spec == "chosen_character":
-        # your strongest ready character (heuristic; buffs help attackers)
-        mine = [c for c in g.my_chars(p)]
-        if not mine:
-            return None
-        return max(mine, key=lambda c: (not c.exerted, g.eff_strength(c)))
-    if spec == "best_quester":
-        # your highest-Lore character (heuristic for evasion/protection grants,
-        # which protect a quester rather than pump an attacker). Mirrors the
-        # Gyro-Evac TAKE HER UP choice in abilities.py.
-        mine = [c for c in g.my_chars(p)]
-        if not mine:
-            return None
-        return max(mine, key=lambda c: (g.eff_lore(c), g.eff_strength(c)))
-    return ctx.get("char")
 
 
 @effect("stat_mod")
@@ -793,72 +609,6 @@ def _eff_opponent_discard(g, p, ctx, eff):
 # Additional effects (Phase 4). Each takes (g, p, ctx, eff).
 # ctx may carry "banished_cost" from a banish_own_char activation cost.
 # ---------------------------------------------------------------------
-def _card_matches(card, filt):
-    """Match a Card object against a filter dict.
-
-    "any_of" holds a list of sub-filters, any one of which is enough. My
-    Adventure Book needs it: a non-character card OR a character named Kevin.
-    """
-    if not filt:
-        return True
-    if filt.get("any_of"):
-        return any(_card_matches(card, f) for f in filt["any_of"])
-    ct = filt.get("card_type")
-    if ct == "character" and not card.is_character:
-        return False
-    if ct == "item" and not card.is_item:
-        return False
-    if ct == "action" and not card.is_action:
-        return False
-    if ct == "song" and not getattr(card, "is_song", False):
-        return False
-    if ct == "location" and not card.is_location:
-        return False
-    if ct == "non_character" and card.is_character:
-        return False
-    if filt.get("max_cost") is not None and card.cost > filt["max_cost"]:
-        return False
-    if filt.get("name") and card.base_name != filt["name"]:
-        return False
-    if filt.get("classification") \
-            and filt["classification"] not in card.classifications:
-        return False
-    if filt.get("keyword") and card.kw(filt["keyword"]) is None:
-        return False
-    if filt.get("min_willpower") is not None \
-            and (card.willpower or 0) < filt["min_willpower"]:
-        return False
-    if filt.get("non_song") and getattr(card, "is_song", False):
-        return False
-    return True
-
-
-def _char_matches(g, ch, filt):
-    """Match a CharInPlay against a filter dict."""
-    if not filt:
-        return True
-    if filt.get("any_of"):
-        return any(_char_matches(g, ch, f) for f in filt["any_of"])
-    if filt.get("damaged") and ch.damage <= 0:
-        return False
-    if filt.get("max_strength") is not None \
-            and g.eff_strength(ch) > filt["max_strength"]:
-        return False
-    if filt.get("min_strength") is not None \
-            and g.eff_strength(ch) < filt["min_strength"]:
-        return False
-    if filt.get("max_cost") is not None and ch.card.cost > filt["max_cost"]:
-        return False
-    if filt.get("classification") \
-            and filt["classification"] not in ch.card.classifications:
-        return False
-    if filt.get("singer") and not has_singer(g, ch):
-        return False
-    if filt.get("name") and ch.card.base_name != filt["name"]:
-        return False
-    if filt.get("has_boost") and abilities.boost_cost(ch.card) is None:
-        return False
-    return legacy.extra_matches(g, ch, filt)
 
 
 @effect("look_at_top")
@@ -1167,7 +917,6 @@ def static_free_discount(g, p, card):
 def _eff_draw_then_discard(g, p, ctx, eff):
     """Draw N, then choose and discard N (Violet Parr HEROIC SYNERGY).
     Drawing first matters: the new card is a legal discard."""
-    from . import abilities
     n = eff.get("amount", 1)
     pl = g.players[p]
     g.draw(p, n)
@@ -1366,7 +1115,6 @@ def _eff_put_top_under_source(g, p, ctx, eff):
 @effect("banish_chosen")
 def _eff_banish_chosen(g, p, ctx, eff):
     """Banish a chosen opposing character (Dragon Fire)."""
-    from . import abilities
     tgt = abilities._best_opp_char(
         g, p, cond=lambda gg, c: _char_matches(gg, c, eff.get("filter")))
     if tgt is None:
@@ -1392,7 +1140,6 @@ def _eff_draw_then_discard_random(g, p, ctx, eff):
     """Draw N, then discard one at random (Dangerous Plan). The engine has no
     randomness source here beyond the seeded rng, so the worst card is
     discarded -- a slightly favourable approximation, noted deliberately."""
-    from . import abilities
     pl = g.players[p]
     g.draw(p, eff.get("amount", 1))
     for _ in range(eff.get("discard", 1)):
@@ -1557,7 +1304,6 @@ def _option_actionable(g, p, o):
     """Could this option affect anything right now?"""
     if o.get("type") not in ("banish_chosen", "exert_chosen", "deal_damage"):
         return True
-    from . import abilities
     return abilities._best_opp_char(
         g, p, cond=lambda gg, c: _char_matches(gg, c, o.get("filter")),
         notify=False) is not None
@@ -1599,7 +1345,6 @@ def _eff_choose_one(g, p, ctx, eff):
         if o.get("type") not in ("banish_chosen", "exert_chosen",
                                  "deal_damage"):
             return True
-        from . import abilities
         return abilities._best_opp_char(
             g, p, cond=lambda gg, c: _char_matches(gg, c, o.get("filter")),
             notify=False) is not None
@@ -1670,7 +1415,6 @@ def _eff_banish_same_name(g, p, ctx, eff):
 def _eff_put_top_under_boosted(g, p, ctx, eff):
     """Put the top card of your deck facedown under one of your permanents
     with Boost (Emily Quackfaster RECOMMENDED READING)."""
-    from . import abilities
     pl = g.players[p]
     if not pl.deck:
         return
@@ -1755,7 +1499,6 @@ def _eff_gain_lore_equal_strength(g, p, ctx, eff):
 @effect("exert_chosen")
 def _eff_exert_chosen(g, p, ctx, eff):
     """Exert a chosen opposing character (Boomer - Has the Beak)."""
-    from . import abilities
     tgt = abilities._best_opp_char(
         g, p, cond=lambda gg, c: not c.exerted
         and _char_matches(gg, c, eff.get("filter")))
@@ -1785,7 +1528,6 @@ def _eff_reveal_hand(g, p, ctx, eff):
 def _eff_grant_keyword_opposing(g, p, ctx, eff):
     """Grant a keyword to a chosen opposing character
     (Stitch - Naughty Experiment)."""
-    from . import abilities
     tgt = abilities._best_opp_char(g, p)
     if tgt is None:
         return
@@ -1799,7 +1541,6 @@ def _eff_grant_keyword_opposing(g, p, ctx, eff):
 def _eff_buff_your_keyword_chars(g, p, ctx, eff):
     """Your characters with KEYWORD get +N to a stat this turn
     (Copper - Champion of the Forest)."""
-    from . import abilities
     fn = {"evasive": abilities.has_evasive, "ward": abilities.has_ward,
           "reckless": abilities.has_reckless}.get(eff.get("keyword", "evasive"))
     if fn is None:
@@ -1831,7 +1572,6 @@ def _eff_banish_item(g, p, ctx, eff):
 def _eff_deal_damage_multi(g, p, ctx, eff):
     """Deal N damage to up to COUNT different chosen characters
     (Robin Hood EXPERT SHOT). "Up to" tolerates fewer targets."""
-    from . import abilities
     n = eff.get("amount", 1)
     picked = []
     for _ in range(eff.get("count", 1)):
@@ -1879,7 +1619,6 @@ def _eff_enter_exerted_for(g, p, ctx, eff):
 def _eff_conditional_discard(g, p, ctx, eff):
     """Discard a card only when the condition holds (Launchpad: discard
     *unless* you control Darkwing Duck)."""
-    from . import abilities
     if not check_condition(g, p, ctx, eff.get("condition")):
         return
     pl = g.players[p]
@@ -1897,7 +1636,6 @@ def _eff_conditional_discard(g, p, ctx, eff):
 def _eff_discard_to_damage(g, p, ctx, eff):
     """Discard a card as a cost to deal damage (David Xanatos). Skipped when
     the hand is empty, so the damage is never free."""
-    from . import abilities
     pl = g.players[p]
     if not pl.hand:
         return
@@ -1917,7 +1655,6 @@ def _eff_cant_challenge(g, p, ctx, eff):
     """Up to N chosen opposing characters can't challenge during their next
     turn. Recorded as a timed effect keyed to the *victim's* next turn, so it
     survives our turn and lapses at the start of theirs."""
-    from . import abilities
     picked = []
     for _ in range(eff.get("count", 1)):
         tgt = abilities._best_opp_char(
@@ -2173,7 +1910,6 @@ def _eff_mirror_damage(g, p, ctx, eff):
     """Deal the damage just dealt to up to N other chosen characters
     (Mulan - Elite Archer). The amount comes from ctx, so it tracks whatever
     was actually dealt rather than a fixed number."""
-    from . import abilities
     amount = ctx.get("damage_amount", 0)
     if amount <= 0:
         return
@@ -2385,7 +2121,6 @@ def _eff_banish_up_to_total_strength(g, p, ctx, eff):
     """Banish any number of chosen opposing characters whose total Strength
     is at most N (The Leviathan). Greedy: take the strongest that still
     fits, which maximises what is removed."""
-    from . import abilities
     budget = eff.get("total", 0)
     taken = []
     while True:
@@ -3283,15 +3018,6 @@ def dispatch_milled(g, p, card):
 # Set 14 (Hyperia City) full-set support, batch 2. Same conventions as the
 # block above: heuristic choices are documented on each effect.
 # ---------------------------------------------------------------------
-def has_singer(g, ch):
-    """Does this character have Singer right now (printed, conditional, or
-    granted)?"""
-    if ch.card.kw("Singer") is not None:
-        return True
-    if static_self_keyword_amount(g, ch, "singer"):
-        return True
-    return any(e["kind"] == "sing_bonus" and e["target"] == ch.uid
-               for e in g.effects)
 
 
 def item_has_ward(g, it):
@@ -6262,136 +5988,9 @@ def _eff_banished_card_to_inkwell(g, p, ctx, eff):
         _ink_facedown(g, q, ch.card)
 
 
-def apply_effect(g, p, ctx, eff):
-    if eff.get("type") in ("play_free_if", "play_cost_reduction",
-                           "shift_alias", "static_no_ready", "enters_exerted",
-                           "static_self_stat",
-                           "static_self_lore", "static_self_keyword",
-                           "static_location_resist", "static_location_lore",
-                           "shift_onto_names", "team_keyword", "team_stat",
-                           "location_aura_stat", "enters_with_damage",
-                           "static_location_keyword", "free_move_here",
-                           "no_quest_or_challenge_unless",
-                           "team_strength_floor",
-                           "classification_cant_quest",
-                           "opposing_items_cant_ready",
-                           "no_challenge_damage", "no_damage",
-                           "grant_classification", "hand_all_inkable",
-                           "colocated_aura_stat", "colocated_aura_keyword",
-                           "protect_from_challenge", "must_be_chosen",
-                           "challenge_limit",
-                           "attached_location_keyword",
-                           "move_cost_reduction",
-                           "play_free_via_bottom", "opponent_cant_play",
-                           "global_lose_rush", "suppress_stone_by_day",
-                           "opposing_aura_stat", "location_will_aura",
-                           "items_ward_if_count", "opposing_enters_damage",
-                           "location_aura_keyword", "protect_here",
-                           "play_only_if", "grants_via_other_card",
-                           "engine_hook", "shift_any_onto",
-                           "shift_onto_discount", "alt_shift_bottom_discard",
-                           "play_from_discard_while_exerted",
-                           "self_protect_from_challenge", "opp_top_faceup",
-                           "no_quest_unless", "locations_protected_from_cost",
-                           "may_enter_exerted", "team_no_ready_except",
-                           "conditional_shift", "opp_ink_enters_exerted",
-                           "grant_activated_here", "team_cost_reduction") \
-            or eff.get("type") in legacy.STATIC_TYPES:
-        return          # consumed by the static hooks, not dispatched
-    fn = _EFFECTS.get(eff.get("type"))
-    if fn is None:
-        g.emit(f"schema: unknown effect {eff.get('type')} (skipped)")
-        return
-    fn(g, p, ctx, eff)
-
-
 # ---------------------------------------------------------------------
 # Dispatchers, called from abilities.py trigger hooks
 # ---------------------------------------------------------------------
-def _once_key(e, ctx):
-    src = ctx.get("source") or ctx.get("char")
-    return ("once", e.get("once_id") or id(e),
-            getattr(src, "uid", None))
-
-
-def _declined(g, e, ctx):
-    """Did the action being applied decline this optional ("you may") entry?
-    engine.apply() sets g.declines from the action tuple. Ids are either the
-    entry's may_id (play / quest triggers) or may_id@uid (end-of-turn
-    triggers, where several copies can each be accepted or declined)."""
-    mid = e.get("may_id")
-    if mid is None:
-        return False
-    dec = getattr(g, "declines", None)
-    if not dec:
-        return False
-    if mid in dec:
-        return True
-    src = ctx.get("source") or ctx.get("char")
-    return src is not None and f"{mid}@{getattr(src, 'uid', None)}" in dec
-
-
-def _run(g, p, ctx, ents):
-    # Record whose ability is resolving so damage it deals is attributed to
-    # p (Game.deal_damage; the Tinker Bell Coconut).
-    stack = g._src_stack
-    stack.append(p)
-    try:
-        _run_inner(g, p, ctx, ents)
-    finally:
-        stack.pop()
-
-
-def _run_inner(g, p, ctx, ents):
-    for e in ents:
-        if "effect" not in e:
-            continue  # e.g. {"impl": "python"} marker entries
-        if _declined(g, e, ctx):
-            g.emit(f"schema: declines optional ability ({e['may_id']})")
-            continue
-        # "Once during your turn, ..." -- one use per source per turn.
-        limit = e.get("uses_per_turn") or (1 if e.get("once_per_turn") else 0)
-        if limit:
-            key = _once_key(e, ctx)
-            used = getattr(g, "use_counts", None)
-            if used is None:
-                used = g.use_counts = {}
-            if used.get(key, 0) >= limit:
-                continue
-        if not check_condition(g, p, ctx, e.get("condition")):
-            continue
-        # Optional cost on a triggered ability ("you may pay 2 Ink to ...").
-        # Skipped rather than failed when unaffordable, matching "you may".
-        cost = e.get("cost")
-        if cost:
-            pl = g.players[p]
-            if pl.ink_ready < cost.get("ink", 0):
-                continue
-            if cost.get("discard", 0) > len(pl.hand):
-                continue
-            src = ctx.get("source")
-            if cost.get("banish_self") and src is None:
-                continue
-            if cost.get("ink", 0):
-                g.pay_ink(p, cost["ink"])
-            for _ in range(cost.get("discard", 0)):
-                card = abilities._worst_hand_card(g, p)
-                if card is None:
-                    break
-                pl.hand.remove(card)
-                g.discard_card(p, card)
-                g.emit(f"schema: discards {card.name} (cost)")
-            if cost.get("banish_self"):
-                if _obj_is_char(src):
-                    g.banish_char(src, cause="effect")
-                elif src in g.items[p]:
-                    g.banish_item(src)
-        if limit:
-            key = _once_key(e, ctx)
-            g.use_counts[key] = g.use_counts.get(key, 0) + 1
-        apply_effect(g, p, ctx, e["effect"])
-        if g.winner is not None:
-            return
 
 
 def dispatch_play(g, p, card, obj, params):
@@ -6462,13 +6061,6 @@ def dispatch_play_character(g, p, card, obj):
 # ---------------------------------------------------------------------
 def activated_entries(card_name):
     return entries_for(card_name, "activated")
-
-
-def _obj_is_char(obj):
-    """True only for CharInPlay. LocInPlay also carries .damage, so testing
-    for that misidentifies locations as characters; .boosted is unique to
-    characters."""
-    return hasattr(obj, "boosted")
 
 
 def _under_pile(obj):
@@ -7617,33 +7209,6 @@ def dispatch_challenge_damage_dealt(g, attacker, defender, amount):
           "damage_amount": amount}, ents)
 
 
-def granted_classifications(g, ch):
-    """Classifications this character gains from a permanent you control
-    (Chief Bogo DEPUTIZE)."""
-    out = set()
-    for src in list(g.my_chars(ch.owner)) + list(g.items[ch.owner]) \
-            + list(g.my_locs(ch.owner)):
-        if getattr(src, "uid", None) == ch.uid:
-            continue
-        for e in entries_for(src.card.name, "static"):
-            eff = e.get("effect", {})
-            if eff.get("type") != "grant_classification":
-                continue
-            if check_condition(g, src.owner,
-                               {"card": src.card,
-                                "char": src if _obj_is_char(src) else None},
-                               e.get("condition")):
-                out.add(eff.get("name"))
-    return out
-
-
-def has_classification(g, ch, name):
-    """Printed or granted. Conditions that read classifications should use
-    this rather than card.classifications directly."""
-    return name in ch.card.classifications \
-        or name in granted_classifications(g, ch)
-
-
 def team_static_stat(g, ch, stat):
     """A stat bonus granted to your OTHER characters (Genie - Of the Lamp)."""
     total = 0
@@ -7681,22 +7246,6 @@ def team_static_stat(g, ch, stat):
     return total
 
 
-def static_self_keyword_amount(g, ch, kw):
-    """Summed value of a numeric keyword granted by this character's own
-    statics (Stitch gains Challenger +3 while a Lilo is in play), or None."""
-    total = None
-    for e in entries_for(ch.card.name, "static"):
-        eff = e.get("effect", {})
-        if eff.get("type") != "static_self_keyword":
-            continue
-        if eff.get("keyword", "").lower() != kw.lower():
-            continue
-        if check_condition(g, ch.owner, {"card": ch.card, "char": ch},
-                           e.get("condition")):
-            total = (total or 0) + eff.get("amount", 0)
-    return total
-
-
 def static_self_keyword(g, ch, kw):
     """Does a static entry grant this character the named keyword right now?
     (Ursula - Whisper of Vanessa gains Evasive while boosted.)"""
@@ -7724,5 +7273,5 @@ def static_location_resist(g, loc):
     return total
 
 
-from . import abilities  # noqa: E402
-from . import legacy  # noqa: E402,F401  (registers Sets 1-8 effects)
+from .. import abilities  # noqa: E402
+from .. import legacy  # noqa: E402,F401  (registers Sets 1-8 effects)

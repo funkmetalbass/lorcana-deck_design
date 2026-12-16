@@ -172,18 +172,20 @@ if not limited:
 # .under. An effect that writes obj.boosted directly raises on a location.
 # schema._under_pile() picks the right list, so nothing should bypass it.
 # =====================================================================
-import inspect
-src = inspect.getsource(schema)
+import glob
 offenders = []
-for line_no, line in enumerate(src.splitlines(), 1):
-    stripped = line.strip()
-    if stripped.startswith("#") or "_under_pile" in stripped:
-        continue
-    if ".boosted.append" in stripped or ".boosted.extend" in stripped \
-            or ".boosted.remove" in stripped:
-        offenders.append((line_no, stripped[:80]))
+for path in sorted(glob.glob("lorcana/schema/**/*.py", recursive=True)):
+    with open(path, encoding="utf-8") as f:
+        src = f.read()
+    for line_no, line in enumerate(src.splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith("#") or "_under_pile" in stripped:
+            continue
+        if ".boosted.append" in stripped or ".boosted.extend" in stripped \
+                or ".boosted.remove" in stripped:
+            offenders.append((path, line_no, stripped[:80]))
 check("no effect writes .boosted directly", not offenders)
 for o in offenders:
-    print("   DIRECT .boosted WRITE: schema.py:%d  %s" % o)
+    print("   DIRECT .boosted WRITE: %s:%d  %s" % o)
 
 done()

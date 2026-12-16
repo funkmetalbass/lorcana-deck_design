@@ -13,7 +13,7 @@ import json, os, sys
 
 sys.path.insert(0, _ROOT)
 import lorcana.schema as schema
-schema._REGISTRY = None  # ensure we read the on-disk auto+manual files
+schema.entries._REGISTRY = None  # ensure we read the on-disk auto+manual files
 
 from lorcana.cards import CardDB, parse_decklist
 from lorcana.engine import Game, CharInPlay

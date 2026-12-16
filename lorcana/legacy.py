@@ -14,6 +14,15 @@ character of yours" picks your best fit.
 from . import schema as S
 from . import abilities as A
 from .checkmode import ENABLED as _CHECK, CheckFailure
+# @@legacy-moved@@
+from .schema.core import (  # noqa: F401,E402  (moved to schema/core.py)
+    EXTRA_KEYS, _EXTRA_SET, _has_kw, _live, _matches, _src, extra_matches
+)
+from .schema.gate import (  # noqa: F401,E402  (moved to schema/gate.py; its caches stay there)
+    _E, _EMPTY, _SE, _all_perms, _build_index, _check_gate, _collect,
+    _game_card_names, _names_static, _names_with, _on, _statics, active_keys,
+    register_names
+)
 
 # What legacy.py registers (tools/golden_trace.py --coverage reports on it).
 # Registration itself goes through schema's @effect / @condition, which raise
@@ -34,171 +43,6 @@ def condition(name):
         _COND[name] = fn
         return S.condition(name)(fn)
     return deco
-
-
-def _src(ctx):
-    return ctx.get("source") or ctx.get("char")
-
-
-_TRIG_IDX = None
-_STYPE_IDX = None
-_EMPTY = frozenset()
-
-
-def _build_index():
-    """Card names by trigger and by static effect type, from the merged
-    registry. The hooks below run on hot paths (legal_actions, strength,
-    every damage / draw / play), so they skip cards that can't match before
-    asking schema.entries_for."""
-    global _TRIG_IDX, _STYPE_IDX
-    trig, stype = {}, {}
-    for name, ents in S.registry().items():
-        if not isinstance(ents, list):
-            continue
-        for e in ents:
-            if not isinstance(e, dict) or not e.get("trigger"):
-                continue
-            trig.setdefault(e["trigger"], set()).add(name)
-            if e["trigger"] == "static":
-                t = (e.get("effect") or {}).get("type")
-                stype.setdefault(t, set()).add(name)
-    _TRIG_IDX = {k: frozenset(v) for k, v in trig.items()}
-    _STYPE_IDX = {k: frozenset(v) for k, v in stype.items()}
-
-
-_USES = None
-
-
-def _collect(x, out):
-    if isinstance(x, dict):
-        t = x.get("type")
-        if isinstance(t, str):
-            out.add(t)
-        tr = x.get("trigger")
-        if isinstance(tr, str):
-            out.add(tr)
-        for v in x.values():
-            _collect(v, out)
-    elif isinstance(x, list):
-        for v in x:
-            _collect(v, out)
-
-
-def active_keys(names):
-    """Every trigger, effect type and condition type used by these cards'
-    ability entries. A game's hooks for anything outside this set return
-    their neutral value at once."""
-    global _USES
-    if _USES is None:
-        _USES = {}
-        for n, ents in S.registry().items():
-            if isinstance(ents, list):
-                out = set()
-                _collect(ents, out)
-                _USES[n] = out
-    keys = set()
-    for n in names:
-        keys |= _USES.get(n, _EMPTY)
-    return frozenset(keys)
-
-
-def register_names(g, names):
-    """Widen a game's active keys for cards put into play outside its decks
-    (test scaffolding)."""
-    g._lg_active = g._lg_active | active_keys(names)
-
-
-def _on(g, key):
-    act = g.__dict__.get("_lg_active")
-    if act is None or key in act:
-        return True
-    if _CHECK:
-        _check_gate(g, key)
-    return False
-
-
-def _game_card_names(g):
-    """Every card name anywhere in the game: board (and cards under or
-    boosted), hands, decks, discards and inkwells."""
-    names = set()
-    for objs in (g.chars.values(), g.locs.values(),
-                 [i for q in g.items for i in g.items[q]]):
-        for o in objs:
-            names.add(o.card.name)
-            names.update(c.name for c in getattr(o, "under", ()))
-            names.update(c.name for c in getattr(o, "boosted", ()))
-    for pl in g.players:
-        for zone in (pl.hand, pl.deck, pl.discard, pl.ink_cards):
-            names.update(c.name for c in zone)
-    return names
-
-
-def _check_gate(g, key):
-    """Check mode (LORCANA_CHECK_CACHE=1): the gate just skipped `key`, so no
-    card in the game may use it. Raises if one does -- usually a test that put
-    a card into a game without legacy.register_names."""
-    users = sorted(n for n in _game_card_names(g) if key in active_keys({n}))
-    if users:
-        raise CheckFailure(
-            f"Sets 1-8 hook {key!r} was skipped by the per-game gate, but "
-            f"{', '.join(users[:5])} {'is' if len(users) == 1 else 'are'} in "
-            f"this game. Cards put into a game outside its decks need "
-            f"legacy.register_names(g, names).")
-
-
-def _names_with(trigger):
-    if _TRIG_IDX is None:
-        _build_index()
-    return _TRIG_IDX.get(trigger, _EMPTY)
-
-
-def _names_static(etype):
-    if _STYPE_IDX is None:
-        _build_index()
-    return _STYPE_IDX.get(etype, _EMPTY)
-
-
-def _E(name, trigger):
-    """schema.entries_for, short-circuited for names with no such trigger."""
-    if name not in _names_with(trigger):
-        return ()
-    return S.entries_for(name, trigger)
-
-
-def _SE(name, etype):
-    """The static entries of one effect type on a card: [(entry, eff)]."""
-    if name not in _names_static(etype):
-        return ()
-    return [(e, e.get("effect", {})) for e in S.entries_for(name, "static")
-            if e.get("effect", {}).get("type") == etype]
-
-
-def _statics(g, objs, etype):
-    """(src, entry, eff) for every static entry of type etype on objs."""
-    if not _on(g, etype):
-        return
-    names = _names_static(etype)
-    if not names:
-        return
-    for src in objs:
-        if src.card.name not in names:
-            continue
-        for e in S.entries_for(src.card.name, "static"):
-            eff = e.get("effect", {})
-            if eff.get("type") == etype:
-                yield src, e, eff
-
-
-def _live(g, src, e):
-    return S.check_condition(g, src.owner,
-                             {"card": src.card,
-                              "char": src if S._obj_is_char(src) else None,
-                              "source": src},
-                             e.get("condition"))
-
-
-def _all_perms(g, p):
-    return list(g.my_chars(p)) + list(g.items[p]) + list(g.my_locs(p))
 
 
 # ---------------------------------------------------------------------
@@ -226,69 +70,6 @@ def _heal_each_filtered(g, p, ctx, eff):
     for c in list(g.my_chars(p)):
         if c.damage and _matches(g, c, eff.get("filter")):
             g.remove_damage(c, eff.get("amount", 2))
-
-
-def _matches(g, c, filt):
-    """Character filter: schema._char_matches plus the keys below (which
-    _char_matches also accepts, via extra_matches)."""
-    return S._char_matches(g, c, filt)
-
-
-_EXTRA_SET = frozenset(("exerted", "ready", "keyword", "classification_any",
-                        "shifted", "challenged_this_turn", "undamaged",
-                        "at_location", "no_keyword", "has_under", "challenging"))
-EXTRA_KEYS = ("exerted", "ready", "keyword", "classification_any", "shifted",
-              "challenged_this_turn", "undamaged", "granted_classification")
-
-
-def extra_matches(g, c, filt):
-    """The filter keys Sets 1-8 cards added to _char_matches."""
-    if not _EXTRA_SET.intersection(filt):
-        return True
-    if filt.get("exerted") and not c.exerted:
-        return False
-    if filt.get("ready") and c.exerted:
-        return False
-    if filt.get("keyword") and not _has_kw(g, c, filt["keyword"]):
-        return False
-    if filt.get("classification_any") and not any(
-            S.has_classification(g, c, x) for x in filt["classification_any"]):
-        return False
-    if filt.get("shifted") and not c.under:
-        return False
-    if filt.get("challenged_this_turn") \
-            and ("was_challenged", c.uid) not in g.turn_flags:
-        return False
-    if filt.get("undamaged") and c.damage > 0:
-        return False
-    if filt.get("at_location") and c.location is None:
-        return False
-    if filt.get("no_keyword") and _has_kw(g, c, filt["no_keyword"]):
-        return False
-    if filt.get("has_under") and not (c.under or c.boosted):
-        return False
-    if filt.get("challenging"):
-        cc = getattr(g, "challenge_ctx", None)
-        if not cc or cc[0] != c.uid:
-            return False
-    return True
-
-
-def _has_kw(g, c, kw):
-    kw = kw.lower()
-    fn = {"evasive": A.has_evasive, "ward": A.has_ward,
-          "rush": A.has_rush, "bodyguard": A.has_bodyguard,
-          "reckless": A.has_reckless, "support": A.has_support,
-          "alert": A.has_alert}.get(kw)
-    if fn is not None:
-        return bool(fn(g, c))
-    if kw == "singer":
-        return S.has_singer(g, c)
-    if kw == "challenger":
-        return A.challenger_bonus(g, c) > 0
-    if kw == "resist":
-        return A.resist(g, c) > 0
-    return c.card.kw(kw.capitalize()) is not None
 
 
 @effect("return_banished_char_to_hand")
@@ -783,7 +564,6 @@ def _banish_source_then(g, p, ctx, eff):
         S.apply_effect(g, p, ctx, eff["then"])
 
 
-
 @effect("gain_lore_item_cost")
 def _gain_lore_item_cost(g, p, ctx, eff):
     """Gain lore equal to the cost of one of your items in play (Magica De
@@ -830,7 +610,6 @@ def _draw_per_here(g, p, ctx, eff):
     n = sum(1 for c in g.my_chars(p) if c.location == getattr(loc, "uid", -1))
     if n:
         g.draw(p, n)
-
 
 
 @effect("return_all_opposing")
@@ -2798,7 +2577,6 @@ def _challenge_target_damaged(g, p, ctx, cond):
 @condition("not")
 def _not(g, p, ctx, cond):
     return not S.check_condition(g, p, ctx, cond.get("cond"))
-
 
 
 @condition("challenge_target_matches")

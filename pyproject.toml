@@ -19,8 +19,8 @@ profile = ["py-spy"]
 [project.scripts]
 lorcana = "lorcana.cli:main"
 
-[tool.setuptools]
-packages = ["lorcana"]
+[tool.setuptools.packages.find]
+include = ["lorcana*"]
 
 [tool.setuptools.package-data]
 lorcana = ["*.json"]
