@@ -3,3 +3,4 @@ when,commit,python,machine,cpus,greedy_games,greedy_ms_per_game,mcts40_s_per_gam
 2026-12-15T23:05:09,d9f81f8,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.30GHz,2,210,11.00,10.32,,after Phase 3f (schema package)
 2026-12-15T23:53:35,1644cb5,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.30GHz,2,210,8.60,7.96,,after speedup Phase 1 (S1a-S1c)
 2026-12-16T06:11:45,0ed0a42,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.30GHz,2,210,8.52,7.50,,"after speedup Phase 2 (S2a memo); wall clock noisy this session, callgrind: -12.5% instructions vs 6d18c46"
+2026-12-16T06:23:24,f77825a,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.30GHz,2,210,8.11,7.11,,after speedup Phase 3 (S3a empty-effects guard); callgrind: -3.5% instructions vs 5766573
