@@ -115,9 +115,9 @@ def _quota_specs(legal):
     Returns [(label, members_set, floor)]. Membership is derived from `legal`,
     so a quota can only ever pull in ink-legal pool cards.
 
-    Members come from a SORTED list before being setified: rng.choice over a
-    set would make card selection depend on string hash order, silently
-    breaking --seed reproducibility across runs."""
+    The member sets are only tested for membership or iterated through
+    sorted(...) (see repair()): rng.choice over a set's own order would make
+    card selection depend on string hashing and break --seed reproducibility."""
     raw = []
     if MIN_SONGS > 0:
         raw.append(("song",
@@ -417,7 +417,10 @@ def _cluster_genomes(pool, rng, n, ink_pair=None):
     # cluster by classification
     by_cls = defaultdict(list)
     for c in pool:
-        for cl in (c.classifications or {"_none"}):
+        # sorted: classifications is a set, whose order follows Python's
+        # per-process string hashing; unsorted, the clusters (and so the whole
+        # search) differed between runs with the same --seed
+        for cl in sorted(c.classifications or {"_none"}):
             by_cls[cl].append(c)
     clusters = [v for k, v in by_cls.items() if len(v) >= 4]
     rng.shuffle(clusters)
@@ -578,7 +581,9 @@ def crossover(a, b, pool, rng, ink_pair=None):
     cards in one are inherited with 50% probability. This recombines whole
     synergy blocks rather than shuffling individual slots."""
     child = {}
-    for name in set(a) | set(b):
+    # sorted, not the set's own order: one rng.random() per name, so the
+    # iteration order must not depend on string hashing (see _cluster_genomes)
+    for name in sorted(set(a) | set(b)):
         ka, kb = a.get(name, 0), b.get(name, 0)
         if ka and kb:
             child[name] = max(1, round((ka + kb) / 2))

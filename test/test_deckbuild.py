@@ -6,7 +6,9 @@ _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/, pools/, test/decks/ are root-relative
 from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
+import os
 import random
+import sys
 from lorcana.analysis import deckbuild as D
 from lorcana.cards import CardDB
 
@@ -76,5 +78,24 @@ check("robust fitness = mean - L * mean shortfall under the target",
       all(abs(x - y) < 1e-12 for x, y in zip(got, expect)), (got, expect))
 check("with equal games per opponent, plain = mean of per-opponent rates",
       all(abs(p - (a + b) / 2) < 1e-12 for p, a, b in zip(plain, wa, wb)))
+
+# --- the same --seed gives the same deck in every process ---------------------
+# (Python randomizes string hashing per process; set iteration order must not
+# reach the search. It did until Dec 16, through the cluster seeds and
+# crossover.)
+import subprocess
+champs = []
+for h in ("1", "2"):
+    out = f"/tmp/_test_deckbuild_h{h}.txt"
+    subprocess.run([sys.executable, "run.py", "deckbuild", "--pool", POOL,
+                    "--field", OPP_A, "--inks", ",".join(INKS),
+                    "--generations", "2", "--pop", "6", "--elite", "2",
+                    "--games", "1", "--verify-top", "1", "--verify-games", "1",
+                    "--verify-iters", "2", "--workers", "1", "--out", out],
+                   env={**os.environ, "PYTHONHASHSEED": h},
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+    champs.append(open(out).read())
+check("deckbuild is reproducible across processes (PYTHONHASHSEED 1 vs 2)",
+      champs[0] == champs[1] and champs[0].strip())
 
 done()
