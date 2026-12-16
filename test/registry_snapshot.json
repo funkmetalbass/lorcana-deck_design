@@ -5671,8 +5671,7 @@
    "24ae7c1ea889be08"
   ],
   "alt_cost_available": [
-   "02a5d61b5fc2a340",
-   "a0ea022dd8c4a233"
+   "02a5d61b5fc2a340"
   ],
   "alt_shift_available": [
    "71d9914b529b1ca7"
@@ -5970,8 +5969,10 @@
    "2b39a0767a5f9515"
   ],
   "dispatch_discard": [
-   "0ea4ae502f141bd7",
-   "c511269a4f59cbf1"
+   "0ea4ae502f141bd7"
+  ],
+  "dispatch_discard_watchers": [
+   "e6bdd60909e81b34"
   ],
   "dispatch_draw": [
    "e2dd25a3e6e6988f"
@@ -6204,6 +6205,9 @@
   "is_shift_card": [
    "120c9960303d9cc4"
   ],
+  "item_alt_cost_available": [
+   "e284b2e655530cda"
+  ],
   "item_granted_keyword": [
    "8f0850cab5550d49"
   ],
@@ -6246,6 +6250,9 @@
   "location_lore": [
    "409b8b02cef85724"
   ],
+  "location_move_discount": [
+   "e50b6156963a7680"
+  ],
   "location_protected_from": [
    "f67da448ab131ec7"
   ],
@@ -6287,8 +6294,7 @@
    "a0de36387474f6f8"
   ],
   "move_discount": [
-   "7adda77b974ef8ac",
-   "9d86df0acbd0b38b"
+   "7adda77b974ef8ac"
   ],
   "must_be_chosen": [
    "336a7d3a0f46385f"
@@ -6399,14 +6405,16 @@
    "96211fcc39a9d354"
   ],
   "pay_alt_cost": [
-   "85ade95c4d40759a",
-   "d1ea9b610e14a5df"
+   "85ade95c4d40759a"
   ],
   "pay_alt_shift": [
    "ffb8176fcdae5f31"
   ],
   "pay_discard_shift": [
    "d2201b298e0ae927"
+  ],
+  "pay_item_alt_cost": [
+   "ee7a2f470a7719ba"
   ],
   "pick_filler": [
    "55a6d3bbdd243bfd"
