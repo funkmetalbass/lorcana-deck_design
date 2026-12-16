@@ -2,7 +2,9 @@
 once per singer, turn flags.
 """
 from ..tables import effect
-from ..core import _char_matches, _src, apply_effect, check_condition
+from ..core import (
+    _card_matches, _char_matches, _src, apply_effect, check_condition,
+)
 
 
 @effect("sequence")
@@ -123,11 +125,11 @@ def _eff_conditional(g, p, ctx, eff):
 @effect("if")
 def _if(g, p, ctx, eff):
     """Run 'then' only if 'condition' holds now (The Lamp's two halves)."""
-    if S.check_condition(g, p, ctx, eff.get("condition")):
+    if check_condition(g, p, ctx, eff.get("condition")):
         if eff.get("then"):
-            S.apply_effect(g, p, ctx, eff["then"])
+            apply_effect(g, p, ctx, eff["then"])
     elif eff.get("else"):
-        S.apply_effect(g, p, ctx, eff["else"])
+        apply_effect(g, p, ctx, eff["else"])
 
 
 @effect("set_turn_flag")
@@ -151,15 +153,15 @@ def _rfd_then_if(g, p, ctx, eff):
     matches 'if_filter', run 'then' (Wreck-It Ralph - Admiral Underpants:
     a Princess -> gain 2 lore). Prefers a card that triggers the bonus."""
     pl = g.players[p]
-    pool = [c for c in pl.discard if S._card_matches(c, eff.get("filter"))]
+    pool = [c for c in pl.discard if _card_matches(c, eff.get("filter"))]
     if not pool:
         return
     bonus = eff.get("if_filter")
-    c = max(pool, key=lambda c: (bool(bonus and S._card_matches(c, bonus)), c.cost))
+    c = max(pool, key=lambda c: (bool(bonus and _card_matches(c, bonus)), c.cost))
     pl.discard.remove(c)
     pl.hand.append(c)
-    if bonus and S._card_matches(c, bonus) and eff.get("then"):
-        S.apply_effect(g, p, ctx, eff["then"])
+    if bonus and _card_matches(c, bonus) and eff.get("then"):
+        apply_effect(g, p, ctx, eff["then"])
 
 
 @effect("repeat")
@@ -167,12 +169,12 @@ def _repeat(g, p, ctx, eff):
     """Run 'effect' once per counted thing (Maleficent - Formidable Queen:
     for each of your characters named Maleficent)."""
     filt = eff.get("per_own")
-    n = sum(1 for c in g.my_chars(p) if S._char_matches(g, c, filt)) \
+    n = sum(1 for c in g.my_chars(p) if _char_matches(g, c, filt)) \
         if filt is not None else eff.get("times", 1)
     if not eff.get("effect"):
         return
     for _ in range(n):
-        S.apply_effect(g, p, ctx, eff["effect"])
+        apply_effect(g, p, ctx, eff["effect"])
         if g.winner is not None:
             return
 
@@ -183,9 +185,8 @@ def _per_singer(g, p, ctx, eff):
     Magical: draw a card and gain 1 lore)."""
     n = len(getattr(g, "singers", []) or [])
     for _ in range(n):
-        S.apply_effect(g, p, ctx, eff["effect"])
+        apply_effect(g, p, ctx, eff["effect"])
 
 
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402
-from ... import schema as S  # noqa: E402

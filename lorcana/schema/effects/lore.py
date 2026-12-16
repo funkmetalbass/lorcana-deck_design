@@ -1,7 +1,7 @@
 """Effects that gain, lose or drain lore.
 """
 from ..tables import effect
-from ..core import _opp_players, _src, apply_effect
+from ..core import _opp_players, _src, apply_effect, has_classification
 from ..statics import lore_protected
 from ..conditions import _cards_under
 from .common import _return_own
@@ -31,7 +31,7 @@ def _eff_gain_lore_equal_to_exerted(g, p, ctx, eff):
 @effect("opponent_lose_lore")
 def _eff_opponent_lose_lore(g, p, ctx, eff):
     for opp in _opp_players(g, p, ctx, "each"):
-        if legacy.lore_protected(g, opp):         # Koda - Talkative Cub
+        if lore_protected(g, opp):         # Koda - Talkative Cub
             continue
         amt = min(eff.get("amount", 1), g.players[opp].lore)
         if amt:
@@ -146,7 +146,7 @@ def _gain_lore_count(g, p, ctx, eff):
                 and (me is None or c.uid != getattr(me, "uid", None)))
     elif per == "your_classification":
         n = sum(1 for c in g.my_chars(p)
-                if S.has_classification(g, c, eff.get("classification")))
+                if has_classification(g, c, eff.get("classification")))
     else:
         n = 0
     n *= eff.get("amount", 1)
@@ -246,7 +246,7 @@ def _drain_gain(g, p, ctx, eff):
     """Each opponent loses N lore and you gain the lore lost (The Sword
     Released)."""
     lost = 0
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         if lore_protected(g, q):
             continue
         amt = min(eff.get("amount", 1), g.players[q].lore)
@@ -288,5 +288,3 @@ def _lore_then_banish(g, p, ctx, eff):
 
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities as A  # noqa: E402
-from ... import legacy  # noqa: E402
-from ... import schema as S  # noqa: E402

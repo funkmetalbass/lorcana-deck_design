@@ -5,7 +5,10 @@ import json
 from ..tables import effect
 from ..entries import registry
 from ..core import apply_effect, has_classification
-from ..statics import discard_protected, discard_protected_always, item_has_ward, top_card_faceup
+from ..statics import (
+    discard_protected, discard_protected_always, item_has_ward,
+    top_card_faceup,
+)
 from ..dispatch import _ink_facedown, dispatch_card_under, dispatch_self_mill
 from ..conditions import _cards_under, _cond_can_kill_with_damage
 from .common import _best_location, _move_char_to, _under_pile
@@ -582,7 +585,7 @@ def _kakamora_chief(g, p, ctx, eff):
     c = min(pir, key=lambda c: c.cost) if pir else A._worst_hand_card(g, p)
     hand.remove(c)
     g.discard_card(p, c)
-    S.apply_effect(g, p, ctx, {"type": "damage_char_or_loc",
+    apply_effect(g, p, ctx, {"type": "damage_char_or_loc",
                                "amount": 3 if c in pir else 1})
 
 
@@ -640,4 +643,3 @@ def _beyond_the_horizon(g, p, ctx, eff):
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402
 from ... import abilities as A  # noqa: E402
-from ... import schema as S  # noqa: E402

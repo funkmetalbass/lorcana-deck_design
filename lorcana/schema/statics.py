@@ -1,8 +1,15 @@
-"""Static (continuous) abilities, read by the engine and the derived-stat functions rather than triggered: stat and keyword auras, cost changes and alternate costs, challenge and quest restrictions, damage protection, shift rules, inkwell rules.
+"""Static (continuous) abilities, read by the engine and the derived-stat
+functions rather than triggered: stat and keyword auras, cost changes and
+alternate costs, challenge and quest restrictions, damage protection, shift
+rules, inkwell rules.
 """
 from .entries import entries_for
-from .gate import _SE, _all_perms, _names_static, _on, _statics
-from .core import _card_matches, _char_matches, _live, _matches, _obj_is_char, check_condition, has_classification, has_singer
+from .gate import _all_perms, _names_static, _on, _SE, _statics
+from .core import (
+    _card_matches, _char_matches, _live, _matches, _obj_is_char,
+    check_condition, has_classification, has_singer,
+)
+from .activated import activated_entries
 
 
 def alt_cost_available(g, p, card):
@@ -16,12 +23,12 @@ def alt_cost_available(g, p, card):
                 if _card_matches(c, eff.get("filter"))]
         if len(pool) >= eff.get("count", 1):
             return eff
-    return legacy.alt_cost_available(g, p, card)
+    return item_alt_cost_available(g, p, card)
 
 
 def pay_alt_cost(g, p, card, eff):
     if eff.get("type") != "play_free_via_bottom":
-        return legacy.pay_alt_cost(g, p, card, eff)
+        return pay_item_alt_cost(g, p, card, eff)
     pl = g.players[p]
     pool = [c for c in pl.discard if _card_matches(c, eff.get("filter"))]
     for c in pool[:eff.get("count", 1)]:
@@ -38,7 +45,7 @@ def static_free_discount(g, p, card):
     "play_free_if" waives the whole cost; "play_cost_reduction" takes a fixed
     amount off (Christopher Robin UNDERDOG). Returns the total ink discount.
     """
-    total = legacy.cost_reduction_class(g, p, card)
+    total = cost_reduction_class(g, p, card)
     ctx = {"card": card, "char": None}
     # reductions granted by your permanents to cards with a name
     for src in list(g.my_chars(p)) + list(g.items[p]) + list(g.my_locs(p)):
@@ -73,7 +80,7 @@ def static_free_discount(g, p, card):
             amount *= sum(1 for c in g.players[p].discard
                           if _card_matches(c, want))
         elif per:
-            amount *= legacy.cost_per(g, p, per, e["effect"])
+            amount *= cost_per(g, p, per, e["effect"])
         total += amount
     return min(total, card.cost)
 
@@ -137,7 +144,7 @@ def opposing_aura_stat(g, ch, stat):
     damaged character gets -1 Lore)."""
     total = 0
     srcs = g.opp_chars(ch.owner)
-    if legacy._on(g, "exerted_char_here"):       # Ursula's Garden (a location)
+    if _on(g, "exerted_char_here"):       # Ursula's Garden (a location)
         srcs = list(srcs) + list(g.opp_locs(ch.owner))
     for src in srcs:
         for e in entries_for(src.card.name, "static"):
@@ -179,7 +186,7 @@ def item_location_will_aura(g, loc):
 def item_has_ward(g, it):
     """Leaning Tower of Cheese-a EXTRA CHEESY: while you have 4 items named
     Leaning Tower of Cheese-a in play, your items gain Ward."""
-    if legacy.items_unchoosable(g, it.owner):      # Aurora - Lore Guardian
+    if items_unchoosable(g, it.owner):      # Aurora - Lore Guardian
         return True
     for src in g.items[it.owner]:
         for e in entries_for(src.card.name, "static"):
@@ -341,7 +348,7 @@ def blocks_quest_only(g, ch):
     """'This character can't quest unless ...' (Monterey Jack - Hypnotized
     by Cheese), or an opposing permanent forbids it (Mother Gothel -
     Selfish Manipulator)."""
-    if legacy.opponents_cant_quest(g, ch):
+    if opponents_cant_quest(g, ch):
         return True
     for e in entries_for(ch.card.name, "static"):
         if e.get("effect", {}).get("type") != "no_quest_unless":
@@ -534,7 +541,7 @@ def static_self_stat(g, ch, stat):
             total += eff.get("amount", 0) * (len(getattr(ch, "boosted", []))
                                              + len(getattr(ch, "under", [])))
         elif eff.get("per"):
-            n = legacy.static_count(g, ch, eff["per"], eff)
+            n = static_count(g, ch, eff["per"], eff)
             total += eff.get("amount", 0) * (n or 0)
         else:
             total += eff.get("amount", 0)
@@ -818,7 +825,7 @@ def blocks_item_ready(g, item, owner):
 def takes_no_damage(g, ch):
     """Blanket immunity to being dealt damage (Chief Bogo MY JURISDICTION).
     Broader than takes_no_challenge_damage, and checked in deal_damage."""
-    if legacy.team_no_damage(g, ch):           # Baloo - Ol' Iron Paws
+    if team_no_damage(g, ch):           # Baloo - Ol' Iron Paws
         return True
     for e in entries_for(ch.card.name, "static"):
         if e.get("effect", {}).get("type") != "no_damage":
@@ -896,7 +903,7 @@ def team_static_keyword_amount(g, ch, kw):
             want = eff.get("classification")
             if want and want not in ch.card.classifications:
                 continue
-            if eff.get("filter") and not legacy._matches(g, ch, eff["filter"]):
+            if eff.get("filter") and not _matches(g, ch, eff["filter"]):
                 continue
             name = eff.get("name")
             if name and ch.card.base_name != name:
@@ -951,7 +958,7 @@ def team_static_stat(g, ch, stat):
             want = eff.get("classification")
             if want and not has_classification(g, ch, want):
                 continue
-            if eff.get("filter") and not legacy._matches(g, ch, eff["filter"]):
+            if eff.get("filter") and not _matches(g, ch, eff["filter"]):
                 continue
             ink = eff.get("ink")
             if ink and ink not in str(ch.card.ink_type):
@@ -1001,7 +1008,7 @@ def static_count(g, ch, per, eff):
     p = ch.owner
     if per == "other_classification":
         return sum(1 for c in g.my_chars(p) if c.uid != ch.uid
-                   and S.has_classification(g, c, eff.get("classification")))
+                   and has_classification(g, c, eff.get("classification")))
     if per == "items_in_play":
         return len(g.items[p])
     if per == "other_characters":
@@ -1064,7 +1071,7 @@ def blocks_challenge(g, attacker, defender):
             continue
         if scope == "others" and src is defender:
             continue
-        if scope == "classification" and not S.has_classification(
+        if scope == "classification" and not has_classification(
                 g, defender, eff.get("classification")):
             continue
         if scope == "filter" and not _matches(g, defender, eff.get("defender_filter")):
@@ -1123,7 +1130,7 @@ def can_challenge_ready_filtered(g, attacker, defender):
     if not (_on(g, "challenge_ready_filtered")):
         return False
     for e, eff in _SE(attacker.card.name, "challenge_ready_filtered"):
-        if S._char_matches(g, defender, eff.get("filter")):
+        if _char_matches(g, defender, eff.get("filter")):
             return True
     return False
 
@@ -1149,7 +1156,7 @@ def shift_discount(g, p, card):
             n += eff.get("amount", 1)
     for e, eff in _SE(card.name, "self_shift_discount_per"):
         n += sum(1 for c in g.players[p].discard
-                 if S._card_matches(c, eff.get("filter")))
+                 if _card_matches(c, eff.get("filter")))
     return n
 
 
@@ -1172,7 +1179,7 @@ def team_no_damage(g, ch):
     if not (_on(g, "team_no_damage")):
         return False
     for src, e, eff in _statics(g, list(g.my_chars(ch.owner)), "team_no_damage"):
-        if S._char_matches(g, ch, eff.get("filter")):
+        if _char_matches(g, ch, eff.get("filter")):
             return True
     return False
 
@@ -1207,14 +1214,14 @@ def item_alt_cost_available(g, p, card):
     if card.name not in _names_static("alt_exert_items") \
             and card.name not in _names_static("alt_banish_item"):
         return None
-    for e in S.entries_for(card.name, "static"):
+    for e in entries_for(card.name, "static"):
         eff = e.get("effect", {})
         t = eff.get("type")
         if t == "alt_exert_items":
             if sum(1 for i in g.items[p] if not i.exerted) >= eff.get("count", 4):
                 return eff
         elif t == "alt_banish_item":
-            if g.active == p and any(i.exerted or not S.entries_for(i.card.name, "static")
+            if g.active == p and any(i.exerted or not entries_for(i.card.name, "static")
                                      for i in g.items[p]):
                 return eff
     return None
@@ -1224,12 +1231,12 @@ def pay_item_alt_cost(g, p, card, eff):
     t = eff.get("type")
     if t == "alt_exert_items":
         ready = sorted([i for i in g.items[p] if not i.exerted],
-                       key=lambda i: bool(S.activated_entries(i.card.name)))
+                       key=lambda i: bool(activated_entries(i.card.name)))
         for i in ready[:eff.get("count", 4)]:
             i.exerted = True
     elif t == "alt_banish_item":
         pool = [i for i in g.items[p]
-                if i.exerted or not S.entries_for(i.card.name, "static")]
+                if i.exerted or not entries_for(i.card.name, "static")]
         if pool:
             g.banish_item(min(pool, key=lambda i: i.card.cost))
 
@@ -1281,7 +1288,7 @@ def lore_gain_blocked(g, p):
 def location_self_protected(g, loc):
     for e, eff in _SE(loc.card.name, "location_unchallengeable_if"):
         if True and \
-                S.check_condition(g, loc.owner,
+                check_condition(g, loc.owner,
                                   {"card": loc.card, "source": loc, "loc": loc},
                                   e.get("condition")):
             return True
@@ -1377,7 +1384,7 @@ def cost_per(g, p, per, eff):
         return sum(1 for i in g.items[p] if i.card.base_name == eff.get("name"))
     if per == "own_classification":                  # Seeking the Half Crown
         return sum(1 for c in g.my_chars(p)
-                   if S.has_classification(g, c, eff.get("classification")))
+                   if has_classification(g, c, eff.get("classification")))
     if per == "your_items":                           # Sheriff - BB
         return len(g.items[p])
     if per == "opp_banished_in_challenge":            # Namaari - RD
@@ -1398,7 +1405,7 @@ def _discard_shift_pool(g, p, card, spec):
     hand = list(g.players[p].hand)
     if card in hand:
         hand.remove(card)
-    return [c for c in hand if S._card_matches(c, spec.get("filter"))]
+    return [c for c in hand if _card_matches(c, spec.get("filter"))]
 
 
 def discard_shift_onto(g, p, card, ch):
@@ -1407,8 +1414,8 @@ def discard_shift_onto(g, p, card, ch):
     if spec is None:
         return False
     names = spec.get("onto") or [card.base_name]
-    if ch.card.base_name not in names and not S.accepts_any_shift(g, ch) \
-            and card.base_name not in S.shift_aliases(ch.card):
+    if ch.card.base_name not in names and not accepts_any_shift(g, ch) \
+            and card.base_name not in shift_aliases(ch.card):
         return False
     return len(_discard_shift_pool(g, p, card, spec)) >= spec.get("count", 1)
 
@@ -1422,7 +1429,7 @@ def pay_discard_shift(g, p, card):
     if held:
         pl.hand.remove(card)
     for _ in range(spec.get("count", 1)):
-        pool = [c for c in pl.hand if S._card_matches(c, spec.get("filter"))]
+        pool = [c for c in pl.hand if _card_matches(c, spec.get("filter"))]
         if not pool:
             break
         c = min(pool, key=lambda c: (c.cost, c.lore))
@@ -1529,7 +1536,7 @@ def here_play_discount(g, p, card):
     n = 0
     for loc in g.my_locs(p):
         for e, eff in _SE(loc.card.name, "here_play_discount"):
-            if not S._card_matches(card, {"card_type": eff.get("card_type")}):
+            if not _card_matches(card, {"card_type": eff.get("card_type")}):
                 continue
             here = [c for c in g.my_chars(p) if c.location == loc.uid
                     and _matches(g, c, eff.get("filter"))]
@@ -1566,5 +1573,3 @@ def redirect_damage(g, ch, amount):
 
 # Bound at the bottom: these modules import schema themselves.
 from .. import abilities  # noqa: E402
-from .. import legacy  # noqa: E402
-from .. import schema as S  # noqa: E402

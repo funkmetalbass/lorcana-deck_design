@@ -3,7 +3,7 @@ ink, or give ink drops.
 """
 from ..tables import effect
 from ..entries import entries_for
-from ..core import _char_matches
+from ..core import _card_matches, _char_matches, _opp_players
 from ..statics import item_has_ward
 from ..dispatch import _ink_facedown
 from .common import _card_value, _under_pile
@@ -228,7 +228,7 @@ def _each_ink_char(g, p, ctx, eff):
         c = min(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c), c.card.cost))
         g.chars.pop(c.uid, None)
         g.players[q].discard.extend(list(c.under) + list(c.boosted))
-        S._ink_facedown(g, q, c.card)
+        _ink_facedown(g, q, c.card)
         g.emit(f"schema: P{q} inks {c.card.base_name}")
 
 
@@ -242,7 +242,7 @@ def _banished_item_to_inkwell(g, p, ctx, eff):
     pl = g.players[p]
     if it.card in pl.discard:
         pl.discard.remove(it.card)
-        S._ink_facedown(g, p, it.card)
+        _ink_facedown(g, p, it.card)
 
 
 @effect("banished_loc_to_inkwell")
@@ -253,7 +253,7 @@ def _banished_loc_to_inkwell(g, p, ctx, eff):
     pl = g.players[p]
     if loc is not None and loc.card in pl.discard:
         pl.discard.remove(loc.card)
-        S._ink_facedown(g, p, loc.card)
+        _ink_facedown(g, p, loc.card)
 
 
 @effect("discard_char_to_inkwell")
@@ -261,11 +261,11 @@ def _discard_char_to_inkwell(g, p, ctx, eff):
     """Put a character card from your discard into your inkwell facedown and
     exerted (Great Stone Dragon). The cheapest."""
     pl = g.players[p]
-    pool = [c for c in pl.discard if S._card_matches(c, eff.get("filter") or CHAR_F)]
+    pool = [c for c in pl.discard if _card_matches(c, eff.get("filter") or CHAR_F)]
     if pool:
         c = min(pool, key=lambda c: c.cost)
         pl.discard.remove(c)
-        S._ink_facedown(g, p, c)
+        _ink_facedown(g, p, c)
 
 
 CHAR_F = {"card_type": "character"}
@@ -321,7 +321,7 @@ def _ink_hand(g, p, ctx, eff):
     pl = g.players[p]
     for c in list(pl.hand):
         pl.hand.remove(c)
-        S._ink_facedown(g, p, c)
+        _ink_facedown(g, p, c)
 
 
 @effect("look2_ink_one_top")
@@ -333,8 +333,8 @@ def _look2_ink_one_top(g, p, ctx, eff):
     if not n:
         return
     looked = sorted([pl.deck.pop() for _ in range(n)],
-                    key=lambda c: S._card_value(g, p, c))
-    S._ink_facedown(g, p, looked.pop(0))
+                    key=lambda c: _card_value(g, p, c))
+    _ink_facedown(g, p, looked.pop(0))
     pl.deck.extend(looked)
 
 
@@ -346,7 +346,7 @@ def _banished_char_to_inkwell(g, p, ctx, eff):
     pl = g.players[p]
     if ch is not None and ch.card in pl.discard:
         pl.discard.remove(ch.card)
-        S._ink_facedown(g, p, ch.card)
+        _ink_facedown(g, p, ch.card)
 
 
 @effect("discard_all_to_inkwell")
@@ -354,19 +354,18 @@ def _discard_all_to_inkwell(g, p, ctx, eff):
     """Put all matching cards from your discard into your inkwell facedown and
     exerted (Perdita - Determined Mother: Puppy character cards)."""
     pl = g.players[p]
-    for c in [c for c in pl.discard if S._card_matches(c, eff.get("filter"))]:
+    for c in [c for c in pl.discard if _card_matches(c, eff.get("filter"))]:
         pl.discard.remove(c)
-        S._ink_facedown(g, p, c)
+        _ink_facedown(g, p, c)
 
 
 @effect("opponents_ink_top")
 def _opponents_ink_top(g, p, ctx, eff):
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         pl = g.players[q]
         if pl.deck:
-            S._ink_facedown(g, q, pl.deck.pop())
+            _ink_facedown(g, q, pl.deck.pop())
 
 
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402
-from ... import schema as S  # noqa: E402

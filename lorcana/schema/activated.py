@@ -1,8 +1,13 @@
-"""Activated abilities: which entries a card or item can activate, paying their costs, and abilities granted to other permanents (granted entries and activations).
+"""Activated abilities: which entries a card or item can activate, paying their
+costs, and abilities granted to other permanents (granted entries and
+activations).
 """
 from .entries import entries_for
 from .gate import _all_perms, _on, _statics
-from .core import _char_matches, _live, _matches, _obj_is_char, _once_key, check_condition, has_classification
+from .core import (
+    _char_matches, _live, _matches, _obj_is_char, _once_key, apply_effect,
+    check_condition, has_classification,
+)
 
 
 def granted_entries(g, ch, trigger):
@@ -168,12 +173,12 @@ def granted_activations(g, p):
         cost = entry.get("cost") or {}
         if g.players[p].ink_ready < cost.get("ink", 0):
             continue
-        if not S.check_condition(g, p, {}, entry.get("condition")):
+        if not check_condition(g, p, {}, entry.get("condition")):
             continue
         for c in g.my_chars(p):
             if cost.get("exert") and (c.exerted or not g.is_dry(c)):
                 continue
-            if not S._char_matches(g, c, e.get("filter")) \
+            if not _char_matches(g, c, e.get("filter")) \
                     or c.uid == e.get("exclude"):
                 continue
             acts.append(("activate", "legacy_grant", c.uid, i))
@@ -190,7 +195,7 @@ def apply_granted_activation(g, p, action):
         ch.exerted = True
     if cost.get("ink"):
         g.pay_ink(p, cost["ink"])
-    S.apply_effect(g, p, {"card": ch.card, "char": ch, "source": ch},
+    apply_effect(g, p, {"card": ch.card, "char": ch, "source": ch},
                    entry.get("effect"))
 
 
@@ -214,4 +219,3 @@ def static_granted(g, ch, trigger):
 
 # Bound at the bottom: these modules import schema themselves.
 from .. import abilities  # noqa: E402
-from .. import schema as S  # noqa: E402

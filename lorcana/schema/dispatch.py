@@ -1,9 +1,19 @@
-"""Triggered abilities: the dispatch_* functions the engine and abilities.py call when something happens (a card is played, quests, challenges, is banished, moves, sings, draws, discards, a turn starts or ends), the note_* functions that record events for later triggers, and the "you may" ids exposed to search.
+"""Triggered abilities: the dispatch_* functions the engine and abilities.py
+call when something happens (a card is played, quests, challenges, is
+banished, moves, sings, draws, discards, a turn starts or ends), the note_*
+functions that record events for later triggers, and the "you may" ids
+exposed to search.
 """
 from .entries import entries_for
-from .gate import _E, _all_perms, _on
-from .core import _card_matches, _char_matches, _obj_is_char, _once_key, _run, apply_effect, check_condition, has_classification
-from .activated import _granted_here_entries, _pay_activation_cost, activated_entries, consume_granted, granted_entries, granted_here_usable
+from .gate import _all_perms, _E, _on
+from .core import (
+    _card_matches, _char_matches, _matches, _obj_is_char, _once_key, _run,
+    apply_effect, check_condition, has_classification,
+)
+from .activated import (
+    _granted_here_entries, _pay_activation_cost, activated_entries,
+    consume_granted, granted_entries, granted_here_usable, static_granted,
+)
 from .statics import item_has_ward
 
 
@@ -169,7 +179,7 @@ def dispatch_sing(g, p, singer, song, together=False):
     if ents and singer.uid in g.chars:
         _run(g, p, {"card": singer.card, "char": singer, "source": singer,
                     "song": song, "together": together}, ents)
-    legacy.dispatch_ally_sing(g, p, singer, song)   # Pepa / Isabela / Dolores
+    dispatch_ally_sing(g, p, singer, song)   # Pepa / Isabela / Dolores
 
 
 def dispatch_drop_removed(g, p, n):
@@ -351,7 +361,7 @@ def dispatch_play_character(g, p, card, obj):
             if want and not (card.classifications & set(want)):
                 continue
             pf = e.get("played_filter")         # generic (Sets 1-8 cards)
-            if pf and (obj is None or not legacy._matches(g, obj, pf)):
+            if pf and (obj is None or not _matches(g, obj, pf)):
                 continue
             minstr = e.get("played_min_strength")
             if minstr is not None:
@@ -647,7 +657,7 @@ def dispatch_banish(g, ch, cause="damage"):
     board, so conditions read the post-banish state."""
     ents = list(entries_for(ch.card.name, "on_banish")) \
         + granted_entries(g, ch, "on_banish") \
-        + legacy.static_granted(g, ch, "on_banish")  # Flotsam - Ursula's "Baby"
+        + static_granted(g, ch, "on_banish")  # Flotsam - Ursula's "Baby"
     if ents:
         _run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch,
                            "cause": cause}, ents)
@@ -670,7 +680,7 @@ def dispatch_ally_quest(g, quester):
             if minstr is not None and g.eff_strength(quester) < minstr:
                 continue
             qf = e.get("quester_filter")              # generic (Sets 1-8)
-            if qf and not legacy._matches(g, quester, qf):
+            if qf and not _matches(g, quester, qf):
                 continue
             if not e.get("include_self") \
                     and getattr(src, "uid", None) == quester.uid:
@@ -734,7 +744,7 @@ def dispatch_ally_banished(g, ch, cause="damage"):
             if want and want not in ch.card.classifications:
                 continue
             bf = e.get("banished_filter")       # generic (Sets 1-8 cards)
-            if bf and not legacy._matches(g, ch, bf):
+            if bf and not _matches(g, ch, bf):
                 continue
             # Minnie Mouse - Amethyst Champion: "other Amethyst characters"
             wink = e.get("banished_ink")
@@ -756,7 +766,7 @@ def dispatch_ally_banished(g, ch, cause="damage"):
                 if want and want not in ch.card.classifications:
                     continue
                 bf = e.get("banished_filter")
-                if bf and not legacy._matches(g, ch, bf):
+                if bf and not _matches(g, ch, bf):
                     continue
                 mc = e.get("banished_max_cost")
                 if mc is not None and ch.card.cost > mc:
@@ -773,7 +783,7 @@ def dispatch_location_banished(g, loc):
     if ents:
         _run(g, loc.owner,
              {"card": loc.card, "loc": loc, "source": loc}, ents)
-    legacy.dispatch_own_location_banished(g, loc)   # Triton - Young Prince
+    dispatch_own_location_banished(g, loc)   # Triton - Young Prince
 
 
 def note_move_discount_used(g, ch):
@@ -830,7 +840,7 @@ def dispatch_ally_challenges(g, attacker, defender):
             if want and want not in attacker.card.classifications:
                 continue
             af = e.get("attacker_filter")
-            if af and not legacy._matches(g, attacker, af):
+            if af and not _matches(g, attacker, af):
                 continue
             if e.get("include_self") is False and src.uid == attacker.uid:
                 continue
@@ -891,7 +901,7 @@ def dispatch_challenger_banished(g, attacker, defender):
         return
     ents = _E(attacker.card.name, "on_challenger_banished")
     if ents:
-        S._run(g, attacker.owner,
+        _run(g, attacker.owner,
                {"card": attacker.card, "char": defender, "source": attacker},
                ents)
 
@@ -905,7 +915,7 @@ def dispatch_ally_sing(g, p, singer, song):
     for src in list(g.my_chars(p)):
         ents = _E(src.card.name, "on_ally_sing")
         if ents:
-            S._run(g, p, {"card": src.card, "char": singer, "source": src,
+            _run(g, p, {"card": src.card, "char": singer, "source": src,
                           "song": song}, ents)
 
 
@@ -918,9 +928,9 @@ def note_rfd(g, p, card):
     for src in list(g.my_chars(p)):
         ents = _E(src.card.name, "on_rfd")
         for e in ents:
-            if not S._card_matches(card, e.get("returned_filter")):
+            if not _card_matches(card, e.get("returned_filter")):
                 continue
-            S._run(g, p, {"card": src.card, "char": src, "source": src,
+            _run(g, p, {"card": src.card, "char": src, "source": src,
                           "returned_card": card}, [e])
 
 
@@ -936,7 +946,7 @@ def pre_challenge(g, attacker, defender):
     for src in list(g.my_chars(q)):
         ents = _E(src.card.name, "on_ally_challenged_pre")
         if ents:
-            S._run(g, q, {"card": src.card, "char": attacker, "source": src},
+            _run(g, q, {"card": src.card, "char": attacker, "source": src},
                    ents)
 
 
@@ -953,7 +963,7 @@ def after_action(g, p, card):
         pl = g.players[p]
         if card in pl.discard:
             pl.discard.remove(card)
-            S._ink_facedown(g, p, card)
+            _ink_facedown(g, p, card)
 
 
 def dispatch_card_played(g, p, card, obj=None):
@@ -964,14 +974,14 @@ def dispatch_card_played(g, p, card, obj=None):
     for src in list(g.my_chars(p)):
         ents = _E(src.card.name, "on_play_card")
         if ents and src is not obj:
-            S._run(g, p, {"card": src.card, "char": src, "source": src,
+            _run(g, p, {"card": src.card, "char": src, "source": src,
                           "played_card": card}, ents)
     if card.is_character and obj is not None:        # Queen of Hearts - UB
         for q in g.opponents(p):
             for src in list(g.my_chars(q)):
                 ents = _E(src.card.name, "on_opponent_play_character")
                 if ents:
-                    S._run(g, q, {"card": src.card, "char": obj, "source": src},
+                    _run(g, q, {"card": src.card, "char": obj, "source": src},
                            ents)
 
 
@@ -983,7 +993,7 @@ def start_of_turn_from_discard(g, p):
     for card in list(g.players[p].discard):
         ents = _E(card.name, "on_turn_start_in_discard")
         if ents:
-            S._run(g, p, {"card": card, "char": None, "source": None}, ents)
+            _run(g, p, {"card": card, "char": None, "source": None}, ents)
 
 
 def note_inked(g, p):
@@ -1006,7 +1016,7 @@ def dispatch_support_chosen(g, supporter, target):
     for src in list(g.my_chars(p)):
         ents = _E(src.card.name, "on_support_chosen")
         if ents:
-            S._run(g, p, {"card": src.card, "char": target, "source": src}, ents)
+            _run(g, p, {"card": src.card, "char": target, "source": src}, ents)
 
 
 def dispatch_banishes_from_here(g, attacker, defender):
@@ -1019,7 +1029,7 @@ def dispatch_banishes_from_here(g, attacker, defender):
         return
     ents = _E(loc.card.name, "on_banish_from_here")
     if ents:
-        S._run(g, loc.owner, {"card": loc.card, "char": attacker, "source": loc},
+        _run(g, loc.owner, {"card": loc.card, "char": attacker, "source": loc},
                ents)
 
 
@@ -1032,7 +1042,7 @@ def dispatch_own_location_banished(g, loc):
     for src in list(g.my_chars(p)):
         ents = _E(src.card.name, "on_own_location_banished")
         if ents:
-            S._run(g, p, {"card": src.card, "char": src, "source": src,
+            _run(g, p, {"card": src.card, "char": src, "source": src,
                           "loc": loc}, ents)
 
 
@@ -1045,8 +1055,8 @@ def dispatch_own_item_banished(g, item):
     for src in list(g.my_chars(p)) + list(g.items[p]):
         ents = _E(src.card.name, "on_own_item_banished")
         if ents:
-            S._run(g, p, {"card": src.card,
-                          "char": src if S._obj_is_char(src) else None,
+            _run(g, p, {"card": src.card,
+                          "char": src if _obj_is_char(src) else None,
                           "source": src, "item": item}, ents)
 
 
@@ -1064,7 +1074,7 @@ def dispatch_challenged_banished_here(g, defender, attacker):
         return
     ents = _E(loc.card.name, "on_challenged_banished_here")
     if ents:
-        S._run(g, loc.owner, {"card": loc.card, "char": attacker, "source": loc},
+        _run(g, loc.owner, {"card": loc.card, "char": attacker, "source": loc},
                ents)
 
 
@@ -1076,14 +1086,14 @@ def dispatch_draw(g, p):
     for src in list(g.my_chars(p)) + list(g.items[p]):
         ents = _E(src.card.name, "on_draw")
         if ents:
-            S._run(g, p, {"card": src.card,
-                          "char": src if S._obj_is_char(src) else None,
+            _run(g, p, {"card": src.card,
+                          "char": src if _obj_is_char(src) else None,
                           "source": src}, ents)
     for q in g.opponents(p):
         for src in list(g.my_chars(q)):
             ents = _E(src.card.name, "on_opponent_draw")
             if ents:
-                S._run(g, q, {"card": src.card, "char": src, "source": src},
+                _run(g, q, {"card": src.card, "char": src, "source": src},
                        ents)
 
 
@@ -1093,20 +1103,20 @@ def note_returned(g, ch):
     Shapeshifter). Fired by the schema return effects."""
     if not (_on(g, "on_ally_returned") or _on(g, "on_opposing_returned")):
         return
-    if S._obj_is_char(ch):
+    if _obj_is_char(ch):
         for src in list(g.my_chars(ch.owner)):
             if src.uid == ch.uid:
                 continue
             ents = _E(src.card.name, "on_ally_returned")
             if ents:
-                S._run(g, ch.owner, {"card": src.card, "char": ch, "source": src},
+                _run(g, ch.owner, {"card": src.card, "char": ch, "source": src},
                        ents)
     for q in g.opponents(ch.owner):          # Maleficent's Staff
         for src in _all_perms(g, q):
             ents = _E(src.card.name, "on_opposing_returned")
             if ents:
-                S._run(g, q, {"card": src.card,
-                              "char": src if S._obj_is_char(src) else None,
+                _run(g, q, {"card": src.card,
+                              "char": src if _obj_is_char(src) else None,
                               "source": src}, ents)
 
 
@@ -1120,7 +1130,7 @@ def dispatch_readied(g, chars):
             continue
         ents = _E(ch.card.name, "on_ready_self")
         if ents:
-            S._run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch},
+            _run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch},
                    ents)
 
 
@@ -1144,18 +1154,18 @@ def _dispatch_damaged(g, ch, amount):
     for src in list(g.my_chars(ch.owner)):
         ents = _E(src.card.name, "on_ally_damaged")
         for e in ents:
-            if S._char_matches(g, ch, e.get("damaged_filter")):
-                S._run(g, ch.owner, {"card": src.card, "char": ch, "source": src},
+            if _char_matches(g, ch, e.get("damaged_filter")):
+                _run(g, ch.owner, {"card": src.card, "char": ch, "source": src},
                        [e])
     ents = _E(ch.card.name, "on_self_damaged")
     if ents:
-        S._run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch,
+        _run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch,
                              "damage_amount": amount}, ents)
     for q in g.opponents(ch.owner):
         for src in list(g.my_chars(q)):
             ents = _E(src.card.name, "on_opposing_damaged")
             if ents:
-                S._run(g, q, {"card": src.card, "char": ch, "source": src},
+                _run(g, q, {"card": src.card, "char": ch, "source": src},
                        ents)
 
 
@@ -1168,19 +1178,17 @@ def dispatch_discard_watchers(g, p, card):
     for src in list(g.my_chars(p)) + list(g.items[p]):
         ents = _E(src.card.name, "on_you_discard")
         if ents:
-            S._run(g, p, {"card": src.card,
-                          "char": src if S._obj_is_char(src) else None,
+            _run(g, p, {"card": src.card,
+                          "char": src if _obj_is_char(src) else None,
                           "source": src}, ents)
     for q in g.opponents(p):
         for src in list(g.my_chars(q)) + list(g.items[q]):
             ents = _E(src.card.name, "on_opponent_discard")
             if ents:
-                S._run(g, q, {"card": src.card,
-                              "char": src if S._obj_is_char(src) else None,
+                _run(g, q, {"card": src.card,
+                              "char": src if _obj_is_char(src) else None,
                               "source": src}, ents)
 
 
 # Bound at the bottom: these modules import schema themselves.
 from .. import abilities  # noqa: E402
-from .. import legacy  # noqa: E402
-from .. import schema as S  # noqa: E402

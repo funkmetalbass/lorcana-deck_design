@@ -279,7 +279,7 @@ def _play_from_inkwell(g, p, ctx, eff):
     """Look at the cards in your inkwell; you may play a matching card from
     there for free (Pongo - Dear Old Dad: a Puppy character)."""
     pl = g.players[p]
-    pool = [c for c in pl.ink_cards if S._card_matches(c, eff.get("filter"))]
+    pool = [c for c in pl.ink_cards if _card_matches(c, eff.get("filter"))]
     if not pool:
         return
     c = max(pool, key=lambda c: c.cost)
@@ -305,4 +305,3 @@ def _each_play_char_free(g, p, ctx, eff):
 
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402
-from ... import schema as S  # noqa: E402

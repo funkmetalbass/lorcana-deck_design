@@ -1,7 +1,13 @@
-"""Conditions: each @condition("type") function takes (g, p, ctx, cond) and returns whether the condition holds (ctx may hold 'char', the acting character, and 'card'). check_condition (core.py) looks the type up and runs it.
+"""Conditions: each @condition("type") function takes (g, p, ctx, cond) and
+returns whether the condition holds (ctx may hold 'char', the acting
+character, and 'card'). check_condition (core.py) looks the type up and runs
+it.
 """
 from .tables import condition
-from .core import _card_matches, _char_matches, _matches, _obj_is_char, check_condition, has_classification, has_singer
+from .core import (
+    _card_matches, _char_matches, _matches, _obj_is_char, check_condition,
+    has_classification, has_singer,
+)
 from .statics import item_has_ward
 from .dispatch import _ink_count
 
@@ -854,7 +860,7 @@ def _cards_under(obj):
 
 @condition("hand_has_type")
 def _hand_has_type(g, p, ctx, cond):
-    return any(S._card_matches(c, cond.get("filter")) for c in g.players[p].hand)
+    return any(_card_matches(c, cond.get("filter")) for c in g.players[p].hand)
 
 
 @condition("opposing_matching")
@@ -902,7 +908,7 @@ def _challenge_target_damaged(g, p, ctx, cond):
 
 @condition("not")
 def _not(g, p, ctx, cond):
-    return not S.check_condition(g, p, ctx, cond.get("cond"))
+    return not check_condition(g, p, ctx, cond.get("cond"))
 
 
 @condition("challenge_target_matches")
@@ -914,7 +920,7 @@ def _challenge_target_matches(g, p, ctx, cond):
     if not cc or me is None or cc[0] != me.uid:
         return False
     d = g.chars.get(cc[1])
-    return d is not None and S._char_matches(g, d, cond.get("filter"))
+    return d is not None and _char_matches(g, d, cond.get("filter"))
 
 
 @condition("own_location_damaged")
@@ -1039,7 +1045,7 @@ def _moved_from_location(g, p, ctx, cond):
 def _char_here_matching(g, p, ctx, cond):
     loc = ctx.get("source")
     return any(c.location == getattr(loc, "uid", -1)
-               and S._char_matches(g, c, cond.get("filter"))
+               and _char_matches(g, c, cond.get("filter"))
                for c in g.my_chars(p))
 
 
@@ -1070,7 +1076,7 @@ def _played_not_song(g, p, ctx, cond):
 @condition("shifted_card_matches")
 def _shifted_card_matches(g, p, ctx, cond):
     ch = ctx.get("char")
-    return ch is not None and S._card_matches(ch.card, cond.get("filter"))
+    return ch is not None and _card_matches(ch.card, cond.get("filter"))
 
 
 @condition("own_damaged_this_turn")
@@ -1080,7 +1086,7 @@ def _own_damaged_this_turn(g, p, ctx, cond):
 
 @condition("any_in_play")
 def _any_in_play(g, p, ctx, cond):
-    return any(S._char_matches(g, c, cond.get("filter")) for c in g.chars.values())
+    return any(_char_matches(g, c, cond.get("filter")) for c in g.chars.values())
 
 
 @condition("challenges_this_turn_exactly")
@@ -1109,4 +1115,3 @@ def _inked_this_turn(g, p, ctx, cond):
 # Bound at the bottom: these modules import schema themselves.
 from .. import abilities  # noqa: E402
 from .. import abilities as A  # noqa: E402
-from .. import schema as S  # noqa: E402

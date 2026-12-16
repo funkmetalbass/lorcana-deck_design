@@ -2,7 +2,10 @@
 """
 from ..tables import effect
 from ..entries import entries_for
-from ..core import _char_matches, _matches, _obj_is_char, _opp_players, _resolve_target, _src, apply_effect, check_condition, has_classification
+from ..core import (
+    _char_matches, _matches, _obj_is_char, _opp_players, _resolve_target,
+    _src, apply_effect, check_condition, has_classification,
+)
 from ..statics import item_has_ward
 from ..dispatch import _ink_facedown
 
@@ -666,7 +669,7 @@ def _heal_then_draw_per(g, p, ctx, eff):
     """Remove up to N damage from one of your characters; draw a card for
     each 1 damage removed (Rapunzel - Gifted with Healing)."""
     pool = [c for c in g.my_chars(p) if c.damage > 0
-            and S._char_matches(g, c, eff.get("filter"))]
+            and _char_matches(g, c, eff.get("filter"))]
     if not pool:
         return
     tgt = max(pool, key=lambda c: (min(c.damage, eff.get("amount", 3)),
@@ -701,7 +704,7 @@ def _self_damage_then(g, p, ctx, eff):
     ctx.setdefault("damaged_uids", set()).add(c.uid)
     g.deal_damage(c, n)
     if eff.get("then") and g.winner is None:
-        S.apply_effect(g, p, ctx, eff["then"])
+        apply_effect(g, p, ctx, eff["then"])
 
 
 @effect("heal_source")
@@ -709,7 +712,7 @@ def _heal_source(g, p, ctx, eff):
     """Remove up to N damage from the ability's own character, also from a
     watcher (King Louie - Jungle VIP)."""
     me = _src(ctx)
-    if me is not None and S._obj_is_char(me) and me.uid in g.chars:
+    if me is not None and _obj_is_char(me) and me.uid in g.chars:
         g.remove_damage(me, eff.get("amount", 1))
 
 
@@ -735,11 +738,11 @@ def _heal_location(g, p, ctx, eff):
 def _banish_source_then(g, p, ctx, eff):
     """Banish this character to run 'then' (Chernabog's Followers)."""
     me = _src(ctx)
-    if me is None or not S._obj_is_char(me) or me.uid not in g.chars:
+    if me is None or not _obj_is_char(me) or me.uid not in g.chars:
         return
     g.banish_char(me, cause="effect")
     if eff.get("then") and g.winner is None:
-        S.apply_effect(g, p, ctx, eff["then"])
+        apply_effect(g, p, ctx, eff["then"])
 
 
 @effect("deal_damage_ctx_amount")
@@ -813,7 +816,7 @@ def _banish_loc_or_item(g, p, ctx, eff):
     costliest opposing one."""
     cands = [("loc", l) for l in g.opp_locs(p)] + \
         [("item", i) for q in g.opponents(p) for i in g.items[q]
-         if not S.item_has_ward(g, i)]
+         if not item_has_ward(g, i)]
     if not cands:
         return
     kind, obj = max(cands, key=lambda t: t[1].card.cost)
@@ -822,7 +825,7 @@ def _banish_loc_or_item(g, p, ctx, eff):
     else:
         g.banish_item(obj)
     if eff.get("then"):
-        S.apply_effect(g, p, ctx, eff["then"])
+        apply_effect(g, p, ctx, eff["then"])
 
 
 @effect("damage_damaged_char_or_loc")
@@ -844,7 +847,7 @@ def _punisher(g, p, ctx, eff):
     """Each opponent may choose and discard a card; for each who doesn't,
     you gain lore / draw (Sign the Scroll, Ursula's Trickery). An opponent
     with a card in hand discards their worst one."""
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         if g.players[q].hand:
             c = A._worst_hand_card(g, q)
             g.players[q].hand.remove(c)
@@ -861,7 +864,7 @@ def _banish_item_owner_lore(g, p, ctx, eff):
     """Banish chosen item; its player gains N lore (Glean). Prefers an
     opposing item."""
     cands = [i for q in g.opponents(p) for i in g.items[q]
-             if not S.item_has_ward(g, i)]
+             if not item_has_ward(g, i)]
     if not cands:
         cands = list(g.items[p])
     if not cands:
@@ -879,7 +882,7 @@ def _heal_triggering(g, p, ctx, eff):
     if ch is None or ch.uid not in g.chars:
         return
     n = eff.get("amount", 2)
-    if eff.get("bonus_filter") and S._char_matches(g, ch, eff["bonus_filter"]):
+    if eff.get("bonus_filter") and _char_matches(g, ch, eff["bonus_filter"]):
         n = eff.get("amount_if", n)
     g.remove_damage(ch, n)
 
@@ -889,7 +892,7 @@ def _damage_count(g, p, ctx, eff):
     """Deal damage to chosen character equal to the number of your
     characters matching a filter (Mickey Mouse - Playful Sorcerer)."""
     me = _src(ctx)
-    n = sum(1 for c in g.my_chars(p) if S._char_matches(g, c, eff.get("filter"))
+    n = sum(1 for c in g.my_chars(p) if _char_matches(g, c, eff.get("filter"))
             and not (eff.get("exclude_self") and c.uid == getattr(me, "uid", None)))
     if n:
         tgt = A._best_opp_char(g, p)
@@ -903,7 +906,7 @@ def _opp_damage_own(g, p, ctx, eff):
     them (Triton's Decree). They pick one that survives, else their least
     valuable."""
     n = eff.get("amount", 2)
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         pool = list(g.my_chars(q))
         if not pool:
             continue
@@ -935,7 +938,7 @@ def _banish_source_loc_then(g, p, ctx, eff):
         return
     g.banish_loc(loc)
     if eff.get("then"):
-        S.apply_effect(g, p, ctx, eff["then"])
+        apply_effect(g, p, ctx, eff["then"])
 
 
 @effect("self_damage_buff")
@@ -961,7 +964,7 @@ def _banish_items_draw(g, p, ctx, eff):
     """Banish any number of your items, then draw a card for each (Royal
     Tantrum). Banishes exerted items and ones with no ongoing ability."""
     items = [i for i in g.items[p]
-             if i.exerted or not S.entries_for(i.card.name, "static")]
+             if i.exerted or not entries_for(i.card.name, "static")]
     for i in items:
         g.banish_item(i)
     if items:
@@ -975,7 +978,7 @@ def _damage_by_moved(g, p, ctx, eff):
     ch = ctx.get("char")
     n = eff.get("amount", 1)
     if ch is not None and eff.get("bonus_filter") \
-            and S._char_matches(g, ch, eff["bonus_filter"]):
+            and _char_matches(g, ch, eff["bonus_filter"]):
         n = eff.get("amount_if", n)
     tgt = A._best_opp_char(g, p)
     if tgt is not None:
@@ -1023,7 +1026,7 @@ def _damage_char_or_loc_here(g, p, ctx, eff):
     loc = ctx.get("source")
     n = sum(1 for c in g.my_chars(p) if c.location == getattr(loc, "uid", -1))
     if n:
-        S.apply_effect(g, p, ctx, {"type": "damage_char_or_loc", "amount": n})
+        apply_effect(g, p, ctx, {"type": "damage_char_or_loc", "amount": n})
 
 
 @effect("move_damage_from_here")
@@ -1070,14 +1073,14 @@ def _put_damage_triggering(g, p, ctx, eff):
 def _banish_own_items_then(g, p, ctx, eff):
     """Banish N of your items to run 'then' (Beast - Frustrated Designer)."""
     n = eff.get("count", 2)
-    items = sorted(g.items[p], key=lambda i: (bool(S.entries_for(i.card.name, "static")),
+    items = sorted(g.items[p], key=lambda i: (bool(entries_for(i.card.name, "static")),
                                                i.card.cost))
     if len(items) < n:
         return
     for it in items[:n]:
         g.banish_item(it)
     if eff.get("then"):
-        S.apply_effect(g, p, ctx, eff["then"])
+        apply_effect(g, p, ctx, eff["then"])
 
 
 @effect("damage_all_chars")
@@ -1155,4 +1158,3 @@ def _banish_opposing_locations(g, p, ctx, eff):
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402
 from ... import abilities as A  # noqa: E402
-from ... import schema as S  # noqa: E402

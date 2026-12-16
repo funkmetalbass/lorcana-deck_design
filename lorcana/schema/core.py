@@ -9,7 +9,7 @@
   _resolve_target, _opp_players.
 - Small board helpers: _obj_is_char, _src, _live, has_singer.
 """
-from .tables import _CONDITIONS, _EFFECTS
+from .tables import _CONDITIONS, _EFFECTS, STATIC_TYPES
 from .entries import entries_for
 
 
@@ -150,7 +150,7 @@ def _char_matches(g, ch, filt):
         return False
     if filt.get("has_boost") and abilities.boost_cost(ch.card) is None:
         return False
-    return legacy.extra_matches(g, ch, filt)
+    return extra_matches(g, ch, filt)
 
 
 def has_singer(g, ch):
@@ -198,7 +198,7 @@ def apply_effect(g, p, ctx, eff):
                            "may_enter_exerted", "team_no_ready_except",
                            "conditional_shift", "opp_ink_enters_exerted",
                            "grant_activated_here", "team_cost_reduction") \
-            or eff.get("type") in legacy.STATIC_TYPES:
+            or eff.get("type") in STATIC_TYPES:
         return          # consumed by the static hooks, not dispatched
     fn = _EFFECTS.get(eff.get("type"))
     if fn is None:
@@ -348,9 +348,9 @@ def _src(ctx):
 
 
 def _live(g, src, e):
-    return S.check_condition(g, src.owner,
+    return check_condition(g, src.owner,
                              {"card": src.card,
-                              "char": src if S._obj_is_char(src) else None,
+                              "char": src if _obj_is_char(src) else None,
                               "source": src},
                              e.get("condition"))
 
@@ -358,7 +358,7 @@ def _live(g, src, e):
 def _matches(g, c, filt):
     """Character filter: schema._char_matches plus the keys below (which
     _char_matches also accepts, via extra_matches)."""
-    return S._char_matches(g, c, filt)
+    return _char_matches(g, c, filt)
 
 
 _EXTRA_SET = frozenset(("exerted", "ready", "keyword", "classification_any",
@@ -381,7 +381,7 @@ def extra_matches(g, c, filt):
     if filt.get("keyword") and not _has_kw(g, c, filt["keyword"]):
         return False
     if filt.get("classification_any") and not any(
-            S.has_classification(g, c, x) for x in filt["classification_any"]):
+            has_classification(g, c, x) for x in filt["classification_any"]):
         return False
     if filt.get("shifted") and not c.under:
         return False
@@ -412,7 +412,7 @@ def _has_kw(g, c, kw):
     if fn is not None:
         return bool(fn(g, c))
     if kw == "singer":
-        return S.has_singer(g, c)
+        return has_singer(g, c)
     if kw == "challenger":
         return A.challenger_bonus(g, c) > 0
     if kw == "resist":
@@ -423,5 +423,3 @@ def _has_kw(g, c, kw):
 # Bound at the bottom: these modules import schema themselves.
 from .. import abilities  # noqa: E402
 from .. import abilities as A  # noqa: E402
-from .. import legacy  # noqa: E402
-from .. import schema as S  # noqa: E402

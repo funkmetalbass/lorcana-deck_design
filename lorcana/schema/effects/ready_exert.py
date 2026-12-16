@@ -2,7 +2,12 @@
 or have characters enter play exerted.
 """
 from ..tables import effect
-from ..core import _char_matches, _matches, _obj_is_char, _src, apply_effect, has_classification
+from ..core import (
+    _char_matches, _matches, _obj_is_char, _opp_players, _src,
+    apply_effect, has_classification,
+)
+from ..activated import activated_entries
+from ..statics import item_has_ward
 
 
 @effect("exert_all_inkwell")
@@ -360,13 +365,13 @@ def _exert_own_then(g, p, ctx, eff):
     me = _src(ctx)
     pool = [c for c in g.my_chars(p) if not c.exerted
             and (me is None or c.uid != getattr(me, "uid", None))
-            and S._char_matches(g, c, eff.get("filter"))]
+            and _char_matches(g, c, eff.get("filter"))]
     if not pool:
         return
     c = min(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c)))
     c.exerted = True
     if eff.get("then"):
-        S.apply_effect(g, p, ctx, eff["then"])
+        apply_effect(g, p, ctx, eff["then"])
 
 
 @effect("exert_same_name")
@@ -431,7 +436,7 @@ def _ready_all_damage(g, p, ctx, eff):
 def _ready_source_item(g, p, ctx, eff):
     """Ready this item (Robin's Bow A BIT OF A LARK)."""
     it = ctx.get("source")
-    if it is not None and hasattr(it, "exerted") and not S._obj_is_char(it):
+    if it is not None and hasattr(it, "exerted") and not _obj_is_char(it):
         it.exerted = False
 
 
@@ -440,7 +445,7 @@ def _opp_exert_one_no_ready(g, p, ctx, eff):
     """Each opponent chooses and exerts one of their characters; those can't
     ready at the start of their next turn (Ursula's Plan). They pick their
     least valuable ready character."""
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         pool = [c for c in g.my_chars(q) if not c.exerted] or list(g.my_chars(q))
         if not pool:
             continue
@@ -457,10 +462,10 @@ def _exert_item_then(g, p, ctx, eff):
     pool = [i for i in g.items[p] if not i.exerted]
     if not pool:
         return
-    it = min(pool, key=lambda i: (bool(S.activated_entries(i.card.name)), i.card.cost))
+    it = min(pool, key=lambda i: (bool(activated_entries(i.card.name)), i.card.cost))
     it.exerted = True
     if eff.get("then"):
-        S.apply_effect(g, p, ctx, eff["then"])
+        apply_effect(g, p, ctx, eff["then"])
 
 
 @effect("lock_ready_while_source")
@@ -483,12 +488,12 @@ def _ready_then_if(g, p, ctx, eff):
     if not pool:
         return
     bonus = eff.get("if_filter")
-    c = max(pool, key=lambda c: (bool(bonus and S._char_matches(g, c, bonus)),
+    c = max(pool, key=lambda c: (bool(bonus and _char_matches(g, c, bonus)),
                                  g.eff_strength(c)))
     c.exerted = False
     g.turn_flags.add(("no_quest", c.uid))
-    if bonus and S._char_matches(g, c, bonus) and eff.get("then"):
-        S.apply_effect(g, p, ctx, eff["then"])
+    if bonus and _char_matches(g, c, bonus) and eff.get("then"):
+        apply_effect(g, p, ctx, eff["then"])
 
 
 @effect("exert_self")
@@ -496,7 +501,7 @@ def _exert_self(g, p, ctx, eff):
     """This character becomes exerted (Dale - Friend in Need enters play
     exerted unless you have Chip)."""
     me = _src(ctx)
-    if me is not None and S._obj_is_char(me):
+    if me is not None and _obj_is_char(me):
         me.exerted = True
 
 
@@ -505,7 +510,7 @@ def _ready_self_locked(g, p, ctx, eff):
     """Ready this character; it can't quest or challenge for the rest of
     this turn (Mr. Litwak - Arcade Owner)."""
     me = _src(ctx)
-    if me is None or not S._obj_is_char(me):
+    if me is None or not _obj_is_char(me):
         return
     me.exerted = False
     g.turn_flags.add(("no_quest", me.uid))
@@ -536,7 +541,7 @@ def _exert_item_no_ready(g, p, ctx, eff):
     """Exert chosen opposing item; it can't ready at the start of its next
     turn (Heihei - Not-So-Tricky Chicken). The costliest ready one."""
     cands = [i for q in g.opponents(p) for i in g.items[q]
-             if not i.exerted and not S.item_has_ward(g, i)]
+             if not i.exerted and not item_has_ward(g, i)]
     if not cands:
         return
     it = max(cands, key=lambda i: i.card.cost)
@@ -611,10 +616,9 @@ def _exert_triggering_then(g, p, ctx, eff):
         return
     ch.exerted = True
     if eff.get("then"):
-        S.apply_effect(g, p, ctx, eff["then"])
+        apply_effect(g, p, ctx, eff["then"])
 
 
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402
 from ... import abilities as A  # noqa: E402
-from ... import schema as S  # noqa: E402

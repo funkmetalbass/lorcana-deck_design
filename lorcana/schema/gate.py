@@ -7,8 +7,8 @@ Cards put into a game by hand need register_names(g, names). With
 LORCANA_CHECK_CACHE=1, _check_gate raises when a hook is skipped for a card
 that is in the game.
 """
-from ..checkmode import CheckFailure
-from ..checkmode import ENABLED as _CHECK
+from ..checkmode import CheckFailure, ENABLED as _CHECK
+from .entries import entries_for, registry
 
 
 _TRIG_IDX = None
@@ -23,7 +23,7 @@ def _build_index():
     asking schema.entries_for."""
     global _TRIG_IDX, _STYPE_IDX
     trig, stype = {}, {}
-    for name, ents in S.registry().items():
+    for name, ents in registry().items():
         if not isinstance(ents, list):
             continue
         for e in ents:
@@ -62,7 +62,7 @@ def active_keys(names):
     global _USES
     if _USES is None:
         _USES = {}
-        for n, ents in S.registry().items():
+        for n, ents in registry().items():
             if isinstance(ents, list):
                 out = set()
                 _collect(ents, out)
@@ -133,14 +133,14 @@ def _E(name, trigger):
     """schema.entries_for, short-circuited for names with no such trigger."""
     if name not in _names_with(trigger):
         return ()
-    return S.entries_for(name, trigger)
+    return entries_for(name, trigger)
 
 
 def _SE(name, etype):
     """The static entries of one effect type on a card: [(entry, eff)]."""
     if name not in _names_static(etype):
         return ()
-    return [(e, e.get("effect", {})) for e in S.entries_for(name, "static")
+    return [(e, e.get("effect", {})) for e in entries_for(name, "static")
             if e.get("effect", {}).get("type") == etype]
 
 
@@ -154,7 +154,7 @@ def _statics(g, objs, etype):
     for src in objs:
         if src.card.name not in names:
             continue
-        for e in S.entries_for(src.card.name, "static"):
+        for e in entries_for(src.card.name, "static"):
             eff = e.get("effect", {})
             if eff.get("type") == etype:
                 yield src, e, eff
@@ -162,7 +162,3 @@ def _statics(g, objs, etype):
 
 def _all_perms(g, p):
     return list(g.my_chars(p)) + list(g.items[p]) + list(g.my_locs(p))
-
-
-# Bound at the bottom: these modules import schema themselves.
-from .. import schema as S  # noqa: E402

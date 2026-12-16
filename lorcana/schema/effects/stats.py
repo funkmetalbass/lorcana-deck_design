@@ -3,7 +3,10 @@ classifications, protect, or restrict what characters can do (quest,
 challenge, sing, play actions).
 """
 from ..tables import effect
-from ..core import _char_matches, _matches, _resolve_target, _src, check_condition, has_classification, has_singer
+from ..core import (
+    _char_matches, _matches, _obj_is_char, _resolve_target, _src,
+    check_condition, has_classification, has_singer,
+)
 from ..conditions import _guitar_target
 from .deck_hand import _eff_scry_one
 
@@ -626,7 +629,7 @@ def _buff_yours_filtered(g, p, ctx, eff):
     n = 0
     amount = eff.get("amount", 1)
     if amount == "source_strength":            # Olaf - Carrot Enthusiast
-        amount = g.eff_strength(me) if me is not None and S._obj_is_char(me) else 0
+        amount = g.eff_strength(me) if me is not None and _obj_is_char(me) else 0
     pool = [c for c in g.my_chars(p)
             if not (eff.get("exclude_self") and me is not None
                     and c.uid == getattr(me, "uid", None))
@@ -819,7 +822,7 @@ def _protect_source(g, p, ctx, eff):
     """This character can't be challenged until the start of your next turn
     (Isabela Madrigal - In the Moment)."""
     me = _src(ctx)
-    if me is not None and S._obj_is_char(me):
+    if me is not None and _obj_is_char(me):
         g.effects.append({"kind": "protected", "target": me.uid, "amount": 0,
                           "until": p})
 
@@ -829,7 +832,7 @@ def _debuff_by_source_lore(g, p, ctx, eff):
     """Chosen opposing character loses Strength equal to this character's
     Lore (Minnie Mouse - Storyteller)."""
     me = _src(ctx)
-    n = g.eff_lore(me) if me is not None and S._obj_is_char(me) else 0
+    n = g.eff_lore(me) if me is not None and _obj_is_char(me) else 0
     tgt = A._best_opp_char(g, p, key=lambda c: (g.eff_strength(c), g.eff_lore(c)))
     if tgt is not None and n:
         g.effects.append({"kind": "str", "target": tgt.uid, "amount": -n,
@@ -916,4 +919,3 @@ def _stealth_mode(g, p, ctx, eff):
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402
 from ... import abilities as A  # noqa: E402
-from ... import schema as S  # noqa: E402

@@ -2686,7 +2686,7 @@
   "all_of": "_cond_all_of aea3aee0088c2761",
   "another_location_free": "_cond_another_location_free 48483f15cdef19e3",
   "any_card_under": "_cond_any_card_under d2e72520e0cc8e23",
-  "any_in_play": "_any_in_play ad6c74c4c48d47e8",
+  "any_in_play": "_any_in_play 6faf1032be15273c",
   "any_of": "_cond_any_of 1d8a2656d48937ef",
   "attacker_damaged": "_attacker_damaged 3ab099b893d1be44",
   "banished_in_challenge_this_turn": "_cond_banished_in_challenge f7e51cf0ff4009f0",
@@ -2695,11 +2695,11 @@
   "can_move_damage_here": "_cond_can_move_damage_here 484dea720289d205",
   "cards_played_this_turn": "_cond_cards_played_this_turn 3af68fde45986c37",
   "challenge_target_damaged": "_challenge_target_damaged 23d13b5854d0df8f",
-  "challenge_target_matches": "_challenge_target_matches 8db7c20ef9d44874",
+  "challenge_target_matches": "_challenge_target_matches 434467fdbce449eb",
   "challenged_this_turn": "_cond_challenged_this_turn 70c16e73741443bf",
   "challenges_this_turn_exactly": "_challenges_this_turn_exactly e2802fcb297d3b87",
   "char_here": "_cond_char_here 0f04fce9bd6766a7",
-  "char_here_matching": "_char_here_matching 8e418f84bf9918fa",
+  "char_here_matching": "_char_here_matching 2f3ef84d97e65922",
   "char_quested_this_turn": "_cond_char_quested_this_turn 7841582c03b97aed",
   "character_banished_this_turn": "_cond_character_banished_this_turn f8ec4f04295efd7e",
   "character_here": "_cond_character_here c3b218997c7a3155",
@@ -2725,7 +2725,7 @@
   "guitar_useful": "_cond_guitar_useful 0000936579e9e941",
   "hand_empty": "_cond_hand_empty 5da935ec58766b9a",
   "hand_has": "_cond_hand_has 0f1c772a1f7f4fab",
-  "hand_has_type": "_hand_has_type 75dd7f4252a7cbd9",
+  "hand_has_type": "_hand_has_type 6713406fe795b4c1",
   "hand_shares_name_with_board": "_hand_shares_name_with_board abbc5634ee0f89f3",
   "hand_size_at_least": "_cond_hand_size_at_least 9fd83feade31d009",
   "has_boost_target": "_cond_has_boost_target 2252973f40c5a197",
@@ -2755,7 +2755,7 @@
   "no_challenge_this_turn": "_cond_no_challenge_this_turn acc123170edc83fe",
   "no_named_character": "_cond_no_named_character 091f92177cd2e725",
   "no_other_quested": "_no_other_quested caedbbcf7cbf6bf7",
-  "not": "_not cf8f531cbc38c9ff",
+  "not": "_not 287cdcfb9dcad7f9",
   "not_played_via_shift": "_cond_not_played_via_shift 6e94bb220e0982c3",
   "opponent_ahead": "_cond_opponent_ahead 2c81049859bb2a8b",
   "opponent_discard_count": "_opponent_discard_count e09e28bad85f8043",
@@ -2805,7 +2805,7 @@
   "self_reckless": "_self_reckless 4f88ffc7828109f1",
   "self_strength_at_least": "_self_strength_at_least 8ef4f5f006915844",
   "self_undamaged": "_cond_self_undamaged 85d0d6caca96d4ee",
-  "shifted_card_matches": "_shifted_card_matches cb3e6f284d30de36",
+  "shifted_card_matches": "_shifted_card_matches 2b62fe16f41e775a",
   "song_name_in_discard": "_cond_song_name_in_discard 96477e0e4ef2158b",
   "song_played_this_turn": "_cond_song_played_this_turn bbc0b9c12eda9981",
   "song_was_sung": "_cond_song_was_sung a557301ca020b62c",
@@ -2842,31 +2842,31 @@
   "banish_chosen": "_eff_banish_chosen 8c4db566ac5db788",
   "banish_chosen_class": "_eff_banish_chosen_class 9e7052169fefe375",
   "banish_item": "_eff_banish_item 4a66b0c9d18d51e8",
-  "banish_item_owner_lore": "_banish_item_owner_lore 6e4395007e1ea0b8",
+  "banish_item_owner_lore": "_banish_item_owner_lore 43de61e2bcda2cdc",
   "banish_item_then_ink": "_eff_banish_item_then_ink 19c2bb0ff4b563d7",
-  "banish_items_draw": "_banish_items_draw 8a0b5cb12ec48476",
-  "banish_loc_or_item": "_banish_loc_or_item 9eb96b178ad5e2fb",
+  "banish_items_draw": "_banish_items_draw fc0c4d62e8a7169a",
+  "banish_loc_or_item": "_banish_loc_or_item c364555cebee5dce",
   "banish_location": "_eff_banish_location e16964355c6a5451",
   "banish_opposing_items": "_banish_opposing_items fcbcf8fe7dc3fc54",
   "banish_opposing_locations": "_banish_opposing_locations 1612335a5070768c",
   "banish_own_item_then": "_eff_banish_own_item_then 1d23f78c3b6c3db4",
-  "banish_own_items_then": "_banish_own_items_then 6bfd1218596ace85",
+  "banish_own_items_then": "_banish_own_items_then 93a3e84af8f550cd",
   "banish_own_record_name": "_eff_banish_own_record_name f58e4285a8db5a6f",
   "banish_own_then": "_eff_banish_own_then cf4851705f98e916",
   "banish_own_to_draw": "_eff_banish_own_to_draw 89161d665d900eb4",
   "banish_same_name": "_eff_banish_same_name b105d1549c298d2f",
   "banish_self": "_eff_banish_self 658c28e2244df3d3",
   "banish_self_item_then": "_eff_banish_self_item_then b585c886ee1f7f71",
-  "banish_source_loc_then": "_banish_source_loc_then d34d9efa437a3f3c",
-  "banish_source_then": "_banish_source_then d82e9d2bb4973800",
+  "banish_source_loc_then": "_banish_source_loc_then e6cfff83b237d538",
+  "banish_source_then": "_banish_source_then d940255bc8fcab11",
   "banish_target": "_eff_banish_target e4485e47c2179adb",
   "banish_then_opp_reveal": "_eff_banish_then_opp_reveal 28f9bc1a8e2811c7",
   "banish_up_to_source_strength": "_eff_banish_up_to_source_strength 449d8666f0ad178c",
   "banish_up_to_total_strength": "_eff_banish_up_to_total_strength 32b7adb1e62e8894",
   "banished_card_to_inkwell": "_eff_banished_card_to_inkwell c5cb5e73b3f5c22a",
-  "banished_char_to_inkwell": "_banished_char_to_inkwell 75f2568454007164",
-  "banished_item_to_inkwell": "_banished_item_to_inkwell b5912561edf717f1",
-  "banished_loc_to_inkwell": "_banished_loc_to_inkwell 65ca3a8e61319f40",
+  "banished_char_to_inkwell": "_banished_char_to_inkwell c10572c117740588",
+  "banished_item_to_inkwell": "_banished_item_to_inkwell f8509c1b1f5f05f9",
+  "banished_loc_to_inkwell": "_banished_loc_to_inkwell 72c0929d0fbed916",
   "banished_to_hand": "_eff_banished_to_hand 56c52148adf19a4d",
   "banished_to_inkwell": "_eff_banished_to_inkwell aaedebc3ec876f3b",
   "beyond_the_horizon": "_beyond_the_horizon 101c40d61f9356c9",
@@ -2876,7 +2876,7 @@
   "bottom_opp_discard_lore": "_bottom_opp_discard_lore bda079df2a82a63b",
   "bounce_discard_random": "_bounce_discard_random 634a4b3d9cf0484f",
   "bounce_play_cheaper": "_bounce_play_cheaper 81a8fb8952d6785d",
-  "bounce_self": "_bounce_self 90b339ee2c260f02",
+  "bounce_self": "_bounce_self b6eaa69edbabb2a0",
   "buff_all_yours": "_eff_buff_all_yours ce1968404612d912",
   "buff_banish_eot": "_buff_banish_eot 15c14ff0791d945c",
   "buff_chosen_turn": "_eff_buff_chosen_turn 09895ff2742b9719",
@@ -2887,7 +2887,7 @@
   "buff_per_other_chars": "_buff_per_other_chars 2c7b5e2b6bdff703",
   "buff_your_filtered": "_eff_buff_your_filtered f064e08730cdf1c6",
   "buff_your_keyword_chars": "_eff_buff_your_keyword_chars 57e16ba5c6429b29",
-  "buff_yours_filtered": "_buff_yours_filtered 14102adde5cfd8d1",
+  "buff_yours_filtered": "_buff_yours_filtered 2a09219720c292f0",
   "camilo": "_eff_camilo 616a475407192ae3",
   "cant_challenge": "_eff_cant_challenge 2cc87f0e1e4685fc",
   "cant_hold_back": "_eff_cant_hold_back 46289b4f503e0bed",
@@ -2908,11 +2908,11 @@
   "cost_reduce_per": "_cost_reduce_per 8cf0079a248b6f9b",
   "cycle_hand": "_eff_cycle_hand 361cdef5920b677b",
   "damage_all_chars": "_damage_all_chars da064715b283ef1d",
-  "damage_by_moved": "_damage_by_moved 2bd66d64f050b7ac",
+  "damage_by_moved": "_damage_by_moved 4250fee34f59542f",
   "damage_char_or_loc": "_damage_char_or_loc 66104655003d961a",
-  "damage_char_or_loc_here": "_damage_char_or_loc_here 26248f9657cedbbd",
+  "damage_char_or_loc_here": "_damage_char_or_loc_here 33524c24ec77a617",
   "damage_conditional": "_eff_damage_conditional 8548c216aeb15e09",
-  "damage_count": "_damage_count e67f4708b129e2d1",
+  "damage_count": "_damage_count fd9f61413c72a1a3",
   "damage_counter_all_others": "_damage_counter_all_others 774b42e99bb76976",
   "damage_counter_each_opposing": "_eff_damage_counter_each_opposing 5418187db76afb18",
   "damage_damaged_char_or_loc": "_damage_damaged_char_or_loc a10d036912f22b32",
@@ -2925,7 +2925,7 @@
   "deal_damage_ctx_amount": "_deal_damage_ctx_amount cccf5de094c105cf",
   "deal_damage_multi": "_eff_deal_damage_multi c9ac19bbe06969fe",
   "debuff_all_opposing": "_eff_debuff_all_opposing fa9ff1a96723e2f0",
-  "debuff_by_source_lore": "_debuff_by_source_lore 9b067219d2903fe2",
+  "debuff_by_source_lore": "_debuff_by_source_lore bf0495d3480ee9d1",
   "debuff_count": "_debuff_count ae55443015ed7ba2",
   "debuff_grant": "_debuff_grant 22e5925447d1f784",
   "debuff_multi": "_debuff_multi a6aa756ace36370f",
@@ -2933,13 +2933,13 @@
   "debuff_per_named_items": "_debuff_per_named_items 0adbc65fa67e3a04",
   "desperate_plan": "_desperate_plan 3c7492b2b9fa8194",
   "dig_reveal_to_hand": "_eff_dig_reveal_to_hand ef23666158cfd666",
-  "discard_all_to_inkwell": "_discard_all_to_inkwell 17d38e76ea34ab58",
+  "discard_all_to_inkwell": "_discard_all_to_inkwell 8b26fb9ea5ea93f8",
   "discard_char_for_lore": "_discard_char_for_lore 5e2bdda2c48c9699",
-  "discard_char_to_inkwell": "_discard_char_to_inkwell 7b254902567500a4",
+  "discard_char_to_inkwell": "_discard_char_to_inkwell 00bd29d71b51bfeb",
   "discard_hand_draw": "_discard_hand_draw f3174af15d66e484",
   "discard_hand_then_return": "_eff_discard_hand_then_return 794b0f93f8d63241",
   "discard_items_lore": "_discard_items_lore 7caca95c5413460c",
-  "discard_or_banish_self": "_discard_or_banish_self b92a0121ed78befd",
+  "discard_or_banish_self": "_discard_or_banish_self b780145131c5558d",
   "discard_or_banish_self_item": "_eff_discard_or_banish_self_item a77f5a282e74b845",
   "discard_own_hand": "_discard_own_hand 7ec25431f306d87c",
   "discard_to_bottom": "_eff_discard_to_bottom 79f7078b22a97d20",
@@ -2947,19 +2947,19 @@
   "discard_to_damage": "_eff_discard_to_damage 5da0726b9e1f368a",
   "discard_to_inkwell": "_eff_discard_to_inkwell 28fec3e70b23c975",
   "discard_to_inkwell_each": "_eff_discard_to_inkwell_each c03b9d9c55bc501e",
-  "discard_to_top": "_discard_to_top 0c4c11ce79e25e98",
-  "discard_two_or_action": "_discard_two_or_action d0dfd807513b04f5",
+  "discard_to_top": "_discard_to_top e12ded9cc9ad3acb",
+  "discard_two_or_action": "_discard_two_or_action 9b842e25def23f1b",
   "discard_type_then": "_eff_discard_type_then addf02b5e82947ee",
   "discard_type_then_draw": "_eff_discard_type_then_draw 88278c0e8de3a99f",
   "divebomb": "_divebomb 3d196cefd7681242",
-  "drain_gain": "_drain_gain 1a968dfdc45cf117",
+  "drain_gain": "_drain_gain 34fd3d25dab52d25",
   "drain_if_ahead": "_drain_if_ahead 37c557fe0dfb4cfe",
   "drain_then_draw_per_lore": "_eff_drain_then_draw_per_lore a8115730043c2b00",
   "draw": "_eff_draw ec67a23db86f0b4b",
   "draw2_discard_play_location": "_eff_draw2_discard_play_location 296f0eb0babb84de",
-  "draw_count": "_draw_count 7676d6e6cd9b8f1f",
+  "draw_count": "_draw_count 1e52b9e517eeed7a",
   "draw_discard_per_other": "_draw_discard_per_other c68c9b46bac9adff",
-  "draw_discard_play_class": "_draw_discard_play_class 9b57f74f5f25c2f7",
+  "draw_discard_play_class": "_draw_discard_play_class 938efca32cb7ff8c",
   "draw_if_name_match": "_eff_draw_if_name_match e4e3746a1f00f838",
   "draw_per_card_under": "_eff_draw_per_card_under f0411f8e28b63cdf",
   "draw_per_damage_then_banish": "_eff_draw_per_damage_then_banish 0d541fb222f0f235",
@@ -2971,7 +2971,7 @@
   "draw_then_top": "_draw_then_top 9eb4569419fe4f3f",
   "draw_to_match": "_draw_to_match c452eac8fb3ae3f4",
   "each_discard_hand_draw": "_each_discard_hand_draw 178ca55725b31050",
-  "each_ink_char": "_each_ink_char a5be9baa70feaefa",
+  "each_ink_char": "_each_ink_char 97d4f7c634187cea",
   "each_ink_two_chars": "_eff_each_ink_two_chars a8fda90770c6771e",
   "each_play_char_free": "_each_play_char_free 28492a6035d7f319",
   "each_player_discard": "_each_player_discard fe111286379a9adf",
@@ -2987,18 +2987,18 @@
   "exert_and_pump": "_eff_exert_and_pump da030f6eb7a44766",
   "exert_chosen": "_eff_exert_chosen b00d0dc71fb5d786",
   "exert_discard_lock": "_exert_discard_lock 9d2bcc8f8848de68",
-  "exert_item_no_ready": "_exert_item_no_ready fec607e0a9b6255e",
-  "exert_item_then": "_exert_item_then 8bd1a4d2c2f7d871",
+  "exert_item_no_ready": "_exert_item_no_ready ea56db7d665ca777",
+  "exert_item_then": "_exert_item_then 9c9740fd01bf43cc",
   "exert_many_no_ready": "_eff_exert_many_no_ready 31905e8e7f15ff04",
   "exert_no_ready": "_eff_exert_no_ready 36cb7e910667bacd",
   "exert_or_banish_if": "_exert_or_banish_if 74ca980056c0f4f1",
   "exert_own_deal_strength": "_exert_own_deal_strength 45da9627d52a3389",
   "exert_own_except": "_eff_exert_own_except 3fce8bf3357bef6d",
-  "exert_own_then": "_exert_own_then e594dc4421642155",
+  "exert_own_then": "_exert_own_then e5c8e69d5934df27",
   "exert_played_draw": "_eff_exert_played_draw 6e9992233aeb2a91",
   "exert_same_name": "_exert_same_name 6c26567ddacafdad",
-  "exert_self": "_exert_self b7b0dad0b6b65026",
-  "exert_triggering_then": "_exert_triggering_then e4afe9f580f014dd",
+  "exert_self": "_exert_self beda3c3c5843e1a8",
+  "exert_triggering_then": "_exert_triggering_then d7e10893766be519",
   "extra_ink_turn": "_extra_ink_turn 4fe1be5b2bf01c20",
   "feather": "_eff_feather 7592b12c5ae8555b",
   "free_move_to_location": "_eff_free_move_to_location 5a48bc91624c3834",
@@ -3006,7 +3006,7 @@
   "gain_lore": "_eff_gain_lore 54bfd434b948a231",
   "gain_lore_best_char": "_gain_lore_best_char 8b3992ca3fbb5260",
   "gain_lore_by_attacker_strength": "_gain_lore_by_attacker_strength 2f789d458aeabc99",
-  "gain_lore_count": "_gain_lore_count 875f437082c933d5",
+  "gain_lore_count": "_gain_lore_count f5d6e976aae1b1dd",
   "gain_lore_equal_strength": "_eff_gain_lore_equal_strength af694510287ae821",
   "gain_lore_equal_to_exerted": "_eff_gain_lore_equal_to_exerted af20c84b360e044b",
   "gain_lore_healed": "_eff_gain_lore_healed 4b8abff86a69144e",
@@ -3041,35 +3041,35 @@
   "heal_multi": "_heal_multi 97f17f6bdeb18a6c",
   "heal_ready_locked": "_heal_ready_locked a22e691a604886a2",
   "heal_self_or_chosen": "_eff_heal_self_or_chosen 6c4cd5279c143d7a",
-  "heal_source": "_heal_source c3f5d0dce3e7f563",
+  "heal_source": "_heal_source 0aa0a4e5cc0ac660",
   "heal_then": "_eff_heal_then 0126322548b57526",
   "heal_then_discount": "_eff_heal_then_discount 9033b8c20c7f7b79",
-  "heal_then_draw_per": "_heal_then_draw_per 60cfa7ed1977e13c",
+  "heal_then_draw_per": "_heal_then_draw_per 7482664da4491edf",
   "heal_then_lore_per": "_heal_then_lore_per 277d278a15ae3e1d",
-  "heal_triggering": "_heal_triggering 96e19fd10e2e1643",
-  "if": "_if afae12f8326c01f4",
+  "heal_triggering": "_heal_triggering 827a0252308e8d40",
+  "if": "_if b4a54d72815478d5",
   "ink_all_cheap": "_eff_ink_all_cheap ca54fdd3505d5f89",
   "ink_chosen": "_eff_ink_chosen 274bbaff6f409ae5",
   "ink_from_hand": "_eff_ink_from_hand 7616217b7bbc2d48",
   "ink_geyser": "_ink_geyser 86af607ba9ee0881",
-  "ink_hand": "_ink_hand 1414b9aa8a3f11db",
+  "ink_hand": "_ink_hand 03abff7a5e78a22c",
   "ink_own_chosen": "_eff_ink_own_chosen 0c644e483b4a92f0",
   "item_from_discard_by_detective": "_eff_item_from_discard_by_detective df59312fe25ce6d8",
   "item_to_hand": "_eff_item_to_hand 3e71b582c62b7fa7",
-  "kakamora_chief": "_kakamora_chief ecfd9ac507cd3628",
+  "kakamora_chief": "_kakamora_chief 9ca0d57e62bfae3e",
   "kit_choice": "_eff_kit_choice 6a3d8347fbb72fe1",
   "laugh_canister": "_eff_laugh_canister f525879d9ee96bfe",
   "lets_get_dangerous": "_eff_lets_get_dangerous 36284aa8fb07e9d0",
   "lilo_alien": "_eff_lilo_alien 7c803798cf55549f",
   "loc_challenge_buff": "_loc_challenge_buff bc2ea396fd457210",
   "lock_ready_while_source": "_lock_ready_while_source 37622b71ea10a138",
-  "look2_ink_one_top": "_look2_ink_one_top 482e4009e5c5382a",
+  "look2_ink_one_top": "_look2_ink_one_top 38a4cee4e6bd214c",
   "look2_top_bottom": "_eff_look2_top_bottom c5d88382692b74cb",
   "look3_ink_top_bottom": "_eff_look3_ink_top_bottom 0d0cd68806d91192",
   "look4_one_top": "_eff_look4_one_top 630a2a660488f601",
   "look_at_top": "_eff_look_at_top e5952429dbb2c95b",
-  "look_n_one_top": "_look_n_one_top bc4070d356ab019d",
-  "look_play_rest_discard": "_look_play_rest_discard 855c5bb1fce4d335",
+  "look_n_one_top": "_look_n_one_top 9564efcbd5c7006b",
+  "look_play_rest_discard": "_look_play_rest_discard 8afb7c03ee7d7a33",
   "look_take_each": "_eff_look_take_each f9d3b4f6190ca606",
   "look_take_item_maybe_play": "_look_take_item_maybe_play 145e120527c81787",
   "look_top_hand_ink": "_eff_look_top_hand_ink e86151fded654566",
@@ -3093,20 +3093,20 @@
   "move_damage_from_here": "_move_damage_from_here a5fc7f793ab5abec",
   "move_damage_to_opposing": "_eff_move_damage_to_opposing 9db6469e2d2730a8",
   "move_damage_to_other_location": "_eff_move_damage_to_other_location d7982812fc3cc246",
-  "move_here_to_other": "_move_here_to_other 992e0896792c00a0",
-  "move_n_to_location": "_move_n_to_location adcbc32cab808744",
+  "move_here_to_other": "_move_here_to_other 675f39303e5bff1d",
+  "move_n_to_location": "_move_n_to_location 93ddc7acee1d85f1",
   "move_one_each_draw": "_move_one_each_draw 62657b51a686e0f7",
   "move_other_here": "_eff_move_other_here b8704e2c7f2157e8",
   "move_own_damage_to_opposing": "_eff_move_own_damage_to_opposing 3a8ae7de08c77d91",
   "move_self_free": "_eff_move_self_free 1ab640a1b316a3ea",
   "move_self_to_location": "_eff_move_self_to_location a4116f177a82e8ab",
-  "move_self_to_played": "_move_self_to_played 30d440ed64b2bca1",
+  "move_self_to_played": "_move_self_to_played 4ac4d6f2b9c76a7b",
   "move_two_to_location": "_eff_move_two_to_location 77723dd8422d846d",
   "mufasa_ink": "_mufasa_ink a0509109abb723de",
   "muntz_quest": "_eff_muntz_quest 7020f65065a6652f",
   "mystical_summon": "_eff_mystical_summon 2c1d63d760b4fcb2",
   "name_and_reveal": "_eff_name_and_reveal 9e55b905e238805e",
-  "name_and_reveal_ink": "_name_and_reveal_ink 1f2171d7a9bb4174",
+  "name_and_reveal_ink": "_name_and_reveal_ink cddd04eb6b5db348",
   "no_challenge_chosen": "_eff_no_challenge_chosen 9fd25982722a5cfe",
   "no_challenge_damage_chosen": "_eff_no_challenge_damage_chosen b569d81c61d23a78",
   "no_ready_chosen": "_eff_no_ready_chosen 1066d07c17ec2f2e",
@@ -3116,35 +3116,35 @@
   "noop": "_noop a65bea4c4492cdf9",
   "on_milled_play_self": "_eff_on_milled_play_self b909b5c8663b3a5a",
   "one_and_only": "_eff_one_and_only 75cea1af57f06fc0",
-  "opp_bottom_own_then_draw": "_opp_bottom_own_then_draw 63a45377f7a4c506",
-  "opp_damage_own": "_opp_damage_own e0730438e09b44ba",
+  "opp_bottom_own_then_draw": "_opp_bottom_own_then_draw e221905bf4c0cd0e",
+  "opp_damage_own": "_opp_damage_own fd1cc92b1e5d99ff",
   "opp_discard_all_type": "_eff_opp_discard_all_type 0f241abc46615d7e",
   "opp_discard_to_bottom": "_eff_opp_discard_to_bottom 6807cf13fa6f03f4",
-  "opp_exert_one_no_ready": "_opp_exert_one_no_ready def5aaa2976b8a7d",
+  "opp_exert_one_no_ready": "_opp_exert_one_no_ready 1537313355056551",
   "opp_exerts_one": "_eff_opp_exerts_one ef354db9a9152992",
   "opp_no_actions": "_eff_opp_no_actions ea87e021a6fc9f7c",
-  "opp_return_one": "_opp_return_one 97a145f0b085fea1",
-  "opp_reveal_top_char": "_opp_reveal_top_char f67c2dfff407557f",
+  "opp_return_one": "_opp_return_one 37f2c7fac1ebbdf8",
+  "opp_reveal_top_char": "_opp_reveal_top_char 44c4ac2667d0c669",
   "opponent_banish_own": "_eff_opponent_banish_own 158fe5c38a1b50ae",
-  "opponent_discard": "_eff_opponent_discard e8e775d98caaf515",
-  "opponent_discard_hand": "_opponent_discard_hand e9ff748e754929f5",
+  "opponent_discard": "_eff_opponent_discard 752d2cfd6dac14bf",
+  "opponent_discard_hand": "_opponent_discard_hand 89c93347fd2e7c77",
   "opponent_discard_or_drop": "_eff_opponent_discard_or_drop 6860a9e844e007d8",
   "opponent_discard_per_card_under": "_eff_opponent_discard_per_card_under c155cc0de6347afe",
-  "opponent_lose_lore": "_eff_opponent_lose_lore 5972d4d85c8c6458",
+  "opponent_lose_lore": "_eff_opponent_lose_lore 95551ebb692983b8",
   "opponent_lose_lore_per_damage": "_eff_opponent_lose_lore_per_damage e185b9c0500fb76e",
   "opponent_scatter": "_eff_opponent_scatter 8bca45cd30991d07",
-  "opponents_discard_random": "_opponents_discard_random bab0750bb7caf815",
-  "opponents_draw": "_opponents_draw 886765cc81f06d6f",
-  "opponents_ink_top": "_opponents_ink_top b12ff0eabb36642f",
-  "opponents_mill": "_opponents_mill a6fb7ecc6c5b3904",
+  "opponents_discard_random": "_opponents_discard_random 81884420131c3547",
+  "opponents_draw": "_opponents_draw fdb472289af84eb1",
+  "opponents_ink_top": "_opponents_ink_top 419445929533e0cd",
+  "opponents_mill": "_opponents_mill 15d7206b7c02a011",
   "others_no_quest": "_others_no_quest 827ea99c1713d921",
-  "per_singer": "_per_singer fc8f8eebc925c8aa",
+  "per_singer": "_per_singer bfb616d718de2559",
   "permanent_to_inkwell": "_eff_permanent_to_inkwell c0a9f75b69ee0c80",
   "play_char_free": "_eff_play_char_free ecd5b02a0d5b953c",
   "play_from_discard": "_eff_play_from_discard 4c8e42f0bccf6844",
   "play_from_discard_then_bottom": "_eff_play_from_discard_then_bottom 75b6c0e9ecb80a45",
   "play_from_hand_free": "_eff_play_from_hand_free 8912072ac6c91350",
-  "play_from_inkwell": "_play_from_inkwell f01298b19e32c387",
+  "play_from_inkwell": "_play_from_inkwell 63560bb4d745902c",
   "play_item_free_hand_or_discard": "_play_item_free_hand_or_discard fb3140894cb49385",
   "play_location_free": "_eff_play_location_free 1fe10c60b680f387",
   "play_same_name_as_self": "_play_same_name_as_self 206569c9bbd9fbdb",
@@ -3154,11 +3154,11 @@
   "protect_all_own": "_protect_all_own 03af9c848731b62a",
   "protect_chosen": "_eff_protect_chosen e3238e62592c943c",
   "protect_chosen_own": "_protect_chosen_own aebe730a60175e38",
-  "protect_source": "_protect_source e7f3e628f31f8cff",
+  "protect_source": "_protect_source 85ecd57fbce6cc9a",
   "pump_by_chosen_strength": "_pump_by_chosen_strength 300b3c50e3cfbf42",
   "pump_by_willpower": "_eff_pump_by_willpower e396eeea1215b08b",
   "punch": "_eff_punch cda7baf40b36a1c4",
-  "punisher": "_punisher a50c3e58616bb470",
+  "punisher": "_punisher e0c78d73837f310a",
   "put_damage_triggering": "_put_damage_triggering a32e284df861a8e0",
   "put_top_into_inkwell": "_eff_put_top_into_inkwell 8e1486762ed5fce3",
   "put_top_under_boosted": "_eff_put_top_under_boosted d9f32548bbbe7332",
@@ -3180,14 +3180,14 @@
   "ready_limit": "_eff_ready_limit 26dba6a5ad39508d",
   "ready_others_no_quest": "_eff_ready_others_no_quest 77d4564d33502380",
   "ready_self": "_eff_ready_self 1d3ae7fd193d4d93",
-  "ready_self_locked": "_ready_self_locked aaa67cd7e3204d98",
+  "ready_self_locked": "_ready_self_locked 3595de33df310ec8",
   "ready_singers": "_eff_ready_singers 9998a9577da19baa",
-  "ready_source_item": "_ready_source_item d9b74a50ccbb319d",
-  "ready_then_if": "_ready_then_if 9a199ec58b68b3bc",
+  "ready_source_item": "_ready_source_item ce2655b37cb667a0",
+  "ready_then_if": "_ready_then_if cbd76c00cb8f0989",
   "ready_triggering": "_ready_triggering ea78a11bf1809f31",
   "ready_yours_filtered": "_ready_yours_filtered bcee71a2fb381e4e",
   "reorder_top": "_eff_reorder_top dcfd2bad1e715a8c",
-  "repeat": "_repeat 51af70fd444ce0e4",
+  "repeat": "_repeat c69e01ec7d31b22e",
   "replay_sung_song": "_replay_sung_song 246290e6dd0e76a7",
   "return_all_exerted": "_return_all_exerted 3a8f01d6f5618a6f",
   "return_all_named": "_return_all_named 983eb5598a4d7d4d",
@@ -3197,29 +3197,29 @@
   "return_banished_then_discard": "_eff_return_banished_then_discard 7898f57164b3ec71",
   "return_cards_under": "_eff_return_cards_under 2ff85585352019fb",
   "return_char_maybe_play": "_eff_return_char_maybe_play ee5fbff97c3a1fdf",
-  "return_from_discard": "_eff_return_from_discard c43c919bf1e4d1d9",
+  "return_from_discard": "_eff_return_from_discard b6eb036221fac760",
   "return_from_discard_then": "_eff_return_from_discard_then 3283cfdd82ef9773",
   "return_from_inkwell": "_eff_return_from_inkwell 7ad979c5f96c1519",
-  "return_item_by_strength": "_return_item_by_strength f742fae3a75a6840",
+  "return_item_by_strength": "_return_item_by_strength a992ac6b5a7dc62e",
   "return_loc_card": "_eff_return_loc_card c7a5efd30675794c",
   "return_own_exerted_for_lore": "_eff_return_own_exerted_for_lore ed996dc2b848bdb9",
-  "return_own_item_then": "_return_own_item_then 41b39c7902e7266b",
-  "return_own_then": "_eff_return_own_then 2dbad4c065803a39",
+  "return_own_item_then": "_return_own_item_then 9f61782caaf831b5",
+  "return_own_then": "_eff_return_own_then dcc702588b3eb2df",
   "return_self_to_hand": "_eff_return_self_to_hand 4a517ad9490ec7e0",
   "return_song_played": "_eff_return_song_played bd2bd623b293f0aa",
-  "return_to_hand": "_eff_return_to_hand a62807908b705136",
+  "return_to_hand": "_eff_return_to_hand c65e008f49de601c",
   "return_to_hand_multi": "_eff_return_to_hand_multi f0397913907c6f37",
   "return_two_if_cheap": "_eff_return_two_if_cheap 16eb384b9ad6cd64",
   "reveal_and_play": "_eff_reveal_and_play e86541f820cf5fd6",
-  "reveal_chain": "_reveal_chain a4dc2393b2012b10",
+  "reveal_chain": "_reveal_chain b92994ec9a96270d",
   "reveal_hand": "_eff_reveal_hand 45bd4cfa3a622f60",
   "reveal_hand_discard_type": "_eff_reveal_hand_discard_type 6029760c07fe2a59",
   "reveal_play_exerted": "_eff_reveal_play_exerted 11ea8e4d0f15d478",
   "reveal_top_maybe_hand": "_eff_reveal_top_maybe_hand 0e8ecfc162551ca0",
-  "reveal_top_play_free": "_reveal_top_play_free cde0668097bbec72",
+  "reveal_top_play_free": "_reveal_top_play_free 65665659def3194a",
   "reveal_top_play_or_discard": "_eff_reveal_top_play_or_discard 1d5381a75f7d7991",
   "reveal_top_take_type": "_eff_reveal_top_take_type 8b7ee625611aa67e",
-  "rfd_then_if": "_rfd_then_if a9f8b7a049ccdcd3",
+  "rfd_then_if": "_rfd_then_if edab7c82e6a00cd9",
   "roo_hop": "_eff_roo_hop 504bf5468e608743",
   "roxanne_move": "_eff_roxanne_move 30e3f4fff0f88ba8",
   "scar_draw": "_eff_scar_draw a1bea4cf62cc77e8",
@@ -3228,7 +3228,7 @@
   "scry_to_discard": "_eff_scry_to_discard c93eef7ff3bc86d0",
   "self_damage_buff": "_self_damage_buff 1258c085d76e2a8a",
   "self_damage_grant": "_self_damage_grant 101f690faf675609",
-  "self_damage_then": "_self_damage_then 725c23c99ea538e9",
+  "self_damage_then": "_self_damage_then 8bfc0a8c7456a276",
   "self_ping_draw": "_eff_self_ping_draw 72c32938c45a6bf8",
   "self_to_deck_top": "_eff_self_to_deck_top 621ee236ad5d3e56",
   "sequence": "_eff_sequence 7dfe4d7f3aa52398",
@@ -3236,7 +3236,7 @@
   "shift_discount": "_eff_shift_discount 7e437ebda2f9822f",
   "shift_from_discard": "_eff_shift_from_discard 77728500757ab5d1",
   "shuffle_char_draw": "_shuffle_char_draw 21b49914afee9fa5",
-  "shuffle_discard_into_deck": "_shuffle_discard_into_deck 34a6d194d219777b",
+  "shuffle_discard_into_deck": "_shuffle_discard_into_deck a9a2a05fa8271760",
   "shuffle_from_discard": "_eff_shuffle_from_discard 1b9012da73f8924b",
   "shuffle_reveal_play": "_eff_shuffle_reveal_play be77a3763062cc1e",
   "shuffle_self_draw": "_eff_shuffle_self_draw 47a3aae58d4df473",
@@ -3254,12 +3254,12 @@
   "tax_or_debuff": "_tax_or_debuff 42f200fd4871fa2c",
   "then_if_moved": "_eff_then_if_moved 8e9d8e0a5b313e87",
   "this_is_business": "_eff_this_is_business ba6232036f7f09b1",
-  "top_to_hand_or_bottom": "_top_to_hand_or_bottom 597a986dadd2bea8",
+  "top_to_hand_or_bottom": "_top_to_hand_or_bottom ad210af43d26e5eb",
   "top_under_played": "_eff_top_under_played 1241c4ad829fb086",
   "top_under_self": "_eff_top_under_self 27461b87ac84f0ed",
   "tutor_then": "_eff_tutor_then b62f2268447f369d",
-  "tutor_to_hand": "_tutor_to_hand 3a9ba3441e4af6cb",
-  "tutor_to_top": "_tutor_to_top e1beb0923b0168c9",
+  "tutor_to_hand": "_tutor_to_hand eea01020915c06d3",
+  "tutor_to_top": "_tutor_to_top 6ac53d5a43bfef98",
   "under_to_inkwell": "_eff_under_to_inkwell 04bae557a3e01f09",
   "voice_stealer": "_eff_voice_stealer 433f65825523deda",
   "we_know_the_way": "_we_know_the_way ce6b684b2f6a005c",
@@ -3604,10 +3604,10 @@
    "98ef2bcae6f24d85"
   ],
   "_E": [
-   "312c139d94f43f9d"
+   "11f50938e88c1f56"
   ],
   "_SE": [
-   "9bf78816fbf51ca6"
+   "18af5369dc409708"
   ],
   "_action_to_inkwell": [
    "d92958b6ccfc3ade"
@@ -3619,7 +3619,7 @@
    "f6502151c7ab8aec"
   ],
   "_any_in_play": [
-   "ad6c74c4c48d47e8"
+   "6faf1032be15273c"
   ],
   "_apply_cut": [
    "e1aa8313c62e3818"
@@ -3628,13 +3628,13 @@
    "3ab099b893d1be44"
   ],
   "_banish_item_owner_lore": [
-   "6e4395007e1ea0b8"
+   "43de61e2bcda2cdc"
   ],
   "_banish_items_draw": [
-   "8a0b5cb12ec48476"
+   "fc0c4d62e8a7169a"
   ],
   "_banish_loc_or_item": [
-   "9eb96b178ad5e2fb"
+   "c364555cebee5dce"
   ],
   "_banish_opposing_items": [
    "fcbcf8fe7dc3fc54"
@@ -3643,22 +3643,22 @@
    "1612335a5070768c"
   ],
   "_banish_own_items_then": [
-   "6bfd1218596ace85"
+   "93a3e84af8f550cd"
   ],
   "_banish_source_loc_then": [
-   "d34d9efa437a3f3c"
+   "e6cfff83b237d538"
   ],
   "_banish_source_then": [
-   "d82e9d2bb4973800"
+   "d940255bc8fcab11"
   ],
   "_banished_char_to_inkwell": [
-   "75f2568454007164"
+   "c10572c117740588"
   ],
   "_banished_item_to_inkwell": [
-   "b5912561edf717f1"
+   "f8509c1b1f5f05f9"
   ],
   "_banished_loc_to_inkwell": [
-   "65ca3a8e61319f40"
+   "72c0929d0fbed916"
   ],
   "_best_location": [
    "9ef680e0408224e5"
@@ -3685,7 +3685,7 @@
    "81a8fb8952d6785d"
   ],
   "_bounce_self": [
-   "90b339ee2c260f02"
+   "b6eaa69edbabb2a0"
   ],
   "_buff_banish_eot": [
    "15c14ff0791d945c"
@@ -3706,10 +3706,10 @@
    "2c7b5e2b6bdff703"
   ],
   "_buff_yours_filtered": [
-   "14102adde5cfd8d1"
+   "2a09219720c292f0"
   ],
   "_build_index": [
-   "dc9cf4a496641104"
+   "0a9cbca0f067ab13"
   ],
   "_card_matches": [
    "4a4ae0fb0784d9a6"
@@ -3724,16 +3724,16 @@
    "23d13b5854d0df8f"
   ],
   "_challenge_target_matches": [
-   "8db7c20ef9d44874"
+   "434467fdbce449eb"
   ],
   "_challenges_this_turn_exactly": [
    "e2802fcb297d3b87"
   ],
   "_char_here_matching": [
-   "8e418f84bf9918fa"
+   "2f3ef84d97e65922"
   ],
   "_char_matches": [
-   "de6aef5988427ac0"
+   "1f4b8296c190165e"
   ],
   "_chars_here_at_least": [
    "0524bab22351fe51"
@@ -4087,16 +4087,16 @@
    "da064715b283ef1d"
   ],
   "_damage_by_moved": [
-   "2bd66d64f050b7ac"
+   "4250fee34f59542f"
   ],
   "_damage_char_or_loc": [
    "66104655003d961a"
   ],
   "_damage_char_or_loc_here": [
-   "26248f9657cedbbd"
+   "33524c24ec77a617"
   ],
   "_damage_count": [
-   "e67f4708b129e2d1"
+   "fd9f61413c72a1a3"
   ],
   "_damage_counter_all_others": [
    "774b42e99bb76976"
@@ -4117,7 +4117,7 @@
    "cccf5de094c105cf"
   ],
   "_debuff_by_source_lore": [
-   "9b067219d2903fe2"
+   "bf0495d3480ee9d1"
   ],
   "_debuff_count": [
    "ae55443015ed7ba2"
@@ -4141,13 +4141,13 @@
    "3c7492b2b9fa8194"
   ],
   "_discard_all_to_inkwell": [
-   "17d38e76ea34ab58"
+   "8b26fb9ea5ea93f8"
   ],
   "_discard_char_for_lore": [
    "5e2bdda2c48c9699"
   ],
   "_discard_char_to_inkwell": [
-   "7b254902567500a4"
+   "00bd29d71b51bfeb"
   ],
   "_discard_hand_draw": [
    "f3174af15d66e484"
@@ -4156,25 +4156,25 @@
    "7caca95c5413460c"
   ],
   "_discard_or_banish_self": [
-   "b92a0121ed78befd"
+   "b780145131c5558d"
   ],
   "_discard_own_hand": [
    "7ec25431f306d87c"
   ],
   "_discard_shift_pool": [
-   "614c1057a4ce3726"
+   "1e2bc9039daea449"
   ],
   "_discard_to_top": [
-   "0c4c11ce79e25e98"
+   "e12ded9cc9ad3acb"
   ],
   "_discard_two_or_action": [
-   "d0dfd807513b04f5"
+   "9b842e25def23f1b"
   ],
   "_discount": [
    "7b4b5005531471a6"
   ],
   "_dispatch_damaged": [
-   "fe780c010fb6a7fd"
+   "17e15a757604cb6d"
   ],
   "_dispatch_discard_inner": [
    "539b5f2630da14fb"
@@ -4186,19 +4186,19 @@
    "3d196cefd7681242"
   ],
   "_drain_gain": [
-   "1a968dfdc45cf117"
+   "34fd3d25dab52d25"
   ],
   "_drain_if_ahead": [
    "37c557fe0dfb4cfe"
   ],
   "_draw_count": [
-   "7676d6e6cd9b8f1f"
+   "1e52b9e517eeed7a"
   ],
   "_draw_discard_per_other": [
    "c68c9b46bac9adff"
   ],
   "_draw_discard_play_class": [
-   "9b57f74f5f25c2f7"
+   "938efca32cb7ff8c"
   ],
   "_draw_per_here": [
    "8392f37d1c14a433"
@@ -4216,7 +4216,7 @@
    "178ca55725b31050"
   ],
   "_each_ink_char": [
-   "a5be9baa70feaefa"
+   "97d4f7c634187cea"
   ],
   "_each_play_char_free": [
    "28492a6035d7f319"
@@ -4738,7 +4738,7 @@
    "158fe5c38a1b50ae"
   ],
   "_eff_opponent_discard": [
-   "e8e775d98caaf515"
+   "752d2cfd6dac14bf"
   ],
   "_eff_opponent_discard_or_drop": [
    "6860a9e844e007d8"
@@ -4747,7 +4747,7 @@
    "c155cc0de6347afe"
   ],
   "_eff_opponent_lose_lore": [
-   "5972d4d85c8c6458"
+   "95551ebb692983b8"
   ],
   "_eff_opponent_lose_lore_per_damage": [
    "e185b9c0500fb76e"
@@ -4852,7 +4852,7 @@
    "ee5fbff97c3a1fdf"
   ],
   "_eff_return_from_discard": [
-   "c43c919bf1e4d1d9"
+   "b6eb036221fac760"
   ],
   "_eff_return_from_discard_then": [
    "3283cfdd82ef9773"
@@ -4867,7 +4867,7 @@
    "ed996dc2b848bdb9"
   ],
   "_eff_return_own_then": [
-   "2dbad4c065803a39"
+   "dcc702588b3eb2df"
   ],
   "_eff_return_self_to_hand": [
    "4a517ad9490ec7e0"
@@ -4876,7 +4876,7 @@
    "bd2bd623b293f0aa"
   ],
   "_eff_return_to_hand": [
-   "a62807908b705136"
+   "c65e008f49de601c"
   ],
   "_eff_return_to_hand_multi": [
    "f0397913907c6f37"
@@ -5008,10 +5008,10 @@
    "9d2bcc8f8848de68"
   ],
   "_exert_item_no_ready": [
-   "fec607e0a9b6255e"
+   "ea56db7d665ca777"
   ],
   "_exert_item_then": [
-   "8bd1a4d2c2f7d871"
+   "9c9740fd01bf43cc"
   ],
   "_exert_or_banish_if": [
    "74ca980056c0f4f1"
@@ -5020,16 +5020,16 @@
    "45da9627d52a3389"
   ],
   "_exert_own_then": [
-   "e594dc4421642155"
+   "e5c8e69d5934df27"
   ],
   "_exert_same_name": [
    "6c26567ddacafdad"
   ],
   "_exert_self": [
-   "b7b0dad0b6b65026"
+   "beda3c3c5843e1a8"
   ],
   "_exert_triggering_then": [
-   "e4afe9f580f014dd"
+   "d7e10893766be519"
   ],
   "_exerted_char_here": [
    "02570c7f726f6c98"
@@ -5065,7 +5065,7 @@
    "2f789d458aeabc99"
   ],
   "_gain_lore_count": [
-   "875f437082c933d5"
+   "f5d6e976aae1b1dd"
   ],
   "_gain_lore_item_cost": [
    "23284ca8413672b6"
@@ -5095,7 +5095,7 @@
    "14997b04b9d769d8"
   ],
   "_hand_has_type": [
-   "75dd7f4252a7cbd9"
+   "6713406fe795b4c1"
   ],
   "_hand_implemented": [
    "fb2433a3c957f04c"
@@ -5107,7 +5107,7 @@
    "d83fe821894a4bcf"
   ],
   "_has_kw": [
-   "9b93a2f6dadfee6d"
+   "b3a4e7aa4887542c"
   ],
   "_has_ward_base": [
    "1c4434acee78a2e6"
@@ -5131,22 +5131,22 @@
    "a22e691a604886a2"
   ],
   "_heal_source": [
-   "c3f5d0dce3e7f563"
+   "0aa0a4e5cc0ac660"
   ],
   "_heal_then_draw_per": [
-   "60cfa7ed1977e13c"
+   "7482664da4491edf"
   ],
   "_heal_then_lore_per": [
    "277d278a15ae3e1d"
   ],
   "_heal_triggering": [
-   "96e19fd10e2e1643"
+   "827a0252308e8d40"
   ],
   "_hunny_count": [
    "a651c95d6890167e"
   ],
   "_if": [
-   "afae12f8326c01f4"
+   "b4a54d72815478d5"
   ],
   "_init_fit": [
    "2aecbe2e0a60e0a8"
@@ -5164,7 +5164,7 @@
    "86af607ba9ee0881"
   ],
   "_ink_hand": [
-   "1414b9aa8a3f11db"
+   "03abff7a5e78a22c"
   ],
   "_inked_this_turn": [
    "3534a42190c5d46c"
@@ -5176,7 +5176,7 @@
    "e94ee49de10afae2"
   ],
   "_kakamora_chief": [
-   "ecfd9ac507cd3628"
+   "9ca0d57e62bfae3e"
   ],
   "_keyword_candidate_lines": [
    "4364e74d8ada60f1"
@@ -5188,7 +5188,7 @@
    "11941d84a18dd373"
   ],
   "_live": [
-   "4965d3267ad381c6"
+   "cf1d2776d39fa0f7"
   ],
   "_load": [
    "70d51b6ce59517a0"
@@ -5206,13 +5206,13 @@
    "283c72460dc53962"
   ],
   "_look2_ink_one_top": [
-   "482e4009e5c5382a"
+   "38a4cee4e6bd214c"
   ],
   "_look_n_one_top": [
-   "bc4070d356ab019d"
+   "9564efcbd5c7006b"
   ],
   "_look_play_rest_discard": [
-   "855c5bb1fce4d335"
+   "8afb7c03ee7d7a33"
   ],
   "_look_take_item_maybe_play": [
    "145e120527c81787"
@@ -5227,7 +5227,7 @@
    "ab6bd01af2979e4e"
   ],
   "_matches": [
-   "254033745f6134b1"
+   "71acfb9e2857a199"
   ],
   "_maurice": [
    "06069891a54fb83c"
@@ -5251,16 +5251,16 @@
    "a5fc7f793ab5abec"
   ],
   "_move_here_to_other": [
-   "992e0896792c00a0"
+   "675f39303e5bff1d"
   ],
   "_move_n_to_location": [
-   "adcbc32cab808744"
+   "93ddc7acee1d85f1"
   ],
   "_move_one_each_draw": [
    "62657b51a686e0f7"
   ],
   "_move_self_to_played": [
-   "30d440ed64b2bca1"
+   "4ac4d6f2b9c76a7b"
   ],
   "_moved_from_location": [
    "13984e9cc6e3b769"
@@ -5269,7 +5269,7 @@
    "a0509109abb723de"
   ],
   "_name_and_reveal_ink": [
-   "1f2171d7a9bb4174"
+   "cddd04eb6b5db348"
   ],
   "_names_static": [
    "c3e3f7e74d24ecbc"
@@ -5293,7 +5293,7 @@
    "4ce9183c40fbeb97"
   ],
   "_not": [
-   "cf8f531cbc38c9ff"
+   "287cdcfb9dcad7f9"
   ],
   "_obj_is_char": [
    "f694895ed295174a"
@@ -5308,28 +5308,28 @@
    "7b97eea8976216fb"
   ],
   "_opp_bottom_own_then_draw": [
-   "63a45377f7a4c506"
+   "e221905bf4c0cd0e"
   ],
   "_opp_damage_own": [
-   "e0730438e09b44ba"
+   "fd1cc92b1e5d99ff"
   ],
   "_opp_exert_one_no_ready": [
-   "def5aaa2976b8a7d"
+   "1537313355056551"
   ],
   "_opp_players": [
    "41df7ab7c1516d0c"
   ],
   "_opp_return_one": [
-   "97a145f0b085fea1"
+   "37f2c7fac1ebbdf8"
   ],
   "_opp_reveal_top_char": [
-   "f67c2dfff407557f"
+   "44c4ac2667d0c669"
   ],
   "_opponent_discard_count": [
    "e09e28bad85f8043"
   ],
   "_opponent_discard_hand": [
-   "e9ff748e754929f5"
+   "89c93347fd2e7c77"
   ],
   "_opponent_hand_empty": [
    "bf1814a369e9993b"
@@ -5344,16 +5344,16 @@
    "d68bbce31539edff"
   ],
   "_opponents_discard_random": [
-   "bab0750bb7caf815"
+   "81884420131c3547"
   ],
   "_opponents_draw": [
-   "886765cc81f06d6f"
+   "fdb472289af84eb1"
   ],
   "_opponents_ink_top": [
-   "b12ff0eabb36642f"
+   "419445929533e0cd"
   ],
   "_opponents_mill": [
-   "a6fb7ecc6c5b3904"
+   "15d7206b7c02a011"
   ],
   "_opposing_matching": [
    "a6920472aa266b6d"
@@ -5386,13 +5386,13 @@
    "f65515f86790cf73"
   ],
   "_per_singer": [
-   "fc8f8eebc925c8aa"
+   "bfb616d718de2559"
   ],
   "_play": [
    "71f6c513bfa1223c"
   ],
   "_play_from_inkwell": [
-   "f01298b19e32c387"
+   "63560bb4d745902c"
   ],
   "_play_item_free_hand_or_discard": [
    "fb3140894cb49385"
@@ -5416,13 +5416,13 @@
    "aebe730a60175e38"
   ],
   "_protect_source": [
-   "e7f3e628f31f8cff"
+   "85ecd57fbce6cc9a"
   ],
   "_pump_by_chosen_strength": [
    "300b3c50e3cfbf42"
   ],
   "_punisher": [
-   "a50c3e58616bb470"
+   "e0c78d73837f310a"
   ],
   "_put_damage_triggering": [
    "a32e284df861a8e0"
@@ -5449,13 +5449,13 @@
    "45bdf2170b5b92db"
   ],
   "_ready_self_locked": [
-   "aaa67cd7e3204d98"
+   "3595de33df310ec8"
   ],
   "_ready_source_item": [
-   "d9b74a50ccbb319d"
+   "ce2655b37cb667a0"
   ],
   "_ready_then_if": [
-   "9a199ec58b68b3bc"
+   "cbd76c00cb8f0989"
   ],
   "_ready_triggering": [
    "ea78a11bf1809f31"
@@ -5467,7 +5467,7 @@
    "fc272ad7893f43cc"
   ],
   "_repeat": [
-   "51af70fd444ce0e4"
+   "c69e01ec7d31b22e"
   ],
   "_replay_sung_song": [
    "246290e6dd0e76a7"
@@ -5491,25 +5491,25 @@
    "0af1b23890d93692"
   ],
   "_return_item_by_strength": [
-   "f742fae3a75a6840"
+   "a992ac6b5a7dc62e"
   ],
   "_return_own": [
    "6476677dfd5d56f7"
   ],
   "_return_own_item_then": [
-   "41b39c7902e7266b"
+   "9f61782caaf831b5"
   ],
   "_return_permanent": [
-   "d6a4d181e3f06ff6"
+   "111f09aaa14c737a"
   ],
   "_reveal_chain": [
-   "a4dc2393b2012b10"
+   "b92994ec9a96270d"
   ],
   "_reveal_top_play_free": [
-   "cde0668097bbec72"
+   "65665659def3194a"
   ],
   "_rfd_then_if": [
-   "a9f8b7a049ccdcd3"
+   "edab7c82e6a00cd9"
   ],
   "_run": [
    "700b3171e35df0d0"
@@ -5551,7 +5551,7 @@
    "101f690faf675609"
   ],
   "_self_damage_then": [
-   "725c23c99ea538e9"
+   "8bfc0a8c7456a276"
   ],
   "_self_reckless": [
    "4f88ffc7828109f1"
@@ -5563,13 +5563,13 @@
    "d8b0eb3bb3da9828"
   ],
   "_shifted_card_matches": [
-   "cb3e6f284d30de36"
+   "2b62fe16f41e775a"
   ],
   "_shuffle_char_draw": [
    "21b49914afee9fa5"
   ],
   "_shuffle_discard_into_deck": [
-   "34a6d194d219777b"
+   "a9a2a05fa8271760"
   ],
   "_shuffle_self_into_deck": [
    "36f5ff32ffa1e2bc"
@@ -5584,7 +5584,7 @@
    "4a704160cf33f8f5"
   ],
   "_statics": [
-   "31fe73dce49662f2"
+   "0530b0be31360035"
   ],
   "_stealth_mode": [
    "752617d58710849b"
@@ -5611,16 +5611,16 @@
    "1d5f9dccbc3cbdaa"
   ],
   "_top_to_hand_or_bottom": [
-   "597a986dadd2bea8"
+   "ad210af43d26e5eb"
   ],
   "_turn_flag": [
    "e090239a751b267f"
   ],
   "_tutor_to_hand": [
-   "3a9ba3441e4af6cb"
+   "eea01020915c06d3"
   ],
   "_tutor_to_top": [
-   "e1beb0923b0168c9"
+   "6ac53d5a43bfef98"
   ],
   "_under_pile": [
    "27a5f227c74be097"
@@ -5650,10 +5650,10 @@
    "c3f0cdb12f244adc"
   ],
   "active_keys": [
-   "d6b22a84fade3cc2"
+   "f199ba351156014d"
   ],
   "after_action": [
-   "9db7f6604373c3ce"
+   "acf5aa081950a99d"
   ],
   "after_challenge_banish": [
    "f5b296c07c73adf4"
@@ -5671,7 +5671,7 @@
    "24ae7c1ea889be08"
   ],
   "alt_cost_available": [
-   "02a5d61b5fc2a340"
+   "11155ab344c304ba"
   ],
   "alt_shift_available": [
    "71d9914b529b1ca7"
@@ -5686,10 +5686,10 @@
    "292114bfa494ae7a"
   ],
   "apply_effect": [
-   "5e79cf2bec3a7cb8"
+   "2263534d869357e8"
   ],
   "apply_granted_activation": [
-   "9b9f16e18ea1caae"
+   "50398356160ee461"
   ],
   "attacker_takes_no_challenge_damage": [
    "c83c677c46685cf3"
@@ -5698,7 +5698,7 @@
    "b6ea568df5110468"
   ],
   "blocks_challenge": [
-   "d3e46f647709ed9b"
+   "09e3aa9dbd852975"
   ],
   "blocks_item_ready": [
    "73f71dbe0f39f2ae"
@@ -5713,7 +5713,7 @@
    "e6000ffeb796f941"
   ],
   "blocks_quest_only": [
-   "494bf9e4f909bec9"
+   "a6e75fbdb317edff"
   ],
   "boost_cost": [
    "2cda12efcbadb655"
@@ -5728,7 +5728,7 @@
    "3a7a6a4e30f13a4d"
   ],
   "can_challenge_ready_filtered": [
-   "32c432384781bdd8"
+   "ac4ece0160e417a3"
   ],
   "can_enter_exerted": [
    "c78a564e458debb0"
@@ -5848,7 +5848,7 @@
    "bb4e222ab97b1764"
   ],
   "cost_per": [
-   "6d3accb37e0d14ab"
+   "39f43bc5e0d1fa7b"
   ],
   "cost_reduction_class": [
    "f39a7bf00e4dbd30"
@@ -5878,7 +5878,7 @@
    "f3aff0094072989c"
   ],
   "discard_shift_onto": [
-   "43be0bea9ee01ff3"
+   "a5f883af241f7dd2"
   ],
   "discard_shift_spec": [
    "ae21516ebee5dd1b"
@@ -5893,19 +5893,19 @@
    "f19d3f60dd2bd524"
   ],
   "dispatch_ally_banished": [
-   "44436bdda5cae287"
+   "fc493b5e8763c7aa"
   ],
   "dispatch_ally_banishes_in_challenge": [
    "7a7ab29df3c67c1b"
   ],
   "dispatch_ally_challenges": [
-   "7f0c50e1a5a657e8"
+   "d69eca2ddc67048f"
   ],
   "dispatch_ally_quest": [
-   "65de9ae2093c3334"
+   "591b6e5a8b84e841"
   ],
   "dispatch_ally_sing": [
-   "43f80da2c9b66246"
+   "9f816703a3334586"
   ],
   "dispatch_any_item_banished": [
    "4c9b03cfe1bcfd1d"
@@ -5914,13 +5914,13 @@
    "a871db54cbbd1909"
   ],
   "dispatch_banish": [
-   "3746541017b374f1"
+   "f79e69848ed4b0b0"
   ],
   "dispatch_banished_here": [
    "6119a3124cc1d410"
   ],
   "dispatch_banishes_from_here": [
-   "cf6c627d0b913676"
+   "00d3676f81aec817"
   ],
   "dispatch_banishes_in_challenge": [
    "3b798d8c3bf6069b"
@@ -5929,7 +5929,7 @@
    "de340698d917bbae"
   ],
   "dispatch_card_played": [
-   "ff288ea7781510b4"
+   "1b6f164faa11d589"
   ],
   "dispatch_card_under": [
    "30ee85aac0146780"
@@ -5947,10 +5947,10 @@
    "515f45dedcb9fb8d"
   ],
   "dispatch_challenged_banished_here": [
-   "d33c62fba4e37964"
+   "9a6f8068d1597f2a"
   ],
   "dispatch_challenger_banished": [
-   "304c890f5c4d8de7"
+   "7aeb01e8150420b3"
   ],
   "dispatch_challenges": [
    "4af34c1e2b27416f"
@@ -5971,10 +5971,10 @@
    "0ea4ae502f141bd7"
   ],
   "dispatch_discard_watchers": [
-   "e6bdd60909e81b34"
+   "0ba9e0c33bea8e61"
   ],
   "dispatch_draw": [
-   "e2dd25a3e6e6988f"
+   "f31f38b6a9b38c6a"
   ],
   "dispatch_drop_removed": [
    "29028864025cad9d"
@@ -5989,7 +5989,7 @@
    "3aab23daf80558df"
   ],
   "dispatch_location_banished": [
-   "6a398599762ed671"
+   "5ce1d038e7378f16"
   ],
   "dispatch_location_challenged_banished": [
    "2158c28c7a2daac9"
@@ -6016,10 +6016,10 @@
    "2944f47037b22854"
   ],
   "dispatch_own_item_banished": [
-   "3b993a4aa23e3a6e"
+   "5fd326d5eac93ddd"
   ],
   "dispatch_own_location_banished": [
-   "c1e4bd20addee0e1"
+   "5740d1b464845649"
   ],
   "dispatch_own_song": [
    "016721378c235ef6"
@@ -6028,7 +6028,7 @@
    "9e2384c13e5bf6ea"
   ],
   "dispatch_play_character": [
-   "c0e03694d7b2288b"
+   "01bf21f2a57b7f52"
   ],
   "dispatch_play_item": [
    "6a8ce8dd068f6d27"
@@ -6043,7 +6043,7 @@
    "c88f34f231cbeb1d"
   ],
   "dispatch_readied": [
-   "e5d1874d216d1302"
+   "bbb50e1fd626a30c"
   ],
   "dispatch_self_mill": [
    "62a2a8159bb3e693"
@@ -6055,10 +6055,10 @@
    "6667653439121520"
   ],
   "dispatch_sing": [
-   "5ae36cf6f63a34d1"
+   "212a865fd3fa1044"
   ],
   "dispatch_support_chosen": [
-   "4208eeeb2c08ad69"
+   "b60985035a8cd944"
   ],
   "dispatch_turn_end": [
    "43178c39fbda550e"
@@ -6100,7 +6100,7 @@
    "76fd58325cf23227"
   ],
   "extra_matches": [
-   "c70ea8c3388143c3"
+   "f7311bacd5d3899a"
   ],
   "find_coconut": [
    "cb71dc39db8debfa"
@@ -6137,7 +6137,7 @@
    "f08bcf36005699e6"
   ],
   "granted_activations": [
-   "6b433619e1f88a34"
+   "97f02fe6359e8f08"
   ],
   "granted_classifications": [
    "d1a67ec7411a3464"
@@ -6189,7 +6189,7 @@
    "37f2cc0e0acd6440"
   ],
   "here_play_discount": [
-   "cb2f614249167231"
+   "5be5a275077fb00e"
   ],
   "is_header_line": [
    "530666295916cb30"
@@ -6204,13 +6204,13 @@
    "120c9960303d9cc4"
   ],
   "item_alt_cost_available": [
-   "e284b2e655530cda"
+   "f5f393d934da0d46"
   ],
   "item_granted_keyword": [
    "8f0850cab5550d49"
   ],
   "item_has_ward": [
-   "6b90c6e114c9bb7c"
+   "978031af79fa1f03"
   ],
   "item_location_will_aura": [
    "c2d3643ee3865708"
@@ -6258,7 +6258,7 @@
    "6949138dc2c33ada"
   ],
   "location_self_protected": [
-   "6f57c73ea2b2ab79"
+   "ea55f93978590dc7"
   ],
   "location_unchallengeable": [
    "90e137a0fe7a3d16"
@@ -6313,10 +6313,10 @@
    "04274616c55fc60a"
   ],
   "note_returned": [
-   "e6d8ceef1aac09b5"
+   "cd43c112146562b6"
   ],
   "note_rfd": [
-   "dac6832da36f82a2"
+   "d2410bf4e9bc5a05"
   ],
   "on_banish": [
    "428da189476fcdf1"
@@ -6370,7 +6370,7 @@
    "73c99a7d6f98ccf5"
   ],
   "opposing_aura_stat": [
-   "edb84e7c09c42ed6"
+   "257f19adc1103f2b"
   ],
   "opposing_cant_challenge": [
    "b730f58159755da4"
@@ -6403,16 +6403,16 @@
    "96211fcc39a9d354"
   ],
   "pay_alt_cost": [
-   "85ade95c4d40759a"
+   "7a3fbf9a4f2f40a4"
   ],
   "pay_alt_shift": [
    "ffb8176fcdae5f31"
   ],
   "pay_discard_shift": [
-   "d2201b298e0ae927"
+   "d0418fdbe42b9617"
   ],
   "pay_item_alt_cost": [
-   "ee7a2f470a7719ba"
+   "24bf3b447ba79466"
   ],
   "pick_filler": [
    "55a6d3bbdd243bfd"
@@ -6430,7 +6430,7 @@
    "a1f81b36ff313b96"
   ],
   "pre_challenge": [
-   "debededb6505d315"
+   "65724257b3f14ed1"
   ],
   "protected_here": [
    "6c14ae6e8643c952"
@@ -6514,7 +6514,7 @@
    "036f4e13b4e51da3"
   ],
   "shift_discount": [
-   "a3935a624b2fdae4"
+   "5966dbd6df49d85b"
   ],
   "shift_onto_discount": [
    "1eb9e73652f9875c"
@@ -6541,10 +6541,10 @@
    "7bfd3c55aff4ac52"
   ],
   "start_of_turn_from_discard": [
-   "8a727e4f9b670857"
+   "b6722c8ba7bc4ffe"
   ],
   "static_count": [
-   "1a222797ea311329"
+   "3a2d9d4bd546509e"
   ],
   "static_discount": [
    "7de5522df3feb9be"
@@ -6556,7 +6556,7 @@
    "f13559f3742c1376"
   ],
   "static_free_discount": [
-   "9a302b8201f1901d"
+   "9d466d37968c41b2"
   ],
   "static_granted": [
    "f6ad71776ac6bb1c"
@@ -6586,7 +6586,7 @@
    "b72ea3e6f07c6a82"
   ],
   "static_self_stat": [
-   "57fd217e5453899a"
+   "6a93acc9f729663d"
   ],
   "stone_by_day_suppressed": [
    "8ef151152bd3fda5"
@@ -6604,22 +6604,22 @@
    "5443d63b52bd1a39"
   ],
   "takes_no_damage": [
-   "fb094424cf45fd3d"
+   "ab9d2df41dc40f45"
   ],
   "team_location_will": [
    "9d4434dd39599c8f"
   ],
   "team_no_damage": [
-   "3832fb364b521022"
+   "6e374a931309135d"
   ],
   "team_static_keyword": [
    "dbebba62ff6e619e"
   ],
   "team_static_keyword_amount": [
-   "48c06050db52b9c6"
+   "81a113d18a7743a1"
   ],
   "team_static_stat": [
-   "b1247226ba9211e8"
+   "ce0d1a9f5d00deff"
   ],
   "temporary_shift_classification": [
    "935138b247d16930"

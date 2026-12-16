@@ -150,7 +150,7 @@ from .schema.gate import (  # noqa: F401,E402  (moved to schema/gate.py; its cac
 
 # Effects and conditions register through schema's @effect / @condition
 # (schema/tables.py), which raise if a type is registered twice.
-from .schema.tables import effect, condition  # noqa: E402
+from .schema.tables import effect, condition, STATIC_TYPES  # noqa: F401  # noqa: E402
 
 
 # ---------------------------------------------------------------------
@@ -166,21 +166,6 @@ from .schema.tables import effect, condition  # noqa: E402
 # ---------------------------------------------------------------------
 # Hooks (called from the engine)
 # ---------------------------------------------------------------------
-
-
-STATIC_TYPES = {"opponents_enter_exerted", "skip_draw", "challenge_ready_filtered", "opponents_need_lore",
-                "shift_cost_reduction", "self_shift_discount_per",
-                "global_cost_increase", "team_no_damage",
-                "no_forced_discard_always", "opponents_cant_sing",
-                "alt_exert_items", "alt_banish_item", "opponents_no_lore_gain", "location_unchallengeable_if",
-                "free_play_named", "no_lore_loss", "no_forced_discard", "opposing_cant_challenge",
-                "self_resist_per", "team_location_stat", "opposing_no_ready",
-                "info_only", "discard_shift", "team_grant_trigger", "damage_lock",
-                "others_cant_sing", "protect_other_locations",
-                "items_unchoosable", "opposing_cant_quest", "opposing_aura_keyword",
-                "challenge_protection", "extra_ink", "redirect_damage_to_self",
-                "global_lose_keyword", "move_here_discount", "move_discount_all",
-                "here_play_discount"}
 
 
 # Old names, still used by engine.py, abilities.py and schema (each of these

@@ -3,9 +3,12 @@ characters to locations, put cards under others, attach.
 """
 from ..tables import effect
 from ..entries import entries_for
-from ..core import _card_matches, _char_matches, _obj_is_char, _src, apply_effect, has_classification
+from ..core import (
+    _card_matches, _char_matches, _obj_is_char, _opp_players, _src,
+    apply_effect, has_classification,
+)
 from ..statics import item_has_ward
-from ..dispatch import note_returned
+from ..dispatch import note_returned, note_rfd
 from .common import _best_location, _move_char_to, _return_own, _under_pile
 
 
@@ -34,7 +37,7 @@ def _eff_return_to_hand(g, p, ctx, eff):
     g.chars.pop(tgt.uid, None)
     g.players[tgt.owner].hand.append(tgt.card)
     g.emit(f"schema: returns {tgt.card.base_name}(P{tgt.owner}) to hand")
-    legacy.note_returned(g, tgt)
+    note_returned(g, tgt)
 
 
 def _return_permanent(g, p, eff, filt, side, zones):
@@ -67,7 +70,7 @@ def _return_permanent(g, p, eff, filt, side, zones):
         g.locs.pop(obj.uid, None)
     g.players[owner].hand.append(obj.card)
     g.emit(f"schema: returns {obj.card.base_name}(P{owner}) to hand")
-    legacy.note_returned(g, obj)
+    note_returned(g, obj)
     if eff.get("then_owner_draws"):
         # Edna Mode - Fashion Designer: "its player draws a card"
         g.draw(owner, eff["then_owner_draws"])
@@ -86,7 +89,7 @@ def _eff_return_from_discard(g, p, ctx, eff):
         pl.discard.remove(pick)
         pl.hand.append(pick)
         g.emit(f"schema: returns {pick.name} from discard to hand")
-        legacy.note_rfd(g, p, pick)               # Fix-It Felix - PSH
+        note_rfd(g, p, pick)               # Fix-It Felix - PSH
 
 
 @effect("return_cards_under")
@@ -458,7 +461,7 @@ def _eff_return_own_then(g, p, ctx, eff):
     g.players[p].hand.append(tgt.card)
     g.players[p].discard.extend(list(tgt.under) + list(tgt.boosted))
     g.emit(f"schema: returns own {tgt.card.base_name} to hand")
-    legacy.note_returned(g, tgt)
+    note_returned(g, tgt)
     then = eff.get("then")
     if then and (not eff.get("then_if_classification")
                  or eff["then_if_classification"] in tgt.card.classifications):
@@ -579,9 +582,9 @@ def _return_item_by_strength(g, p, ctx, eff):
     player's hand (Magica De Spell - Thieving Sorceress). Heuristic: the
     costliest opposing item."""
     me = _src(ctx)
-    cap = g.eff_strength(me) if me is not None and S._obj_is_char(me) else 0
+    cap = g.eff_strength(me) if me is not None and _obj_is_char(me) else 0
     cands = [i for q in g.opponents(p) for i in g.items[q]
-             if i.card.cost <= cap and not S.item_has_ward(g, i)]
+             if i.card.cost <= cap and not item_has_ward(g, i)]
     if not cands:
         return
     it = max(cands, key=lambda i: i.card.cost)
@@ -608,9 +611,9 @@ def _move_self_to_played(g, p, ctx, eff):
     me = _src(ctx)
     loc = ctx.get("played_obj")
     if me is None or loc is None or loc.uid not in g.locs \
-            or not S._obj_is_char(me) or me.location == loc.uid:
+            or not _obj_is_char(me) or me.location == loc.uid:
         return
-    S._move_char_to(g, me, loc)
+    _move_char_to(g, me, loc)
 
 
 @effect("move_n_to_location")
@@ -627,7 +630,7 @@ def _move_n_to_location(g, p, ctx, eff):
                     reverse=True)
     moved = movers[:eff.get("count", 2)]
     for c in moved:
-        S._move_char_to(g, c, loc)
+        _move_char_to(g, c, loc)
     if eff.get("lore_per") and moved:
         g.gain_lore(p, eff["lore_per"] * len(moved), "characters moved")
 
@@ -636,7 +639,7 @@ def _move_n_to_location(g, p, ctx, eff):
 def _opp_return_one(g, p, ctx, eff):
     """Each opponent chooses one of their characters and returns it to their
     hand (Gunther - Interior Designer). They pick their cheapest."""
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         pool = list(g.my_chars(q))
         if pool:
             c = min(pool, key=lambda c: (c.card.cost, g.eff_lore(c)))
@@ -696,7 +699,7 @@ def _move_here_to_other(g, p, ctx, eff):
     c.exerted = True
     g.deal_damage(c, eff.get("amount", 1))
     if c.uid in g.chars:
-        S._move_char_to(g, c, max(others, key=lambda l: g.loc_lore(l)))
+        _move_char_to(g, c, max(others, key=lambda l: g.loc_lore(l)))
 
 
 @effect("return_all_exerted")
@@ -723,7 +726,7 @@ def _return_own_item_then(g, p, ctx, eff):
     g.items[p].remove(it)
     g.players[p].hand.append(it.card)
     if eff.get("then"):
-        S.apply_effect(g, p, ctx, eff["then"])
+        apply_effect(g, p, ctx, eff["then"])
 
 
 @effect("return_banished_discard_random")
@@ -749,7 +752,7 @@ def _return_banished_discard_random(g, p, ctx, eff):
 def _bounce_self(g, p, ctx, eff):
     """Return this character to your hand (Bambi - Little Prince)."""
     me = _src(ctx)
-    if me is not None and S._obj_is_char(me) and me.uid in g.chars:
+    if me is not None and _obj_is_char(me) and me.uid in g.chars:
         _return_own(g, p, me)
 
 
@@ -772,5 +775,3 @@ def _move_one_each_draw(g, p, ctx, eff):
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402
 from ... import abilities as A  # noqa: E402
-from ... import legacy  # noqa: E402
-from ... import schema as S  # noqa: E402

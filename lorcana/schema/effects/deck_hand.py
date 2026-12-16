@@ -2,7 +2,10 @@
 scry cards: the deck, the hand, and the top and bottom of the deck.
 """
 from ..tables import effect
-from ..core import _card_matches, _char_matches, _obj_is_char, _opp_players, _src, apply_effect, check_condition, has_classification
+from ..core import (
+    _card_matches, _char_matches, _obj_is_char, _opp_players, _src,
+    apply_effect, check_condition, has_classification,
+)
 from ..statics import discard_protected, discard_protected_always
 from ..dispatch import _ink_facedown, dispatch_card_under, dispatch_self_mill
 from .common import _card_value, _under_pile
@@ -21,8 +24,8 @@ def _eff_draw(g, p, ctx, eff):
 @effect("opponent_discard")
 def _eff_opponent_discard(g, p, ctx, eff):
     for opp in _opp_players(g, p, ctx, "each"):
-        if legacy.discard_protected(g, opp) \
-                or legacy.discard_protected_always(g, opp):   # Magica, Kronk
+        if discard_protected(g, opp) \
+                or discard_protected_always(g, opp):   # Magica, Kronk
             continue
         for _ in range(eff.get("amount", 1)):
             if g.players[opp].hand:
@@ -1056,7 +1059,7 @@ def _reveal_top_play_free(g, p, ctx, eff):
     if not pl.deck:
         return
     top = pl.deck[-1]
-    if not S._card_matches(top, eff.get("filter")):
+    if not _card_matches(top, eff.get("filter")):
         if eff.get("else_bottom"):
             pl.deck.insert(0, pl.deck.pop())
         g.emit(f"schema: reveals {top.name}, no play")
@@ -1097,7 +1100,7 @@ def _opponent_discard_hand(g, p, ctx, eff):
     Hidden Archer: the challenging character's player)."""
     ch = ctx.get("char")
     qs = [ch.owner] if ch is not None and ch.owner != p \
-        else S._opp_players(g, p, ctx, "each")
+        else _opp_players(g, p, ctx, "each")
     for q in qs:
         if discard_protected(g, q) or discard_protected_always(g, q):
             continue
@@ -1112,7 +1115,7 @@ def _discard_two_or_action(g, p, ctx, eff):
     """Each opponent chooses and discards either 2 cards or 1 action card
     (Lucifer - Cunning Cat). Their choice: one action if they have one and
     more than one card, else two cards."""
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         hand = g.players[q].hand
         acts_ = [c for c in hand if c.is_action]
         if acts_ and len(hand) > 1:
@@ -1151,7 +1154,7 @@ def _shuffle_discard_into_deck(g, p, ctx, eff):
     (Chernabog - Evildoer: character cards; Magic Broom - Swift Cleaner:
     Broom cards)."""
     pl = g.players[p]
-    moved = [c for c in pl.discard if S._card_matches(c, eff.get("filter"))]
+    moved = [c for c in pl.discard if _card_matches(c, eff.get("filter"))]
     if not moved:
         return
     for c in moved:
@@ -1187,7 +1190,7 @@ def _discard_to_top(g, p, ctx, eff):
     """Put a matching card from your discard on the top of your deck (Gyro
     Gearloose - Gadget Whiz: an item card). Picks the costliest."""
     pl = g.players[p]
-    pool = [c for c in pl.discard if S._card_matches(c, eff.get("filter"))]
+    pool = [c for c in pl.discard if _card_matches(c, eff.get("filter"))]
     if pool:
         c = max(pool, key=lambda c: c.cost)
         pl.discard.remove(c)
@@ -1199,7 +1202,7 @@ def _tutor_to_top(g, p, ctx, eff):
     """Search your deck for a matching card, reveal it, shuffle, and put it
     on top (Alma Madrigal - Family Matriarch). Picks the costliest."""
     pl = g.players[p]
-    pool = [c for c in pl.deck if S._card_matches(c, eff.get("filter"))]
+    pool = [c for c in pl.deck if _card_matches(c, eff.get("filter"))]
     if not pool:
         return
     c = max(pool, key=lambda c: c.cost)
@@ -1214,7 +1217,7 @@ def _draw_count(g, p, ctx, eff):
     """Draw a card for each of your characters matching a filter (Mickey
     Mouse - Musketeer Captain: each character with Bodyguard)."""
     pool = g.opp_chars(p) if eff.get("side") == "opposing" else g.my_chars(p)
-    n = sum(1 for c in pool if S._char_matches(g, c, eff.get("filter")))
+    n = sum(1 for c in pool if _char_matches(g, c, eff.get("filter")))
     if n:
         g.draw(p, n)
 
@@ -1229,7 +1232,7 @@ def _discard_or_banish_self(g, p, ctx, eff):
         g.discard_card(p, c)
         return
     me = _src(ctx)
-    if me is not None and S._obj_is_char(me):
+    if me is not None and _obj_is_char(me):
         g.banish_char(me, cause="effect")
 
 
@@ -1261,7 +1264,7 @@ def _opp_reveal_top_char(g, p, ctx, eff):
     """Each opponent reveals the top card of their deck; a character card
     goes to their hand, anything else to the bottom (Daisy Duck - Donald's
     Date)."""
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         pl = g.players[q]
         if not pl.deck:
             continue
@@ -1274,7 +1277,7 @@ def _opp_reveal_top_char(g, p, ctx, eff):
 
 @effect("opponents_draw")
 def _opponents_draw(g, p, ctx, eff):
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         g.draw(q, eff.get("amount", 1))
 
 
@@ -1307,7 +1310,7 @@ def _look_play_rest_discard(g, p, ctx, eff):
     pl = g.players[p]
     n = min(eff.get("count", 4), len(pl.deck))
     looked = [pl.deck.pop() for _ in range(n)]
-    pool = [c for c in looked if S._card_matches(c, eff.get("filter"))]
+    pool = [c for c in looked if _card_matches(c, eff.get("filter"))]
     pick = max(pool, key=lambda c: c.cost) if pool else None
     rest = [c for c in looked if c is not pick]
     if eff.get("rest") == "bottom":
@@ -1315,7 +1318,7 @@ def _look_play_rest_discard(g, p, ctx, eff):
             pl.deck.insert(0, c)
     else:
         pl.discard.extend(rest)
-        S.dispatch_self_mill(g, p, rest)
+        dispatch_self_mill(g, p, rest)
     if pick is not None:
         g._play_card(p, pick, {}, free=True)
 
@@ -1338,7 +1341,7 @@ def _tutor_to_hand(g, p, ctx, eff):
     shuffle (Merlin - Intellectual Visionary). Takes the costliest one
     castable next turn."""
     pl = g.players[p]
-    pool = [c for c in pl.deck if S._card_matches(c, eff.get("filter"))]
+    pool = [c for c in pl.deck if _card_matches(c, eff.get("filter"))]
     if not pool:
         return
     cap = pl.ink_total + 1
@@ -1365,10 +1368,10 @@ def _reveal_chain(g, p, ctx, eff):
     pl = g.players[p]
     while pl.deck:
         top = pl.deck[-1]
-        if S._card_matches(top, eff.get("filter")):
+        if _card_matches(top, eff.get("filter")):
             pl.hand.append(pl.deck.pop())
             continue
-        if S._card_value(g, p, top) < 2:
+        if _card_value(g, p, top) < 2:
             pl.deck.insert(0, pl.deck.pop())
         break
 
@@ -1377,12 +1380,12 @@ def _reveal_chain(g, p, ctx, eff):
 def _opponents_mill(g, p, ctx, eff):
     """Each opponent puts the top N cards of their deck into their discard
     (A Very Merry Unbirthday, Mad Hatter's Teapot)."""
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         pl = g.players[q]
         cards = [pl.deck.pop() for _ in range(min(eff.get("amount", 1), len(pl.deck)))]
         pl.discard.extend(cards)
         if cards:
-            S.dispatch_self_mill(g, q, cards)
+            dispatch_self_mill(g, q, cards)
 
 
 @effect("hand_to_bottom")
@@ -1408,7 +1411,7 @@ def _name_and_reveal_ink(g, p, ctx, eff):
         counts[c.name] = counts.get(c.name, 0) + 1
     named_ = max(counts, key=lambda n: counts[n])
     if pl.deck[-1].name == named_:
-        S._ink_facedown(g, p, pl.deck.pop())
+        _ink_facedown(g, p, pl.deck.pop())
 
 
 @effect("draw_discard_per_other")
@@ -1471,7 +1474,7 @@ def _discard_own_hand(g, p, ctx, eff):
 
 @effect("opponents_discard_random")
 def _opponents_discard_random(g, p, ctx, eff):
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         if discard_protected(g, q) or discard_protected_always(g, q):
             continue
         hand = g.players[q].hand
@@ -1503,7 +1506,7 @@ def _look_n_one_top(g, p, ctx, eff):
     if not n:
         return
     looked = sorted([pl.deck.pop() for _ in range(n)],
-                    key=lambda c: S._card_value(g, p, c))
+                    key=lambda c: _card_value(g, p, c))
     best = looked.pop()
     for c in looked:
         pl.deck.insert(0, c)
@@ -1515,7 +1518,7 @@ def _opp_bottom_own_then_draw(g, p, ctx, eff):
     """Each opponent chooses one of their characters and puts it on the bottom
     of their deck; then each opponent may draw a card (Kuzco - Impulsive
     Llama)."""
-    for q in S._opp_players(g, p, ctx, "each"):
+    for q in _opp_players(g, p, ctx, "each"):
         pool = list(g.my_chars(q))
         if pool:
             c = min(pool, key=lambda c: (g.eff_lore(c), c.card.cost))
@@ -1534,7 +1537,7 @@ def _draw_discard_play_class(g, p, ctx, eff):
     g.draw(p, 1)
     if not pl.hand:
         return
-    hits = [c for c in pl.hand if S._card_matches(c, eff.get("filter"))]
+    hits = [c for c in pl.hand if _card_matches(c, eff.get("filter"))]
     c = max(hits, key=lambda c: c.cost) if hits else A._worst_hand_card(g, p)
     pl.hand.remove(c)
     g.discard_card(p, c)
@@ -1565,7 +1568,7 @@ def _top_to_hand_or_bottom(g, p, ctx, eff):
     if not pl.deck:
         return
     c = pl.deck.pop()
-    if S._card_matches(c, eff.get("filter")):
+    if _card_matches(c, eff.get("filter")):
         pl.hand.append(c)
     else:
         pl.deck.insert(0, c)
@@ -1574,5 +1577,3 @@ def _top_to_hand_or_bottom(g, p, ctx, eff):
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402
 from ... import abilities as A  # noqa: E402
-from ... import legacy  # noqa: E402
-from ... import schema as S  # noqa: E402
