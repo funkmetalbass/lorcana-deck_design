@@ -3,6 +3,7 @@ The greedy player is also the MCTS rollout policy."""
 import random
 
 from . import abilities, combos, schema
+from .checkmode import ENABLED as _CHECK, CheckFailure
 from .memo import frozen
 
 
@@ -33,15 +34,22 @@ def greedy_policy(game, rng, epsilon=0.10):
 
 
 def _greedy_choice(game, rng, epsilon):
-    acts = game.legal_actions()
+    # legal_actions() draws no random numbers, so drawing first and listing
+    # second picks exactly what listing first did.
     if rng.random() < epsilon:
-        return rng.choice(acts)
+        return rng.choice(game.legal_actions())
     p = game.active
     # Decline variants of "you may" abilities are for search to weigh; the
-    # rollout heuristic always accepts (the undecorated action).
-    acts = [a for a in acts
-            if not (isinstance(a[-1], tuple) and a[-1]
-                    and a[-1][0] in ("decline", "siphon"))]
+    # rollout heuristic always accepts (the undecorated action), so they are
+    # not even built here.
+    acts = game.legal_actions(may_variants=False)
+    if _CHECK:
+        full = [a for a in game.legal_actions()
+                if not (isinstance(a[-1], tuple) and a[-1]
+                        and a[-1][0] in ("decline", "siphon"))]
+        if full != acts:
+            raise CheckFailure("legal_actions(may_variants=False) differs "
+                               "from the full list without its variants")
 
     # Bucket once instead of rescanning `acts` for every tier below. act_of()
     # plus the per-key "activate" loops walked the whole action list ~14 times

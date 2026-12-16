@@ -1039,11 +1039,16 @@ class Game:
         schema.dispatch_drop_removed(self, p, n)
 
     # ---------- action generation ----------
-    def legal_actions(self):
+    def legal_actions(self, may_variants=True):
         """Every legal action for the active player. Runs in a frozen
-        (read-only) window so derived stats are computed once."""
+        (read-only) window so derived stats are computed once.
+
+        may_variants=False leaves out the variants that decline a "you may"
+        ability or refuse a Siphon payment (see _add_may_variants); the
+        greedy policy never picks those outside its random branch."""
         with frozen(self):
-            return self._legal_actions()
+            acts = self._legal_actions()
+            return self._add_may_variants(acts) if may_variants else acts
 
     def _legal_actions(self):
         p = self.active
@@ -1247,7 +1252,7 @@ class Game:
                         acts.append(("move", ch.uid, loc.uid, "zoo_skip"))
                     else:
                         acts.append(("move", ch.uid, loc.uid))
-        return self._add_may_variants(acts)
+        return acts
 
     def challenge_targets(self, attacker):
         if (any(e["kind"] == "no_challenge" and e["target"] == attacker.uid
