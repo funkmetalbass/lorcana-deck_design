@@ -3352,19 +3352,19 @@
    "873888ecba4de298"
   ],
   "Game.__init__": [
-   "c53a8f0255ca9237"
+   "e8ddb52fb8083a5d"
   ],
   "Game._add_may_variants": [
    "7be31e4173536f8c"
   ],
   "Game._apply": [
-   "4e5a471f61b64a48"
+   "01a927a32158cbd7"
   ],
   "Game._challenge": [
-   "02a78c0a1011fcd0"
+   "b15dc7276d7e046f"
   ],
   "Game._challenge_damage": [
-   "df7b3291c0443f17"
+   "88c35b2408f631fa"
   ],
   "Game._challenge_inner": [
    "48a34c29c6a3b955"
@@ -3376,7 +3376,7 @@
    "9d7e5fc18cbd6382"
   ],
   "Game._no_sing": [
-   "b8344a2be1678c3d"
+   "593944ea47c6c1a8"
   ],
   "Game._no_solo_sing": [
    "fd3e5567f3d30473"
@@ -3385,7 +3385,7 @@
    "abf7d4a9920b1947"
   ],
   "Game._play_card": [
-   "d17096b60527fc22"
+   "085d5de89e57e0c2"
   ],
   "Game.all_items": [
    "12a32ae344334aa0"
@@ -3403,16 +3403,16 @@
    "a2e1a56a0f925570"
   ],
   "Game.begin_turn": [
-   "184fd1d1d420c080"
+   "7e95764cc44635b8"
   ],
   "Game.can_challenge_evasive": [
    "35efa01e00c3fb22"
   ],
   "Game.card_inked": [
-   "be12607ca7ed2142"
+   "622e68de5faf03b0"
   ],
   "Game.challenge_targets": [
-   "9c1821da5dc291f1"
+   "836d01016fc18c61"
   ],
   "Game.check_banish": [
    "6a2dabf8dad01822"
@@ -3430,13 +3430,13 @@
    "3afe0e573a14e0ee"
   ],
   "Game.deal_damage": [
-   "0b5eeb2d3654a95c"
+   "e0f130144a3c5dbf"
   ],
   "Game.discard_card": [
    "e6fe243b0f4b1efc"
   ],
   "Game.draw": [
-   "0e51b1e6d4dc0ddf"
+   "5dbc8479f825d945"
   ],
   "Game.eff_loc_resist": [
    "e5dd0f83a5d94e8d"
@@ -3472,7 +3472,7 @@
    "5a5ada620f7a71e3"
   ],
   "Game.gain_lore": [
-   "24416b5c6e8695f7"
+   "cf1c7442832eec28"
   ],
   "Game.has_bodyguard": [
    "2b41029111530e92"
@@ -3487,7 +3487,7 @@
    "ce36a13c6c44eedf"
   ],
   "Game.legal_actions": [
-   "76c6bd91bc8e8f4a"
+   "5ed29f4d621ae900"
   ],
   "Game.loc_lore": [
    "ee7e0e869fdc179b"
@@ -3526,10 +3526,10 @@
    "9ec22d2727e30c2f"
   ],
   "Game.play_cost": [
-   "0daa53e8038be9a9"
+   "5940ea3da8ca47e4"
   ],
   "Game.remove_damage": [
-   "ee81e9a2388abfff"
+   "1c59ea45eed17ae5"
   ],
   "Game.remove_ink_drops": [
    "c6e857e5f107cfbc"
@@ -3538,7 +3538,7 @@
    "23ad533232a8429f"
   ],
   "Game.shift_price": [
-   "e29e40a2122be511"
+   "6ce0cb310a0a55ca"
   ],
   "Game.start": [
    "2fbda42725847db8"
@@ -3609,6 +3609,9 @@
   "_SE": [
    "18af5369dc409708"
   ],
+  "__getattr__": [
+   "04b4323a3129eaf9"
+  ],
   "_action_to_inkwell": [
    "d92958b6ccfc3ade"
   ],
@@ -3664,7 +3667,7 @@
    "9ef680e0408224e5"
   ],
   "_best_opp_char": [
-   "60f7d701ed601592"
+   "4dfc392a171064a2"
   ],
   "_beyond_the_horizon": [
    "101c40d61f9356c9"
@@ -3739,7 +3742,7 @@
    "0524bab22351fe51"
   ],
   "_check_gate": [
-   "0c4d5ea00c2024d9"
+   "42cc1c92b058e3e3"
   ],
   "_collect": [
    "de11f6844f2ac9dc"
@@ -5644,7 +5647,7 @@
    "115a254e352448fe"
   ],
   "activated_actions": [
-   "62baae8572c61bb9"
+   "321fd2e6e622508e"
   ],
   "activated_entries": [
    "c3f0cdb12f244adc"
@@ -5680,7 +5683,7 @@
    "69d1eabd88a492ce"
   ],
   "apply_activated": [
-   "8aead82470780f17"
+   "c10b2a9f468d4e2e"
   ],
   "apply_cut": [
    "292114bfa494ae7a"
@@ -5725,7 +5728,7 @@
    "7762ccbc2476696e"
   ],
   "can_challenge_ready": [
-   "3a7a6a4e30f13a4d"
+   "72afd727d21fc0a5"
   ],
   "can_challenge_ready_filtered": [
    "ac4ece0160e417a3"
@@ -5746,7 +5749,7 @@
    "526c4a9d3c39f1da"
   ],
   "cant_challenge": [
-   "256ade93da41cf7e"
+   "6015177afa5e6a46"
   ],
   "card_sources": [
    "31b677006d2059a5"
@@ -6165,13 +6168,13 @@
    "b5a390f7d161dec2"
   ],
   "has_evasive": [
-   "d947e3d9a2dddf0b"
+   "1c4d1129dee43a28"
   ],
   "has_hook": [
    "afbdc027d3919708"
   ],
   "has_reckless": [
-   "b32e679e3cba673f"
+   "d5ba5ef1d91571cc"
   ],
   "has_rush": [
    "29a17fa1f51ce1f6"
@@ -6264,7 +6267,7 @@
    "90e137a0fe7a3d16"
   ],
   "location_willpower": [
-   "79a2d91178944dc9"
+   "45d39913f92937cf"
   ],
   "lore": [
    "b606571954e5f321"
@@ -6328,16 +6331,16 @@
    "226e1fe07132d9a6"
   ],
   "on_challenge_banish": [
-   "23403fc600a87b00"
+   "89adc14432d00353"
   ],
   "on_discard": [
-   "3aca206ef29178c1"
+   "3edc3ad70e3d37a9"
   ],
   "on_discard_leave": [
    "142071820d1ef8cd"
   ],
   "on_item_banished": [
-   "789aedef35dc3a32"
+   "b796958f6fb1ed26"
   ],
   "on_move": [
    "68f79abad0985198"
@@ -6352,7 +6355,7 @@
    "ee78c8e3620e8917"
   ],
   "on_quest": [
-   "b7b762ceaedb3cfa"
+   "41987928e2223364"
   ],
   "on_sing": [
    "fbc532569bbce0c1"
@@ -6418,7 +6421,7 @@
    "55a6d3bbdd243bfd"
   ],
   "play_param_options": [
-   "10b72ec060f360ac"
+   "9928cdd755aed260"
   ],
   "play_requirement_met": [
    "9dc5adc40a12bc72"
@@ -6469,7 +6472,7 @@
    "13367e123c5d1d3f"
   ],
   "replace_damage": [
-   "427b2746d8c268a6"
+   "13b5549b1c3a2da8"
   ],
   "residual_prose": [
    "b5a7696c8f3f49ef"
@@ -6478,7 +6481,7 @@
    "b5a7696c8f3f49ef"
   ],
   "resist": [
-   "a216aac29a988a2c"
+   "73b7587d667fd3a8"
   ],
   "rollout": [
    "f35ed0791571de3f"

@@ -1,5 +1,5 @@
 """Forced-scenario tests for Set 1 (The First Chapter) and the engine pieces
-it added in lorcana/legacy.py.
+it added (now in the lorcana/schema package).
 
 Run:  python3 test/test_set1.py
 """

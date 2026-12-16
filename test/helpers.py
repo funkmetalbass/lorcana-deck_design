@@ -32,7 +32,7 @@ if os.path.join(ROOT, "tools") not in sys.path:
 
 from lorcana.cards import CardDB, parse_decklist  # noqa: E402
 from lorcana.engine import Game, CharInPlay, LocInPlay, ItemInPlay  # noqa: E402
-from lorcana import legacy as _legacy  # noqa: E402
+from lorcana import schema as _schema  # noqa: E402
 
 __all__ = [
     "cards", "raw_cards", "check", "done", "fail", "T",
@@ -150,7 +150,7 @@ def register(g, *names):
     """Switch on the Sets 1-8 hooks these cards use, as having them in a
     deck would (no-op when every hook is already on)."""
     if g.__dict__.get("_lg_active") is not None:
-        _legacy.register_names(g, list(names))
+        _schema.register_names(g, list(names))
 
 
 def fresh(*decks, n=2, active=0, stack=True, all_hooks=False, turn=10,

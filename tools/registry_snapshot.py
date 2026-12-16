@@ -124,7 +124,7 @@ def functions():
 
 def cards():
     from lorcana.cards import CardDB
-    from lorcana import abilities, schema, legacy
+    from lorcana import abilities, schema
     db = CardDB(DB_PATH)
     raw = json.load(open(DB_PATH, encoding="utf-8"))
     reg = schema.registry()
@@ -151,7 +151,7 @@ def cards():
         trig = sorted({e["trigger"] for e in ents
                        if isinstance(e, dict) and e.get("trigger")})
         runs = [f"{t}:{len(schema.entries_for(name, t))}" for t in trig]
-        gate = sorted(legacy.active_keys({name}))
+        gate = sorted(schema.active_keys({name}))
         out[name] = " | ".join([
             ",".join(layers) or "-",
             _h(json.dumps(ents, sort_keys=True)),

@@ -107,14 +107,14 @@ def _game_card_names(g):
 def _check_gate(g, key):
     """Check mode (LORCANA_CHECK_CACHE=1): the gate just skipped `key`, so no
     card in the game may use it. Raises if one does -- usually a test that put
-    a card into a game without legacy.register_names."""
+    a card into a game without schema.register_names."""
     users = sorted(n for n in _game_card_names(g) if key in active_keys({n}))
     if users:
         raise CheckFailure(
             f"Sets 1-8 hook {key!r} was skipped by the per-game gate, but "
             f"{', '.join(users[:5])} {'is' if len(users) == 1 else 'are'} in "
             f"this game. Cards put into a game outside its decks need "
-            f"legacy.register_names(g, names).")
+            f"schema.register_names(g, names).")
 
 
 def _names_with(trigger):

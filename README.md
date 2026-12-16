@@ -191,8 +191,8 @@ lorcana/engine.py        game state, turn flow, damage, legal actions, apply()
 lorcana/cards.py         card database and decklist parser
 lorcana/keywords.py      printed keywords (Bodyguard, Evasive, Shift N, ...), read from card text
 lorcana/abilities.py     hand-coded card logic, derived stats, the ASSUMPTIONS list
-lorcana/schema.py        data-driven abilities: conditions, effects and triggers for the JSON entries
-lorcana/legacy.py        more schema effects and engine hooks, added for Sets 1-8
+lorcana/schema/          data-driven abilities: the effect, condition and trigger types the JSON
+                         entries use, and the engine hooks that run them (layout below)
 lorcana/abilities_manual.json, abilities_auto.json   ability entries (manual overrides auto)
 lorcana/policies.py      mulligan, random and greedy policies (greedy also drives MCTS rollouts)
 lorcana/mcts.py          information-set MCTS with determinization
@@ -211,8 +211,25 @@ How they combine:
 - A card's manual entries replace its auto entries.
 - A hand-coded card ignores its auto entries but still runs its manual ones.
 
-**Sets 1-8 hooks are switched on per game.** Many of the hooks `legacy.py` adds for Sets 1-8 are only switched on for card types that appear in the game's decks, which keeps games without those cards as fast as before.
-- **In tests:** `test/helpers.py`'s `put()`, `put_loc()`, `put_item()` and `play()` register their cards automatically. Anywhere else you put a card into a game by hand, call `legacy.register_names(g, [name])`.
+**The `lorcana/schema/` package, lowest layer first.** Each module imports only from the ones above it, and `schema/__init__.py` re-exports every name, so the rest of the code just says `schema.X`:
+
+| Module | What's in it |
+|---|---|
+| `tables.py` | the effect and condition tables, and the `@effect` / `@condition` decorators |
+| `entries.py` | loading the two JSON files; `registry()` and `entries_for()` |
+| `gate.py` | the per-game Sets 1-8 hook gate |
+| `core.py` | `check_condition`, `apply_effect`, `_run` and the card matchers |
+| `activated.py` | activated abilities |
+| `statics.py` | static abilities the engine reads (auras, cost changes, restrictions) |
+| `dispatch.py` | triggered abilities: the `dispatch_*` entry points |
+| `conditions.py` | every condition type |
+| `effects/` | every effect type, one module per family; `effects/__init__.py` says which family an effect is in |
+
+- **To add an ability,** write the function in the module for what it does, decorate it with `@effect("type")` or `@condition("type")`, and use the type in an entry. Registering a type twice raises an error.
+- **`lorcana/legacy.py`** is now only a compatibility module: `legacy.X` still finds the Sets 1-8 functions in `schema`.
+
+**Sets 1-8 hooks are switched on per game.** Many of the Sets 1-8 hooks are only switched on for card types that appear in the game's decks (`schema/gate.py`), which keeps games without those cards as fast as before.
+- **In tests:** `test/helpers.py`'s `put()`, `put_loc()`, `put_item()` and `play()` register their cards automatically. Anywhere else you put a card into a game by hand, call `schema.register_names(g, [name])`.
 - **To catch a forgotten call:** `LORCANA_CHECK_CACHE=1` raises an error if a hook is skipped for a card that's in the game.
 
 **"You may" effects are real choices.** A schema entry marked `"optional": true` makes the engine offer the triggering action twice: once accepting the effect, and once with `("decline", ids)`. MCTS searches both; the greedy policy always accepts. In the trainer menu the decline shows as `[decline: <card>]`. Zootopia and Sleepy Hollow work the same way.

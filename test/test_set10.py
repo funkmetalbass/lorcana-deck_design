@@ -16,7 +16,7 @@ import traceback
 
 from lorcana.cards import CardDB
 from lorcana.engine import Game, CharInPlay, LocInPlay, ItemInPlay
-from lorcana import abilities, schema, legacy
+from lorcana import abilities, schema
 
 db, C, FILLER = cards("core")
 

@@ -8,7 +8,7 @@ gets slower and louder.
     LORCANA_CHECK_CACHE=1 python3 test/test_set1.py
 
 Current checks:
-  legacy._on   a Sets 1-8 hook skipped by the per-game gate (Game._lg_active)
+  schema/gate.py _on: a Sets 1-8 hook skipped by the per-game gate (Game._lg_active)
                while a card that uses it is actually in the game
 """
 import os

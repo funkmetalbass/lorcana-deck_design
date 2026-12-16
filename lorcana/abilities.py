@@ -291,7 +291,7 @@ def resist(g, ch):
     r += schema.location_aura_stat(g, ch, "resist")   # Maui's Place of Exile
     r += schema.team_static_keyword_amount(g, ch, "resist") or 0
     r += schema.static_self_keyword_amount(g, ch, "resist") or 0
-    r += schema.legacy.self_resist_per(g, ch)
+    r += schema.self_resist_per(g, ch)
     kwv = ch.card.kw("Resist")
     if isinstance(kwv, int):
         r += kwv  # printed Resist +N (generic, Phase 1)
@@ -374,7 +374,7 @@ def can_challenge_ready(g, attacker, defender):
     from . import schema
     if schema.static_self_keyword(g, attacker, "challenge_ready"):
         return True
-    if schema.legacy.can_challenge_ready_filtered(g, attacker, defender):
+    if schema.can_challenge_ready_filtered(g, attacker, defender):
         return True
     # One Last Hope: chosen Hero may challenge ready characters this turn
     return any(e["kind"] == "challenge_ready" and e["target"] == attacker.uid
@@ -422,7 +422,7 @@ def _hunny_count(g, p, exclude_uid=None):
 
 def has_evasive(g, ch):
     from . import schema as _s
-    if _s.legacy.loses_keyword(g, ch, "evasive"):     # Captain Hook - MS
+    if _s.loses_keyword(g, ch, "evasive"):     # Captain Hook - MS
         return False
     if _s.colocated_aura_keyword(g, ch, "evasive"):
         return True
@@ -559,7 +559,7 @@ def cant_challenge(g, ch):
         return True
     if any(e.get("kind") == "challenge_lock" for e in g.effects):
         return True
-    return schema.legacy.opposing_cant_challenge(g, ch)
+    return schema.opposing_cant_challenge(g, ch)
 
 
 def has_adventurous(g, ch):
@@ -578,14 +578,14 @@ def has_reckless(g, ch):
     MINDLESS RAGE). Mirrors has_evasive; without this a grant_keyword entry
     naming "reckless" would be written and then silently ignored.
     """
-    if schema.legacy.loses_keyword(g, ch, "reckless"):   # Maui - Soaring Demigod
+    if schema.loses_keyword(g, ch, "reckless"):   # Maui - Soaring Demigod
         return False
     if ch.card.kw("Reckless"):
         return True
     if any(e["kind"] == "reckless" and e["target"] == ch.uid
            for e in g.effects):
         return True
-    return schema.legacy.opposing_aura_keyword(g, ch, "reckless")
+    return schema.opposing_aura_keyword(g, ch, "reckless")
 
 
 def singer_value(g, ch):
@@ -686,7 +686,7 @@ def location_willpower(g, loc):
         w += len(loc.under)
     from . import schema
     w += schema.item_location_will_aura(g, loc)
-    w += schema.legacy.team_location_will(g, loc)
+    w += schema.team_location_will(g, loc)
     return w
 
 
@@ -786,7 +786,7 @@ def _best_opp_char(g, p, cond=lambda g, c: True, key=None, notify=True):
         finally:
             g._in_chosen_trigger = False
         # Vanish: chosen by an opponent for an action -> banished once the
-        # action has resolved (legacy.after_action)
+        # action has resolved (schema.after_action)
         if g.action_ctx and pick.card.kw("Vanish"):
             g.turn_flags.add(("vanish", pick.uid))
     return pick
@@ -2120,7 +2120,7 @@ def on_quest(g, ch, sh_banish=False, choice=None):
                 g.effects.append({"kind": "str", "target": tgt.uid,
                                   "amount": amt, "until": "eot"})
                 g.emit(f"Support: {tgt.card.base_name} +{amt} str this turn")
-                schema.legacy.dispatch_support_chosen(g, ch, tgt)  # Prince Phillip - GD
+                schema.dispatch_support_chosen(g, ch, tgt)  # Prince Phillip - GD
                 # Rapunzel - Ready for Adventure ACT OF KINDNESS: whenever one
                 # of your characters is chosen for Support, shield them: until
                 # the start of your next turn, the next damage they'd take is
@@ -2296,7 +2296,7 @@ def replace_damage(g, ch, amount, challenge=False, source=None):
             g.emit(f"ACT OF KINDNESS prevents damage to {ch.card.base_name}")
             return 0
     # Beast - Selfless Protector SHIELD ANOTHER (and kin): redirect to him
-    amount = schema.legacy.redirect_damage(g, ch, amount)
+    amount = schema.redirect_damage(g, ch, amount)
     if amount <= 0:
         return 0
     # Lilo EXTRA LAYERS: during each opponent's turn, the first time this
@@ -2444,7 +2444,7 @@ def _bottom_from_discard(g, chooser, target_player, why):
 
 def on_discard(g, p, card):
     """Fired when a card goes from hand to discard."""
-    schema.legacy.dispatch_discard(g, p, card)    # Prince John - Greediest
+    schema.dispatch_discard_watchers(g, p, card)    # Prince John - Greediest
     from . import schema as _sch
     _sch.dispatch_discard(g, p, card)
     # Rapunzel & Flynn Rider FRESH START: during your turn, whenever you
@@ -2478,7 +2478,7 @@ def on_item_banished(g, item):
     """Fired when an item in play is banished."""
     from . import schema
     schema.dispatch_item_banished(g, item)
-    schema.legacy.dispatch_own_item_banished(g, item)   # Tinker Bell - VCF
+    schema.dispatch_own_item_banished(g, item)   # Tinker Bell - VCF
     # Darkwing TAKE THAT!: during your turn, whenever an item is banished,
     # you may pay 1 Ink to deal 2 damage to chosen character.
     p = g.active
@@ -2671,7 +2671,7 @@ def activated_actions(g, p):
             mine = [c for c in g.my_chars(p) if not c.exerted and g.is_dry(c)]
             if mine:
                 acts.append(("activate", "medallion", it.uid))
-    acts.extend(schema.legacy.granted_activations(g, p))      # Food Fight!
+    acts.extend(schema.granted_activations(g, p))      # Food Fight!
     # Aladdin ONLY THE BOLD: while there's a card under Aladdin, your Reckless
     # characters gain "[Exert] -- Gain 1 lore."
     if any((c.card.name == "Aladdin - Barreling Through" and c.boosted)
@@ -2686,7 +2686,7 @@ def activated_actions(g, p):
 def apply_activated(g, p, action):
     what, uid = action[1], action[2]
     if what == "legacy_grant":
-        schema.legacy.apply_granted_activation(g, p, action)
+        schema.apply_granted_activation(g, p, action)
         return
     if what == "schema_here":
         # an activated ability a location grants to characters there
@@ -3149,11 +3149,11 @@ def on_challenge_banish(g, attacker, defender, atk_dies, def_dies):
         g.turn_flags.add(("chal_banish", attacker.owner))
     if atk_dies and attacker is not None and defender is not None:
         # "When this character challenges and is banished" (Prince Phillip)
-        schema.legacy.dispatch_challenger_banished(g, attacker, defender)
+        schema.dispatch_challenger_banished(g, attacker, defender)
     if def_dies and defender is not None:
         schema.dispatch_challenged_banished(g, defender, attacker)
-        schema.legacy.dispatch_challenged_banished_here(g, defender, attacker)
-        schema.legacy.dispatch_banishes_from_here(g, attacker, defender)
+        schema.dispatch_challenged_banished_here(g, defender, attacker)
+        schema.dispatch_banishes_from_here(g, attacker, defender)
         # "Whenever this character banishes another character in a challenge"
         # (Raya - Headstrong), from the attacker's side.
         schema.dispatch_banishes_in_challenge(g, attacker, defender)
@@ -3373,9 +3373,9 @@ def play_param_options(g, p, card):
                 if schema.alt_shift_available(g, p, card):
                     opts.append((("shift", c.uid), ("alt_shift", True)))
     # "Shift: Discard ..." (Sets 4-5): a discard cost instead of ink
-    elif schema.legacy.discard_shift_spec(card) is not None:
+    elif schema.discard_shift_spec(card) is not None:
         for c in g.my_chars(p):
-            if schema.legacy.discard_shift_onto(g, p, card, c):
+            if schema.discard_shift_onto(g, p, card, c):
                 opts.append((("shift", c.uid), ("discard_shift", True)))
     # Combo Shift N: may shift onto a character named after either half of the
     # combo name (e.g. Sulley & Boo -> a 'Sulley' or a 'Boo').

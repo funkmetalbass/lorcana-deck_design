@@ -223,7 +223,7 @@ class Game:
         # Which Sets 1-8 hooks can matter in this game (legacy.py gates its
         # hot-path hooks on it); shared by every clone of the game.
         from . import schema as _sgate
-        self._lg_active = _sgate.legacy.active_keys(
+        self._lg_active = _sgate.active_keys(
             {c.name for d in decks for c in d})
         self.alive = [True] * self.n
         self.eliminated = []     # seats in the order they left the game
@@ -509,8 +509,8 @@ class Game:
         # printed "This character can't exert to sing songs" (Dopey)
         from . import schema as _s
         return _s.static_self_keyword(self, ch, "cant_sing") \
-            or _s.legacy.others_cant_sing(self, ch) \
-            or _s.legacy.global_no_sing(self, ch)     # Gantu, Pete - Space Pirate
+            or _s.others_cant_sing(self, ch) \
+            or _s.global_no_sing(self, ch)     # Gantu, Pete - Space Pirate
 
     def _no_solo_sing(self, ch):
         """Can't sing songs without Sing Together (Meilin Lee - Lead
@@ -578,7 +578,7 @@ class Game:
             # Standing restrictions are re-evaluated each turn and are never
             # consumed (Demona - Betrayer of the Clan STONE BY DAY).
             if schema.static_no_ready(self, ch) \
-                    or schema.legacy.blocked_ready(self, ch):
+                    or schema.blocked_ready(self, ch):
                 continue
             if ch.exerted:
                 _readied.append(ch)
@@ -590,8 +590,8 @@ class Game:
         # expire "until start of [p]'s next turn" effects
         self.effects = [e for e in self.effects if e.get("until") != p]
         self.emit(f"-- Turn {self.turn}: Player {p} readies --")
-        schema.legacy.dispatch_readied(self, _readied)   # Christopher Robin
-        schema.legacy.start_of_turn_from_discard(self, p)  # Lilo - Escape Artist
+        schema.dispatch_readied(self, _readied)   # Christopher Robin
+        schema.start_of_turn_from_discard(self, p)  # Lilo - Escape Artist
         # Set step: start-of-turn triggers, then location lore
         abilities.start_of_turn(self, p)
         if self.winner is not None:
@@ -603,7 +603,7 @@ class Game:
                 if self.winner is not None:
                     return
         # Draw step
-        if not first and not schema.legacy.skip_draw(self, p):   # Arthur - DS
+        if not first and not schema.skip_draw(self, p):   # Arthur - DS
             self.draw(p, 1, forced=True)
 
     def end_turn(self):
@@ -637,7 +637,7 @@ class Game:
                 return
             pl.hand.append(pl.deck.pop())
             from . import schema as _sdr
-            _sdr.legacy.dispatch_draw(self, p)        # Jafar - Striking Illusionist
+            _sdr.dispatch_draw(self, p)        # Jafar - Striking Illusionist
             if p == self.active:
                 # Ink Amplifier: "if it's the second card they've drawn this
                 # turn" -- counted per turn for the active player
@@ -650,13 +650,13 @@ class Game:
 
     def gain_lore(self, p, n, why=""):
         from . import schema as _sgl
-        if n > 0 and _sgl.legacy.lore_gain_blocked(self, p):   # Peter Pan - NLP
+        if n > 0 and _sgl.lore_gain_blocked(self, p):   # Peter Pan - NLP
             self.emit(f"P{p} can't gain lore ({why})")
             return
         self.players[p].lore += n
         self.emit(f"P{p} +{n} lore ({why}) -> {self.players[p].lore}")
         if self.players[p].lore >= self.lore_to_win \
-                + _sgl.legacy.extra_lore_needed(self, p) and self.winner is None:
+                + _sgl.extra_lore_needed(self, p) and self.winner is None:
             self.winner = p
 
     def exert(self, ch):
@@ -675,7 +675,7 @@ class Game:
         or any effect). Fires "whenever a card is put into your inkwell"
         watchers (Scrooge McDuck - Miserly Ebenezer, Chief Tui)."""
         from . import schema as _s
-        _s.legacy.note_inked(self, p)
+        _s.note_inked(self, p)
         _s.dispatch_card_inked(self, p)
 
     def gain_ink_drop(self, p, n=1, why=""):
@@ -754,7 +754,7 @@ class Game:
             self.banish_char(ch)
         # after the banish check, so a chain of "whenever dealt damage"
         # triggers (two Hydras) always ends
-        _sch5.legacy.dispatch_damaged(self, ch, amount)  # Beast - Relentless
+        _sch5.dispatch_damaged(self, ch, amount)  # Beast - Relentless
         if self.coconuts is not None and source_kind != "coconut":
             if source_player is None:
                 if self._src_stack:
@@ -776,7 +776,7 @@ class Game:
         if n <= 0:
             return 0
         from . import schema as _svs
-        if _svs.legacy.damage_locked(self):        # Vision Slab TRAPPED!
+        if _svs.damage_locked(self):        # Vision Slab TRAPPED!
             return 0
         ch.damage -= n
         self.turn_flags.add(("healed", ch.owner))   # "if you removed damage this turn"
@@ -877,7 +877,7 @@ class Game:
         from . import schema as _sch
         if _sch.alt_cost_available(self, p, card) is not None:
             return 0
-        cost = card.cost + _sch.legacy.cost_increase(self, p, card)
+        cost = card.cost + _sch.cost_increase(self, p, card)
         cost -= abilities.static_discount(self, p, card)
         for d in self.discounts:
             if d["owner"] == p and not d.get("static") and abilities.discount_applies(d, card):
@@ -898,7 +898,7 @@ class Game:
         cost -= _s.shift_onto_discount(self, base_obj)
         cost -= sum(d["amount"] for d in self.discounts
                     if d["owner"] == p and d.get("filt") == "shift")
-        cost -= _s.legacy.shift_discount(self, p, card)
+        cost -= _s.shift_discount(self, p, card)
         return max(0, cost)
 
     def consume_discounts(self, p, card):
@@ -939,7 +939,7 @@ class Game:
         # ink (once per turn)
         from . import schema as _sch7
         if "inked" not in self.turn_flags \
-                or _sch7.legacy.can_ink_again(self, p):
+                or _sch7.can_ink_again(self, p):
             from . import schema as _sch6
             _any_inkable = _sch6.all_cards_inkable(self, p)
             for card in pl.hand:
@@ -1127,7 +1127,7 @@ class Game:
                 _cost = 0 if _free else loc.card.move_cost
                 if _cost:
                     _cost = max(0, _cost - _schema.move_discount(self, ch)
-                                - _schema.legacy.move_discount(self, ch, loc))
+                                - _schema.location_move_discount(self, ch, loc))
                 if ch.location != loc.uid and _cost is not None \
                         and pl.ink_ready >= _cost:
                     if loc.card.name == "Zootopia - Police Headquarters" \
@@ -1160,7 +1160,7 @@ class Game:
         for dc in self.opp_chars(p):
             if schema.cannot_be_challenged(self, dc):
                 continue
-            if schema.legacy.blocks_challenge(self, attacker, dc):
+            if schema.blocks_challenge(self, attacker, dc):
                 continue
             if not dc.exerted and not abilities.can_challenge_ready(self, attacker, dc):
                 continue
@@ -1195,7 +1195,7 @@ class Game:
             # characters with cost 2 or less
             if schema.location_protected_from(self, loc, attacker):
                 continue
-            if schema.legacy.location_unchallengeable(self, loc):   # The Wall
+            if schema.location_unchallengeable(self, loc):   # The Wall
                 continue
             out.append(("loc", loc.uid))
         return out
@@ -1294,7 +1294,7 @@ class Game:
             # she is exerted, cards enter opponents' inkwells exerted
             if not _sd.opponent_forces_exerted_ink(self, p):
                 pl.ink_ready += 1
-            _sd.legacy.note_ink(self, p)
+            _sd.note_ink(self, p)
             self.turn_flags.add("inked")
             self.emit(f"P{p} inks {card.name}" + (" (from discard)" if from_discard else "")
                       + f" ({pl.ink_ready}/{pl.ink_total})")
@@ -1434,7 +1434,7 @@ class Game:
                 _d = _schema.move_discount(self, ch)
                 if _d:
                     _schema.note_move_discount_used(self, ch)
-                _d += _schema.legacy.move_discount(self, ch, loc)
+                _d += _schema.location_move_discount(self, ch, loc)
                 self.pay_ink(p, max(0, loc.card.move_cost - _d))
             self.last_move_from = ch.location
             ch.location = loc.uid
@@ -1453,7 +1453,7 @@ class Game:
                                _d is not None and _d.damage > 0)
         if _d is not None:
             from . import schema as _spc
-            _spc.legacy.pre_challenge(self, attacker, _d)   # Tiana - RO
+            _spc.pre_challenge(self, attacker, _d)   # Tiana - RO
         # "While being challenged" statics (Enchantress TRUE FORM) read this.
         self.challenge_ctx = (attacker.uid, uid)
         try:
@@ -1478,7 +1478,7 @@ class Game:
             if loc is None:
                 return
             from . import schema as _slb
-            atk += _slb.legacy.loc_challenge_bonus(self, attacker)
+            atk += _slb.loc_challenge_bonus(self, attacker)
             self.emit(f"{attacker.card.base_name} challenges {loc.card.base_name} for {atk}")
             dmg = max(0, atk - abilities.location_resist(self, loc))
             loc.damage += dmg
@@ -1523,9 +1523,9 @@ class Game:
         defender.damage += dmg_to_def
         attacker.damage += dmg_to_atk
         if dmg_to_def > 0:
-            _sch4.legacy.dispatch_damaged(self, defender, dmg_to_def)
+            _sch4.dispatch_damaged(self, defender, dmg_to_def)
         if dmg_to_atk > 0:
-            _sch4.legacy.dispatch_damaged(self, attacker, dmg_to_atk)
+            _sch4.dispatch_damaged(self, attacker, dmg_to_atk)
         if dmg_to_def > 0:
             _sch4.dispatch_challenge_damage_dealt(self, attacker, defender,
                                                   dmg_to_def)
@@ -1570,7 +1570,7 @@ class Game:
             # "Shift: Discard a song card" and kin
             free = True
             from . import schema as _sds
-            _sds.legacy.pay_discard_shift(self, p, card)
+            _sds.pay_discard_shift(self, p, card)
         if not free:
             if shift_uid is not None or params.get("shift_item") is not None:
                 paid = self.shift_price(p, card, params)
@@ -1645,7 +1645,7 @@ class Game:
                 # Efficient Clerk) as well as the optional Bodyguard choice.
                 exerted = bool(params.get("exerted")) \
                     or _sch_ex.static_enters_exerted(card) \
-                    or _sch_ex.legacy.forced_enter_exerted(self, p, card)
+                    or _sch_ex.forced_enter_exerted(self, p, card)
                 staff = ("staff_next", p) in self.turn_flags
                 if staff:
                     self.turn_flags.discard(("staff_next", p))
@@ -1667,7 +1667,7 @@ class Game:
             obj = ItemInPlay(self.next_uid(), card, p, self.turn)
             from . import schema
             if schema.static_enters_exerted(card) \
-                    or schema.legacy.forced_enter_exerted(self, p, card):
+                    or schema.forced_enter_exerted(self, p, card):
                 obj.exerted = True
                 self.emit(f"{card.name} enters play exerted")
             self.items[p].append(obj)
@@ -1682,7 +1682,7 @@ class Game:
         if card.is_action:
             pl.discard.append(card)
             from . import schema as _sac
-            _sac.legacy.after_action(self, p, card)   # We Could Be Immortals
+            _sac.after_action(self, p, card)   # We Could Be Immortals
         # record what type was played this turn (for Pocahontas / Carl triggers).
         # Recorded AFTER on_play so a card's own play-trigger doesn't see itself.
         if card.is_character:
@@ -1702,7 +1702,7 @@ class Game:
         # "whenever you pay N ink or less to play a card" triggers (free counts as 0)
         abilities.on_pay_to_play(self, p, card, paid if not free else 0)
         from . import schema as _scp
-        _scp.legacy.dispatch_card_played(self, p, card, obj)   # Genie - WT
+        _scp.dispatch_card_played(self, p, card, obj)   # Genie - WT
 
 
 def _sch3_any_discard_play(g, p):
