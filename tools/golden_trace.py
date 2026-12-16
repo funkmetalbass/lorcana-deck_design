@@ -389,7 +389,8 @@ def play(spec, traced=True):
         g = run_game(decks[0], decks[1], pols[0], pols[1],
                      seed=spec["seed"], log=log)
     else:
-        from lorcana import coconut, pod
+        from lorcana import coconut
+        from lorcana.analysis import pod
         cocos = None
         if spec["coconut"]:
             cocos = [coconut.coconut_for_deck(p, _W["db"])[0]

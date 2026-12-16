@@ -3,7 +3,7 @@ import os
 import sys
 import time
 
-from .. import analyze, gauntlet
+from ..analysis import analyze, gauntlet
 from ..card_coverage import enforce_coverage
 from ..cards import parse_decklist
 from ..runner import load

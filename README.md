@@ -117,7 +117,7 @@ python3 run.py --db card_lists/master_list-core.json deckbuild \
 
 - **Search and verification.** The search uses the fast greedy policy, or `--fitness mcts --fit-iters N`. The top decks are then re-scored with MCTS (`--verify-*`), because greedy undervalues decks that need careful sequencing.
 - **`--checkpoint`** makes a run resumable. `tools/ck_top.py` writes the top decks from a checkpoint, and `tools/union_from_checkpoint.py` turns a population into the next stage's pool.
-- **Built-in floors (beware).** `lorcana/deckbuild.py` hard-codes floors that `run.py deckbuild` applies to every search:
+- **Built-in floors (beware).** `lorcana/analysis/deckbuild.py` hard-codes floors that `run.py deckbuild` applies to every search:
   - 4× Powerline - World's Greatest Rock Star and 4× Max Goof - Chart Topper (each when it's in the pool and in your inks),
   - at least 12 songs and 4 one-cost permanents.
 - **`tools/deckbuild_plus.py`** runs the same search with those settings as options: `--force "NAME:N"`, `--min-songs`, `--min-one-drops`, seed decks, and a "no losing matchup" fitness (`--robust-target`, `--robust-lambda`). The Powerline pipeline uses it.
@@ -200,7 +200,8 @@ lorcana/schema/          data-driven abilities: the effect, condition and trigge
 lorcana/abilities_manual.json, abilities_auto.json   ability entries (manual overrides auto)
 lorcana/policies.py      mulligan, random and greedy policies (greedy also drives MCTS rollouts)
 lorcana/mcts.py          information-set MCTS with determinization
-lorcana/analyze.py, gauntlet.py, deckbuild.py, pod.py   the analysis commands
+lorcana/analysis/        the analysis commands' logic: analyze.py, gauntlet.py, deckbuild.py, pod.py
+                         (lorcana.analyze etc. are aliases of these modules)
 lorcana/coconut.py       Format Coconut rules (the Coconut cards' effects, deck rules)
 lorcana/cli/             the command line: one module per group of commands, each adding its subparsers
 lorcana/runner.py        run a 2-player game, make a policy, format actions (used by the CLI, tools, tests)

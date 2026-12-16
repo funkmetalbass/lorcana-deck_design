@@ -26,7 +26,7 @@ from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from lorcana.cards import CardDB, parse_decklist  # noqa: E402
-from lorcana.gauntlet import _play, make_policy  # noqa: E402
+from lorcana.analysis.gauntlet import _play, make_policy  # noqa: E402
 
 _W = {}
 

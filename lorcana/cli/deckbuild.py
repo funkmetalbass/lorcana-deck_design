@@ -1,9 +1,9 @@
-"""CLI command `deckbuild`: evolve a deck from a card pool (lorcana/deckbuild.py)."""
+"""CLI command `deckbuild`: evolve a deck from a card pool (lorcana/analysis/deckbuild.py)."""
 import os
 import sys
 import time
 
-from .. import deckbuild
+from ..analysis import deckbuild
 
 
 def cmd_deckbuild(args):

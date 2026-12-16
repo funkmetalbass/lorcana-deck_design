@@ -2,7 +2,8 @@
 import os
 import sys
 
-from .. import coconut, pod
+from .. import coconut
+from ..analysis import pod
 from ..card_coverage import enforce_coverage
 from ..cards import CardDB, parse_decklist
 from ..runner import make_policy

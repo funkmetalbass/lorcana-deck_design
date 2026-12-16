@@ -7,7 +7,7 @@ _os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relativ
 from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
 import os, sys
 sys.path.insert(0, _ROOT)
-from lorcana import gauntlet as G
+from lorcana.analysis import gauntlet as G
 
 
 CANDS = ["Winterspell", "John Silver - Greedy Treasure Seeker"]

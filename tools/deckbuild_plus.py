@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """`run.py deckbuild` with the hard-coded settings made configurable.
 
-lorcana/deckbuild.py hard-codes FORCE (4x Powerline - World's Greatest Rock
+lorcana/analysis/deckbuild.py hard-codes FORCE (4x Powerline - World's Greatest Rock
 Star + 4x Max Goof - Chart Topper), MIN_SONGS=12 and MIN_ONE_DROPS=4, and it
 scores a deck by its MEAN win rate over the field. This wrapper patches those
 at runtime (no edit to the library) and adds:
@@ -33,7 +33,7 @@ from multiprocessing import Pool
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from lorcana import deckbuild as DB  # noqa: E402
+from lorcana.analysis import deckbuild as DB  # noqa: E402
 from lorcana import cli  # noqa: E402
 
 LINE = re.compile(r"^\s*(\d+)\s+(.+?)\s*$")

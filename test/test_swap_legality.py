@@ -12,8 +12,8 @@ from collections import Counter
 sys.path.insert(0, _ROOT)
 
 from lorcana.cards import CardDB, parse_decklist
-from lorcana.analyze import apply_cut, pick_filler, MAX_COPIES
-from lorcana.gauntlet import _apply_cut
+from lorcana.analysis.analyze import apply_cut, pick_filler, MAX_COPIES
+from lorcana.analysis.gauntlet import _apply_cut
 
 
 db, C, FILLER = cards("infinity")
