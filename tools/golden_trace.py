@@ -211,7 +211,8 @@ def _instrument():
     table values doesn't change behaviour (nothing compares them by
     identity), and this only runs with --coverage, never for record/check."""
     from lorcana import schema as S
-    counts = {"effect": {}, "condition": {}}
+    from lorcana.hand import HAND
+    counts = {"effect": {}, "condition": {}, "hand": {}}
 
     def wrap(kind, key, fn):
         def w(*a, **kw):
@@ -222,7 +223,19 @@ def _instrument():
         S._EFFECTS[k] = wrap("effect", k, fn)
     for k, fn in list(S._CONDITIONS.items()):
         S._CONDITIONS[k] = wrap("condition", k, fn)
+    # hand-coded handlers (lorcana/hand/), keyed "hook[stage] card name"
+    for hook, stages in HAND.items():
+        for stage, table in stages.items():
+            for name, fns in table.items():
+                table[name] = [wrap("hand", f"{hook}[{stage}] {name}", f)
+                               for f in fns]
     return counts
+
+
+def _hand_keys():
+    from lorcana.hand import HAND
+    return {f"{hook}[{stage}] {name}" for hook, stages in HAND.items()
+            for stage, table in stages.items() for name in table}
 
 
 def _pool(sets):
@@ -462,6 +475,11 @@ def report_coverage(cov, played, specs):
         print(f"  never run (only unit tests can catch a break here):\n    "
               + "\n    ".join(", ".join(sorted(keys - hit)[i:i + 6])
                               for i in range(0, len(keys - hit), 6)))
+    keys = _hand_keys()
+    hit = {k for k, v in (cov or {}).get("hand", {}).items() if v}
+    print(f"hand-coded handlers run: {len(hit & keys)}/{len(keys)}")
+    print("  never run (only unit tests can catch a break here):\n    "
+          + "\n    ".join(sorted(keys - hit)))
     names = {re.match(r"\('(?:play|shift)', ['\"](.+?)['\"]", p).group(1)
              for p in played if re.match(r"\('(?:play|shift)', ['\"]", p)}
     old = {n for n in names if str(raw.get(n, {}).get("Set", "")).isdigit()

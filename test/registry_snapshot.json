@@ -3687,6 +3687,9 @@
   "_StaticHolders.uids": [
    "79c528222488660b"
   ],
+  "_Stop.__repr__": [
+   "cf959f72afb1a5a5"
+  ],
   "__getattr__": [
    "04b4323a3129eaf9"
   ],
@@ -5391,6 +5394,312 @@
   "_on": [
    "0bbcf82e4421d8f8"
   ],
+  "_on_play_a_pirate_s_life": [
+   "2633e528b1ca3b68"
+  ],
+  "_on_play_akood_et_emuti": [
+   "83596f62c8894ce8"
+  ],
+  "_on_play_aladdin_doing_his_part": [
+   "980d60b7c1ffa133"
+  ],
+  "_on_play_be_king_undisputed": [
+   "b2316262a5a86a2b"
+  ],
+  "_on_play_besties_assemble": [
+   "eb162d2f34f7d22f"
+  ],
+  "_on_play_bobby_zimuruski_spray_cheese_kid": [
+   "073a8fe873a1be88"
+  ],
+  "_on_play_chernabog_unnatural_force": [
+   "a966df72d98a8a64"
+  ],
+  "_on_play_chomp": [
+   "c45d2602ddb7355f"
+  ],
+  "_on_play_christopher_robin_hunny_sage": [
+   "191a79b6cd844607"
+  ],
+  "_on_play_come_out_and_fight": [
+   "d1bfc26a704ed266"
+  ],
+  "_on_play_darkwing_s_chair_set": [
+   "fbfc1c8d036e8c9c"
+  ],
+  "_on_play_della_s_moon_lullaby": [
+   "78960d33c0b50c6d"
+  ],
+  "_on_play_demona_scourge_of_the_wyvern_clan": [
+   "218239667f511cc2"
+  ],
+  "_on_play_develop_your_brain": [
+   "354504d2af7eb5e8"
+  ],
+  "_on_play_dinky_has_the_brains": [
+   "70c0bbe2a4ca0aaf"
+  ],
+  "_on_play_distract": [
+   "bea11fb86df89982"
+  ],
+  "_on_play_education_or_elimination": [
+   "7bb78386e7092948"
+  ],
+  "_on_play_elsa_ice_artisan": [
+   "8c52e876bf7301c5"
+  ],
+  "_on_play_gantu_hamsterviel_s_accomplice": [
+   "1987c8d34791c34a"
+  ],
+  "_on_play_gaston_superior_archer": [
+   "fc24f1126d64f43f"
+  ],
+  "_on_play_get_to_safety": [
+   "e4b1c274b09f0060"
+  ],
+  "_on_play_grab_your_bow": [
+   "8fc2ef920b78a6e6"
+  ],
+  "_on_play_hades_infernal_schemer": [
+   "c7e8a58dc607dc0e"
+  ],
+  "_on_play_hades_looking_for_a_deal": [
+   "01a9747b24253bd1"
+  ],
+  "_on_play_he_hurled_his_thunderbolt": [
+   "ca09c8691ea20deb"
+  ],
+  "_on_play_isis_vanderchill_ice_queen_of_st_canard": [
+   "10b5da14eae81b7c"
+  ],
+  "_on_play_judy_hopps_on_the_case": [
+   "843a82372ac09e86"
+  ],
+  "_on_play_judy_hopps_uncovering_clues": [
+   "9f022cf4c6d0e5e6"
+  ],
+  "_on_play_kristoff_icy_explorer": [
+   "4d63134a2c3e1c9d"
+  ],
+  "_on_play_lenny_toy_binoculars": [
+   "b0a314f2dabeba23"
+  ],
+  "_on_play_let_it_go": [
+   "6e0f7864248807fb"
+  ],
+  "_on_play_like_a_bird_in_the_sky": [
+   "1e0b8cffd1873992"
+  ],
+  "_on_play_look_at_this_family": [
+   "80efa26646540ffd"
+  ],
+  "_on_play_look_what_you_ve_done": [
+   "b289575d5c9a5e9b"
+  ],
+  "_on_play_lyle_tiberius_rourke_adventurer_for_hire": [
+   "6e7286f177b0254c"
+  ],
+  "_on_play_maleficent_monstrous_dragon": [
+   "ae1bdef000f6b46d"
+  ],
+  "_on_play_malicious_mean_and_scary": [
+   "ae56689fb8b533a2"
+  ],
+  "_on_play_marching_off_to_battle": [
+   "8b560a9bbfecbfd8"
+  ],
+  "_on_play_meilin_lee_losing_control": [
+   "ec6772aabf97d76b"
+  ],
+  "_on_play_merlin_envisioning_the_future": [
+   "b72e3c5ba0d44d45"
+  ],
+  "_on_play_mickey_mouse_detective": [
+   "5d559a7355fe98e8"
+  ],
+  "_on_play_mike_wazowski_heroic_climber": [
+   "b46f5108ef12f651"
+  ],
+  "_on_play_milo_thatch_getting_his_hands_dirty": [
+   "4e0fc8928160dbfd"
+  ],
+  "_on_play_mother_knows_best": [
+   "9a2426cb1e5bb96c"
+  ],
+  "_on_play_mowgli_man_cub": [
+   "3efa84475aa6643f"
+  ],
+  "_on_play_ohana_means_family": [
+   "642d65da6a1abf9c"
+  ],
+  "_on_play_one_last_hope": [
+   "5d19fa662c518eeb"
+  ],
+  "_on_play_performance_review": [
+   "3f79b975c26ac26f"
+  ],
+  "_on_play_peter_pan_playful_prankster": [
+   "09022a05b4d3996d"
+  ],
+  "_on_play_pocahontas_guiding_the_tribe": [
+   "84fcaa008b1f1ae9"
+  ],
+  "_on_play_pocahontas_peacekeeper": [
+   "2201fb12982800ef"
+  ],
+  "_on_play_put_that_thing_back": [
+   "629fa1ac7824065d"
+  ],
+  "_on_play_rabbit_hunny_paladin": [
+   "ee5d42902fabf331"
+  ],
+  "_on_play_raging_storm": [
+   "0c4c3187c282a3ad"
+  ],
+  "_on_play_rapunzel_tower_defender": [
+   "252f8f6f7f4e23e8"
+  ],
+  "_on_play_red_alert": [
+   "799c14e4eda4cc1a"
+  ],
+  "_on_play_red_moon_ritual": [
+   "21c35965860e7bdf"
+  ],
+  "_on_play_scrooge_mcduck_reformed_ebenezer": [
+   "a93148171c4cbba6"
+  ],
+  "_on_play_scrooge_mcduck_s_h_u_s_h_agent": [
+   "85a25a1f8ae63478"
+  ],
+  "_on_play_sisu_daring_visitor": [
+   "454005e9b5af7f46"
+  ],
+  "_on_play_snowball_fight": [
+   "9879edf6d3e52ce4"
+  ],
+  "_on_play_strength_of_a_raging_fire": [
+   "283ed7b41d900bd6"
+  ],
+  "_on_play_sulley_the_new_boss": [
+   "b16bf6ac59946777"
+  ],
+  "_on_play_the_cold_never_bothered_me": [
+   "5254ff253d13068a"
+  ],
+  "_on_play_the_horseman_strikes": [
+   "a892fd00437c9619"
+  ],
+  "_on_play_the_mob_song": [
+   "5610fe8a3708d90d"
+  ],
+  "_on_play_the_queen_devious_disguise": [
+   "58981b7791a2419a"
+  ],
+  "_on_play_the_terror_that_flaps_in_the_night": [
+   "639fa5d20c1a6370"
+  ],
+  "_on_play_tigger_bouncing_all_the_way": [
+   "e40ec81a18eebc5c"
+  ],
+  "_on_play_tinker_bell_giant_fairy": [
+   "0027fe662e03f6c5"
+  ],
+  "_on_play_touch_the_sky": [
+   "aed43cf04631a560"
+  ],
+  "_on_play_under_the_sea": [
+   "bf3d5ac19882fe0a"
+  ],
+  "_on_play_ursula_deceiver": [
+   "8e398914facaff21"
+  ],
+  "_on_play_violet_parr_learning_new_powers": [
+   "de2d29898c71b1ea"
+  ],
+  "_on_play_we_ll_save_our_village": [
+   "458214a3e3bcd9d7"
+  ],
+  "_on_play_windstorm": [
+   "c3b2a44982c04b19"
+  ],
+  "_on_play_winterspell": [
+   "57fc45795c67a379"
+  ],
+  "_on_play_woody_buzz_lightyear_best_buddies": [
+   "d9e2cf6d7a913f46"
+  ],
+  "_on_play_woody_helping_a_friend": [
+   "29c93bf84f71848f"
+  ],
+  "_on_play_world_s_greatest_criminal_mind": [
+   "033023dcc43199b7"
+  ],
+  "_on_play_you_broke_my_smolder": [
+   "1fb762befebbdc96"
+  ],
+  "_on_play_you_ve_got_a_friend_in_me": [
+   "2061fdcf0e29b82c"
+  ],
+  "_on_quest_carl_fredricksen_on_the_move": [
+   "aa94e8ffec5ad178"
+  ],
+  "_on_quest_cruella_de_vil_judgmental_traveler": [
+   "052ba04784c8d7f1"
+  ],
+  "_on_quest_eeyore_hunny_scholar": [
+   "5b90921b42f26229"
+  ],
+  "_on_quest_judy_hopps_uncovering_clues": [
+   "bbadc35be76e2f09"
+  ],
+  "_on_quest_max_goof_chart_topper": [
+   "887ed9a25211bdde"
+  ],
+  "_on_quest_mickey_mouse_bob_cratchit": [
+   "af85358d1732dea1"
+  ],
+  "_on_quest_mike_wazowski_heroic_climber": [
+   "efa71234ce62e8f6"
+  ],
+  "_on_quest_minnie_mouse_practical_traveler": [
+   "bdea6be43dda1a93"
+  ],
+  "_on_quest_minnie_mouse_sweetheart_princess": [
+   "bd80967e24bf8fee"
+  ],
+  "_on_quest_mulan_considerate_diplomat": [
+   "f6206feb89f48c7d"
+  ],
+  "_on_quest_mushu_stealthy_dragon": [
+   "8bf28d8b7d28ffc8"
+  ],
+  "_on_quest_pete_ghost_of_christmas_future": [
+   "31bed248cc59f77b"
+  ],
+  "_on_quest_pocahontas_meeko_adventurous_friends": [
+   "765035668d9f832a"
+  ],
+  "_on_quest_pocahontas_steadfast_traveler": [
+   "9750547136eff3b6"
+  ],
+  "_on_quest_rapunzel_flynn_rider_unlikely_pair": [
+   "807ae0cb597b2284"
+  ],
+  "_on_quest_shere_khan_fearsome_tiger": [
+   "1cffde2fe9902d9b"
+  ],
+  "_on_quest_stitch_carefree_snowboarder": [
+   "136b0e55abeb7065"
+  ],
+  "_on_quest_winnie_the_pooh_having_a_think": [
+   "d0937e63c161ef8f"
+  ],
+  "_on_quest_woody_buzz_lightyear_best_buddies": [
+   "e012b4bade4a648b"
+  ],
+  "_on_quest_woody_jungle_guide": [
+   "a6a6063c9de22967"
+  ],
   "_once_key": [
    "9e46ad1ece7d7626"
   ],
@@ -6250,6 +6559,9 @@
   "greedy_policy": [
    "9415c784f6a868b3"
   ],
+  "hand": [
+   "8b3df3ecc751463e"
+  ],
   "has_adventurous": [
    "7f31b88ff64ffc1d"
   ],
@@ -6448,13 +6760,13 @@
    "1304ac3914ec3966"
   ],
   "on_play": [
-   "f1c1c9af3fcaa91b"
+   "191c534f1b369132"
   ],
   "on_play_location_triggers": [
    "ee78c8e3620e8917"
   ],
   "on_quest": [
-   "41987928e2223364"
+   "36b4ea275daa614d"
   ],
   "on_sing": [
    "fbc532569bbce0c1"
@@ -6557,6 +6869,9 @@
   ],
   "register_names": [
    "33abb73f546974cc"
+  ],
+  "registered_names": [
+   "5d2ad3f7d1153769"
   ],
   "registry": [
    "e32d4d84e44f2189"
@@ -6710,6 +7025,9 @@
   ],
   "suggest_swaps": [
    "90acd0abb802d58a"
+  ],
+  "table": [
+   "5059be3c48adf068"
   ],
   "takes_no_challenge_damage": [
    "e32e7042f8d4efe9"

@@ -23,6 +23,7 @@ instead of 2).
 
     python3 tools/registry_snapshot.py          # check (exit 1 on a change)
     python3 tools/registry_snapshot.py record   # re-record after an intended change
+    python3 tools/registry_snapshot.py check --all   # list every change, not just 40
 """
 import ast
 import collections
@@ -184,8 +185,10 @@ def diff(old, new):
 
 
 def main():
-    mode = sys.argv[1] if len(sys.argv) > 1 else "check"
-    path = sys.argv[2] if len(sys.argv) > 2 else OUT_PATH
+    args = [a for a in sys.argv[1:] if a != "--all"]
+    show_all = "--all" in sys.argv[1:]      # list every change, not just 40
+    mode = args[0] if args else "check"
+    path = args[1] if len(args) > 1 else OUT_PATH
     os.chdir(ROOT)
     dups = duplicate_defs()
     for d in dups:
@@ -205,9 +208,9 @@ def main():
     n = sum(len(snap[s]) for s in ("effects", "conditions", "functions", "cards"))
     print(f"registry snapshot: {n - len(changes)}/{n} unchanged"
           + (f", {len(dups)} duplicate definition(s)" if dups else ""))
-    for ln in changes[:40]:
+    for ln in (changes if show_all else changes[:40]):
         print(ln)
-    if len(changes) > 40:
+    if len(changes) > 40 and not show_all:
         print(f"  ... and {len(changes) - 40} more")
     sys.exit(1 if (changes or dups) else 0)
 
