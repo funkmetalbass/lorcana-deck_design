@@ -174,6 +174,7 @@ def boost_cost(card):
 # Derived stats: in lorcana/rules/stats.py, re-exported here
 # =====================================================================
 from .rules.stats import (  # noqa: F401,E402
+    can_move_to_locations,
     strength,
     willpower,
     lore,
@@ -505,12 +506,13 @@ def on_play_location_triggers(g, p, loc_obj=None):
     if loc_obj is not None:
         carls = [c for c in g.my_chars(p) if c.card.name == "Carl Fredricksen - On the Move"]
         for carl in carls:
-            if carl.location != loc_obj.uid:
+            if carl.location != loc_obj.uid and can_move_to_locations(g, carl):
                 carl.location = loc_obj.uid
                 g.emit(f"MOVING PARTNER moves Carl to {loc_obj.card.base_name}")
                 on_move(g, carl, loc_obj)
             others = [c for c in g.my_chars(p)
-                      if c.uid != carl.uid and c.location != loc_obj.uid]
+                      if c.uid != carl.uid and c.location != loc_obj.uid
+                      and can_move_to_locations(g, c)]
             if others:
                 buddy = max(others, key=lambda c: (g.eff_lore(c), g.eff_strength(c)))
                 buddy.location = loc_obj.uid
@@ -1785,7 +1787,7 @@ def play_param_options(g, p, card):
             opts.append(())
     elif name == "Touch the Sky":
         pairs = [(c.uid, l.uid) for c in g.my_chars(p) for l in g.my_locs(p)
-                 if c.location != l.uid]
+                 if c.location != l.uid and can_move_to_locations(g, c)]
         if pairs:
             for cu, lu in pairs:
                 opts.append((("char", cu), ("loc", lu)))
@@ -1927,9 +1929,8 @@ HAND_ELSEWHERE = frozenset({
     # --- tink_pan / lilo_stitch / mickie_minnie / ruby_steel_songs ---
     "Angel - Experiment 624",
     "Ariel - Adventurous Collector",
-    # Listed, but its named ability has no code yet (found Dec 16; a fix
-    # would change games, so it waits for its own commit): Max Goof's I JUST
-    # WANNA STAY HOME (can't move to locations).
+    # I JUST WANNA STAY HOME: can't move to locations (rules/stats.py
+    # can_move_to_locations, read from the printed text).
     "Max Goof - Rockin' Teen",
     "Ariel - Determined Mermaid",
     "Cheshire Cat - Inexplicable", "Chief Powhatan - Protective Leader",

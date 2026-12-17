@@ -9,6 +9,7 @@ from ..abilities import (  # noqa: F401
     LocInPlay,
     _best_opp_char,
     _bottom_from_discard,
+    can_move_to_locations,
     _debuff_target,
     _endless_winter,
     _find_a_friend,
@@ -1131,7 +1132,8 @@ def _on_play_winterspell(g, p, card, obj, params, name, opp, opps):
 def _on_play_touch_the_sky(g, p, card, obj, params, name, opp, opps):
     if name == "Touch the Sky":
         cid, lid = params.get("char"), params.get("loc")
-        if cid in g.chars and lid in g.locs:
+        if cid in g.chars and lid in g.locs \
+                and can_move_to_locations(g, g.chars[cid]):
             ch, loc = g.chars[cid], g.locs[lid]
             ch.location = loc.uid
             g.emit(f"Touch the Sky moves {ch.card.base_name} to {loc.card.base_name}")

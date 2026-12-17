@@ -477,7 +477,8 @@ def _eff_games_afoot(g, p, ctx, eff):
     loc = _best_location(g, p)
     if loc is None:
         return
-    movers = sorted([c for c in g.my_chars(p) if c.location != loc.uid],
+    movers = sorted([c for c in g.my_chars(p) if c.location != loc.uid
+                     and abilities.can_move_to_locations(g, c)],
                     key=lambda c: (c.location is None, g.eff_lore(c)), reverse=True)
     for c in movers[:2]:
         _move_char_to(g, c, loc)

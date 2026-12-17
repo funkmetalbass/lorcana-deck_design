@@ -3001,7 +3001,7 @@
   "exert_triggering_then": "_exert_triggering_then d7e10893766be519",
   "extra_ink_turn": "_extra_ink_turn 4fe1be5b2bf01c20",
   "feather": "_eff_feather 7592b12c5ae8555b",
-  "free_move_to_location": "_eff_free_move_to_location 5a48bc91624c3834",
+  "free_move_to_location": "_eff_free_move_to_location 05420a9827909250",
   "gain_ink_drop": "_eff_gain_ink_drop e218ebab2a248d75",
   "gain_lore": "_eff_gain_lore 54bfd434b948a231",
   "gain_lore_best_char": "_gain_lore_best_char 8b3992ca3fbb5260",
@@ -3015,7 +3015,7 @@
   "gain_lore_opp_damage": "_gain_lore_opp_damage e01c107ec7cb7b48",
   "gain_lore_opp_lore": "_gain_lore_opp_lore 42f5027d4954a4ad",
   "gain_lore_tiers": "_gain_lore_tiers 9d643d6ce0520446",
-  "games_afoot": "_eff_games_afoot 3a9b3fac08a91a20",
+  "games_afoot": "_eff_games_afoot 69e133af478f545c",
   "grant_activation": "_grant_activation 96a0cf0166afe556",
   "grant_keyword": "_eff_grant_keyword 37c58486854c5447",
   "grant_keyword_best": "_eff_grant_keyword_best af4d8984a3cfa576",
@@ -3093,15 +3093,15 @@
   "move_damage_from_here": "_move_damage_from_here a5fc7f793ab5abec",
   "move_damage_to_opposing": "_eff_move_damage_to_opposing 9db6469e2d2730a8",
   "move_damage_to_other_location": "_eff_move_damage_to_other_location d7982812fc3cc246",
-  "move_here_to_other": "_move_here_to_other 675f39303e5bff1d",
-  "move_n_to_location": "_move_n_to_location 93ddc7acee1d85f1",
+  "move_here_to_other": "_move_here_to_other 4294c5904b1f7d5c",
+  "move_n_to_location": "_move_n_to_location 89d701b13d5ff34f",
   "move_one_each_draw": "_move_one_each_draw 62657b51a686e0f7",
-  "move_other_here": "_eff_move_other_here b8704e2c7f2157e8",
+  "move_other_here": "_eff_move_other_here dc098fdc1aa6fa8c",
   "move_own_damage_to_opposing": "_eff_move_own_damage_to_opposing 3a8ae7de08c77d91",
-  "move_self_free": "_eff_move_self_free 1ab640a1b316a3ea",
-  "move_self_to_location": "_eff_move_self_to_location a4116f177a82e8ab",
-  "move_self_to_played": "_move_self_to_played 4ac4d6f2b9c76a7b",
-  "move_two_to_location": "_eff_move_two_to_location 77723dd8422d846d",
+  "move_self_free": "_eff_move_self_free 2f6d1317a7811505",
+  "move_self_to_location": "_eff_move_self_to_location 57f56269806755d8",
+  "move_self_to_played": "_move_self_to_played 08363c384d2d44cf",
+  "move_two_to_location": "_eff_move_two_to_location 67cc844e72c76602",
   "mufasa_ink": "_mufasa_ink a0509109abb723de",
   "muntz_quest": "_eff_muntz_quest 7020f65065a6652f",
   "mystical_summon": "_eff_mystical_summon 2c1d63d760b4fcb2",
@@ -3146,7 +3146,7 @@
   "play_from_hand_free": "_eff_play_from_hand_free 8912072ac6c91350",
   "play_from_inkwell": "_play_from_inkwell 63560bb4d745902c",
   "play_item_free_hand_or_discard": "_play_item_free_hand_or_discard fb3140894cb49385",
-  "play_location_free": "_eff_play_location_free 1fe10c60b680f387",
+  "play_location_free": "_eff_play_location_free a50880548b5b92bb",
   "play_same_name_as_self": "_play_same_name_as_self 206569c9bbd9fbdb",
   "play_same_name_free": "_eff_play_same_name_free 744fb51f1f052d54",
   "play_self_from_discard": "_eff_play_self_from_discard 23db3b872e532546",
@@ -3221,7 +3221,7 @@
   "reveal_top_take_type": "_eff_reveal_top_take_type 8b7ee625611aa67e",
   "rfd_then_if": "_rfd_then_if edab7c82e6a00cd9",
   "roo_hop": "_eff_roo_hop 504bf5468e608743",
-  "roxanne_move": "_eff_roxanne_move 30e3f4fff0f88ba8",
+  "roxanne_move": "_eff_roxanne_move 18bb48d59b519b34",
   "scar_draw": "_eff_scar_draw a1bea4cf62cc77e8",
   "scry_one": "_eff_scry_one b3bd356b0f5049d7",
   "scry_player": "_eff_scry_player 797bbd6356d7eb2a",
@@ -3271,7 +3271,7 @@
    "62d11a7326147001"
   ],
   "ActionsMixin._legal_actions": [
-   "557f427afe35f9b3"
+   "cfa7fdbf92ba7c1c"
   ],
   "ActionsMixin.challenge_targets": [
    "003e6c74a2c0b561"
@@ -4618,7 +4618,7 @@
    "7592b12c5ae8555b"
   ],
   "_eff_free_move_to_location": [
-   "5a48bc91624c3834"
+   "05420a9827909250"
   ],
   "_eff_gain_ink_drop": [
    "e218ebab2a248d75"
@@ -4636,7 +4636,7 @@
    "4b8abff86a69144e"
   ],
   "_eff_games_afoot": [
-   "3a9b3fac08a91a20"
+   "69e133af478f545c"
   ],
   "_eff_grant_keyword": [
    "37c58486854c5447"
@@ -4786,19 +4786,19 @@
    "d7982812fc3cc246"
   ],
   "_eff_move_other_here": [
-   "b8704e2c7f2157e8"
+   "dc098fdc1aa6fa8c"
   ],
   "_eff_move_own_damage_to_opposing": [
    "3a8ae7de08c77d91"
   ],
   "_eff_move_self_free": [
-   "1ab640a1b316a3ea"
+   "2f6d1317a7811505"
   ],
   "_eff_move_self_to_location": [
-   "a4116f177a82e8ab"
+   "57f56269806755d8"
   ],
   "_eff_move_two_to_location": [
-   "77723dd8422d846d"
+   "67cc844e72c76602"
   ],
   "_eff_muntz_quest": [
    "7020f65065a6652f"
@@ -4876,7 +4876,7 @@
    "8912072ac6c91350"
   ],
   "_eff_play_location_free": [
-   "1fe10c60b680f387"
+   "a50880548b5b92bb"
   ],
   "_eff_play_same_name_free": [
    "744fb51f1f052d54"
@@ -5014,7 +5014,7 @@
    "504bf5468e608743"
   ],
   "_eff_roxanne_move": [
-   "30e3f4fff0f88ba8"
+   "18bb48d59b519b34"
   ],
   "_eff_scar_draw": [
    "a1bea4cf62cc77e8"
@@ -5362,16 +5362,16 @@
    "a5fc7f793ab5abec"
   ],
   "_move_here_to_other": [
-   "675f39303e5bff1d"
+   "4294c5904b1f7d5c"
   ],
   "_move_n_to_location": [
-   "93ddc7acee1d85f1"
+   "89d701b13d5ff34f"
   ],
   "_move_one_each_draw": [
    "62657b51a686e0f7"
   ],
   "_move_self_to_played": [
-   "4ac4d6f2b9c76a7b"
+   "08363c384d2d44cf"
   ],
   "_moved_from_location": [
    "13984e9cc6e3b769"
@@ -5623,7 +5623,7 @@
    "0027fe662e03f6c5"
   ],
   "_on_play_touch_the_sky": [
-   "aed43cf04631a560"
+   "2db82ac478419cd2"
   ],
   "_on_play_under_the_sea": [
    "bf3d5ac19882fe0a"
@@ -6155,6 +6155,9 @@
   ],
   "can_ink_from_discard": [
    "eba877a9c79637d9"
+  ],
+  "can_move_to_locations": [
+   "903de58fadab20b4"
   ],
   "can_quest_wet": [
    "fdb121427f7544cc"
@@ -6789,7 +6792,7 @@
    "191c534f1b369132"
   ],
   "on_play_location_triggers": [
-   "ee78c8e3620e8917"
+   "88ba51b805d77e08"
   ],
   "on_quest": [
    "36b4ea275daa614d"
@@ -6864,7 +6867,7 @@
    "55a6d3bbdd243bfd"
   ],
   "play_param_options": [
-   "ba7e95d3e0c941fa"
+   "28ff6767d241ef25"
   ],
   "play_requirement_met": [
    "9dc5adc40a12bc72"

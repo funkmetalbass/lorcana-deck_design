@@ -212,6 +212,8 @@ class ActionsMixin:
         # both choices when the trigger is still available and drawing is possible.
         for ch in self.my_chars(p):
             for loc in self.my_locs(p):
+                if not abilities.can_move_to_locations(self, ch):
+                    break                       # Max Goof - Rockin' Teen
                 _free = schema.location_free_move_for(self, loc, ch)
                 _cost = 0 if _free else loc.card.move_cost
                 if _cost:

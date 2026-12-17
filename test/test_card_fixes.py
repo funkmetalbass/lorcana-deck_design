@@ -59,4 +59,47 @@ g = fresh(turn=2, active=1)
 check("Angel matches the other UNDERDOG cards (Christopher Robin)",
       g.play_cost(1, C("Christopher Robin - Joining the Fun")) == 1)
 
+# =====================================================================
+# Max Goof - Rockin' Teen, I JUST WANNA STAY HOME: "This character can't
+# move to locations."  No move action, and effects that move characters
+# (Touch the Sky, Voyage, ...) pick someone else.
+# =====================================================================
+from lorcana import abilities as _A
+MAX = "Max Goof - Rockin' Teen"
+_can = getattr(_A, "can_move_to_locations", lambda g, c: True)
+g = fresh()
+ink(g, 0, 10)
+mx = put(g, MAX, 0)
+goofy = put(g, "Goofy - Knight for a Day", 0)
+preserve = put_loc(g, "Game Preserve - Protected Land", 0)
+check("Max: the predicate says he can't move; Goofy can",
+      not _can(g, mx) and _can(g, goofy))
+check("Max: no move action for him", not acts(g, "move", mx.uid),
+      acts(g, "move", mx.uid))
+check("Max: other characters still get their move action",
+      bool(acts(g, "move", goofy.uid)))
+
+g = fresh()
+ink(g, 0, 10)
+mx = put(g, MAX, 0)
+put_loc(g, "Game Preserve - Protected Land", 0)
+g.players[0].hand.append(C("Touch the Sky"))
+register(g, "Touch the Sky")
+check("Max: Touch the Sky has no legal move when he's the only character",
+      not plays(g, "Touch the Sky"), plays(g, "Touch the Sky"))
+goofy = put(g, "Goofy - Knight for a Day", 0)
+opts = plays(g, "Touch the Sky")
+check("Max: Touch the Sky offers only the other character",
+      bool(opts) and all(dict(a[2])["char"] == goofy.uid for a in opts), opts)
+
+g = fresh()
+ink(g, 0, 10)
+mx = put(g, MAX, 0)
+goofy = put(g, "Goofy - Knight for a Day", 0)
+preserve = put_loc(g, "Game Preserve - Protected Land", 0)
+play(g, "Voyage")
+check("Max: Voyage moves the other character", goofy.location == preserve.uid,
+      goofy.location)
+check("Max: Voyage leaves him where he is", mx.location is None, mx.location)
+
 done()

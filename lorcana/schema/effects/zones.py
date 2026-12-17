@@ -116,7 +116,8 @@ def _eff_move_other_here(g, p, ctx, eff):
         return
     pool = [c for c in g.my_chars(p)
             if c.location != loc.uid
-            and (me is None or c.uid != me.uid)]
+            and (me is None or c.uid != me.uid)
+            and abilities.can_move_to_locations(g, c)]
     if not pool:
         return
     buddy = max(pool, key=lambda c: g.eff_lore(c))
@@ -164,7 +165,7 @@ def _eff_move_self_to_location(g, p, ctx, eff):
     (Colonel Hathi HUP, TWO, THREE, FOUR)."""
     ch = ctx.get("char")
     locs = list(g.my_locs(p))
-    if ch is None or not locs:
+    if ch is None or not locs or not abilities.can_move_to_locations(g, ch):
         return
     loc = max(locs, key=lambda l: g.loc_lore(l))
     ch.location = loc.uid
@@ -202,9 +203,12 @@ def _eff_move_two_to_location(g, p, ctx, eff):
         return
     loc = max(locs, key=lambda l: g.loc_lore(l))
     others = [c for c in g.my_chars(p)
-              if c.uid != me.uid and c.location != loc.uid]
-    me.location = loc.uid
-    moved = [me.card.base_name]
+              if c.uid != me.uid and c.location != loc.uid
+              and abilities.can_move_to_locations(g, c)]
+    moved = []
+    if abilities.can_move_to_locations(g, me):
+        me.location = loc.uid
+        moved.append(me.card.base_name)
     if others:
         buddy = max(others, key=lambda c: g.eff_lore(c))
         buddy.location = loc.uid
@@ -215,7 +219,8 @@ def _eff_move_two_to_location(g, p, ctx, eff):
                               "target": buddy.uid,
                               "amount": buff.get("amount", 1),
                               "until": "eot"})
-    g.emit(f"schema: moves {', '.join(moved)} to {loc.card.base_name}")
+    if moved:
+        g.emit(f"schema: moves {', '.join(moved)} to {loc.card.base_name}")
 
 
 @effect("attach_to_location")
@@ -342,7 +347,8 @@ def _eff_free_move_to_location(g, p, ctx, eff):
                     for k in (getattr(g, "use_counts", {}) or {}))
         return (fresh, g.loc_lore(l), g.eff_loc_willpower(l))
     for loc in sorted(locs, key=_loc_key, reverse=True):
-        movers = [c for c in g.my_chars(p) if c.location != loc.uid]
+        movers = [c for c in g.my_chars(p) if c.location != loc.uid
+                  and abilities.can_move_to_locations(g, c)]
         if not movers:
             continue
         ch = max(movers, key=lambda c: (c.location is None, c.exerted,
@@ -382,7 +388,8 @@ def _eff_move_self_free(g, p, ctx, eff):
     different location than the current one; "classification" restricts
     the destination (Hyperia City)."""
     ch = ctx.get("char") or ctx.get("source")
-    if ch is None or not _obj_is_char(ch) or ch.uid not in g.chars:
+    if ch is None or not _obj_is_char(ch) or ch.uid not in g.chars \
+            or not abilities.can_move_to_locations(g, ch):
         return
     loc = _best_location(g, p, exclude=ch.location,
                          classification=eff.get("classification"))
@@ -402,12 +409,13 @@ def _eff_roxanne_move(g, p, ctx, eff):
     if me is None or loc is None:
         return
     others = [c for c in g.my_chars(p) if c.uid != me.uid
-              and c.location != loc.uid]
+              and c.location != loc.uid
+              and abilities.can_move_to_locations(g, c)]
     if not others:
         return
     other = max(others, key=lambda c: (not c.exerted and g.is_dry(c),
                                        g.eff_lore(c)))
-    if me.location != loc.uid:
+    if me.location != loc.uid and abilities.can_move_to_locations(g, me):
         _move_char_to(g, me, loc)
     _move_char_to(g, other, loc)
     g.effects.append({"kind": "lore", "target": other.uid, "amount": 1,
@@ -611,7 +619,8 @@ def _move_self_to_played(g, p, ctx, eff):
     me = _src(ctx)
     loc = ctx.get("played_obj")
     if me is None or loc is None or loc.uid not in g.locs \
-            or not _obj_is_char(me) or me.location == loc.uid:
+            or not _obj_is_char(me) or me.location == loc.uid \
+            or not abilities.can_move_to_locations(g, me):
         return
     _move_char_to(g, me, loc)
 
@@ -625,7 +634,8 @@ def _move_n_to_location(g, p, ctx, eff):
     if not locs:
         return
     loc = max(locs, key=lambda l: (g.loc_lore(l), g.eff_loc_willpower(l)))
-    movers = sorted([c for c in g.my_chars(p) if c.location != loc.uid],
+    movers = sorted([c for c in g.my_chars(p) if c.location != loc.uid
+                     and abilities.can_move_to_locations(g, c)],
                     key=lambda c: (c.location is None, g.eff_lore(c)),
                     reverse=True)
     moved = movers[:eff.get("count", 2)]
@@ -691,7 +701,8 @@ def _move_here_to_other(g, p, ctx, eff):
     another location for free (Sugar Rush Speedway - Starting Line)."""
     loc = ctx.get("source")
     pool = [c for c in g.my_chars(p) if c.location == getattr(loc, "uid", -1)
-            and not c.exerted and g.eff_willpower(c) - c.damage > eff.get("amount", 1)]
+            and not c.exerted and g.eff_willpower(c) - c.damage > eff.get("amount", 1)
+            and abilities.can_move_to_locations(g, c)]
     others = [l for l in g.my_locs(p) if l is not loc]
     if not pool or not others:
         return

@@ -156,7 +156,7 @@ def _eff_play_location_free(g, p, ctx, eff):
         return
     for uid in list(getattr(g, "singers", []) or []):
         ch = g.chars.get(uid)
-        if ch is not None:
+        if ch is not None and abilities.can_move_to_locations(g, ch):
             _move_char_to(g, ch, loc, "(singer)")
 
 

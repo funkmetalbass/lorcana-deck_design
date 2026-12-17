@@ -528,6 +528,18 @@ def location_resist(g, loc):
     return r
 
 
+
+_CANT_MOVE = "This character can't move to locations."
+
+
+def can_move_to_locations(g, ch):
+    """False for a character whose printed text says "This character can't
+    move to locations." (Max Goof - Rockin' Teen, I JUST WANNA STAY HOME).
+    Checked wherever a character could be moved to a location: the move
+    action, Touch the Sky's choices, Carl's MOVING PARTNER and every schema
+    effect that moves characters (they pick another character instead)."""
+    return _CANT_MOVE not in ch.card.text.replace("\u2019", "'")
+
 # schema reads these functions back (a static's condition can read
 # Strength), so it is bound here, after every name above exists.
 from .. import schema  # noqa: E402
