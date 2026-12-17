@@ -23319,5 +23319,18 @@
    },
    "source": "<strong>[ROLL WITH THE PUNCHES]</strong> [Exert], 1 Ink — Chosen character with no damage gains <strong>Resist</strong> +2 until the start of your next turn. <em>(Damage dealt to them is reduced by 2.)</em>"
   }
+ ],
+ "Angel - Siren Singer": [
+  {
+   "trigger": "static",
+   "condition": {
+    "type": "first_turn_on_the_draw"
+   },
+   "effect": {
+    "type": "play_cost_reduction",
+    "amount": 1
+   },
+   "source": "[UNDERDOG] If this is your first turn and you're not the first player, you pay 1 Ink less to play this character. (The auto parser produced no entry for this card; same entry as the other UNDERDOG cards.)"
+  }
  ]
 }

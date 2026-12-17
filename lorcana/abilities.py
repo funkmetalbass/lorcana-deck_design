@@ -1927,10 +1927,10 @@ HAND_ELSEWHERE = frozenset({
     # --- tink_pan / lilo_stitch / mickie_minnie / ruby_steel_songs ---
     "Angel - Experiment 624",
     "Ariel - Adventurous Collector",
-    # Listed, but their named abilities have no code yet (found Dec 16; a fix
-    # would change games, so it waits for its own commit): Angel's UNDERDOG
-    # discount and Max Goof's I JUST WANNA STAY HOME (can't move to locations).
-    "Angel - Siren Singer", "Max Goof - Rockin' Teen",
+    # Listed, but its named ability has no code yet (found Dec 16; a fix
+    # would change games, so it waits for its own commit): Max Goof's I JUST
+    # WANNA STAY HOME (can't move to locations).
+    "Max Goof - Rockin' Teen",
     "Ariel - Determined Mermaid",
     "Cheshire Cat - Inexplicable", "Chief Powhatan - Protective Leader",
     "Dr. Bushroot - Evil Botanist",

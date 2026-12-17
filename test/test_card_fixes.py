@@ -36,4 +36,27 @@ check("Windstorm: the 2-Willpower Evasive character there is banished",
       pan.uid not in g.chars)
 check("Windstorm: my own characters are untouched", mine_.damage == 0)
 
+# =====================================================================
+# Angel - Siren Singer, UNDERDOG: "If this is your first turn and you're not
+# the first player, you pay 1 Ink less to play this character." (Same entry
+# as the other UNDERDOG cards; it had no code before.)
+# =====================================================================
+ANGEL = C("Angel - Siren Singer")
+g = fresh(turn=2, active=1)          # turn 2 = the second player's first turn
+check("Angel: 1 less on the second player's first turn", g.play_cost(1, ANGEL) == 1,
+      g.play_cost(1, ANGEL))
+ink(g, 1, 1)
+g.players[1].hand.append(ANGEL)
+register(g, ANGEL.name)
+check("Angel: playable with 1 ink then", bool(plays(g, ANGEL.name)))
+g = fresh(turn=4, active=1)
+check("Angel: full cost on the second player's later turns",
+      g.play_cost(1, ANGEL) == 2, g.play_cost(1, ANGEL))
+g = fresh(turn=1, active=0)
+check("Angel: full cost for the first player", g.play_cost(0, ANGEL) == 2,
+      g.play_cost(0, ANGEL))
+g = fresh(turn=2, active=1)
+check("Angel matches the other UNDERDOG cards (Christopher Robin)",
+      g.play_cost(1, C("Christopher Robin - Joining the Fun")) == 1)
+
 done()
