@@ -17,6 +17,7 @@ from ..abilities import (  # noqa: F401
     _worst_hand_card,
     has_classification,
     has_evasive,
+    schema,
     has_ward,
     is_hunny,
     on_discard_leave,
@@ -566,10 +567,25 @@ def _on_play_malicious_mean_and_scary(g, p, card, obj, params, name, opp, opps):
 @hand('on_play', 4, 'Windstorm')
 def _on_play_windstorm(g, p, card, obj, params, name, opp, opps):
     if name == "Windstorm":
+        # "Deal 1 damage to each opposing character and location. Then, deal
+        # 2 damage to each opposing character with Evasive and each opposing
+        # location with Evasive." Two separate hits (Resist applies to each),
+        # and the second only finds what survived the first.
         for c in list(g.opp_chars(p)):
-            g.deal_damage(c, 3 if has_evasive(g, c) else 1)
+            g.deal_damage(c, 1)
         for l in list(g.opp_locs(p)):
             g.damage_loc(l, 1)
+        # Both sets are fixed before the 2 damage lands: banishing an Evasive
+        # character must not cost Game Preserve its Evasive mid-step.
+        ev_chars = [c for c in g.opp_chars(p) if has_evasive(g, c)]
+        ev_locs = [l for l in g.opp_locs(p)
+                   if schema.static_location_keyword(g, l, "evasive")]
+        for c in ev_chars:
+            if c.uid in g.chars:
+                g.deal_damage(c, 2)
+        for l in ev_locs:
+            if l.uid in g.locs:
+                g.damage_loc(l, 2)
         g.emit("WINDSTORM sweeps the opposing board")
         return STOP
 
