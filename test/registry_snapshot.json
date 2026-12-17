@@ -3384,6 +3384,15 @@
   "DiscardPile.remove": [
    "873888ecba4de298"
   ],
+  "FieldStopper.__init__": [
+   "8bacfcd0862b40c0"
+  ],
+  "FieldStopper.decide": [
+   "7466a2c57e5f8ef7"
+  ],
+  "FieldStopper.score": [
+   "581be6e57107037e"
+  ],
   "Game.can_challenge_evasive": [
    "7762ccbc2476696e"
   ],
@@ -3554,6 +3563,12 @@
   ],
   "GameCore.target_opponent": [
    "7b5b0132e71e73f7"
+  ],
+  "GauntletStopper.__init__": [
+   "991267d0ffb3d02f"
+  ],
+  "GauntletStopper.decide": [
+   "a455135d5b86a2af"
   ],
   "ItemInPlay.__init__": [
    "86dd29ff6383964a"
@@ -5782,7 +5797,7 @@
    "2fddafd68f53455b"
   ],
   "_partial_results": [
-   "e7fb04c00908b1af"
+   "c8480f9ee981d68f"
   ],
   "_pay_activation_cost": [
    "f65515f86790cf73"
@@ -6037,7 +6052,7 @@
    "ddcb574712c8e8ea"
   ],
   "_write_partial": [
-   "38ad91f18228a609"
+   "8478867006de556c"
   ],
   "accepts_any_shift": [
    "6be3d9ec2844a728"
@@ -6190,7 +6205,7 @@
    "ae94f3aa8767cd0b"
   ],
   "cmd_gauntlet": [
-   "69f47fdc6cfce8dd"
+   "eaac8eec3de449ea"
   ],
   "cmd_manifest": [
    "8aaf58ca9cd3c370"
@@ -6517,7 +6532,7 @@
    "d81dffd73fb153d4"
   ],
   "format_gauntlet": [
-   "67b984e868e712f4"
+   "15b4db86218e501f"
   ],
   "format_report": [
    "0904afbce6a81580",
@@ -6683,6 +6698,9 @@
   "location_willpower": [
    "d4e59566ecedc316"
   ],
+  "looks": [
+   "486bf0c079dc4776"
+  ],
   "lore": [
    "b606571954e5f321"
   ],
@@ -6703,6 +6721,9 @@
   ],
   "mcts_policy_factory": [
    "eea215fe341bc209"
+  ],
+  "mean_delta": [
+   "3f2445a35a036830"
   ],
   "memoized": [
    "3496f574ed91ee00"
@@ -6809,6 +6830,9 @@
   "others_cant_sing": [
    "a2e2d05c673ab9fe"
   ],
+  "paired_var": [
+   "8c7392269c291a4c"
+  ],
   "parse_decklist": [
    "5e0dc68257ee8c88"
   ],
@@ -6879,9 +6903,9 @@
    "149c1dee19007462"
   ],
   "register": [
-   "037dc772c606b44c",
    "816b671d210232b3",
    "883a929d387b2dba",
+   "9b633113b017c8b5",
    "bd17da98b7d0e5e3",
    "ca0b54f53cfece68"
   ],
@@ -6915,6 +6939,12 @@
   "resist": [
    "a1fb9346471a847e"
   ],
+  "robust_diff": [
+   "6007040627df5b68"
+  ],
+  "robust_score": [
+   "d78d6b9d600d666c"
+  ],
   "rollout": [
    "f35ed0791571de3f"
   ],
@@ -6925,7 +6955,7 @@
    "0ee1d60fb8fff405"
   ],
   "run_gauntlet": [
-   "a05a5d7c7daeb969"
+   "ef6219bda7ec7555"
   ],
   "run_pod": [
    "a069ea95bd7aff86"
@@ -7085,6 +7115,9 @@
   ],
   "willpower": [
    "f4e9ec18f57662a4"
+  ],
+  "z_for": [
+   "9279c9c53acd8140"
   ]
  }
 }

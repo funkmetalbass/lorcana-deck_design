@@ -119,7 +119,9 @@ def cmd_gauntlet(args):
         games=args.games, iters=args.iters, a_pol=args.a, b_pol=args.b,
         workers=workers, seed0=args.seed, progress=args.progress_every,
         checkpoint=args.checkpoint, resume=not args.no_resume,
-        partial_out=partial_path, field_labels=field_labels)
+        partial_out=partial_path, field_labels=field_labels,
+        early_stop=args.early_stop, batch=args.es_batch,
+        drop_alpha=args.es_alpha, margin=args.es_margin)
     report = gauntlet.format_gauntlet(R, field_labels)
     print(report)
     if args.out:
@@ -185,4 +187,15 @@ def register(sub):
                         "games (default 1 = every game)")
     s.add_argument("--partial-out", default=None,
                    help="where to write live partial results (default: --out path)")
+    s.add_argument("--early-stop", action="store_true",
+                   help="play in rounds and stop testing a cut once confident "
+                        "that cutting it hurts on average (off by default)")
+    s.add_argument("--es-margin", type=float, default=gauntlet.ES.MARGIN,
+                   help="drop a cut when confident its mean delta is below this "
+                        "(default 0 = cutting hurts)")
+    s.add_argument("--es-alpha", type=float, default=gauntlet.ES.DROP_ALPHA,
+                   help="chance of ever dropping a cut that doesn't hurt "
+                        "(Bonferroni; default 0.05)")
+    s.add_argument("--es-batch", type=int, default=gauntlet.ES.BATCH,
+                   help="games per opponent per round (default 10)")
     s.set_defaults(func=cmd_gauntlet)

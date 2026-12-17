@@ -37,6 +37,10 @@
 #   PY=python3.12 RUN=runs/box2 scripts/run_powerline_meta14.sh  # per-machine interpreter/output dir
 #   FROM=4 scripts/run_powerline_meta14.sh          # resume at a step (checkpoints
 #                                             # also resume inside a step)
+#   EARLY_STOP=0 scripts/run_powerline_meta14.sh    # play every game in steps 1, 5, 6
+#                                             # (default 1: stop decks/cuts that are
+#                                             # confidently behind; checkpoints
+#                                             # resume in either mode)
 # =============================================================================
 set -euo pipefail
 
@@ -50,6 +54,11 @@ LAMBDA=${LAMBDA:-1.0}
 SMOKE=${SMOKE:-0}
 FROM=${FROM:-0}
 REQUIRE="Powerline - World's Greatest Rock Star:2"
+# Early stopping in steps 1, 5 and 6 (lorcana/analysis/early_stop.py): games are
+# played in rounds of 10 per matchup, and a deck (or cut) confidently behind the
+# leader (or the baseline) plays no more. No effect with 20 games or fewer.
+EARLY_STOP=${EARLY_STOP:-1}
+ES=(); [ "$EARLY_STOP" = 1 ] && ES=(--early-stop)
 
 TAG=$(echo "$INKS" | tr 'A-Z,' 'a-z-')
 RUN=${RUN:-"$ROOT/runs/powerline_${TAG}$([ "$SMOKE" = 1 ] && echo _smoke)"}
@@ -121,7 +130,7 @@ SEED_ARGS=(); for s in "${SEEDS[@]}"; do SEED_ARGS+=(--seed-deck "$s"); done
 # ---------------------------------------------------------------- 1 ---------
 if step 1 && [ ${#SEEDS[@]} -gt 0 ]; then
   log "STEP 1 baseline (MCTS $VERIFY_ITERS iters, $BASE_GAMES games/matchup)"
-  "$PY" tools/field_eval.py --db "$DB" --decks "${SEEDS[@]}" --field "${FIELD[@]}" \
+  "$PY" tools/field_eval.py ${ES[@]+"${ES[@]}"} --db "$DB" --decks "${SEEDS[@]}" --field "${FIELD[@]}" \
       --games "$BASE_GAMES" --policy mcts --iters "$VERIFY_ITERS" --workers "$WORKERS" \
       --target "$TARGET" --robust-lambda "$LAMBDA" \
       --checkpoint "$RUN/baseline.ck" --out "$RUN/baseline.md" --csv "$RUN/baseline.csv"
@@ -179,7 +188,7 @@ if step 5; then
   mapfile -t CANDS < <(for f in "${CANDS[@]}"; do echo "$(sort "$f" | md5sum | cut -c1-12) $f"; done \
                        | sort -u -k1,1 | cut -d' ' -f2-)
   "$PY" tools/check_deck.py --db "$DB" --require "$REQUIRE" "${CANDS[@]}"
-  "$PY" tools/field_eval.py --db "$DB" --decks "${CANDS[@]}" ${BASELINE_META:+"$BASELINE_META"} \
+  "$PY" tools/field_eval.py ${ES[@]+"${ES[@]}"} --db "$DB" --decks "${CANDS[@]}" ${BASELINE_META:+"$BASELINE_META"} \
       --field "${FIELD[@]}" --games "$FINAL_GAMES" --policy mcts --iters "$VERIFY_ITERS" \
       --workers "$WORKERS" --target "$TARGET" --robust-lambda "$LAMBDA" \
       --best-out "$RUN/champion.txt" --best-among "${CANDS[@]}" \
@@ -190,7 +199,7 @@ fi
 # ---------------------------------------------------------------- 6 ---------
 if step 6; then
   log "STEP 6 cut test on the champion (gauntlet, MCTS $CUT_ITERS)"
-  "$PY" run.py --db "$DB" --deck-a "$RUN/champion.txt" gauntlet \
+  "$PY" run.py --db "$DB" --deck-a "$RUN/champion.txt" gauntlet ${ES[@]+"${ES[@]}"} \
       --field "${FIELD[@]}" --candidates auto --max-candidates 6 \
       --games "$CUT_GAMES" --iters "$CUT_ITERS" --workers "$WORKERS" \
       --checkpoint "$RUN/cuts.ck" --out "$RUN/cuts.txt"

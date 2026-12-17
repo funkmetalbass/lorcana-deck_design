@@ -30,6 +30,7 @@ from multiprocessing import Pool
 from ..cards import CardDB, parse_decklist
 from ..engine import Game
 from ..policies import default_mulligan
+from . import early_stop as ES
 from .analyze import apply_cut, make_policy
 
 
@@ -173,24 +174,29 @@ def _open_checkpoint(path, signature, is_new):
     return f
 
 
-def _partial_results(wins, played, candidates, n_opp):
+def _partial_results(wins, played, candidates, n_opp, dropped=None,
+                     drop_base=None):
     """Build a results dict from whatever has completed so far."""
     def wr(config, opp_idx):
         n = played[(config, opp_idx)]
         return (wins[(config, opp_idx)] / n) if n else 0.0
     baseline = [wr(None, o) for o in range(n_opp)]
     cut = {c: [wr(c, o) for o in range(n_opp)] for c in candidates}
-    return {"baseline": baseline, "cut": cut, "n_opp": n_opp,
-            "wins": dict(wins), "played": dict(played)}
+    R = {"baseline": baseline, "cut": cut, "n_opp": n_opp,
+         "wins": dict(wins), "played": dict(played)}
+    if dropped is not None:
+        R["dropped"] = dict(dropped)
+        R["dropped_baseline"] = dict(drop_base or {})
+    return R
 
 
 def _write_partial(path, wins, played, candidates, n_opp, field_labels,
-                   done, total):
+                   done, total, dropped=None, drop_base=None):
     """Atomically write the current standings to `path`. Written on every
     progress tick so a stalled or killed run still leaves usable results."""
     if not path:
         return
-    R = _partial_results(wins, played, candidates, n_opp)
+    R = _partial_results(wins, played, candidates, n_opp, dropped, drop_base)
     try:
         body = format_gauntlet(R, field_labels, partial=(done, total))
     except Exception as e:                      # never let reporting kill a run
@@ -207,11 +213,20 @@ def _write_partial(path, wins, played, candidates, n_opp, field_labels,
 def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
                  a_pol="mcts", b_pol="mcts", workers=None, seed0=0,
                  progress=None, checkpoint=None, resume=True,
-                 partial_out=None, field_labels=None):
+                 partial_out=None, field_labels=None, early_stop=False,
+                 batch=ES.BATCH, drop_alpha=ES.DROP_ALPHA, margin=ES.MARGIN):
     """Returns a results dict:
         baseline[opp_idx]   -> win rate (0..1)
         cut[config][opp_idx]-> win rate (0..1)
-    plus the raw win counts for significance if wanted."""
+    plus the raw win counts for significance if wanted.
+
+    early_stop: play in rounds of `batch` games per (config, opponent) and drop
+    a cut once confident that cutting it hurts on average (mean delta + z*SE <
+    margin; lorcana/analysis/early_stop.py). The baseline is never dropped.
+    Tasks, checkpoint keys and the run signature are the same as without it,
+    so a checkpoint resumes in either mode; a dropped cut counts only its
+    games up to the drop. The results then also hold
+    "dropped": {cut: (n, mean_delta, se)}."""
     n_opp = len(field_paths)
     workers = workers or os.cpu_count() or 1
 
@@ -228,6 +243,8 @@ def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
 
     wins = defaultdict(int)     # (config, opp_idx) -> win count
     played = defaultdict(int)
+    game_of = {_task_key(t): t[2] - seed0 for t in tasks}   # key -> game index
+    outcome = {}                # (config, opp_idx, game index) -> won
 
     # --- checkpoint / resume ---
     signature = _run_signature(db_path, deckA_path, field_paths, candidates,
@@ -239,6 +256,8 @@ def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
             cfg = None if config in (None, "\x00BASELINE") else config
             wins[(cfg, opp_idx)] += won
             played[(cfg, opp_idx)] += 1
+            if tk in game_of:
+                outcome[(cfg, opp_idx, game_of[tk])] = won
         before = len(tasks)
         tasks = [t for t in tasks if _task_key(t) not in completed]
         import sys
@@ -253,6 +272,7 @@ def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
     def _record(task, config, opp_idx, won):
         wins[(config, opp_idx)] += won
         played[(config, opp_idx)] += 1
+        outcome[(config, opp_idx, task[2] - seed0)] = won
         if ckpt_file is not None:
             cfg = config if config is not None else "\x00BASELINE"
             ckpt_file.write(_json.dumps([_task_key(task), cfg, opp_idx, won]) + "\n")
@@ -263,6 +283,13 @@ def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
     already = sum(played.values())          # games folded in from checkpoint
     labels = field_labels or [f"opp{i+1}" for i in range(n_opp)]
 
+    stopper = (ES.GauntletStopper(candidates, games, alpha=drop_alpha,
+                                  margin=margin, batch=batch)
+               if early_stop else None)
+    # a dropped cut is compared with the baseline's games up to its drop
+    # (the same seeds), not with all of the baseline's games
+    drop_base = {}
+
     def _tick():
         """Update the terminal counter AND flush a partial report to disk."""
         overall_done = already + done
@@ -271,14 +298,61 @@ def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
         if ckpt_file is not None:
             ckpt_file.flush()
         _write_partial(partial_out, wins, played, candidates, n_opp, labels,
-                       overall_done, overall_total)
+                       overall_done, overall_total,
+                       stopper.dropped if stopper else None, drop_base)
 
     # map task_key -> task so imap_unordered results can be tied back for logging
     task_by_key = {_task_key(t): t for t in tasks}
     # progress: default to EVERY game so a genuine stall is distinguishable from
     # slow-but-working. (A coarse interval makes the tail of a run look frozen.)
     step = progress if progress and progress > 0 else 1
-    if workers == 1:
+    if stopper is not None:
+        pool = None
+        if workers == 1:
+            _init_worker(*initargs)
+        else:
+            pool = Pool(workers, initializer=_init_worker, initargs=initargs)
+        try:
+            for lo in range(0, games, batch):
+                hi = min(games, lo + batch)
+                todo = [t for t in tasks
+                        if (t[0] is None or t[0] in stopper.active)
+                        and lo <= t[2] - seed0 < hi]
+                results = (pool.imap_unordered(_run_task_ck, todo, chunksize=1)
+                           if pool else
+                           ((_task_key(t),) + _run_task(t) for t in todo))
+                for tk, config, opp_idx, won in results:
+                    _record(task_by_key[tk], config, opp_idx, won)
+                    done += 1
+                    if done % step == 0:
+                        _tick()
+                live = [None] + [c for c in candidates if c in stopper.active]
+                outs = {c: [[outcome[(c, o, g)] for g in range(hi)]
+                            for o in range(n_opp)] for c in live}
+                newly = stopper.decide(hi, outs)
+                for c in newly:
+                    drop_base[c] = [sum(outs[None][o]) / hi for o in range(n_opp)]
+                if newly:
+                    # dropped cuts play no more games
+                    total = done + sum(
+                        1 for t in tasks if t[2] - seed0 >= hi
+                        and (t[0] is None or t[0] in stopper.active))
+                _tick()
+        finally:
+            if pool is not None:
+                pool.close()
+                pool.join()
+        # count a dropped cut only up to its drop point (a checkpoint from a
+        # run without early stopping may hold later games for it)
+        wins.clear()
+        played.clear()
+        for config in configs:
+            upto = stopper.dropped[config][0] if config in stopper.dropped else games
+            for o in range(n_opp):
+                for g in range(upto):
+                    wins[(config, o)] += outcome[(config, o, g)]
+                    played[(config, o)] += 1
+    elif workers == 1:
         _init_worker(*initargs)
         for t in tasks:
             config, opp_idx, won = _run_task(t)
@@ -312,8 +386,14 @@ def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
     cut = {}
     for config in candidates:
         cut[config] = [wr(config, o) for o in range(n_opp)]
-    return {"baseline": baseline, "cut": cut, "n_opp": n_opp,
-            "games": games, "wins": dict(wins), "played": dict(played)}
+    R = {"baseline": baseline, "cut": cut, "n_opp": n_opp,
+         "games": games, "wins": dict(wins), "played": dict(played)}
+    if stopper is not None:
+        R["dropped"] = dict(stopper.dropped)
+        R["dropped_baseline"] = drop_base
+        R["early_stop"] = {"looks": stopper.looks, "z": stopper.z,
+                           "alpha": drop_alpha, "margin": margin}
+    return R
 
 
 _PROG_T0 = None
@@ -353,6 +433,17 @@ def format_gauntlet(R, field_labels, candidate_order=None, partial=None):
         lines.append(f"*** PARTIAL RESULTS -- {done}/{total} games ({pct:.0f}%) complete ***")
         lines.append("*** Numbers will shift as remaining games finish. ***")
     lines.append("=" * 78)
+    dropped = R.get("dropped")
+    if dropped is not None:
+        es = R.get("early_stop", {})
+        if es and not es["looks"]:
+            lines.append("Early stopping: no look at this game count; every game "
+                         "was played.")
+        else:
+            lines.append(f"Early stopping: {len(dropped)} cut(s) dropped"
+                         + (f" (looks at {', '.join(map(str, es['looks']))} "
+                            f"games, z = {es['z']:.2f}, alpha {es['alpha']:g}, "
+                            f"margin {es['margin']:+g})" if es else ""))
     base_mean = sum(base) / n if n else 0.0
     lines.append("\nBaseline Deck A win rate per opponent:")
     for i, lab in enumerate(field_labels):
@@ -362,8 +453,10 @@ def format_gauntlet(R, field_labels, candidate_order=None, partial=None):
 
     # per-candidate deltas
     rows = []
+    drop_base = R.get("dropped_baseline") or {}
     for config, wrs in R["cut"].items():
-        deltas = [wrs[i] - base[i] for i in range(n)]
+        b = drop_base.get(config, base)     # paired: the same games as the cut
+        deltas = [wrs[i] - b[i] for i in range(n)]
         mean_d = sum(deltas) / n if n else 0.0
         worst_d = min(deltas) if deltas else 0.0
         ns = [played.get((config, i), 0) for i in range(n)]
@@ -382,7 +475,10 @@ def format_gauntlet(R, field_labels, candidate_order=None, partial=None):
         per = " ".join(f"{100*d:+4.0f}" for d in deltas)
         nstr = "/".join(str(x) for x in ns)
         flag = ""
-        if mean_d > 0.02 and worst_d > -0.05:
+        if dropped and config in dropped:
+            flag = (f"  dropped at n={dropped[config][0]}, cutting clearly hurts "
+                    f"({100*dropped[config][1]:+.0f}% ± {100*dropped[config][2]:.0f}%)")
+        elif mean_d > 0.02 and worst_d > -0.05:
             flag = "  <- universal cut"
         elif mean_d > 0.02 and worst_d <= -0.05:
             flag = "  (matchup-dependent)"

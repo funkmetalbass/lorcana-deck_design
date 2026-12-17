@@ -1,0 +1,17 @@
+# A deliberately weak deck for test_early_stop: 15 expensive vanilla
+# Amber/Steel characters, 4 of each (no abilities, nothing below cost 4).
+4 Goofy - Knight for a Day
+4 Maui - Demigod
+4 Tick-Tock - Canal Croc
+4 Atitaya - Fang General
+4 Cobra Bubbles - Just a Social Worker
+4 Mufasa - Champion of the Pride Lands
+4 Yax - Concert Goer
+4 Headless Manhorse - Manny
+4 Kronk - Right-Hand Man
+4 Mr. Snoops - Inept Businessman
+4 Pacha - Village Leader
+4 Arianna - Queen of Corona
+4 Cerberus - Three-Headed Dog
+4 Donald Duck - Deep-Sea Diver
+4 Eudora - Accomplished Seamstress

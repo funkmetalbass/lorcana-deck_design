@@ -101,6 +101,7 @@ python3 run.py --deck-a my.txt gauntlet \
   - Re-running the same command resumes where it stopped, with the same result as an uninterrupted run.
   - It refuses to resume a checkpoint made with different decks or settings. `--no-resume` starts fresh.
 - **Live partial results.** The `--out` file (or `--partial-out`) is rewritten atomically as games finish, marked `*** PARTIAL RESULTS ***`, with per-cell sample sizes.
+- **Early stopping (`--early-stop`, off by default).** Games run in rounds of 10 per opponent. From 20 games on, a cut is dropped once the run is confident that cutting it hurts on average. The test is paired against the baseline's same games, Bonferroni-corrected, with `--es-alpha` 0.05 and `--es-margin` 0. The baseline and every other cut play the full count. `tools/field_eval.py --early-stop` does the same for whole decks, dropping a deck confidently behind the leader on the robust score. A checkpoint resumes in either mode. See `lorcana/analysis/early_stop.py`.
 
 Cuts are tested one at a time, so interactions between two cuts aren't captured. Confirm your top one or two with a bigger `--games` run.
 
@@ -162,7 +163,7 @@ These are long, unattended runs. They work out the repo root from their own loca
 
 | Script | What it does | Smoke test |
 |---|---|---|
-| `run_powerline_meta14.sh` | Seven steps: a Powerline deck (2+ copies) vs the Set 14 meta, from preflight and baseline through greedy and MCTS genetic searches to a final check and cut tests (`pools/`, `seeds/`) | `SMOKE=1 FIELD_GLOB="meta_decks/<3 decks>"` |
+| `run_powerline_meta14.sh` | Seven steps: a Powerline deck (2+ copies) vs the Set 14 meta, from preflight and baseline through greedy and MCTS genetic searches to a final check and cut tests (`pools/`, `seeds/`). Steps 1, 5 and 6 stop clearly losing decks and cuts early (`EARLY_STOP=0` plays every game) | `SMOKE=1 FIELD_GLOB="meta_decks/<3 decks>"` |
 | `run_3stage_emruby.sh`, `run_3stage_emsteel.sh` | Four-stage `deckbuild` funnel for Emerald/Ruby or Emerald/Steel. Each stage's surviving population becomes the next stage's pool (`my_decks/em*_pool_N.txt`) | `SMOKE=1` (a few minutes; pools stay in the run folder) |
 | `test_emerald_steel.sh` | `analyze` an Emerald/Steel deck against every deck in `opponent_decks/`, matchups in parallel (`--workers`, `--games`, `--iters`, `--deck`, `--opp-dir`) | `--games 1 --iters 2` |
 | `test_emerald_steel_v2.sh`, `_v3.sh` | The same for the v2 and v3 decks, one matchup at a time | `GAMES=1 ITERS=2` |
