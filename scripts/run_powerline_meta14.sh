@@ -5,6 +5,7 @@
 # Hard constraint: every deck the search makes has at least
 #   4x Powerline - World's Greatest Rock Star
 #   3x Powerline - Taking the Stage
+#   8 songs (MIN_SONGS)
 # (REQUIRE below), enforced by `run.py deckbuild --force` and re-checked on
 # the result by tools/check_deck.py --require.
 #
@@ -59,6 +60,8 @@ FROM=${FROM:-0}
 # and --require (check_deck) flag.
 REQUIRE=( "Powerline - World's Greatest Rock Star:4"
           "Powerline - Taking the Stage:3" )
+# minimum number of songs in every deck the search makes (run.py deckbuild --min-songs)
+MIN_SONGS=${MIN_SONGS:-8}
 FORCE=();    for r in "${REQUIRE[@]}"; do FORCE+=(--force "$r"); done
 REQ_ARGS=(); for r in "${REQUIRE[@]}"; do REQ_ARGS+=(--require "$r"); done
 # Early stopping in steps 1, 5 and 6 (lorcana/analysis/early_stop.py): games are
@@ -95,7 +98,7 @@ log()  { echo "=== $* [$(date '+%F %T')]" | tee -a "$RUN/run.log"; }
 step() { [ "$FROM" -le "$1" ]; }
 
 # deckbuild options shared by steps 2-4: the Powerline floor and robust fitness
-BUILD_OPTS=( "${FORCE[@]}" --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
+BUILD_OPTS=( "${FORCE[@]}" --min-songs "$MIN_SONGS" --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
 
 # ---------------------------------------------------------------- 0 ---------
 log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks"
