@@ -204,6 +204,8 @@ def _greedy_choice(game, rng, epsilon):
             dmg_in = max(0, game.eff_strength(d) - game.eff_resist(att))
             if att.card.name == "Beast - Snowfield Troublemaker" and att.location is not None:
                 dmg_in = 0
+            if abilities.hercules_protects(game, att):   # EVER VIGILANT / VALIANT
+                dmg_in = 0
             kills = d.damage + dmg_out >= game.eff_willpower(d)
             dies = att.damage + dmg_in >= game.eff_willpower(att)
             if kills and not dies:

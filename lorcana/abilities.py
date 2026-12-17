@@ -729,21 +729,34 @@ def put_under(g, ch, n=1):
     return put
 
 
-def replace_damage(g, ch, amount, challenge=False, source=None):
-    """Damage replacement / prevention. Returns the modified amount."""
-    if amount <= 0:
-        return amount
-    name = ch.card.name
-    # Hercules EVER VIGILANT: can't be dealt damage unless being challenged.
-    if name == "Hercules - Mighty Leader" and not challenge:
-        return 0
-    # EVER VALIANT: while an exerted Hercules is out, your other Hero
-    # characters can't be dealt damage unless they're being challenged.
-    if not challenge and "Hero" in ch.card.classifications:
+def hercules_protects(g, ch):
+    """Can `ch` be dealt damage only while it's being challenged?
+
+    Hercules - Mighty Leader EVER VIGILANT (himself) and EVER VALIANT (your
+    other Hero characters, while an exerted Hercules is out). Per the Whispers
+    in the Well release notes he takes no damage when HE challenges: the
+    challenger is not "being challenged"."""
+    if ch.card.name == "Hercules - Mighty Leader":
+        return True
+    if "Hero" in ch.card.classifications:
         for h in g.my_chars(ch.owner):
             if h.card.name == "Hercules - Mighty Leader" and h.exerted \
                     and h.uid != ch.uid:
-                return 0
+                return True
+    return False
+
+
+def replace_damage(g, ch, amount, challenged=False, source=None):
+    """Damage replacement / prevention. Returns the modified amount.
+
+    challenged: `ch` is the character BEING challenged (the defender). The
+    challenger's own challenge damage passes False."""
+    if amount <= 0:
+        return amount
+    name = ch.card.name
+    # Hercules EVER VIGILANT / EVER VALIANT
+    if not challenged and hercules_protects(g, ch):
+        return 0
     # Rapunzel - Ready for Adventure ACT OF KINDNESS shield: the next time
     # the supported character would be dealt damage, prevent it (one use).
     for e in list(g.effects):
@@ -1396,8 +1409,27 @@ def apply_activated(g, p, action):
             g.gain_lore(p, 1, f"ONLY THE BOLD ({ch.card.base_name})")
 
 
+def sing_trigger_ready(g, singer, together=False):
+    """Would `singer` set off one of its own sing abilities, unused this turn,
+    if it sang now? MASH-UP (Powerline - World's Greatest Rock Star), KARAOKE
+    QUEEN (Meilin Lee - Popular Red Panda), or a schema 'whenever this
+    character sings a song' entry.
+
+    A sing action doesn't name its singer; the engine picks one, preferring
+    a singer for which this is True. Before Dec 17 it always took the
+    lowest-Lore singer, so Powerline - Taking the Stage (1 Lore) sang instead
+    of World's Greatest Rock Star (2 Lore) and MASH-UP never fired."""
+    n = singer.card.name
+    if n == "Powerline - World's Greatest Rock Star":
+        return ("mashup", singer.uid) not in g.turn_flags
+    if n == "Meilin Lee - Popular Red Panda":
+        return ("karaoke", singer.uid) not in g.turn_flags
+    return schema.sing_entry_ready(g, singer.owner, singer, together)
+
+
 def on_sing(g, p, singer, song):
-    """Called when `singer` sings `song` (single-singer Sing only)."""
+    """Called when `singer` sings `song`: a single Sing, and each singer of a
+    Sing Together ("whenever this character sings a song" covers both)."""
     n = singer.card.name
     if n == "Meilin Lee - Popular Red Panda" and ("karaoke", singer.uid) not in g.turn_flags:
         g.turn_flags.add(("karaoke", singer.uid))
@@ -1407,7 +1439,9 @@ def on_sing(g, p, singer, song):
         g.turn_flags.add(("mashup", singer.uid))
         pl = g.players[p]
         top = [pl.deck.pop() for _ in range(min(4, len(pl.deck)))]
-        pick = next((c for c in top if c.is_song and c.cost <= 9), None)
+        # the most expensive eligible song, not the first one found
+        pick = max((c for c in top if c.is_song and c.cost <= 9),
+                   key=lambda c: c.cost, default=None)
         for c in top:
             if c is not pick:
                 pl.deck.insert(0, c)

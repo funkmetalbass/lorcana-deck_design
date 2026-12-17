@@ -115,7 +115,8 @@ from .dispatch import (  # noqa: F401
     dispatch_support_chosen, dispatch_turn_end, dispatch_turn_start,
     note_card_under, note_ink, note_inked, note_move_discount_used,
     note_returned, note_rfd, optional_play_ids, optional_quest_ids,
-    optional_turn_end_ids, pre_challenge, start_of_turn_from_discard,
+    optional_turn_end_ids, pre_challenge, sing_entry_ready,
+    start_of_turn_from_discard,
 )
 from .conditions import (  # noqa: F401
     _any_card_under, _any_in_play, _attacker_damaged, _cards_under,

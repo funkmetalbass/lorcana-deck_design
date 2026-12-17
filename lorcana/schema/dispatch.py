@@ -182,6 +182,30 @@ def dispatch_sing(g, p, singer, song, together=False):
     dispatch_ally_sing(g, p, singer, song)   # Pepa / Isabela / Dolores
 
 
+def sing_entry_ready(g, p, singer, together=False):
+    """Would one of `singer`'s own 'whenever this character sings a song'
+    entries fire if it sang now (use limit not reached, condition met)?
+
+    The engine picks who sings; abilities.sing_trigger_ready uses this to
+    prefer a singer with a trigger to spend (Miguel Rivera, Héctor Rivera -
+    Worldwide Sensation, Ursula - Deceiver of All, ...)."""
+    ents = entries_for(singer.card.name, "on_sing")
+    if not ents:
+        return False
+    ctx = {"card": singer.card, "char": singer, "source": singer,
+           "song": None, "together": together}
+    used = getattr(g, "use_counts", None) or {}
+    for e in ents:
+        if "effect" not in e:
+            continue
+        limit = e.get("uses_per_turn") or (1 if e.get("once_per_turn") else 0)
+        if limit and used.get(_once_key(e, ctx), 0) >= limit:
+            continue
+        if check_condition(g, p, ctx, e.get("condition")):
+            return True
+    return False
+
+
 def dispatch_drop_removed(g, p, n):
     """'Whenever you remove an ink drop' (Madam Mim - Resourceful Trickster)."""
     for src in list(g.my_chars(p)) + list(g.items[p]):

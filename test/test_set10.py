@@ -266,4 +266,55 @@ for i, (pa, pb) in enumerate(itertools.product(pairs, pairs)):
             crashes.append(f"{pa} v {pb}: {type(e).__name__}: {e} @ {traceback.format_exc().splitlines()[-3].strip()}")
 check("Sets 10-14 smoke: no crashes", not crashes, crashes[:3])
 
+
+# --- Hercules - Mighty Leader: the challenger is not "being challenged" -----
+# Whispers in the Well release notes: he can't be dealt damage when he's
+# challenging (or outside a challenge), only while he's being challenged.
+# EVER VALIANT gives the same to your other Heroes while he's exerted. Before
+# Dec 17 the engine dealt him (and them) damage when they challenged.
+HERC = "Hercules - Mighty Leader"
+BULL = "Taurus Bulba - Steerminator"        # 5/3, no abilities
+
+g = fresh()
+h = put(g, HERC, 0)
+d = put(g, BULL, 1, exerted=True)
+challenge(g, h, d)
+check("Hercules challenges: no damage to him", h.damage == 0 and alive(g, h),
+      (h.damage, alive(g, h)))
+check("Hercules challenges: the defender takes 5", not alive(g, d))
+
+g = fresh(active=1)
+h = put(g, HERC, 0, exerted=True)
+a = put(g, "Fox Xanatos - Charismatic Outlaw", 1)   # 5/6
+challenge(g, a, h)
+check("Hercules being challenged: he takes damage", not alive(g, h))
+
+g = fresh()
+h = put(g, HERC, 0, exerted=True)
+hero = put(g, "Dash Parr - Super Speedy", 0)          # Hero, 6/5
+other = put(g, BULL, 0)                              # not a Hero
+d1 = put(g, BULL, 1, exerted=True)
+d2 = put(g, BULL, 1, exerted=True)
+challenge(g, hero, d1)
+challenge(g, other, d2)
+check("EVER VALIANT: a Hero challenging takes no damage", hero.damage == 0,
+      hero.damage)
+check("EVER VALIANT: a non-Hero challenging still takes damage",
+      not alive(g, other))
+
+g = fresh()
+put(g, HERC, 0)                                      # ready: no EVER VALIANT
+hero = put(g, "Dash Parr - Super Speedy", 0)
+d1 = put(g, BULL, 1, exerted=True)
+challenge(g, hero, d1)
+check("EVER VALIANT needs Hercules exerted", hero.damage == 5, hero.damage)
+
+from lorcana.policies import greedy_policy  # noqa: E402
+g = fresh()
+h = put(g, HERC, 0)
+d = put(g, BULL, 1, exerted=True)
+a = greedy_policy(g, random.Random(1), epsilon=0)
+check("greedy: Hercules challenges a 5-Strength character he can banish",
+      a[0] == "challenge" and a[1] == h.uid, a)
+
 done()

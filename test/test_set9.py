@@ -379,4 +379,58 @@ for i, (pa, pb) in enumerate(itertools.product(pairs, pairs)):
             crashes.append(f"{pa} v {pb}: {type(e).__name__}: {e} @ {traceback.format_exc().splitlines()[-3].strip()}")
 check("Sets 9-14 smoke: no crashes", not crashes, crashes[:3])
 
+
+# --- Powerline - World's Greatest Rock Star: who sings, and MASH-UP ---------
+# A sing action doesn't name its singer; the engine picks one. Before Dec 17
+# it always took the lowest-Lore singer, so Powerline - Taking the Stage
+# (1 Lore) sang instead of World's Greatest Rock Star (2 Lore) and MASH-UP
+# never fired. MASH-UP also took the first song in the top 4, and didn't fire
+# when Powerline sang with Sing Together.
+WGRS = "Powerline - World's Greatest Rock Star"
+TTS = "Powerline - Taking the Stage"
+
+
+def _powerline(top, hand_song="You Can Fly!", with_tts=True):
+    g = fresh()
+    w = put(g, WGRS, 0)
+    t = put(g, TTS, 0) if with_tts else None
+    ink(g, 0, 0)
+    g.players[0].hand.append(C(hand_song))
+    g.players[0].deck = g.players[0].deck + [C(n) for n in top]   # end = top
+    return g, w, t
+
+
+g, w, t = _powerline(["Fragile as a Flower"] * 4)
+g.apply(acts(g, "sing", "You Can Fly!")[0])
+check("MASH-UP: World's Greatest Rock Star sings, not Taking the Stage",
+      w.exerted and not t.exerted, (w.exerted, t.exerted))
+check("MASH-UP fires with Taking the Stage also in play",
+      ("mashup", w.uid) in g.turn_flags
+      and any(c.name == "Fragile as a Flower" for c in g.players[0].discard))
+
+g, w, t = _powerline(["Fragile as a Flower"] * 4)
+g.turn_flags.add(("mashup", w.uid))          # MASH-UP already used this turn
+g.apply(acts(g, "sing", "You Can Fly!")[0])
+check("MASH-UP used: the lowest-Lore singer sings again",
+      t.exerted and not w.exerted, (w.exerted, t.exerted))
+
+# top 4, last = top of deck: Fragile (3), Juanita (5), Magnificent (4), filler
+g, w, t = _powerline([FILLER[0].name, "Magnificent, Marvelous",
+                      "Everyone Knows Juanita", "Fragile as a Flower"],
+                     with_tts=False)
+g.apply(acts(g, "sing", "You Can Fly!")[0])
+disc = [c.name for c in g.players[0].discard]
+check("MASH-UP plays the most expensive song in the top 4",
+      "Everyone Knows Juanita" in disc and "Fragile as a Flower" not in disc
+      and "Magnificent, Marvelous" not in disc, disc)
+
+g, w, t = _powerline(["Fragile as a Flower"] * 4, hand_song="A Pirate's Life")
+st = acts(g, "sing_together", "A Pirate's Life")
+check("A Pirate's Life can be sung together", bool(st), g.legal_actions())
+if st:
+    g.apply(st[0])
+    check("Sing Together: World's Greatest Rock Star sings and MASH-UP fires",
+          w.exerted and ("mashup", w.uid) in g.turn_flags,
+          (w.exerted, t.exerted, sorted(f for f in g.turn_flags if f[0] == "mashup")))
+
 done()

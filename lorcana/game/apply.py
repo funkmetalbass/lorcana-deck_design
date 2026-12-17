@@ -92,7 +92,12 @@ class ApplyMixin:
                        if not c.exerted and self.is_dry(c)
                        and not self._no_sing(c) and not self._no_solo_sing(c)
                        and abilities.singer_value(self, c) >= card.cost]
-            singer = max(singers, key=lambda c: (-self.eff_lore(c), c.card.cost))
+            # A singer with an unused sing trigger (MASH-UP, KARAOKE QUEEN,
+            # CROWD PLEASER, ...) first; then the lowest Lore, so the best
+            # questers stay ready; then the most expensive.
+            singer = max(singers, key=lambda c: (
+                abilities.sing_trigger_ready(self, c), -self.eff_lore(c),
+                c.card.cost))
             singer.exerted = True
             self.emit(f"{singer.card.base_name} sings {card.name}")
             # Play the song FIRST, then resolve sing triggers (MASH-UP,
@@ -115,9 +120,13 @@ class ApplyMixin:
         if kind == "sing_together":
             card = self._hand_card(p, action[1])
             need = card.sing_together_cost or card.cost
+            # singers with an unused sing trigger first, as in a single Sing
             pool = sorted([c for c in self.my_chars(p) if not c.exerted
                            and self.is_dry(c) and not self._no_sing(c)],
-                          key=lambda c: (self.eff_lore(c), -abilities.singer_value(self, c)))
+                          key=lambda c: (
+                              not abilities.sing_trigger_ready(self, c, True),
+                              self.eff_lore(c),
+                              -abilities.singer_value(self, c)))
             total, chosen = 0, []
             for c in pool:
                 if total >= need:
@@ -134,6 +143,8 @@ class ApplyMixin:
             finally:
                 self.singers = []
             for c in chosen:
+                if c.uid in self.chars:
+                    abilities.on_sing(self, p, c, card)   # MASH-UP, KARAOKE QUEEN
                 if c.uid in self.chars:
                     schema.dispatch_sing(self, p, c, card, together=True)
             return
@@ -265,8 +276,10 @@ class ApplyMixin:
             return
         dmg_to_def = abilities.replace_damage(self, defender, atk, True)
         dmg_to_def = max(0, dmg_to_def - self.eff_resist(defender))
+        # the attacker is challenging, not being challenged (Hercules - Mighty
+        # Leader EVER VIGILANT / EVER VALIANT prevent this damage)
         dmg_to_atk = abilities.replace_damage(self, attacker,
-                                              abilities.challenge_damage(self, defender), True)
+                                              abilities.challenge_damage(self, defender), False)
         dmg_to_atk = max(0, dmg_to_atk - self.eff_resist(attacker))
         # Beast DYNAMIC MANEUVER / Rafiki ANCIENT SKILLS: the attacker takes
         # no damage from this challenge.

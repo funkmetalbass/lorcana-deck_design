@@ -536,7 +536,8 @@ class GameCore:
         if amount <= 0:
             return
         # replacement / prevention effects (Lilo EXTRA LAYERS, Hercules EVER
-        # VIGILANT). challenge=True marks damage dealt during a challenge.
+        # VIGILANT). challenge=True: `ch` is being challenged (no caller
+        # passes it today; challenge damage goes through _challenge_damage).
         amount = abilities.replace_damage(self, ch, amount, challenge)
         if amount <= 0:
             return

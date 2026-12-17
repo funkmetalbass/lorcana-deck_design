@@ -3280,13 +3280,13 @@
    "f20483bf890f5f9a"
   ],
   "ApplyMixin._apply": [
-   "e70dd557d32e055b"
+   "1f80b1513b2e47b7"
   ],
   "ApplyMixin._challenge": [
    "1448670eab096fc7"
   ],
   "ApplyMixin._challenge_damage": [
-   "e32c9e7448264eed"
+   "5d656efc49d93d03"
   ],
   "ApplyMixin._challenge_inner": [
    "48a34c29c6a3b955"
@@ -3466,7 +3466,7 @@
    "3afe0e573a14e0ee"
   ],
   "GameCore.deal_damage": [
-   "32e095a5456beb20"
+   "14748b63d34f2fa6"
   ],
   "GameCore.discard_card": [
    "e6fe243b0f4b1efc"
@@ -5200,7 +5200,7 @@
    "2d9794629ca9985e"
   ],
   "_greedy_choice": [
-   "310f4bf253ac321b"
+   "457d8a9442ef8caf"
   ],
   "_guitar_target": [
    "14997b04b9d769d8"
@@ -6623,6 +6623,9 @@
   "has_ward": [
    "73bac6840675ad6b"
   ],
+  "hercules_protects": [
+   "aa06f62ec04318bb"
+  ],
   "here_play_discount": [
    "5be5a275077fb00e"
   ],
@@ -6798,7 +6801,7 @@
    "36b4ea275daa614d"
   ],
   "on_sing": [
-   "fbc532569bbce0c1"
+   "a9f81a226458eb5c"
   ],
   "opponent_forces_exerted_ink": [
    "3572015c62ad4c69"
@@ -6931,7 +6934,7 @@
    "13367e123c5d1d3f"
   ],
   "replace_damage": [
-   "13b5549b1c3a2da8"
+   "f20b3a5f2f4008d9"
   ],
   "residual_prose": [
    "b5a7696c8f3f49ef"
@@ -6998,6 +7001,12 @@
   ],
   "simulate_pod": [
    "2fcb722d752519bb"
+  ],
+  "sing_entry_ready": [
+   "2b1878a671241fb7"
+  ],
+  "sing_trigger_ready": [
+   "3c34cee56257cabf"
   ],
   "singer_value": [
    "4c0c58fc28813b67"
