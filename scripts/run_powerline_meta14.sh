@@ -2,9 +2,11 @@
 # =============================================================================
 # Powerline deck vs the Set 14 Core meta (all decks in meta_decks/).
 #
-# Hard constraint: every deck the search makes has >= 2x
-#   Powerline - World's Greatest Rock Star
-# enforced by `run.py deckbuild --force`, and re-checked on the result.
+# Hard constraint: every deck the search makes has at least
+#   4x Powerline - World's Greatest Rock Star
+#   3x Powerline - Taking the Stage
+# (REQUIRE below), enforced by `run.py deckbuild --force` and re-checked on
+# the result by tools/check_deck.py --require.
 #
 # Steps
 #   0  preflight   pools built, seeds legal, every card implemented
@@ -53,7 +55,12 @@ TARGET=${TARGET:-0.55}
 LAMBDA=${LAMBDA:-1.0}
 SMOKE=${SMOKE:-0}
 FROM=${FROM:-0}
-REQUIRE="Powerline - World's Greatest Rock Star:2"
+# Copy floors, one "NAME:N" per card. Each becomes its own --force (deckbuild)
+# and --require (check_deck) flag.
+REQUIRE=( "Powerline - World's Greatest Rock Star:4"
+          "Powerline - Taking the Stage:3" )
+FORCE=();    for r in "${REQUIRE[@]}"; do FORCE+=(--force "$r"); done
+REQ_ARGS=(); for r in "${REQUIRE[@]}"; do REQ_ARGS+=(--require "$r"); done
 # Early stopping in steps 1, 5 and 6 (lorcana/analysis/early_stop.py): games are
 # played in rounds of 10 per matchup, and a deck (or cut) confidently behind the
 # leader (or the baseline) plays no more. No effect with 20 games or fewer.
@@ -88,7 +95,7 @@ log()  { echo "=== $* [$(date '+%F %T')]" | tee -a "$RUN/run.log"; }
 step() { [ "$FROM" -le "$1" ]; }
 
 # deckbuild options shared by steps 2-4: the Powerline floor and robust fitness
-BUILD_OPTS=( --force "$REQUIRE" --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
+BUILD_OPTS=( "${FORCE[@]}" --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
 
 # ---------------------------------------------------------------- 0 ---------
 log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks"
@@ -187,13 +194,13 @@ if step 5; then
   # drop exact duplicates so they don't waste games
   mapfile -t CANDS < <(for f in "${CANDS[@]}"; do echo "$(sort "$f" | md5sum | cut -c1-12) $f"; done \
                        | sort -u -k1,1 | cut -d' ' -f2-)
-  "$PY" tools/check_deck.py --db "$DB" --require "$REQUIRE" "${CANDS[@]}"
+  "$PY" tools/check_deck.py --db "$DB" "${REQ_ARGS[@]}" "${CANDS[@]}"
   "$PY" tools/field_eval.py ${ES[@]+"${ES[@]}"} --db "$DB" --decks "${CANDS[@]}" ${BASELINE_META:+"$BASELINE_META"} \
       --field "${FIELD[@]}" --games "$FINAL_GAMES" --policy mcts --iters "$VERIFY_ITERS" \
       --workers "$WORKERS" --target "$TARGET" --robust-lambda "$LAMBDA" \
       --best-out "$RUN/champion.txt" --best-among "${CANDS[@]}" \
       --checkpoint "$RUN/final.ck" --out "$RUN/final.md" --csv "$RUN/final.csv"
-  "$PY" tools/check_deck.py --db "$DB" --require "$REQUIRE" "$RUN/champion.txt"
+  "$PY" tools/check_deck.py --db "$DB" "${REQ_ARGS[@]}" "$RUN/champion.txt"
 fi
 
 # ---------------------------------------------------------------- 6 ---------
