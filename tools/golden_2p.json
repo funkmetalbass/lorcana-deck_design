@@ -477,30 +477,30 @@
  ],
  "mcts|sample:A|sample:B|900": [
   0,
+  27,
+  22,
   19,
-  21,
-  7,
-  "1f119a7d39bc80531e607f3f3c5e5ccb17e097ef"
+  "994c8b2ca3d4e37361cbfc9ca25480dba7cd49c7"
  ],
  "mcts|sample:A|test/decks/meta/set14meta_amber-emerald_circle.txt|901": [
-  0,
-  21,
+  1,
+  16,
+  10,
   20,
-  9,
-  "baaa36220856662fa6e3cc61ca29dd1384831dc0"
+  "5f64147611c088bffef0a2629552f0ce47bc71e2"
  ],
  "mcts|sample:B|test/decks/meta/set14meta_amber-amethyst_merida.txt|902": [
   0,
-  13,
+  15,
   20,
-  13,
-  "08f40c95bb21de0527cc79d38fc7729a63c43b7f"
+  15,
+  "512f2d7cc9cb722f07395188cc6563428593329d"
  ],
  "mcts|sample:B|test/decks/meta/set14meta_amber-ruby_actions.txt|903": [
   0,
-  15,
+  13,
   20,
   18,
-  "65f31700e427e0f0e61e47701359c37f78f12c60"
+  "0acd0d710bc1963b0d7a57bd83303e190b975ff5"
  ]
 }

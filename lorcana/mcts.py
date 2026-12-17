@@ -199,6 +199,15 @@ def search(game, iterations=400, rng=None, perspective=None):
 def mcts_policy_factory(iterations=300, seed=None):
     rng = random.Random(seed)
     def policy(game, _rng=None):
+        # A forced move (one legal action, which in practice means only
+        # ("pass",)) has nothing to search, so the search and its rollouts are
+        # skipped. The full list is used, "you may" decline variants included:
+        # an accept-or-decline choice is not forced. Skipping the search also
+        # skips its random draws, so a seeded MCTS game plays out differently
+        # than before this was added (Dec 16; see the commit).
+        legal = game.legal_actions()
+        if len(legal) == 1:
+            return legal[0]
         best, _ = search(game, iterations=iterations, rng=rng)
         return best
     return policy

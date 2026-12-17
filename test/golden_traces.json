@@ -3,53 +3,53 @@
  "games": {
   "mcts|amber-emerald_circle|amethyst-ruby_midrange": {
    "decisions": 85,
-   "digest": "9c2aaac779b823cae10f80310a8b045be5ff078e37b7fb6f3e8b2f2c8ab3a99c",
-   "summary": "winner=1 turn=20 lore=8 lore=20"
+   "digest": "75960371cae5927001bc126829b45fa28eb0e0b07274f54e1043ad4664ad197d",
+   "summary": "winner=1 turn=22 lore=4 lore=20"
   },
   "mcts|amber-ruby_actions|amethyst-steel_shere-khan": {
-   "decisions": 166,
-   "digest": "ea1bb20e1d465e26cc8f8277051949c5e7a7b8480a38fc38bc06371fa5b7dd4f",
-   "summary": "winner=1 turn=36 lore=15 lore=21"
+   "decisions": 101,
+   "digest": "aea58e52542cf3aca335598d1d96f3a951d6a6613b3d4a6f2212fe9dcf7ec6f4",
+   "summary": "winner=1 turn=20 lore=8 lore=20"
   },
   "mcts|amber-sapphire_detectives|emerald-sapphire_mickey-and-minnie": {
-   "decisions": 107,
-   "digest": "a337715055d2a0ce31e4a1c264900b7dee57bd2ff86375ec671888416e7db946",
-   "summary": "winner=0 turn=23 lore=20 lore=15"
+   "decisions": 97,
+   "digest": "f8ad5e2241692257c14c5774b491822a446d2a603b247c4be406c4010b672001",
+   "summary": "winner=0 turn=23 lore=20 lore=14"
   },
   "mcts|amber-steel_aggro|emerald-steel_evasive": {
-   "decisions": 108,
-   "digest": "db94e38ceec99da01511bfe14d0859489c0294fdb1c59155f56444ad3db1a308",
-   "summary": "winner=0 turn=19 lore=21 lore=12"
+   "decisions": 91,
+   "digest": "b1b383338efdbe2ea51d9f028a8c24cb1bb8ba19a0ace12e58978eaf9cff0182",
+   "summary": "winner=1 turn=16 lore=15 lore=20"
   },
   "mcts|amethyst-steel_midrange|amber-sapphire_princesses": {
-   "decisions": 84,
-   "digest": "94396bdf13f595aaaac294bbeca9bbf55cc5f01a50c84ea5723f3d52793a29dc",
-   "summary": "winner=1 turn=20 lore=14 lore=20"
+   "decisions": 70,
+   "digest": "305c01a62c9963bbf617b43c2d20b292d0901560efc937e23835cd9dabb84d1a",
+   "summary": "winner=1 turn=18 lore=14 lore=20"
   },
   "mcts|deck-A_ruby_steel_locations|amethyst-steel_midrange": {
-   "decisions": 77,
-   "digest": "3a90d6527e104dc04900f500b60467c9cf2af26ebe6cae565747d9e30d148921",
-   "summary": "winner=0 turn=21 lore=21 lore=18"
+   "decisions": 65,
+   "digest": "996dd46d12c85ce3fc48441c810a74df5ed93996c8268234a4c09deeb5c9182f",
+   "summary": "winner=1 turn=16 lore=2 lore=20"
   },
   "mcts|emerald-ruby_actions|amethyst-emerald_retro": {
-   "decisions": 118,
-   "digest": "379f05ce38337fb1c2f1edd15235f73e8105a792e72b6ccf710e1a016c07a2ee",
-   "summary": "winner=0 turn=27 lore=20 lore=16"
+   "decisions": 132,
+   "digest": "4562a22d242797f374973fbd4201b142886a368d0985ed9ebe3f0d2a083be50b",
+   "summary": "winner=0 turn=27 lore=21 lore=17"
   },
   "mcts|project_deck-B_ruby_steel_infinity_locations|project_deck-C_amethyst_sapphire_steel_tink_pingers_eternal": {
-   "decisions": 42,
-   "digest": "2486dd8e7025f3a2f76f223cfc802d2cc2ca5567eb3899c98d7cdf9942cd11b1",
-   "summary": "winner=0 turn=15 lore=21 lore=0"
+   "decisions": 107,
+   "digest": "c6b1580da1d344ff0d6b1cf4176fb7ef3435ca820b38a590cc59fd4dbff0aca2",
+   "summary": "winner=0 turn=31 lore=21 lore=10"
   },
   "mcts|sets1-8|0": {
-   "decisions": 68,
-   "digest": "086b7913378c6eef7ccdf519d3ad8d422ff53613e24b88949f7c4ee2f4adf73a",
-   "summary": "winner=1 turn=16 lore=3 lore=20"
+   "decisions": 65,
+   "digest": "0c5bcf30ee0657e595cd11ce642134fbe80d2eac0aff15b6474c1b2f487c4a65",
+   "summary": "winner=1 turn=16 lore=1 lore=20"
   },
   "mcts|sets1-8|1": {
-   "decisions": 75,
-   "digest": "468e9a2d619a6670ecdb5bf047423c478b6843c9c1544bedf120c410aad0d4f9",
-   "summary": "winner=1 turn=18 lore=13 lore=20"
+   "decisions": 91,
+   "digest": "3b53495f4f92533c452fa613814663f75696c0c4f69eb51e34d67d6e3758099e",
+   "summary": "winner=1 turn=22 lore=15 lore=20"
   },
   "meta|amber-amethyst_merida|amber-amethyst_midrange": {
    "decisions": 155,
@@ -4297,6 +4297,6 @@
    "summary": "winner=0 turn=27 lore=20 lore=15"
   }
  },
- "overall": "d73f355a8d15237e977c917530f2d10dfa9fe518df7ce6f90332b4a59b1fbef8",
+ "overall": "3ae5d82ca79c42692950c3367750dc90f4cee9e6b05b83c0764d3d789cc2d6a5",
  "spec_digest": "21499bc37e01a1bc2c43b71521e87b32e73d7db56dbdb7894f70dd8b747aaa55"
 }
