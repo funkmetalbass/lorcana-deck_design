@@ -6,3 +6,4 @@ when,commit,python,machine,cpus,greedy_games,greedy_ms_per_game,mcts40_s_per_gam
 2026-12-16T06:23:24,f77825a,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.30GHz,2,210,8.11,7.11,,after speedup Phase 3 (S3a empty-effects guard); callgrind: -3.5% instructions vs 5766573
 2026-12-16T06:39:22,f2cfb08,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.30GHz,2,210,7.41,6.76,,after speedup Phase 4 (S4a may-variants on demand); callgrind: -6.0% instructions vs e1e7895
 2026-12-16T07:13:41,102722e,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.30GHz,2,210,6.97,6.14,,after speedup Phase 5 (S5a-S5c); callgrind: -9.7% instructions vs 553e753
+2026-12-16T19:27:40,9e04c67,CPython 3.13.18,Linux x86_64 Intel(R) Xeon(R) Processor @ 2.10GHz,2,210,8.76,7.45,,after Phase 7b (MCTS skips forced moves; MCTS games differ from earlier rows)
