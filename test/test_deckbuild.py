@@ -79,6 +79,33 @@ check("robust fitness = mean - L * mean shortfall under the target",
 check("with equal games per opponent, plain = mean of per-opponent rates",
       all(abs(p - (a + b) / 2) < 1e-12 for p, a, b in zip(plain, wa, wb)))
 
+# --- the search operators don't drift decks toward piles of 2-ofs -----------
+# With fitness switched off (random scores), 20 generations of crossover,
+# mutate and repair from a real meta list should keep a meta-like shape.
+# Before Dec 17, repair() topped up short decks with random NEW pool cards
+# (each one becoming a 2-of) and shaved 3/4-ofs before dropping a 2-of; the
+# same run then ended at ~27 different cards with ~1 four-of on average.
+def _neutral_drift(start, gens=20, pop_n=16, elite=4, mut_rate=0.25, seed=3):
+    rng = random.Random(seed)
+    p = [D.repair(dict(start), pool, rng, INKS) for _ in range(pop_n)]
+    for _ in range(gens):
+        fits = [rng.random() for _ in p]
+        order = sorted(range(len(p)), key=lambda i: -fits[i])
+        nxt = [dict(p[i]) for i in order[:elite]]
+        while len(nxt) < pop_n:
+            a = D.tournament_select(p, fits, rng)
+            b = D.tournament_select(p, fits, rng)
+            nxt.append(D.mutate(D.crossover(a, b, pool, rng, INKS),
+                                pool, rng, mut_rate, INKS))
+        p = nxt
+    uniq = sum(len(g) for g in p) / len(p)
+    fours = sum(sum(1 for k in g.values() if k == 4) for g in p) / len(p)
+    return uniq, fours
+
+_u, _f4 = _neutral_drift(seed)
+check("no-selection drift keeps a meta-like shape (<= 22 cards, >= 5 four-ofs)",
+      _u <= 22 and _f4 >= 5, f"unique {_u:.1f}, four-ofs {_f4:.1f}")
+
 # --- the same --seed gives the same deck in every process ---------------------
 # (Python randomizes string hashing per process; set iteration order must not
 # reach the search. It did until Dec 16, through the cluster seeds and

@@ -282,7 +282,14 @@ def repair(g, pool, rng, ink_pair=None):
     guard = 0
     while size < DECK_SIZE and guard < 10000:
         guard += 1
-        cands = [c.name for c in legal if g.get(c.name, 0) < MAX_COPIES]
+        # Top up cards the deck already plays before adding new ones. Drawing
+        # from the whole pool almost always picked a card NOT in the deck,
+        # which the no-singleton fixup then turned into a new 2-of; with no
+        # selection at all, that drifted any list to ~28 cards / ~1 four-of
+        # within 30 generations. New cards still enter through mutate().
+        cands = [n for n in sorted(g) if g[n] < MAX_COPIES]
+        if not cands:
+            cands = [c.name for c in legal if g.get(c.name, 0) < MAX_COPIES]
         if not cands:
             break
         pick = rng.choice(cands)
@@ -355,7 +362,7 @@ def repair(g, pool, rng, ink_pair=None):
                 g[rng.choice(newc)] = 2
                 size += 2
         else:
-            # Trim a card that stays >=2, else drop a 2-of entirely (never leave
+            # Drop a 2-of entirely, else trim a card that stays >=2 (never leave
             # a 1). Strict priority: EVERY unprotected option is exhausted
             # before a quota is allowed to yield. Falling back to a protected
             # 3-of merely because no unprotected 3-of exists would breach the
@@ -369,10 +376,13 @@ def repair(g, pool, rng, ink_pair=None):
                     if k == 2 and forced.get(n, 0) < 2]
             free3 = [n for n in threes if n not in _prot1]
             free2 = [n for n in twos if n not in _prot2]
-            if free3:
-                pick = rng.choice(free3); g[pick] -= 1; size -= 1
-            elif free2:
+            # Drop a 2-of before shaving a 3- or 4-of: the other order cut
+            # the deck's most-played cards first and was the second source
+            # of the drift toward piles of 2-ofs.
+            if free2:
                 pick = rng.choice(free2); del g[pick]; size -= 2
+            elif free3:
+                pick = rng.choice(free3); g[pick] -= 1; size -= 1
             elif threes:                 # quota yields; a legal 60 is a hard rule
                 pick = rng.choice(threes); g[pick] -= 1; size -= 1
             elif twos:
