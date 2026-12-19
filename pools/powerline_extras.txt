@@ -1,82 +1,43 @@
-# Powerline package + cards from the user's own Powerline lists (filtered to ink/legality by build_pool.py)
-1 Powerline - World's Greatest Rock Star
-1 Powerline - Taking the Stage
+1 A Pirate's Life
+1 Abigail Callaghan - Seasoned Test Pilot
+1 Alma Madrigal - Keeper of the Flame
+1 Brom Bones - Burly Bully
+1 Card Soldiers - Full Deck
+1 Dash Parr - Super Speedy
+1 Demona - Betrayer of the Clan
+1 Diablo - Watchful Raven
+1 Ernesto de la Cruz - Idol of Millions
+1 Force of a Great Typhoon
+1 Goliath - Transformed Warrior
+1 Goofy - Enthusiastic Tourist
+1 Grab Your Bow
+1 Héctor Rivera - Gone to Pieces
+1 Héctor Rivera - Worldwide Sensation
+1 Hercules - Mighty Leader
+1 Higitus Figitus
+1 I2I
+1 If She Doesn't Scare You
+1 King Louie - King of Swing
+1 Liquidator - Iced Over
+1 Magica De Spell - Shadowy and Sinister
+1 Marching Off to Battle
+1 Max Goof - Rockin' Teen
+1 Meeko - Lucky Raccoon
+1 Meilin Lee - Ecstatic Fan
+1 Meilin Lee - Popular Red Panda
+1 Mr. Incredible - Bob Parr
+1 Mr. Incredible - Super Strong
+1 Negaduck - Public Enemy Number One
+1 Peg - Late-Night Vocalist
 1 Powerline - Musical Superstar
-1 Powerline - Megastar
-1 Roxanne - Powerline Fan
-1 Stacey - Powerline Superfan
-4 Powerline - World's Greatest Rock Star
-4 Powerline - Taking the Stage
-4 Peter Pan - Vine Duelist
-4 Max Goof - Rockin' Teen
-4 Meilin Lee - Losing Control
-3 Meilin Lee - Popular Red Panda
-3 King Louie - King of Swing
-3 Ariel - Adventurous Collector
-3 Sisu - Daring Visitor
-2 Gaston - Superior Archer
-2 Mike Wazowski - Heroic Climber
-4 World's Greatest Criminal Mind
-4 Grab Your Bow
-4 A Pirate's Life
-3 Be King Undisputed
-3 Marching Off to Battle
-2 Akood et Emuti
-2 Like A Bird In the Sky
-2 Red Moon Ritual
-4 Powerline - World's Greatest Rock Star
-4 Powerline - Taking the Stage
-4 Max Goof - Rockin' Teen
-3 King Louie - King of Swing
-4 Meilin Lee - Popular Red Panda
-4 Ariel - Determined Mermaid
-3 Ariel - Adventurous Collector
-2 Sisu - Daring Visitor
-4 Peter Pan - Vine Duelist
-3 Liquidator - Iced Over
-4 The Mob Song
-3 He Hurled His Thunderbolt
-3 Strength of a Raging Fire
-2 Grab Your Bow
-3 Like A Bird In the Sky
-2 A Pirate's Life
-4 Marching Off to Battle
-2 We'll Save Our Village
-2 Red Moon Ritual
-4 Powerline - Taking the Stage
-4 Powerline - World's Greatest Rock Star
-3 Max Goof - Rockin' Teen
-4 Max Goof - Chart Topper
-3 Meilin Lee - Popular Red Panda
-4 Goofy - Emerald Champion
-4 Kaa - Secretive Snake
-4 Peter Pan - High Flyer
-4 Winifred - Exasperated Elephant
-4 Ariel - Adventurous Collector
-4 Sisu - Daring Visitor
-4 Strike a Good Match
-2 Mother Knows Best
-4 Be King Undisputed
-4 Grab Your Bow
-2 A Pirate's Life
-2 Like A Bird In the Sky
-4 Tinker Bell - Fancy Footwork
-4 Judy Hopps - Snowball Patrol
-4 Tinker Bell - Tiny Tactician
-3 Sisu - Daring Visitor
-3 Boo - Energetic Child
-3 Shere Khan - Menacing Predator
-2 Hercules - Mighty Leader
-3 Brom Bones - Burly Bully
-3 Pluto - Steel Champion
-4 Tinker Bell - Giant Fairy
-2 Maleficent - Monstrous Dragon
-4 The Terror That Flaps in the Night
-3 Look What You've Done
-2 Card Advantage
-3 Three Arrows
-3 Smash
-2 Strength of a Raging Fire
-4 Windstorm
-2 Grab Your Bow
-2 Dragon Fire
+1 Powerline - Taking the Stage
+1 Powerline - World's Greatest Rock Star
+1 Rama - Vigilant Father
+1 Red Moon Ritual
+1 Scrooge McDuck - Ebenezer Scrooge
+1 Scrooge McDuck - Ghostly Ebenezer
+1 Taurus Bulba - Steerminator
+1 The Queen - Wicked and Vain
+1 Tinker Bell - Fancy Footwork
+1 Wasabi - Called into Battle
+1 White Rabbit's Pocket Watch

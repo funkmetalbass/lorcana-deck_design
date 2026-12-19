@@ -111,7 +111,7 @@ CURATED="$RUN/pool_curated.txt"
 FULL="$RUN/pool_full.txt"
 "$PY" tools/build_pool.py --db "$DB" --inks "$INKS" --meta "${FIELD[@]}" \
     --extra pools/powerline_extras.txt \
-    --must "Powerline - World's Greatest Rock Star" "Powerline - Taking the Stage" \
+    --must "Powerline - World's Greatest Rock Star" "Powerline - Taking the Stage" "Powerline - Musical Superstar" "Peg - Late-Night Vocalist"\
     --out "$CURATED"
 # every Core card in the two inks (dual-ink cards included if both inks match)
 "$PY" - "$DB" "$INKS" "$FULL" <<'EOF'
