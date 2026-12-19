@@ -70,16 +70,25 @@ FORCE = {}
 MIN_SONGS = 0        # song copies (Actions with the Song classification)
 MIN_ONE_DROPS = 0    # 1-cost Character/Location/Item copies (NOT actions)
 
+# Ceiling on copies of cards that can't be put into the inkwell. None = no cap
+# (the library default, so existing callers are unchanged); run.py deckbuild
+# --max-uninkable defaults to 12, i.e. 20% of a deck. Forced copies always
+# count in full; when the cap and a quota floor conflict, the cap wins and the
+# report marks the quota SHORT.
+MAX_UNINKABLE = None
+
 _FORCE_WARNED = {}   # warn-once per missing/illegal forced card or unmeetable quota
 
 
-def configure(force=None, min_songs=0, min_one_drops=0):
-    """Set the run's deck constraints: {card name: minimum copies}, and the
-    song and 1-cost-permanent copy floors (0 = none)."""
-    global FORCE, MIN_SONGS, MIN_ONE_DROPS
+def configure(force=None, min_songs=0, min_one_drops=0, max_uninkable=None):
+    """Set the run's deck constraints: {card name: minimum copies}, the song
+    and 1-cost-permanent copy floors (0 = none), and the ceiling on uninkable
+    copies (None = none)."""
+    global FORCE, MIN_SONGS, MIN_ONE_DROPS, MAX_UNINKABLE
     FORCE = dict(force or {})
     MIN_SONGS = min_songs
     MIN_ONE_DROPS = min_one_drops
+    MAX_UNINKABLE = max_uninkable
 
 
 def parse_force(specs):
@@ -230,6 +239,33 @@ def repair(g, pool, rng, ink_pair=None):
                   f"not forcing it.")
             _FORCE_WARNED[name] = True
 
+    # --- uninkable ceiling (MAX_UNINKABLE) ---
+    # Every step below that ADDS copies asks _room() first; the pass after the
+    # quotas trims any excess. Forced uninkable copies always count in full,
+    # so the effective cap is never below them.
+    _uk = set(sorted(c.name for c in legal if not c.inkable))
+    _ucap = None
+    if MAX_UNINKABLE is not None:
+        _forced_uk = sum(fl for n, fl in forced.items() if n in _uk)
+        _ucap = max(MAX_UNINKABLE, _forced_uk)
+        if _forced_uk > MAX_UNINKABLE and not _FORCE_WARNED.get("_ucap"):
+            print(f"WARNING: forced uninkable copies ({_forced_uk}) exceed "
+                  f"MAX_UNINKABLE={MAX_UNINKABLE}; capping at {_forced_uk}.")
+            _FORCE_WARNED["_ucap"] = True
+        _ink_copies = sum(MAX_COPIES for c in legal if c.inkable)
+        if _ink_copies + _ucap < DECK_SIZE and not _FORCE_WARNED.get("_ucap_pool"):
+            print(f"WARNING: pool has {_ink_copies} inkable copies + cap "
+                  f"{_ucap} uninkable < {DECK_SIZE}; decks will break the cap.")
+            _FORCE_WARNED["_ucap_pool"] = True
+            _ucap = DECK_SIZE - _ink_copies
+
+    def _ucount(gg):
+        return sum(k for n, k in gg.items() if n in _uk)
+
+    def _room(name, add=1):
+        """May `add` more copies of `name` go in without passing the cap?"""
+        return _ucap is None or name not in _uk or _ucount(g) + add <= _ucap
+
     # --- category quotas: songs, 1-cost permanents ---
     # Placed after ink-legality and after FORCE, so a forced card that happens
     # to be a quota member already counts toward its floor.
@@ -265,17 +301,44 @@ def repair(g, pool, rng, ink_pair=None):
             # fresh random member on every repair would make these slots pure
             # noise that selection never gets to act on -- the floor would be
             # met, but WHICH songs / 1-drops would be re-rolled every generation.
-            present = [n for n in sorted(_members) if 0 < g.get(n, 0) < MAX_COPIES]
+            present = [n for n in sorted(_members)
+                       if 0 < g.get(n, 0) < MAX_COPIES and _room(n)]
             if present:
                 pick = rng.choice(present)
                 g[pick] = g[pick] + 1
             else:
-                newc = [n for n in sorted(_members) if n not in g]
+                newc = [n for n in sorted(_members) if n not in g and _room(n, 2)]
                 if not newc:
                     break
                 # Enter at 2, never 1: the no-singleton fixup below resolves a
                 # 1-of by promoting OR dropping, and a drop would undo the quota.
                 g[rng.choice(newc)] = 2
+
+    # --- enforce the uninkable ceiling ---
+    # Trim the excess from uninkable cards above their forced floor, sparing
+    # quota-protected ones while any other choice exists. As in the
+    # re-normalize pass below: drop a 2-of whole before shaving a 3/4-of, so
+    # the cut doesn't fall on the deck's most-played cards first. The size
+    # pass then refills the deck, with inkable cards once the cap is reached.
+    uguard = 0
+    while _ucap is not None and _ucount(g) > _ucap and uguard < 10000:
+        uguard += 1
+        over = [n for n in sorted(g) if n in _uk and g[n] > forced.get(n, 0)]
+        if not over:
+            break
+        prot = _protected(g, 1)
+        free = [n for n in over if n not in prot] or over
+        twos = [n for n in free if g[n] == 2 and forced.get(n, 0) == 0]
+        big = [n for n in free if g[n] >= 3]
+        if twos:
+            del g[rng.choice(twos)]
+        elif big:
+            g[rng.choice(big)] -= 1
+        else:
+            pick = rng.choice(free)
+            g[pick] -= 1
+            if g[pick] == 0:
+                del g[pick]
 
     # --- size: add or remove copies until exactly 60 ---
     size = genome_size(g)
@@ -287,9 +350,10 @@ def repair(g, pool, rng, ink_pair=None):
         # which the no-singleton fixup then turned into a new 2-of; with no
         # selection at all, that drifted any list to ~28 cards / ~1 four-of
         # within 30 generations. New cards still enter through mutate().
-        cands = [n for n in sorted(g) if g[n] < MAX_COPIES]
+        cands = [n for n in sorted(g) if g[n] < MAX_COPIES and _room(n)]
         if not cands:
-            cands = [c.name for c in legal if g.get(c.name, 0) < MAX_COPIES]
+            cands = [c.name for c in legal
+                     if g.get(c.name, 0) < MAX_COPIES and _room(c.name)]
         if not cands:
             break
         pick = rng.choice(cands)
@@ -330,7 +394,9 @@ def repair(g, pool, rng, ink_pair=None):
         # A quota member at its floor must be PROMOTED even when the deck is
         # oversize; dropping it is what would break the floor. The re-normalize
         # pass below absorbs the extra copy from somewhere unprotected.
-        if size <= DECK_SIZE or n in _protected(g, 1):
+        # An uninkable 1-of with no room under the cap is dropped, never
+        # promoted; the re-normalize pass refills with an inkable card.
+        if (size <= DECK_SIZE or n in _protected(g, 1)) and _room(n):
             g[n] = 2            # promote (adds 1 to size)
         else:
             del g[n]            # drop (removes 1 from size)
@@ -350,13 +416,14 @@ def repair(g, pool, rng, ink_pair=None):
         if size < DECK_SIZE:
             # prefer topping up an existing card (keeps it >=2); else add a NEW
             # card as a 2-of to avoid creating a transient singleton.
-            present = [n for n in g if g[n] < MAX_COPIES]
+            present = [n for n in g if g[n] < MAX_COPIES and _room(n)]
             if present:
                 pick = rng.choice(present)
                 g[pick] += 1
                 size += 1
             else:
-                newc = [c.name for c in legal if c.name not in g]
+                newc = [c.name for c in legal
+                        if c.name not in g and _room(c.name, 2)]
                 if not newc:
                     break
                 g[rng.choice(newc)] = 2
@@ -379,8 +446,17 @@ def repair(g, pool, rng, ink_pair=None):
             # Drop a 2-of before shaving a 3- or 4-of: the other order cut
             # the deck's most-played cards first and was the second source
             # of the drift toward piles of 2-ofs.
-            if free2:
-                pick = rng.choice(free2); del g[pick]; size -= 2
+            pick2 = rng.choice(free2) if free2 else None
+            # One over, and once that 2-of is gone nothing could grow back by
+            # a single copy (every other card at 4, or capped by
+            # MAX_UNINKABLE): dropping it would land on 59, the grow branch
+            # could only add a new 2-of, and the loop would bounce 59 <-> 61
+            # until its guard ran out on an illegal 61. Shave a 3/4-of instead.
+            bounce = (pick2 is not None and size == DECK_SIZE + 1 and free3
+                      and not any(g[n] < MAX_COPIES and _room(n)
+                                  for n in g if n != pick2))
+            if free2 and not bounce:
+                del g[pick2]; size -= 2
             elif free3:
                 pick = rng.choice(free3); g[pick] -= 1; size -= 1
             elif threes:                 # quota yields; a legal 60 is a hard rule
@@ -672,13 +748,13 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
            seed=0, checkpoint=None, verify_games=40, verify_iters=100,
            verify_top=3, out_path=None, force=None, min_songs=0,
            min_one_drops=0, seed_decks=(), robust_target=0.55,
-           robust_lambda=0.0):
+           robust_lambda=0.0, max_uninkable=None):
     """Run the GA and the MCTS verification; returns (champion, verified
     fitness, report). force / min_songs / min_one_drops: deck constraints
     (see configure). seed_decks: decklist paths injected into generation 0.
     robust_target / robust_lambda: robust fitness when lambda > 0 (see
     evaluate_population); 0 scores by the plain mean over the field."""
-    configure(force, min_songs, min_one_drops)
+    configure(force, min_songs, min_one_drops, max_uninkable)
     seeds = [(p, read_seed_deck(p)) for p in seed_decks]
     robust = (robust_target, robust_lambda) if robust_lambda > 0 else None
     rng = random.Random(seed)
@@ -723,6 +799,7 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
          verify_top=verify_top, verify_games=verify_games,
          verify_iters=verify_iters, workers=workers, seed=seed,
          min_songs=MIN_SONGS, min_one_drops=MIN_ONE_DROPS,
+         max_uninkable=MAX_UNINKABLE if MAX_UNINKABLE is not None else "none",
          forced=";".join(f"{k}:{v}" for k, v in sorted(FORCE.items())) or "none",
          games_per_gen=pop_size * len(field_paths) * games,
          **({"robust": f"target={robust_target};lambda={robust_lambda}"}
@@ -750,7 +827,9 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
         ";".join(f"{k}:{v}" for k, v in sorted(FORCE.items())))
         # robust scoring changes every score; plain-mean runs keep the
         # signature they always had, so their checkpoints still match
-        + ((f"robust:{robust_target}:{robust_lambda}",) if robust else ()))
+        + ((f"robust:{robust_target}:{robust_lambda}",) if robust else ())
+        # likewise the uninkable cap: only runs that set one sign it
+        + ((f"max_uninkable:{MAX_UNINKABLE}",) if MAX_UNINKABLE is not None else ()))
     if checkpoint and os.path.exists(checkpoint):
         try:
             with open(checkpoint) as f:
@@ -941,6 +1020,11 @@ def _format_report(finalists, vfits, vorder, by_name, field_paths,
              f"{'  << SHORT' if _songs < MIN_SONGS else ''}")
     L.append(f"  1-cost permanents: {_ones} (floor {MIN_ONE_DROPS})"
              f"{'  << SHORT' if _ones < MIN_ONE_DROPS else ''}")
+    _unink = sum(k for n, k in champ.items() if not by_name[n].inkable)
+    L.append(f"  uninkable: {_unink}"
+             + (f" (max {MAX_UNINKABLE})"
+                f"{'  << OVER' if _unink > MAX_UNINKABLE else ''}"
+                if MAX_UNINKABLE is not None else ""))
     _curve = Counter(by_name[n].cost for n, k in champ.items() for _ in range(k))
     L.append("  curve: " + "  ".join(f"{c}:{_curve[c]}"
                                      for c in sorted(_curve)))

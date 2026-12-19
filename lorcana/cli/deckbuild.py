@@ -26,7 +26,7 @@ def cmd_deckbuild(args):
         out_path=args.out, force=deckbuild.parse_force(args.force),
         min_songs=args.min_songs, min_one_drops=args.min_one_drops,
         seed_decks=args.seed_deck, robust_target=args.robust_target,
-        robust_lambda=args.robust_lambda)
+        robust_lambda=args.robust_lambda, max_uninkable=args.max_uninkable)
     print(f"\n(deckbuild took {time.time()-t0:.0f}s)")
 
 
@@ -65,6 +65,10 @@ def register(sub):
     s.add_argument("--min-one-drops", type=int, default=0,
                    help="floor on 1-cost character/location/item copies "
                         "(default 0 = none)")
+    s.add_argument("--max-uninkable", type=int, default=12,
+                   help="ceiling on copies of uninkable cards (default 12 = "
+                        "20%% of a deck; 60 = no cap). Forced copies always "
+                        "count in full; beats a --min-songs floor if they clash")
     s.add_argument("--seed-deck", action="append", default=[], metavar="FILE",
                    help="decklist injected into generation 0, repaired to the "
                         "constraints, plus 2 light mutants (repeatable)")

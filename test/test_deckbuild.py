@@ -79,6 +79,62 @@ check("robust fitness = mean - L * mean shortfall under the target",
 check("with equal games per opponent, plain = mean of per-opponent rates",
       all(abs(p - (a + b) / 2) < 1e-12 for p, a, b in zip(plain, wa, wb)))
 
+# --- --max-uninkable: a ceiling on uninkable copies -------------------------
+unink = sorted(c.name for c in pool if not c.inkable and not c.is_song)
+uk_songs = sorted(c.name for c in pool if not c.inkable and c.is_song)
+check("the test pool has uninkable cards to cap", len(unink) >= 5, len(unink))
+heavy = {n: 4 for n in unink[:5]}                 # 20 uninkable copies
+
+def _uk(gg):
+    return sum(k for n, k in gg.items() if not by_name[n].inkable)
+
+def _legal(gg):
+    return D.genome_size(gg) == D.DECK_SIZE and min(gg.values()) >= 2 \
+        and max(gg.values()) <= D.MAX_COPIES
+
+check("no cap unless one is set", D.MAX_UNINKABLE is None, D.MAX_UNINKABLE)
+D.configure()
+g = D.repair(dict(heavy), pool, random.Random(3), INKS)
+check("without a cap repair keeps 20 uninkable copies", _uk(g) >= 20, _uk(g))
+
+D.configure(max_uninkable=12)
+g = D.repair(dict(heavy), pool, random.Random(3), INKS)
+check("repair trims uninkable copies to the cap", _uk(g) <= 12 and _legal(g),
+      (_uk(g), D.genome_size(g)))
+_bad = []
+r = random.Random(11)
+for _ in range(200):
+    a = D.random_genome(pool, r, INKS)
+    b = D.repair(dict(heavy), pool, r, INKS)
+    for kid in (D.mutate(D.crossover(a, b, pool, r, INKS), pool, r, 0.25, INKS),
+                D.mutate(b, pool, r, 0.5, INKS)):
+        if _uk(kid) > 12 or not _legal(kid):
+            _bad.append((_uk(kid), D.genome_size(kid)))
+check("crossover and mutation never pass the cap (400 children)", not _bad,
+      _bad[:5])
+
+D.configure({unink[0]: 4, unink[1]: 4, unink[2]: 4, unink[3]: 3},
+            max_uninkable=12)
+g = D.repair({}, pool, random.Random(4), INKS)
+check("forced uninkable copies count in full (15 forced, cap 12)",
+      all(g.get(unink[i], 0) >= k for i, k in ((0, 4), (1, 4), (2, 4), (3, 3)))
+      and _uk(g) == 15 and _legal(g), (_uk(g), {n: g.get(n) for n in unink[:4]}))
+
+if uk_songs:
+    D.configure(min_songs=8, max_uninkable=12)
+    g = D.repair(dict(heavy, **{uk_songs[0]: 4}), pool, random.Random(6), INKS)
+    songs = sum(k for n, k in g.items() if by_name[n].is_song)
+    check("the song floor is met within the cap", songs >= 8 and _uk(g) <= 12
+          and _legal(g), (songs, _uk(g)))
+
+from lorcana.cli import deckbuild as _cli  # noqa: E402
+import argparse as _ap  # noqa: E402
+_p = _ap.ArgumentParser(); _sub = _p.add_subparsers(); _cli.register(_sub)
+_a = _p.parse_args(["deckbuild", "--pool", "x", "--field", "y"])
+check("run.py deckbuild caps uninkable copies at 12 by default",
+      _a.max_uninkable == 12, _a.max_uninkable)
+D.configure()
+
 # --- the search operators don't drift decks toward piles of 2-ofs -----------
 # With fitness switched off (random scores), 20 generations of crossover,
 # mutate and repair from a real meta list should keep a meta-like shape.

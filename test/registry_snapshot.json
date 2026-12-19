@@ -5155,7 +5155,7 @@
    "06321ca2c6952217"
   ],
   "_format_report": [
-   "1a031d7b187af9b7"
+   "a569a9e92e9a3527"
   ],
   "_fp": [
    "52cbae33c80dbdd3"
@@ -6205,7 +6205,7 @@
    "3b73caea8b8b80f0"
   ],
   "cmd_deckbuild": [
-   "ae94f3aa8767cd0b"
+   "e7c95b24325f8daa"
   ],
   "cmd_gauntlet": [
    "eaac8eec3de449ea"
@@ -6256,7 +6256,7 @@
    "e694fdbeb0e9ff44"
   ],
   "configure": [
-   "c6bc86f5214fb1c7"
+   "a66c862b41c79ef5"
   ],
   "consume_granted": [
    "ed5db7b8c91bf093"
@@ -6511,7 +6511,7 @@
    "cc3a9012d8896a8f"
   ],
   "evolve": [
-   "5a5241622973780c"
+   "8e8c85bbaa20c5e1"
   ],
   "extra_ink_allowance": [
    "f875bfa2c129efde"
@@ -6909,11 +6909,11 @@
    "149c1dee19007462"
   ],
   "register": [
+   "025a9bce3975068e",
    "816b671d210232b3",
    "883a929d387b2dba",
    "9b633113b017c8b5",
-   "bd17da98b7d0e5e3",
-   "ca0b54f53cfece68"
+   "bd17da98b7d0e5e3"
   ],
   "register_names": [
    "33abb73f546974cc"
@@ -6928,7 +6928,7 @@
    "16261984c8a0180b"
   ],
   "repair": [
-   "15c01da286a30d1d"
+   "4e2ba7b55104a8de"
   ],
   "replace_banish": [
    "13367e123c5d1d3f"
