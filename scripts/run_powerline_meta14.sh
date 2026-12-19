@@ -50,7 +50,7 @@ set -euo pipefail
 ROOT=${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}   # repo root
 PY=${PY:-python3}
 DB="$ROOT/card_lists/master_list-core.json"
-WORKERS=${WORKERS:-$(nproc)}
+WORKERS=${WORKERS:-12}
 INKS=${INKS:-Ruby,Amethyst}
 TARGET=${TARGET:-0.55}
 LAMBDA=${LAMBDA:-1.0}
@@ -58,10 +58,11 @@ SMOKE=${SMOKE:-0}
 FROM=${FROM:-0}
 # Copy floors, one "NAME:N" per card. Each becomes its own --force (deckbuild)
 # and --require (check_deck) flag.
-REQUIRE=( "Powerline - World's Greatest Rock Star:4"
-          "Powerline - Taking the Stage:3" )
-# minimum number of songs in every deck the search makes (run.py deckbuild --min-songs)
-MIN_SONGS=${MIN_SONGS:-8}
+REQUIRE=( "Powerline - World's Greatest Rock Star:3"
+          "Powerline - Taking the Stage:2"
+	  "Powerline - Musical Superstar:2"
+	  "Peg - Late-Night Vocalist:3")
+MIN_SONGS=${MIN_SONGS:-8} # minimum number of songs in every deck the search makes (run.py deckbuild --min-songs)
 FORCE=();    for r in "${REQUIRE[@]}"; do FORCE+=(--force "$r"); done
 REQ_ARGS=(); for r in "${REQUIRE[@]}"; do REQ_ARGS+=(--require "$r"); done
 # Early stopping in steps 1, 5 and 6 (lorcana/analysis/early_stop.py): games are
