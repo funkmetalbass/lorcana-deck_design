@@ -59,12 +59,12 @@ SMOKE=${SMOKE:-0}
 FROM=${FROM:-0}
 # Copy floors, one "NAME:N" per card. Each becomes its own --force (deckbuild)
 # and --require (check_deck) flag.
-REQUIRE=( "Powerline - World's Greatest Rock Star:3"
-          "Powerline - Taking the Stage:2"
-	  "Powerline - Musical Superstar:2"
-	  "Peg - Late-Night Vocalist:3")
+REQUIRE=( "Powerline - World's Greatest Rock Star:4"
+#          "Powerline - Taking the Stage:2"
+#	  "Powerline - Musical Superstar:2"
+	  "Peg - Late-Night Vocalist:2")
 # minimum number of songs in every deck the search makes (run.py deckbuild --min-songs)
-MIN_SONGS=${MIN_SONGS:-8}
+MIN_SONGS=${MIN_SONGS:-12}
 # maximum copies of uninkable cards in every searched deck (run.py deckbuild --max-uninkable)
 MAX_UNINKABLE=${MAX_UNINKABLE:-14}
 FORCE=();    for r in "${REQUIRE[@]}"; do FORCE+=(--force "$r"); done
