@@ -2,13 +2,15 @@
 # =============================================================================
 # Powerline deck vs the Set 14 Core meta (all decks in meta_decks/).
 #
-# Hard constraint: every deck the search makes has at least
-#   4x Powerline - World's Greatest Rock Star
-#   3x Powerline - Taking the Stage
-#   8 songs (MIN_SONGS)
-# and at most 12 copies of uninkable cards (MAX_UNINKABLE),
-# (REQUIRE below), enforced by `run.py deckbuild --force` and re-checked on
+# Hard constraint: every deck the search makes meets the copy floors in
+# REQUIRE below, has at least MIN_SONGS songs and at most MAX_UNINKABLE copies
+# of uninkable cards. Enforced by `run.py deckbuild --force` and re-checked on
 # the result by tools/check_deck.py --require.
+#
+# Card pool: every GA step draws only from POOL (default
+# pools/powerline_ruby-amethyst.txt). Set POOL= (empty) to go back to the
+# generated pools: build_pool.py for steps 3-4 and every Core card in the two
+# inks for step 2.
 #
 # Steps
 #   0  preflight   pools built, seeds legal, every card implemented
@@ -39,6 +41,7 @@
 #   INKS=Ruby,Steel scripts/run_powerline_meta14.sh # other partner ink
 #   FIELD_GLOB="meta_decks/*ruby*.txt" ...    # test against a subset
 #   PY=python3.12 RUN=runs/box2 scripts/run_powerline_meta14.sh  # per-machine interpreter/output dir
+#   POOL=pools/other.txt scripts/run_powerline_meta14.sh  # search a different pool
 #   FROM=4 scripts/run_powerline_meta14.sh          # resume at a step (checkpoints
 #                                             # also resume inside a step)
 #   EARLY_STOP=0 scripts/run_powerline_meta14.sh    # play every game in steps 1, 5, 6
@@ -57,6 +60,8 @@ TARGET=${TARGET:-0.55}
 LAMBDA=${LAMBDA:-1.0}
 SMOKE=${SMOKE:-0}
 FROM=${FROM:-0}
+# Hand-made card pool for every GA step (empty = generated pools, see header).
+POOL=${POOL-pools/powerline_ruby-amethyst.txt}
 # Copy floors, one "NAME:N" per card. Each becomes its own --force (deckbuild)
 # and --require (check_deck) flag.
 REQUIRE=( "Powerline - World's Greatest Rock Star:4"
@@ -109,6 +114,14 @@ BUILD_OPTS=( "${FORCE[@]}" --min-songs "$MIN_SONGS" --max-uninkable "$MAX_UNINKA
 log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks"
 CURATED="$RUN/pool_curated.txt"
 FULL="$RUN/pool_full.txt"
+if [ -n "$POOL" ]; then
+  # one hand-made pool for every step: discovery (2), refine (3) and the
+  # MCTS GA (4, the union of step 3's decks) all stay inside it
+  [ -f "$POOL" ] || { echo "POOL not found: $POOL"; exit 1; }
+  grep -v '^#' "$POOL" > "$CURATED"
+  cp "$CURATED" "$FULL"
+  echo "pool: $POOL ($(grep -c . "$CURATED") cards) for every step" | tee -a "$RUN/run.log"
+else
 "$PY" tools/build_pool.py --db "$DB" --inks "$INKS" --meta "${FIELD[@]}" \
     --extra pools/powerline_extras.txt \
     --must "Powerline - World's Greatest Rock Star" "Powerline - Taking the Stage" "Powerline - Musical Superstar" "Peg - Late-Night Vocalist"\
@@ -123,6 +136,7 @@ names = sorted(n for n, c in db.cards.items() if c.ink_types and c.ink_types <= 
 open(sys.argv[3], "w").write("".join(f"1 {n}\n" for n in names))
 print(f"{sys.argv[3]}: {len(names)} cards (all Core {'/'.join(sorted(inks))})")
 EOF
+fi
 
 # seed decks: anything in seeds/ for this pair, plus the meta lists in these inks
 SEEDS=()
@@ -153,7 +167,7 @@ fi
 
 # ---------------------------------------------------------------- 2 ---------
 if step 2; then
-  log "STEP 2 discover: greedy GA over all Core ${INKS} cards"
+  log "STEP 2 discover: greedy GA over ${POOL:-all Core ${INKS} cards}"
   "$PY" run.py --db "$DB" deckbuild "${BUILD_OPTS[@]}" "${SEED_ARGS[@]}" --pool "$FULL" \
       --field "${FIELD[@]}" --inks "$INKS" "${G1[@]}" --fitness greedy \
       --workers "$WORKERS" --verify-top 1 --verify-games 1 --verify-iters 1 \
@@ -196,7 +210,10 @@ fi
 if step 5; then
   log "STEP 5 final: candidates + baseline vs every meta deck (MCTS $VERIFY_ITERS)"
   CANDS=()
-  for f in "$RUN/s4_champion.txt" "$RUN"/s4_top_{1,2,best}.txt "$RUN/s3_top_1.txt"; do
+  # your own list (seeds/powerline_<inks>_mine.txt) runs as a candidate too, so
+  # champion.txt is only a new deck if one beats it
+  for f in "$RUN/s4_champion.txt" "$RUN"/s4_top_{1,2,best}.txt "$RUN/s3_top_1.txt" \
+           "$ROOT/seeds/powerline_${TAG}_mine.txt"; do
     [ -e "$f" ] && CANDS+=("$f")
   done
   # drop exact duplicates so they don't waste games
