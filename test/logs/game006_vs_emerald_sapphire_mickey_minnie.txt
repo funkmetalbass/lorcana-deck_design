@@ -1,0 +1,237 @@
+Player 1's starting hand: Winifred - Exasperated Elephant, Ariel - Determined Mermaid, Merida - Defiant Daughter, Malicious, Mean, and Scary, Ariel - Determined Mermaid, Dr. Bushroot - Evil Botanist, Shere Khan - Fearsome Tiger
+Player 2's starting hand: Hades - Meticulous Schemer, Minnie Mouse - Spinning Skater, Minnie Mouse - Practical Traveler, Develop Your Brain, Develop Your Brain, Mickey Mouse - Bob Cratchit, Milo Thatch - Getting His Hands Dirty
+Player 2 mulliganed 7 cards: Milo Thatch - Getting His Hands Dirty, Hades - Meticulous Schemer, Develop Your Brain, Develop Your Brain, Minnie Mouse - Spinning Skater, Mickey Mouse - Bob Cratchit, Minnie Mouse - Practical Traveler. Drew: Hades - Meticulous Schemer, Scrooge McDuck - Reformed Ebenezer, Merlin - Envisioning the Future, Mickey Mouse & Minnie Mouse - Adventuring Duo, Merlin - Envisioning the Future, Dr. Bushroot - Evil Botanist, Mickey Mouse - Detective
+Player 1 mulliganed 2 cards: Winifred - Exasperated Elephant, Ariel - Determined Mermaid. Drew: Maudie - Exasperated Nursemaid, Dinky - Has the Brains
+Game started!
+
+--- Turn 1 ---
+Player 2's turn begins
+Ready step: cards readied
+Set step
+Player 2 added Scrooge McDuck - Reformed Ebenezer to ink
+Player 2 ended Player 2's turn
+
+--- Turn 2 ---
+Player 1's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 1 drew Goofy - Emerald Champion
+Player 1 added Dr. Bushroot - Evil Botanist to ink
+Player 1 ended Player 1's turn
+
+--- Turn 3 ---
+Player 2's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 2 drew Pete - Ghost of Christmas Future
+Player 2 added Hades - Meticulous Schemer to ink
+Player 2 ended Player 2's turn
+
+--- Turn 4 ---
+Player 1's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 1 drew Goofy - Emerald Champion
+Player 1 added Ariel - Determined Mermaid to ink
+Player 1 played Merida - Defiant Daughter (cost 2)
+Player 1 ended Player 1's turn
+
+--- Turn 5 ---
+Player 2's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 2 drew Pete - Ghost of Christmas Future
+Player 2 added Mickey Mouse & Minnie Mouse - Adventuring Duo to ink
+Player 2 played Mickey Mouse - Detective (cost 3)
+Mickey Mouse - Detective's GET A CLUE puts top card into inkwell exerted
+A card was put into Player 2's inkwell
+Player 2 ended Player 2's turn
+
+--- Turn 6 ---
+Player 1's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 1 drew Winifred - Exasperated Elephant
+Player 1 played Dinky - Has the Brains (cost 2)
+Dinky - Has the Brains's GET HIM! deals 1 damage
+Dinky - Has the Brains dealt 1 damage to Mickey Mouse - Detective
+Player 1 added Winifred - Exasperated Elephant to ink
+Player 1 quested with Merida - Defiant Daughter (+1 [LORE], 0 -> 1)
+Player 1 ended Player 1's turn
+
+--- Turn 7 ---
+Player 2's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 2 drew Minnie Mouse - Practical Traveler
+Player 2 added Minnie Mouse - Practical Traveler to ink
+Player 2 played Pete - Ghost of Christmas Future (cost 5)
+Player 2 ended Player 2's turn
+
+--- Turn 8 ---
+Player 1's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 1 drew Merida - Defiant Daughter
+Player 1 played Maudie - Exasperated Nursemaid (cost 3)
+Player 1 quested with Merida - Defiant Daughter (+1 [LORE], 1 -> 2)
+Player 1 quested with Dinky - Has the Brains (+2 [LORE], 2 -> 4)
+Player 1 ended Player 1's turn
+
+--- Turn 9 ---
+Player 2's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 2 drew Gyro-Evac
+Player 2 quested with Pete - Ghost of Christmas Future (+1 [LORE], 0 -> 1)
+Pete - Ghost of Christmas Future's FOREBODING GLANCE had no effect
+Player 2 added Dr. Bushroot - Evil Botanist to ink
+Player 2 played Pete - Ghost of Christmas Future (cost 5)
+Player 2 boosted Pete - Ghost of Christmas Future (1 card under)
+Player 2 ended Player 2's turn
+
+--- Turn 10 ---
+Player 1's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 1 drew Winifred - Exasperated Elephant
+Player 1 added Winifred - Exasperated Elephant to ink
+Player 1 played Malicious, Mean, and Scary (cost 3)
+Malicious, Mean, and Scary's MALICIOUS, MEAN, AND SCARY puts 1 damage counter on itself
+1 damage counter put on Mickey Mouse - Detective
+1 damage counter put on Pete - Ghost of Christmas Future
+1 damage counter put on Pete - Ghost of Christmas Future
+Player 1 quested with Merida - Defiant Daughter (+1 [LORE], 4 -> 5)
+Player 1 quested with Dinky - Has the Brains (+2 [LORE], 5 -> 7)
+Player 1 quested with Maudie - Exasperated Nursemaid (+1 [LORE], 7 -> 8)
+Player 1 ended Player 1's turn
+
+--- Turn 11 ---
+Player 2's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 2 drew Milo Thatch - Getting His Hands Dirty
+Player 2 boosted Pete - Ghost of Christmas Future (2 cards under)
+Player 2 boosted Pete - Ghost of Christmas Future (1 card under)
+Player 2 quested with Pete - Ghost of Christmas Future (+1 [LORE], 1 -> 2)
+Player 2 put a card into hand(FOREBODING GLANCE)
+Player 2 added Dr. Bushroot - Evil Botanist to ink
+Player 2 quested with Pete - Ghost of Christmas Future (+1 [LORE], 2 -> 3)
+Player 2 put a card into hand(FOREBODING GLANCE)
+Player 2 played Merlin - Envisioning the Future (cost 4)
+Merlin - Envisioning the Future's MINOR TRICKERY chose "Yes"
+Merlin - Envisioning the Future's MINOR TRICKERY draws a card
+Player 2 drew Mushu - Stealthy Dragon
+Player 2 quested with Mickey Mouse - Detective (+1 [LORE], 3 -> 4)
+Player 2 ended Player 2's turn
+
+--- Turn 12 ---
+Player 1's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 1 drew Strike a Good Match
+Player 1 added Merida - Defiant Daughter to ink
+Player 1 played Goofy - Emerald Champion (cost 5)
+Player 1 sang Strike a Good Match with Merida - Defiant Daughter
+Strike a Good Match's STRIKE A GOOD MATCH draws 2 cards
+Strike a Good Match's STRIKE A GOOD MATCH Discarded a card
+Player 1 drew 2 cards: Bobby Zimuruski - Spray Cheese Kid, Tinker Bell - Giant Fairy
+Player 1 discarded Bobby Zimuruski - Spray Cheese Kid from hand
+Player 1 challenged Mickey Mouse - Detective with Maudie - Exasperated Nursemaid
+Player 1 challenged Mickey Mouse - Detective with Maudie - Exasperated Nursemaid | 2 [STRENGTH] dealt 2 dmg to Mickey Mouse - Detective (4/3 [WILLPOWER] - banished!), took 0 dmg (1-1 Resist) (0/5 [WILLPOWER])
+Mickey Mouse - Detective was banished
+Player 1 quested with Dinky - Has the Brains (+2 [LORE], 8 -> 10)
+Player 1 ended Player 1's turn
+
+--- Turn 13 ---
+Player 2's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 2 drew Merlin - Envisioning the Future
+Player 2 quested with Pete - Ghost of Christmas Future (+1 [LORE], 4 -> 5)
+Player 2 put a card into hand(FOREBODING GLANCE)
+Player 2 quested with Pete - Ghost of Christmas Future (+1 [LORE], 5 -> 6)
+Player 2 put a card into hand(FOREBODING GLANCE)
+Player 2 played Milo Thatch - Getting His Hands Dirty (cost 7)
+Milo Thatch - Getting His Hands Dirty's SCHOLAR'S GAMBIT Discarded a card
+Milo Thatch - Getting His Hands Dirty's SCHOLAR'S GAMBIT returns Goofy - Emerald Champion to hand
+Player 2 discarded Mushu - Stealthy Dragon from hand
+Goofy - Emerald Champion returned to Player 1's hand
+Player 2 added Mushu - Stealthy Dragon to ink
+Player 2 quested with Merlin - Envisioning the Future (+2 [LORE], 6 -> 8)
+Player 2 ended Player 2's turn
+Milo Thatch - Getting His Hands Dirty's PRACTICAL KNOWLEDGE - its condition wasn't met
+
+--- Turn 14 ---
+Player 1's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 1 drew Dr. Bushroot - Evil Botanist
+Player 1 added Dr. Bushroot - Evil Botanist to ink
+Player 1 played Shere Khan - Fearsome Tiger (cost 6)
+Player 1 quested with Merida - Defiant Daughter (+1 [LORE], 10 -> 11)
+Player 1 quested with Dinky - Has the Brains (+2 [LORE], 11 -> 13)
+Player 1 quested with Maudie - Exasperated Nursemaid (+1 [LORE], 13 -> 14)
+Player 1 ended Player 1's turn
+
+--- Turn 15 ---
+Player 2's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 2 drew Education or Elimination
+Player 2 quested with Pete - Ghost of Christmas Future (+1 [LORE], 8 -> 9)
+Player 2 put a card into hand(FOREBODING GLANCE)
+Player 2 quested with Pete - Ghost of Christmas Future (+1 [LORE], 9 -> 10)
+Player 2 put a card into hand(FOREBODING GLANCE)
+Player 2 played Gyro-Evac (cost 3)
+Player 2 activated TAKE HER UP on Gyro-Evac
+Player 2 played Merlin - Envisioning the Future (cost 4)
+Merlin - Envisioning the Future's MINOR TRICKERY chose "Yes"
+Merlin - Envisioning the Future's MINOR TRICKERY draws a card
+Player 2 drew Minnie Mouse - Practical Traveler
+Player 2 added Minnie Mouse - Practical Traveler to ink
+Player 2 played Minnie Mouse - Curious Adventurer (cost 1)
+Player 2 quested with Merlin - Envisioning the Future (+2 [LORE], 10 -> 12)
+Player 2 quested with Milo Thatch - Getting His Hands Dirty (+3 [LORE], 12 -> 15)
+Player 2 ended Player 2's turn
+Milo Thatch - Getting His Hands Dirty's PRACTICAL KNOWLEDGE - its condition wasn't met
+
+--- Turn 16 ---
+Player 1's turn begins
+Ready step: cards readied
+Set step
+Draw step
+Player 1 drew Maudie - Exasperated Nursemaid
+Player 1 played Tinker Bell - Giant Fairy (cost 6)
+Tinker Bell - Giant Fairy's ROCK THE BOAT deals 1 damage
+Tinker Bell - Giant Fairy dealt 1 damage to Pete - Ghost of Christmas Future
+Tinker Bell - Giant Fairy dealt 1 damage to Pete - Ghost of Christmas Future
+Tinker Bell - Giant Fairy dealt 1 damage to Merlin - Envisioning the Future
+Tinker Bell - Giant Fairy dealt 1 damage to Milo Thatch - Getting His Hands Dirty
+Tinker Bell - Giant Fairy dealt 1 damage to Merlin - Envisioning the Future
+Tinker Bell - Giant Fairy dealt 1 damage to Minnie Mouse - Curious Adventurer
+Player 1 quested with Shere Khan - Fearsome Tiger (+2 [LORE], 14 -> 16)
+Shere Khan - Fearsome Tiger's ON THE HUNT banishes Pete - Ghost of Christmas Future
+Shere Khan - Fearsome Tiger's ON THE HUNT puts 1 damage counter on itself
+Pete - Ghost of Christmas Future was banished
+1 damage counter put on Minnie Mouse - Curious Adventurer
+Minnie Mouse - Curious Adventurer was banished
+Player 1 quested with Merida - Defiant Daughter (+1 [LORE], 16 -> 17)
+Player 1 quested with Dinky - Has the Brains (+2 [LORE], 17 -> 19)
+Player 1 quested with Maudie - Exasperated Nursemaid (+1 [LORE], 19 -> 20)
+Player 1 won with 20 [LORE]!
+Player 1 won with 20 [LORE]!

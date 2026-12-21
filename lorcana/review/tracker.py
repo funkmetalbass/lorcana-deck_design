@@ -14,6 +14,9 @@ is read, your hand at every turn is known except cards you never revealed.
 from collections import Counter
 
 
+UNKNOWN = "?"   # a face-down card whose name the log never gives
+
+
 class Slot:
     __slots__ = ("name", "born")
 
@@ -90,7 +93,7 @@ class Side:
         out = Counter(n for n in self.hand_names() if n)
         for c in self.permanents():
             out[c.name] += 1
-            out.update(c.under)
+            out.update(n for n in c.under if n != UNKNOWN)
         out.update(self.discard)
         out.update(n for n in self.ink if n)
         return out
@@ -113,15 +116,17 @@ class MyTurn:
         self.start = None
         self.end = None
         self.now = None        # in-progress log: the position where it stops
+        self.won = False       # you won during this turn
         self.lines = []        # your log lines this turn (what you did)
 
 
 class Tracker:
-    def __init__(self, me_label, card_type):
+    def __init__(self, me_label, card_type, card_text=None):
         """card_type(name) -> 'Character' / 'Action' / 'Item' / 'Location'
-        (or None if the card is unknown)."""
+        (or None if the card is unknown); card_text(name) -> rules text."""
         self.me_label = me_label
         self.card_type = card_type
+        self.card_text = card_text
         self.sides = {}
         self.turn = 0
         self.active = None
@@ -131,6 +136,8 @@ class Tracker:
         self._cur = None           # MyTurn being recorded
         self._pending_start = False
         self.unparsed = []
+        self._burst = []           # copies hit by the current run of damage lines
+        self._discarded_now = []   # (side label, name) discarded this turn
 
     # -- helpers --------------------------------------------------------
     def side(self, label):
@@ -210,6 +217,12 @@ class Tracker:
                         return s, c, zone
         return None, None, None
 
+    def _boost_cost(self, name):
+        import re
+        text = self.card_text(name) if self.card_text else ""
+        m = re.search(r"Boost (\d+)", text or "")
+        return int(m.group(1)) if m else 0
+
     def _snap(self, when, lineno):
         me = self.side(self.me_label).snapshot()
         opp = self.other(self.me_label).snapshot()
@@ -246,17 +259,22 @@ class Tracker:
             s.spent = 0
             s.inked_this_turn = False
             s.played_this_turn = 0
+            self._discarded_now = []
             if ev[1] == self.me_label:
                 self._cur = MyTurn(self.turn)
                 self._pending_start = True
             return
 
+        if kind != "damage":
+            self._burst = []
         actor = ev[1] if len(ev) > 1 and isinstance(ev[1], str) \
             and ev[1].startswith("Player") else None
         mine = self._cur is not None and actor == self.me_label
         if mine and self._pending_start and kind in self.ACTION_KINDS:
             self._cur.start = self._snap("start", lineno)
             self._pending_start = False
+        if kind == "effect":
+            return
         if self._cur is not None and kind not in ("turn", "begin"):
             self._cur.lines.append(text)
 
@@ -264,18 +282,61 @@ class Tracker:
             if actor == self.me_label:
                 self._close_my_turn(lineno)
             return
+        if kind == "hand":
+            s = self.side(ev[1])
+            s.hand = [Slot(n, 0) for n in ev[2]]
+            return
         if kind == "mulligan":
             s = self.side(ev[1])
-            body = ev[2]
+            body, drew = ev[2], ev[3]
             if isinstance(body, int):
                 gone = [sl for sl in s.hand if sl.name is None][:body]
                 for sl in gone:
                     s.hand.remove(sl)
-                s.hand.extend(Slot(None, 0) for _ in gone)
+                n = body
             else:
                 for nm in body:
                     self._leave_hand(s, nm, lineno)
-                    s.hand.append(Slot(None, 0))
+                n = len(body)
+            if drew:
+                s.hand.extend(Slot(nm, 0) for nm in drew)
+                n -= len(drew)
+            s.hand.extend(Slot(None, 0) for _ in range(max(0, n)))
+            return
+        if kind == "ink_hidden":
+            self.side(ev[1]).ink.append(None)
+            return
+        if kind == "tohand":
+            # a face-down card from the deck ("put a card into hand(ABILITY)")
+            self.side(ev[1]).hand.append(Slot(None, self.turn))
+            return
+        if kind == "returned":
+            name, owner = ev[1], ev[2]
+            side, c, zone = self._find_any(name, owner)
+            if c is None:
+                self.warn(lineno, f"returned '{name}' not found in play")
+            else:
+                zone.remove(c)
+                side.discard.extend(n for n in c.under if n != UNKNOWN)
+            self.side(owner).hand.append(Slot(name, self.turn))
+            return
+        if kind == "boost":
+            s = self.side(ev[1])
+            _, _, name, n_under = ev
+            cands = [c for c in s.chars if c.name == name]
+            if n_under is not None:
+                exact = [c for c in cands if len(c.under) == n_under - 1]
+                cands = exact or cands
+            if not cands:
+                self.warn(lineno, f"boosted '{name}' not found in play")
+                return
+            c = cands[-1]          # when still ambiguous: the latest played
+            c.under.append(UNKNOWN)
+            card_cost = self._boost_cost(name)
+            if card_cost:
+                s.spent += card_cost
+            return
+        if kind == "activate":
             return
         if kind == "draw":
             self._draw(self.side(ev[1]), ev[2], len(ev[2]))
@@ -283,13 +344,17 @@ class Tracker:
         if kind == "draw_hidden":
             self._draw(self.side(ev[1]), [], ev[2])
             return
-        if kind == "tohand":
-            self._draw(self.side(ev[1]), [], 1)
-            return
         if kind == "ink":
             s = self.side(ev[1])
             name = ev[2]
-            self._leave_hand(s, name, lineno)
+            in_hand = any(sl.name == name for sl in s.hand)
+            if not in_hand and (s.label, name) in self._discarded_now \
+                    and name in s.discard:
+                # a card that goes to the inkwell when discarded
+                s.discard.remove(name)
+                self._discarded_now.remove((s.label, name))
+            else:
+                self._leave_hand(s, name, lineno)
             s.ink.append(name)
             s.inked_this_turn = True
             return
@@ -371,6 +436,7 @@ class Tracker:
             s = self.side(ev[1])
             self._leave_hand(s, ev[2], lineno)
             s.discard.append(ev[2])
+            self._discarded_now.append((s.label, ev[2]))
             return
         if kind == "banished":
             name = ev[1]
@@ -387,22 +453,33 @@ class Tracker:
             if c is None:
                 self.warn(lineno, f"banished '{name}' not found in play")
                 return
+            same = [x for x in zone if x.name == c.name]
+            c = max(same, key=lambda x: x.damage)
             zone.remove(c)
-            s.discard.extend(c.under)
+            s.discard.extend(n for n in c.under if n != UNKNOWN)
             s.discard.append(c.name)
             return
         if kind == "damage":
             name, n = ev[1], ev[2]
             nonact = self.other(self.active).label if self.active else None
-            s, c, _ = self._find_any(name, nonact)
+            s, c, zone = self._find_any(name, nonact)
             if c is not None:
+                # "1 damage counter put on Pete" twice in a row with two Petes
+                # in play: one each
+                fresh = [x for x in zone if x.name == c.name and x not in self._burst]
+                if fresh:
+                    c = fresh[0]
                 c.damage += n
+                self._burst.append(c)
             return
         if kind == "lore":
             self.side(ev[1]).lore = ev[2]
             return
         if kind == "won":
             self.side(ev[1]).lore = ev[2]
+            if ev[1] == self.me_label and self._cur is not None:
+                self._cur.won = True
+                self._close_my_turn(lineno)
             return
         if kind == "other":
             self.unparsed.append((lineno, text))
@@ -450,8 +527,8 @@ def guess_me(events, deck_names):
     return max(sorted(score), key=lambda k: score[k])
 
 
-def track(events, me_label, card_type):
-    t = Tracker(me_label, card_type)
+def track(events, me_label, card_type, card_text=None):
+    t = Tracker(me_label, card_type, card_text)
     last = 0
     for ev, lineno, text in events:
         t.feed(ev, lineno, text)

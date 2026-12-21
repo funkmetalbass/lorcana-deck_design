@@ -22,8 +22,14 @@ Each event is a tuple whose first field is its kind:
     ("damage", name, n)               damage from an effect
     ("tohand", P)                     revealed and put into hand (no name)
     ("lore", P, lore_after)           any other "a -> b" lore change
-    ("mulligan", P, [names] | n)
-    ("boost", P)
+    ("hand", P, [names])              "P's starting hand: ..." (exact)
+    ("mulligan", P, [names] | n, [drawn names] | None)
+    ("ink_hidden", P)                 a card put into P's inkwell face down
+    ("tohand", P, source)             "P put a card into hand(SOURCE)"
+    ("returned", name, P)             a permanent returned to P's hand
+    ("boost", P, name, n_under)
+    ("effect", line)                  ability text and step lines: nothing
+                                      to track, the lines after them carry it
     ("won", P, lore)
     ("pass", P)                       "ended ... turn"
     ("other", P | None, line)         a line this parser can't place
@@ -56,11 +62,26 @@ RE_DISCARD = re.compile(rf"^{PLAYER} discarded (.+?) from (?:their |your )?hand"
 RE_DREWN = re.compile(rf"^{PLAYER} drew (\d+) cards?(?::\s*(.*))?$")
 RE_DREW1 = re.compile(rf"^{PLAYER} drew (.+)$")
 RE_TOHAND = re.compile(rf"^{PLAYER} revealed .+? put into (?:their |your )?hand")
-RE_BOOST = re.compile(rf"^{PLAYER} boosted ")
+RE_PUT_HAND = re.compile(rf"^{PLAYER} put a card into (?:their |your )?hand\s*(?:\((.*)\))?")
+RE_INK_HIDDEN = re.compile(rf"^A card was put into {PLAYER}'s inkwell")
+RE_RETURNED = re.compile(rf"^(.+?) (?:was )?returned to {PLAYER}'s hand")
+RE_BOOST = re.compile(rf"^{PLAYER} boosted (.+?)(?: \((\d+) cards? under\))?\s*$")
+RE_START_HAND = re.compile(rf"^{PLAYER}'s (?:starting|opening) hand: (.*)$")
 RE_MULL = re.compile(rf"^{PLAYER} mulliganed (.+)$")
+RE_MULL_FULL = re.compile(rf"^{PLAYER} mulliganed (\d+) cards?(?::\s*(.*?))?(?:\.\s*Drew:\s*(.*))?$")
+RE_ACTIVATED = re.compile(rf"^{PLAYER} activated (.+?) on (.+?)\s*$")
+# lines that describe a step or an ability; the lines after them say what
+# actually happened
+RE_EFFECT = re.compile(
+    r"^(?:Ready step|Set step|Draw step|Game started|Game over)"
+    r"|^.+?'s [A-Z0-9][A-Z0-9 ,.'!?&-]*?(?: |$)"
+    r"(?:deals|draws|puts|banishes|returns|chose|had no effect|- its condition"
+    r"|Discarded|gains|gives|reveals|looks|moves|readies|exerts|removes|lets|plays"
+    r"|triggers?|resolves?)")
 RE_CHAL_HEAD = re.compile(rf"^{PLAYER} challenged (.+?) with (.+?)\s*$")
 RE_CHAL_SUM = re.compile(
-    r"dealt \d+ dmg to (.+?) \((\d+)/\d+ \[WILLPOWER\].*?\), took \d+ dmg \((\d+)/\d+")
+    r"dealt \d+ dmg to (.+?) \((\d+)/\d+ \[WILLPOWER\][^)]*\), took \d+ dmg"
+    r"(?: \([^)]*\))*? \((\d+)/\d+ \[WILLPOWER\]")
 RE_LORE_ANY = re.compile(rf"^{PLAYER} .*?\[LORE\].*?(\d+) -> (\d+)")
 RE_LEAD_PLAYER = re.compile(rf"^{PLAYER}\b")
 
@@ -68,11 +89,37 @@ RE_LEAD_PLAYER = re.compile(rf"^{PLAYER}\b")
 _HIDDEN_DRAW = "??? unknown-"
 
 
-def _split_names(s):
-    """'A, B and C' -> ['A', 'B', 'C'] (card names never contain ' and ')."""
-    s = re.sub(r"\s*\(.*\)\s*$", "", s.strip())
-    parts = re.split(r",\s*|\s+and\s+", s)
-    return [p.strip() for p in parts if p.strip()]
+_NAME_OK = [None]   # set by parse(): name -> bool, for names with commas
+
+
+def _split_names(s, strip_paren=True):
+    """'A, B and C' -> ['A', 'B', 'C']. Some card names contain commas
+    ("Malicious, Mean, and Scary"): with a card list, pieces are joined back
+    together until they make a known name."""
+    s = s.strip().rstrip(".")
+    if strip_paren:
+        s = re.sub(r"\s*\(.*\)\s*$", "", s)
+    parts = [p.strip() for p in re.split(r",\s*|\s+and\s+", s) if p.strip()]
+    ok = _NAME_OK[0]
+    if ok is None:
+        return parts
+    seps = re.findall(r",\s*|\s+and\s+", s)
+    out, i = [], 0
+    while i < len(parts):
+        best = None
+        acc = parts[i]
+        for j in range(i, len(parts)):
+            if j > i:
+                acc = acc + seps[j - 1] + parts[j]
+            if ok(acc):
+                best = (j, acc)
+        if best is None:
+            out.append(parts[i])
+            i += 1
+        else:
+            out.append(best[1])
+            i = best[0] + 1
+    return out
 
 
 def is_partial(lines):
@@ -107,11 +154,34 @@ def parse_line(ln):
     m = RE_PASS.match(ln)
     if m:
         return ("pass", m.group(1))
+    m = RE_START_HAND.match(ln)
+    if m:
+        return ("hand", m.group(1), _split_names(m.group(2), strip_paren=False))
+    m = RE_MULL_FULL.match(ln)
+    if m:
+        n = int(m.group(2))
+        back = _split_names(m.group(3), False) if m.group(3) else None
+        drew = _split_names(m.group(4), False) if m.group(4) else None
+        if back is not None and len(back) != n:
+            back = None
+        return ("mulligan", m.group(1), back if back is not None else n, drew)
     m = RE_MULL.match(ln)
     if m:
-        body = m.group(2).strip()
-        mc = re.match(r"^(\d+) cards?\b", body)
-        return ("mulligan", m.group(1), int(mc.group(1)) if mc else _split_names(body))
+        return ("mulligan", m.group(1), _split_names(m.group(2)), None)
+    m = RE_INK_HIDDEN.match(ln)
+    if m:
+        return ("ink_hidden", m.group(1))
+    m = RE_PUT_HAND.match(ln)
+    if m:
+        return ("tohand", m.group(1), (m.group(2) or "").strip())
+    m = RE_RETURNED.match(ln)
+    if m:
+        return ("returned", m.group(1).strip(), m.group(2))
+    m = RE_ACTIVATED.match(ln)
+    if m:
+        return ("activate", m.group(1), m.group(3).strip(), m.group(2).strip())
+    if RE_EFFECT.match(ln):
+        return ("effect", ln)
     m = RE_INK.match(ln)
     if m:
         return ("ink", m.group(1), m.group(2).strip())
@@ -146,7 +216,7 @@ def parse_line(ln):
     m = RE_DREWN.match(ln)
     if m:
         n = int(m.group(2))
-        names = _split_names(m.group(3)) if m.group(3) else []
+        names = _split_names(m.group(3), False) if m.group(3) else []
         if len(names) == n:
             return ("draw", m.group(1), names)
         return ("draw_hidden", m.group(1), n)
@@ -158,10 +228,11 @@ def parse_line(ln):
         return ("draw", m.group(1), [name])
     m = RE_TOHAND.match(ln)
     if m:
-        return ("tohand", m.group(1))
+        return ("tohand", m.group(1), "")
     m = RE_BOOST.match(ln)
     if m:
-        return ("boost", m.group(1))
+        return ("boost", m.group(1), m.group(2).strip(),
+                int(m.group(3)) if m.group(3) else None)
     m = RE_BANISHED.match(ln)
     if m:
         return ("banished", m.group(1).strip())
@@ -178,17 +249,32 @@ def parse_line(ln):
     return ("other", m.group(1) if m else None, ln)
 
 
-def parse(text_or_lines):
+def parse(text_or_lines, name_ok=None):
     """Log text (or its lines) -> (events, partial?). events are
-    (event, lineno, line) triples; lineno counts lines of the normalized log."""
+    (event, lineno, line) triples; lineno counts lines of the normalized log.
+    name_ok(name) -> bool lets card names that contain commas be read whole."""
+    _NAME_OK[0] = name_ok
     lines = (text_or_lines.splitlines() if isinstance(text_or_lines, str)
              else list(text_or_lines))
     partial = is_partial(lines)
     if partial:
         lines = normalize_partial(lines)
     out = []
-    for i, ln in enumerate(lines, 1):
-        ev = parse_line(ln)
-        if ev is not None:
-            out.append((ev, i, ln.strip()))
-    return out, partial
+    try:
+        for i, ln in enumerate(lines, 1):
+            ev = parse_line(ln)
+            if ev is not None:
+                out.append((ev, i, ln.strip()))
+    finally:
+        _NAME_OK[0] = None
+    # Some clients log a challenge twice: a bare "challenged X with Y" line,
+    # then the same line with "| ... dealt ..." details. Keep one.
+    kept = []
+    for k, item in enumerate(out):
+        ev = item[0]
+        if ev[0] == "challenge" and ev[4] is None and k + 1 < len(out):
+            nxt = out[k + 1][0]
+            if nxt[0] == "challenge" and nxt[1:4] == ev[1:4]:
+                continue
+        kept.append(item)
+    return kept, partial

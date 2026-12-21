@@ -3357,6 +3357,9 @@
   "Copy.clone": [
    "0f18c90980a38805"
   ],
+  "DeckModel.__init__": [
+   "930dab66297b905e"
+  ],
   "DeckTracker.__init__": [
    "de21b7f953d72188"
   ],
@@ -3592,7 +3595,7 @@
    "1c5e308b5eb657b6"
   ],
   "MyTurn.__init__": [
-   "6d675ac3885dc567"
+   "9dee2ac428b308cd"
   ],
   "Node.__init__": [
    "b316fc667b03e258"
@@ -3625,7 +3628,7 @@
    "8f84d389f9b09798"
   ],
   "Side.known_out_of_deck": [
-   "6a6a2e227e48a59d"
+   "ad8a45a5a08acba6"
   ],
   "Side.permanents": [
    "81b907589aa00176"
@@ -3643,7 +3646,10 @@
    "4e5756fe04e825e9"
   ],
   "Tracker.__init__": [
-   "996907d89cf198bd"
+   "c50918cc99c31669"
+  ],
+  "Tracker._boost_cost": [
+   "7ed6c59b2bda651e"
   ],
   "Tracker._close_my_turn": [
    "4a3bc9f61477f63e"
@@ -3664,7 +3670,7 @@
    "4cb4a998e7a3ce45"
   ],
   "Tracker.feed": [
-   "ae9ad1d1e3a44e88"
+   "7f49fdfaa9583a0e"
   ],
   "Tracker.finish": [
    "0576cd8ae85ecc4e"
@@ -3894,6 +3900,9 @@
   "_build_static_holders": [
    "effeeaccb58403ef"
   ],
+  "_card": [
+   "584e8adcb6c41443"
+  ],
   "_card_matches": [
    "4a4ae0fb0784d9a6"
   ],
@@ -3901,7 +3910,7 @@
    "281abde9e0d19d78"
   ],
   "_cards": [
-   "c1a69b52c5df4b70"
+   "ba9358546322078f"
   ],
   "_cards_in_line_not_played": [
    "2d90c5dfef55db7a"
@@ -5973,9 +5982,6 @@
   "_register": [
    "fc272ad7893f43cc"
   ],
-  "_remainder": [
-   "9e54218445d21f0b"
-  ],
   "_repeat": [
    "c69e01ec7d31b22e"
   ],
@@ -6088,7 +6094,7 @@
    "7b4f6196a146583d"
   ],
   "_split_names": [
-   "329f1aa002831df2"
+   "81457542845aa5e0"
   ],
   "_src": [
    "9c3e3767132a6b90"
@@ -6113,6 +6119,9 @@
   ],
   "_strongest_opp": [
    "75dc6e143da15c6d"
+  ],
+  "_take": [
+   "747add0888a4db5c"
   ],
   "_task_key": [
    "ac26619e433ab44a"
@@ -6143,6 +6152,9 @@
   ],
   "_unique_cards": [
    "4476ecf1f25bd1b9"
+  ],
+  "_unseen": [
+   "725af746dd107593"
   ],
   "_we_know_the_way": [
    "ce6b684b2f6a005c"
@@ -6238,10 +6250,10 @@
    "6a24f80bc622b2c8"
   ],
   "build_world": [
-   "c673fc44f1e2a9dc"
+   "3891eea0ffea49ea"
   ],
   "build_worlds": [
-   "b320842fdcbcbcbf"
+   "26ca8168cb24abb3"
   ],
   "can_activate": [
    "eea364f306581ca4"
@@ -6392,6 +6404,9 @@
   ],
   "deck_coverage": [
    "94370ac15dfb1131"
+  ],
+  "deck_names": [
+   "6453b29fdc92a15e"
   ],
   "default_mulligan": [
    "6df5e097af79a1ca"
@@ -6963,7 +6978,7 @@
    "8c7392269c291a4c"
   ],
   "parse": [
-   "ab82b9961d1ca957"
+   "aebe12f9846e8248"
   ],
   "parse_decklist": [
    "5e0dc68257ee8c88"
@@ -6978,7 +6993,7 @@
    "96211fcc39a9d354"
   ],
   "parse_line": [
-   "9d50ac47dc13e30a"
+   "23a909c491468dab"
   ],
   "parse_printed_keywords": [
    "96211fcc39a9d354"
@@ -7084,7 +7099,7 @@
    "a1fb9346471a847e"
   ],
   "review_turn": [
-   "8f0722d0d915efb3"
+   "2325e51bc52aa834"
   ],
   "robust_diff": [
    "6007040627df5b68"
@@ -7264,7 +7279,7 @@
    "d060fdd51fe39526"
   ],
   "track": [
-   "8b5108603ac564bb"
+   "f04d0a961bfbec37"
   ],
   "truth": [
    "38462f0f1d5bf2c9"

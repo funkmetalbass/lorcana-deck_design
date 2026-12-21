@@ -124,7 +124,11 @@ def review_turn(my_turn, db, my_deck, opp_model, worlds_k=3, iterations=600,
     res["first_choices"] = steps[0]["alternatives"] if steps else []
     eval_iters = iterations * EVAL_FACTOR
     res["best_value"] = position_value(after, eval_iters, random.Random(seed + 7))
-    if my_turn.end is not None:
+    if my_turn.won:
+        res["won"] = True
+        res["your_value"] = 1.0
+        res["cost"] = res["best_value"] - 1.0
+    elif my_turn.end is not None:
         end_worlds = build_worlds(my_turn.end, db, my_deck, opp_model,
                                   worlds_k, seed, warn)
         for w in end_worlds:

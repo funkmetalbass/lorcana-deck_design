@@ -10,7 +10,7 @@ import random
 from collections import Counter
 
 from lorcana.review import logparse, tracker, synthlog, advisor
-from lorcana.review.position import OpponentModel, build_world
+from lorcana.review.position import DeckModel, build_world
 
 db, C, FILLER = cards("infinity")
 M = "test/decks/meta/"
@@ -112,12 +112,73 @@ for k in tot:
     # same-named characters on both boards
     check(f"round trip {k} >= 90% ({100 * rate:.0f}%)", rate >= 0.90)
 
+# --- a real client log (test/logs/) ------------------------------------------
+REAL = "test/logs/game006_vs_emerald_sapphire_mickey_minnie.txt"
+name_ok = lambda n: db.get(n) is not None  # noqa: E731
+E2 = lambda ln: logparse.parse([ln], name_ok=name_ok)[0][0][0]  # noqa: E731
+check("comma card name in a hand",
+      "Malicious, Mean, and Scary" in E2("Player 1's starting hand: Ariel - Determined "
+                                          "Mermaid, Malicious, Mean, and Scary, Dinky - Has the Brains")[2])
+mul = E2("Player 1 mulliganed 2 cards: Winifred - Exasperated Elephant, Ariel - Determined "
+         "Mermaid. Drew: Maudie - Exasperated Nursemaid, Dinky - Has the Brains")
+check("mulligan with names and redraw",
+      mul == ("mulligan", "Player 1", ["Winifred - Exasperated Elephant",
+                                       "Ariel - Determined Mermaid"],
+              ["Maudie - Exasperated Nursemaid", "Dinky - Has the Brains"]), mul)
+chal = E2("Player 1 challenged Mickey Mouse - Detective with Maudie - Exasperated Nursemaid "
+          "| 2 [STRENGTH] dealt 2 dmg to Mickey Mouse - Detective (4/3 [WILLPOWER] - "
+          "banished!), took 0 dmg (1-1 Resist) (0/5 [WILLPOWER])")
+check("challenge with a Resist note",
+      chal == ("challenge", "Player 1", "Maudie - Exasperated Nursemaid",
+               "Mickey Mouse - Detective", 4, 0), chal)
+check("boost", E2("Player 2 boosted Pete - Ghost of Christmas Future (2 cards under)")
+      == ("boost", "Player 2", "Pete - Ghost of Christmas Future", 2))
+check("returned to hand", E2("Goofy - Emerald Champion returned to Player 1's hand")
+      == ("returned", "Goofy - Emerald Champion", "Player 1"))
+check("face-down ink", E2("A card was put into Player 2's inkwell") == ("ink_hidden", "Player 2"))
+check("ability text is not unparsed",
+      E2("Dinky - Has the Brains's GET HIM! deals 1 damage")[0] == "effect")
+
+with open(REAL) as f:
+    rev, _ = logparse.parse(f.read(), name_ok=name_ok)
+check("real log: two challenge lines become one",
+      sum(1 for e, _, _ in rev if e[0] == "challenge") == 1)
+rt = tracker.track(rev, "Player 1", ctype, lambda n: db.get(n).text if db.get(n) else "")
+check("real log: no warnings, nothing unparsed", not rt.warnings and not rt.unparsed,
+      (rt.warnings, rt.unparsed))
+check("real log: 8 turns of yours, the last one won",
+      len(rt.my_turns) == 8 and rt.my_turns[-1].won and rt.my_turns[-1].end.me.lore == 20)
+by = {m.turn: m for m in rt.my_turns}
+st = by[2].start.me.hand_names()
+check("real log: turn-2 hand is the kept 5 + mulligan 2 + draw",
+      len(st) == 8 and None not in st and "Dinky - Has the Brains" in st, st)
+check("real log: Goofy bounced back to hand by turn 14",
+      by[14].start.me.hand_names().count("Goofy - Emerald Champion") == 2
+      and all(c.name != "Goofy - Emerald Champion" for c in by[14].start.me.chars))
+petes = sorted(len(c.under) for c in by[12].start.opp.chars
+               if c.name.startswith("Pete"))
+check("real log: boosts put 1 and 2 cards under the two Petes", petes == [1, 2], petes)
+dmg = sorted(c.damage for c in by[10].end.opp.chars)
+check("real log: the song's damage hit each opposing character once",
+      dmg == [1, 1, 2], dmg)
+check("real log: Mushu went from discard to ink, not to hand",
+      "Mushu - Stealthy Dragon" in by[14].start.opp.ink
+      and "Mushu - Stealthy Dragon" not in by[14].start.opp.discard)
+w = build_world(by[14].end, db, DeckModel(None, {"Dinky - Has the Brains": 4,
+                                                  "Maudie - Exasperated Nursemaid": 4}),
+                DeckModel(None, {"Pete - Ghost of Christmas Future": 4}), seed=1)
+check("real log: a world without decklists pads both decks out",
+      len(w.players[0].deck) > 30 and len(w.players[1].deck) > 30
+      and len(w.players[1].hand) == len(by[14].end.opp.hand))
+check("real log: the face-down cards under the Petes are filled in",
+      sorted(len(c.under) for c in w.my_chars(1) if c.card.name.startswith("Pete")) == [1, 2])
+
 # --- position and advisor ------------------------------------------------------
 A, B = deck(DECKS[0]), deck(DECKS[1])
 log, truths = synthlog.play_logged(A, B, seed=3)
 tr_ = tracker.track(logparse.parse(log)[0], "Player 1", ctype)
 mt = next(m for m in tr_.my_turns if m.turn >= 5 and m.end is not None)
-opp = OpponentModel(B)
+opp = DeckModel(B)
 g = build_world(mt.start, db, A, opp, seed=1)
 check("world: my turn, seat 0 active", g.active == 0 and g.turn == mt.turn)
 check("world: 60 cards each side",
