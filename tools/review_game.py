@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Review a game log: the engine's best line for each of your turns, and how
+much win chance each turn cost you.
+
+    python3 tools/review_game.py game_log.txt --deck my_decks/deck.txt
+    python3 tools/review_game.py game_log.txt --deck my_decks/deck.txt \\
+        --opp-deck meta_decks/set14meta_amber-steel_aggro.txt --out review.md
+    python3 tools/review_game.py live_log.txt --deck my_decks/deck.txt --turns last
+
+Reads finished logs ("--- Turn 3 ---", "Player 1 played ...") and in-progress
+logs ("Turn 3", "You played ... · 3m"); an in-progress log's last turn gets a
+recommendation even though it isn't finished.
+
+Without --opp-deck, the opponent's deck is the file in meta_decks/ or
+opponent_decks/ that best matches the cards they showed; if none fits, the
+cards they showed are used as their deck.
+
+Costs are estimates from the MCTS search (lorcana/mcts.py): a few points of
+noise at the default settings. Raise --iters for steadier numbers; the run
+time grows with it.
+"""
+import argparse
+import glob
+import json
+import multiprocessing as mp
+import os
+import sys
+from collections import Counter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from lorcana.cards import CardDB, parse_decklist  # noqa: E402
+from lorcana.review import logparse, tracker, advisor  # noqa: E402
+from lorcana.review.position import OpponentModel  # noqa: E402
+
+DEFAULT_CARDS = os.path.join(ROOT, "card_lists", "master_list-infinity.json")
+DECK_DIRS = ("meta_decks", "opponent_decks")
+
+_G = {}   # shared with worker processes (fork)
+
+
+def load_deck(path, db):
+    cards, errors, warnings = parse_decklist(path, db)
+    for e in errors:
+        print(f"{path}: {e}", file=sys.stderr)
+    if errors:
+        sys.exit(1)
+    return cards
+
+
+def opp_seen(events, opp_label):
+    """Every card the opponent showed this game, with the most copies seen
+    at one time approximated by total sightings capped at 4."""
+    seen = Counter()
+    for ev, _, _ in events:
+        if ev[0] in ("ink", "play", "shift", "sing", "discard") and ev[1] == opp_label:
+            seen[ev[2]] += 1
+        elif ev[0] == "draw" and ev[1] == opp_label:
+            seen.update(ev[2])
+    return Counter({n: min(4, k) for n, k in seen.items()})
+
+
+def pick_opp_deck(seen, db):
+    """(path, cards, coverage) of the known deck that best explains `seen`."""
+    best = None
+    for d in DECK_DIRS:
+        for path in sorted(glob.glob(os.path.join(ROOT, d, "*.txt"))):
+            try:
+                cards, errors, _ = parse_decklist(path, db)
+            except Exception:
+                continue
+            if errors or len(cards) < 40:
+                continue
+            have = Counter(c.name.lower() for c in cards)
+            hit = sum(min(k, have[n.lower()]) for n, k in seen.items())
+            miss = sum(k for n, k in seen.items() if have[n.lower()] == 0)
+            score = hit - 2 * miss
+            if best is None or score > best[0]:
+                best = (score, path, cards, hit / max(1, sum(seen.values())))
+    if best is None:
+        return None, None, 0.0
+    return best[1], best[2], best[3]
+
+
+def _work(i):
+    mt = _G["turns"][i]
+    warns = []
+    res = advisor.review_turn(mt, _G["db"], _G["my_deck"], _G["opp"],
+                              worlds_k=_G["worlds"], iterations=_G["iters"],
+                              seed=_G["seed"] + mt.turn, warn=warns.append)
+    res["warnings"] = sorted(set(warns))
+    res["my_n"] = _G["my_n"][mt.turn]
+    return res
+
+
+def pct(v):
+    return "-" if v is None else f"{100 * v:.0f}%"
+
+
+def my_lines(lines, me):
+    return [ln for ln in lines if ln.startswith(me)]
+
+
+def render(results, meta):
+    out = [f"# Game review: {meta['log']}", ""]
+    out.append(f"- **You:** {meta['me']} ({meta['deck']})")
+    out.append(f"- **Opponent's deck:** {meta['opp_source']}")
+    out.append(f"- **Search:** {meta['iters']} iterations over {meta['worlds']} "
+               f"sampled worlds per decision")
+    out.append("")
+    scored = [r for r in results if r.get("cost") is not None]
+    if scored:
+        out.append("## Turns that cost the most")
+        out.append("")
+        out.append("| Turn | Your line | Engine's line | Cost | Cards in the engine's line you didn't play |")
+        out.append("|---|---|---|---|---|")
+        for r in sorted(scored, key=lambda r: -r["cost"])[:8]:
+            out.append(f"| {r['turn']} | {pct(r['your_value'])} | {pct(r['best_value'])} "
+                       f"| {100 * r['cost']:+.0f} pts | "
+                       f"{', '.join(dict.fromkeys(r.get('unused_in_line') or [])) or '-'} |")
+        out.append("")
+        out.append("Values are estimated win chances one move into the opponent's next "
+                   "turn. Costs under about 5 points are within the search's noise.")
+        out.append("")
+    out.append("## Turn by turn")
+    for k, r in enumerate(results):
+        out.append("")
+        tag = f"your turn {r.get('my_n', k + 1)}"
+        if r.get("cost") is not None:
+            tag += f", cost {100 * r['cost']:+.0f} pts"
+        elif "best_value" in r:
+            tag += ", in progress"
+        head = f"### Turn {r['turn']} ({tag})"
+        out.append(head)
+        if "board" not in r:
+            out.append("No position to rebuild for this turn.")
+            continue
+        out.append("")
+        out.append("```")
+        out.extend(r["board"])
+        out.append("```")
+        yours = my_lines(r["lines"], meta["me"])
+        out.append("")
+        out.append("**What you did:**")
+        out.extend([f"- {ln}" for ln in yours] or ["- (nothing logged yet)"])
+        out.append("")
+        out.append(("**Engine's line from here**" if r.get("from_now") else "**Engine's line**")
+                   + f" (ends at {pct(r.get('best_value'))}):")
+        for k, st in enumerate(r["recommended"], 1):
+            out.append(f"{k}. {st['text']}" + (f" ({pct(st['value'])})"
+                                               if st["value"] is not None else ""))
+        if r.get("your_value") is not None:
+            out.append("")
+            out.append(f"Your line ends at {pct(r['your_value'])}.")
+        alts = r.get("first_choices") or []
+        if len(alts) > 1:
+            out.append("")
+            out.append("First moves the search weighed:")
+            out.append("")
+            out.append("| Move | Visits | Value |")
+            out.append("|---|---|---|")
+            for text, n, v in alts:
+                out.append(f"| {text} | {n} | {pct(v)} |")
+        if r.get("warnings"):
+            out.append("")
+            out.append("<details><summary>Rebuild warnings</summary>\n")
+            out.extend(f"- {w}" for w in r["warnings"])
+            out.append("\n</details>")
+    if meta["tracker_warnings"] or meta["unparsed"]:
+        out.append("")
+        out.append("## Log lines the reviewer couldn't use")
+        out.append("")
+        out.append("These can leave a rebuilt position slightly off "
+                   "(a missing lore gain, a card that moved zones).")
+        out.append("")
+        out.extend(f"- {w}" for w in meta["tracker_warnings"][:40])
+        out.extend(f"- line {n}: `{t}`" for n, t in meta["unparsed"][:40])
+    out.append("")
+    out.append("## What the rebuild leaves out")
+    out.append("")
+    out.append("Effects that last a turn or more (\"this turn\", \"until your next turn\"), "
+               "characters at locations, and ink drops aren't rebuilt. Cards you never "
+               "revealed are sampled from your deck, and the opponent's hand is sampled "
+               "from their deck, so the engine doesn't see their real hand.")
+    return "\n".join(out) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("log")
+    ap.add_argument("--deck", required=True, help="your decklist")
+    ap.add_argument("--opp-deck", help="the opponent's decklist (default: best match)")
+    ap.add_argument("--me", help='"Player 1" or "Player 2" (default: the one '
+                                 "whose cards match your deck)")
+    ap.add_argument("--cards", default=DEFAULT_CARDS)
+    ap.add_argument("--turns", default="all",
+                    help='"all", "last", or turn numbers like 5,7,9')
+    ap.add_argument("--iters", type=int, default=600,
+                    help="MCTS iterations per decision, split across worlds")
+    ap.add_argument("--worlds", type=int, default=3,
+                    help="hidden-card samples per position")
+    ap.add_argument("--workers", type=int, default=os.cpu_count() or 1)
+    ap.add_argument("--hand", help='your hand on the last turn, ";"-separated, '
+                    "for cards the log never shows (live games)")
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--out", help="write the markdown report here (default: stdout)")
+    ap.add_argument("--json", help="also write the raw results as JSON")
+    args = ap.parse_args()
+
+    db = CardDB(args.cards)
+    my_deck = load_deck(args.deck, db)
+    with open(args.log, encoding="utf-8") as f:
+        events, partial = logparse.parse(f.read())
+    me = args.me or ("Player 1" if partial else
+                     tracker.guess_me(events, [c.name for c in my_deck]))
+    opp_label = "Player 2" if me == "Player 1" else "Player 1"
+
+    def ctype(name):
+        c = db.get(name)
+        return c.card_type if c else None
+
+    t = tracker.track(events, me, ctype)
+
+    seen = opp_seen(events, opp_label)
+    if args.opp_deck:
+        opp = OpponentModel(load_deck(args.opp_deck, db), seen,
+                            os.path.relpath(args.opp_deck))
+    else:
+        path, cards, cov = pick_opp_deck(seen, db)
+        if path and cov >= 0.6:
+            opp = OpponentModel(cards, seen,
+                                f"{os.path.relpath(path, ROOT)} (best match: "
+                                f"{100 * cov:.0f}% of the cards they showed; "
+                                f"pass --opp-deck to set it)")
+        else:
+            opp = OpponentModel(None, seen,
+                                "the cards they showed this game (no known deck "
+                                "matched; pass --opp-deck for better advice)")
+
+    turns = [mt for mt in t.my_turns if mt.start is not None]
+    my_n = {mt.turn: k for k, mt in enumerate(turns, 1)}
+    if args.hand and turns:
+        names = [n.strip() for n in args.hand.split(";") if n.strip()]
+        bad = [n for n in names if db.get(n) is None]
+        if bad:
+            sys.exit(f"--hand: not in the card list: {', '.join(bad)}")
+        names = [db.get(n).name for n in names]
+        last = turns[-1]
+        for snap in (last.start, last.now, last.end):
+            if snap is not None:
+                extra = tracker.name_hand(snap, names)
+        if extra > 0:
+            print(f"--hand: {extra} more card(s) than unrevealed slots; extras ignored",
+                  file=sys.stderr)
+    if args.turns == "last":
+        turns = turns[-1:]
+    elif args.turns != "all":
+        want = {int(x) for x in args.turns.split(",") if x.strip()}
+        turns = [mt for mt in turns if mt.turn in want]
+    if not turns:
+        sys.exit("no turns of yours found in the log (check --me)")
+
+    _G.update(turns=turns, my_n=my_n, db=db, my_deck=my_deck, opp=opp, iters=args.iters,
+              worlds=args.worlds, seed=args.seed)
+    print(f"reviewing {len(turns)} turn(s) as {me}; opponent deck: {opp.source}",
+          file=sys.stderr)
+    idx = list(range(len(turns)))
+    if args.workers > 1 and len(turns) > 1:
+        ctx = mp.get_context("fork")
+        with ctx.Pool(min(args.workers, len(turns))) as pool:
+            results = []
+            for r in pool.imap(_work, idx):
+                results.append(r)
+                print(f"  turn {r['turn']} done", file=sys.stderr)
+    else:
+        results = []
+        for i in idx:
+            results.append(_work(i))
+            print(f"  turn {results[-1]['turn']} done", file=sys.stderr)
+
+    meta = {"log": os.path.basename(args.log), "me": me,
+            "deck": os.path.relpath(args.deck), "opp_source": opp.source,
+            "iters": args.iters, "worlds": args.worlds,
+            "tracker_warnings": t.warnings, "unparsed": t.unparsed}
+    text = render(results, meta)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"wrote {args.out}", file=sys.stderr)
+    else:
+        sys.stdout.write(text)
+    if args.json:
+        def clean(r):
+            r = dict(r)
+            r["recommended"] = [{k: v for k, v in st.items() if k != "action"}
+                                for st in r.get("recommended", [])]
+            return r
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump({"meta": meta, "turns": [clean(r) for r in results]}, f, indent=2)
+
+
+if __name__ == "__main__":
+    main()

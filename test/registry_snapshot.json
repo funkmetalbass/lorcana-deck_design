@@ -3348,6 +3348,15 @@
   "CharInPlay.clone": [
    "a6eb6bf66a35c10f"
   ],
+  "Copy.__init__": [
+   "39c33c481db5601e"
+  ],
+  "Copy.__repr__": [
+   "b577ef72379735e8"
+  ],
+  "Copy.clone": [
+   "0f18c90980a38805"
+  ],
   "DeckTracker.__init__": [
    "de21b7f953d72188"
   ],
@@ -3582,8 +3591,14 @@
   "LocInPlay.clone": [
    "1c5e308b5eb657b6"
   ],
+  "MyTurn.__init__": [
+   "6d675ac3885dc567"
+  ],
   "Node.__init__": [
    "b316fc667b03e258"
+  ],
+  "OpponentModel.__init__": [
+   "930dab66297b905e"
   ],
   "PlayerState.__init__": [
    "89ecf15a3753ad76"
@@ -3602,6 +3617,66 @@
   ],
   "PlayerState.ink_ready.set": [
    "709c5043fea28cbe"
+  ],
+  "Side.__init__": [
+   "18142e2049c3a23c"
+  ],
+  "Side.hand_names": [
+   "8f84d389f9b09798"
+  ],
+  "Side.known_out_of_deck": [
+   "6a6a2e227e48a59d"
+  ],
+  "Side.permanents": [
+   "81b907589aa00176"
+  ],
+  "Side.snapshot": [
+   "94287fcff86f3b8b"
+  ],
+  "Slot.__init__": [
+   "1ae05c03534eb86d"
+  ],
+  "Slot.__repr__": [
+   "8baf2e92d4c8e6ad"
+  ],
+  "Snapshot.__init__": [
+   "4e5756fe04e825e9"
+  ],
+  "Tracker.__init__": [
+   "996907d89cf198bd"
+  ],
+  "Tracker._close_my_turn": [
+   "4a3bc9f61477f63e"
+  ],
+  "Tracker._draw": [
+   "5e05b499dcc755e8"
+  ],
+  "Tracker._find": [
+   "1f24219492dc3934"
+  ],
+  "Tracker._find_any": [
+   "eb9348e52c663359"
+  ],
+  "Tracker._leave_hand": [
+   "5c0aaff1ffffee16"
+  ],
+  "Tracker._snap": [
+   "4cb4a998e7a3ce45"
+  ],
+  "Tracker.feed": [
+   "ae9ad1d1e3a44e88"
+  ],
+  "Tracker.finish": [
+   "0576cd8ae85ecc4e"
+  ],
+  "Tracker.other": [
+   "9d84024cfe599d23"
+  ],
+  "Tracker.side": [
+   "b275828583f2ed17"
+  ],
+  "Tracker.warn": [
+   "e3b06132f344db05"
   ],
   "_BoardDict.__delitem__": [
    "b585a646ee163f16"
@@ -3708,8 +3783,14 @@
   "__getattr__": [
    "04b4323a3129eaf9"
   ],
+  "_action_line": [
+   "30c5ebfcc81115ea"
+  ],
   "_action_to_inkwell": [
    "d92958b6ccfc3ade"
+  ],
+  "_after_line": [
+   "7d597a9f4318a7e6"
   ],
   "_all_perms": [
    "c4cd7fb19120478b"
@@ -3818,6 +3899,12 @@
   ],
   "_card_value": [
    "281abde9e0d19d78"
+  ],
+  "_cards": [
+   "c1a69b52c5df4b70"
+  ],
+  "_cards_in_line_not_played": [
+   "2d90c5dfef55db7a"
   ],
   "_cards_under": [
    "26c017b5e56bb877"
@@ -4244,6 +4331,9 @@
   ],
   "_desperate_plan": [
    "3c7492b2b9fa8194"
+  ],
+  "_diff": [
+   "45d0ba52e4866a7b"
   ],
   "_discard_all_to_inkwell": [
    "8b26fb9ea5ea93f8"
@@ -5883,6 +5973,9 @@
   "_register": [
    "fc272ad7893f43cc"
   ],
+  "_remainder": [
+   "9e54218445d21f0b"
+  ],
   "_repeat": [
    "c69e01ec7d31b22e"
   ],
@@ -5994,11 +6087,17 @@
   "_source_damaged": [
    "7b4f6196a146583d"
   ],
+  "_split_names": [
+   "329f1aa002831df2"
+  ],
   "_src": [
    "9c3e3767132a6b90"
   ],
   "_stat_all": [
    "4a704160cf33f8f5"
+  ],
+  "_state": [
+   "b518c0ffc31958fe"
   ],
   "_statics": [
    "0530b0be31360035"
@@ -6078,6 +6177,9 @@
   "after_damage": [
    "e032caa011e2b6c0"
   ],
+  "aggregate_search": [
+   "0a79b01fb2fc941c"
+  ],
   "all_cards_inkable": [
    "dbe10361189d0b5d"
   ],
@@ -6134,6 +6236,12 @@
   ],
   "boost_cost": [
    "6a24f80bc622b2c8"
+  ],
+  "build_world": [
+   "c673fc44f1e2a9dc"
+  ],
+  "build_worlds": [
+   "b320842fdcbcbcbf"
   ],
   "can_activate": [
    "eea364f306581ca4"
@@ -6290,6 +6398,9 @@
   ],
   "defender_returns_when_challenged": [
    "8e559835f7943919"
+  ],
+  "describe": [
+   "6eb637f0c7d0de53"
   ],
   "determinize": [
    "c246f6f3bde9015a"
@@ -6583,6 +6694,9 @@
   "greedy_policy": [
    "9415c784f6a868b3"
   ],
+  "guess_me": [
+   "b9728065193325e7"
+  ],
   "hand": [
    "8b3df3ecc751463e"
   ],
@@ -6634,6 +6748,9 @@
   ],
   "is_hunny": [
    "48896ddd88509318"
+  ],
+  "is_partial": [
+   "777fd20150ac6445"
   ],
   "is_sample": [
    "46bf1107be3e1eb4"
@@ -6746,6 +6863,12 @@
   "mutate": [
    "d2b19718e4fabe11"
   ],
+  "name_hand": [
+   "a34eb2815d79997e"
+  ],
+  "normalize_partial": [
+   "b4e201080e382d0d"
+  ],
   "note_card_under": [
    "4840243c32c4e2e9"
   ],
@@ -6839,6 +6962,9 @@
   "paired_var": [
    "8c7392269c291a4c"
   ],
+  "parse": [
+   "ab82b9961d1ca957"
+  ],
   "parse_decklist": [
    "5e0dc68257ee8c88"
   ],
@@ -6850,6 +6976,9 @@
   ],
   "parse_keywords": [
    "96211fcc39a9d354"
+  ],
+  "parse_line": [
+   "9d50ac47dc13e30a"
   ],
   "parse_printed_keywords": [
    "96211fcc39a9d354"
@@ -6869,6 +6998,9 @@
   "pick_filler": [
    "55a6d3bbdd243bfd"
   ],
+  "play_logged": [
+   "359c3fcde5c88f3f"
+  ],
   "play_param_options": [
    "28ff6767d241ef25"
   ],
@@ -6880,6 +7012,9 @@
   ],
   "pool_capacity": [
    "a1f81b36ff313b96"
+  ],
+  "position_value": [
+   "aa2a6cee96858228"
   ],
   "pre_challenge": [
    "65724257b3f14ed1"
@@ -6904,6 +7039,9 @@
   ],
   "read_seed_deck": [
    "63b843c4218b10bb"
+  ],
+  "recommend_line": [
+   "54ebe5d053781cde"
   ],
   "redirect_damage": [
    "149c1dee19007462"
@@ -6944,6 +7082,9 @@
   ],
   "resist": [
    "a1fb9346471a847e"
+  ],
+  "review_turn": [
+   "8f0722d0d915efb3"
   ],
   "robust_diff": [
    "6007040627df5b68"
@@ -7121,6 +7262,12 @@
   ],
   "tournament_select": [
    "d060fdd51fe39526"
+  ],
+  "track": [
+   "8b5108603ac564bb"
+  ],
+  "truth": [
+   "38462f0f1d5bf2c9"
   ],
   "validate_coconut_deck": [
    "941b87e2d2bda1db"
