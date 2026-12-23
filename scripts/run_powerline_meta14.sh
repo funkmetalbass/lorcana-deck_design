@@ -3,7 +3,7 @@
 # Powerline deck vs the Set 14 Core meta (all decks in meta_decks/).
 #
 # Hard constraint: every deck the search makes meets the copy floors in
-# REQUIRE below, has at least MIN_SONGS songs and at most MAX_UNINKABLE copies
+# REQUIRE below, has at least MIN_SONGS songs and MIN_ONE_DROPS 1-cost permanents, and at most MAX_UNINKABLE copies
 # of uninkable cards. Enforced by `run.py deckbuild --force` and re-checked on
 # the result by tools/check_deck.py --require.
 #
@@ -42,6 +42,7 @@
 #   FIELD_GLOB="meta_decks/*ruby*.txt" ...    # test against a subset
 #   PY=python3.12 RUN=runs/box2 scripts/run_powerline_meta14.sh  # per-machine interpreter/output dir
 #   POOL=pools/other.txt scripts/run_powerline_meta14.sh  # search a different pool
+#   scripts/run_powerline_meta14.sh --min-one-drops 8  # floor on 1-cost cards
 #   FROM=4 scripts/run_powerline_meta14.sh          # resume at a step (checkpoints
 #                                             # also resume inside a step)
 #   EARLY_STOP=0 scripts/run_powerline_meta14.sh    # play every game in steps 1, 5, 6
@@ -51,6 +52,10 @@
 # =============================================================================
 set -euo pipefail
 
+# command-line flags (everything else is set by environment variables below)
+#   --min-one-drops N   every searched deck has at least N copies of 1-cost
+#                       characters, items and locations (default 0, or the
+#                       MIN_ONE_DROPS environment variable)
 ROOT=${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}   # repo root
 PY=${PY:-python3}
 DB="$ROOT/card_lists/master_list-core.json"
@@ -65,13 +70,16 @@ POOL=${POOL-pools/powerline_ruby-amethyst.txt}
 # Copy floors, one "NAME:N" per card. Each becomes its own --force (deckbuild)
 # and --require (check_deck) flag.
 REQUIRE=( "Powerline - World's Greatest Rock Star:4"
-#          "Powerline - Taking the Stage:2"
+          "Powerline - Taking the Stage:2"
 #	  "Powerline - Musical Superstar:2"
 	  "Peg - Late-Night Vocalist:2")
 # minimum number of songs in every deck the search makes (run.py deckbuild --min-songs)
 MIN_SONGS=${MIN_SONGS:-12}
+# minimum copies of 1-cost permanents (characters, items, locations) in every
+# searched deck (run.py deckbuild --min-one-drops)
 # maximum copies of uninkable cards in every searched deck (run.py deckbuild --max-uninkable)
 MAX_UNINKABLE=${MAX_UNINKABLE:-14}
+MIN_ONE_DROPS=${MIN_ONE_DROPS:-8}
 FORCE=();    for r in "${REQUIRE[@]}"; do FORCE+=(--force "$r"); done
 REQ_ARGS=(); for r in "${REQUIRE[@]}"; do REQ_ARGS+=(--require "$r"); done
 # Early stopping in steps 1, 5 and 6 (lorcana/analysis/early_stop.py): games are
@@ -108,7 +116,7 @@ log()  { echo "=== $* [$(date '+%F %T')]" | tee -a "$RUN/run.log"; }
 step() { [ "$FROM" -le "$1" ]; }
 
 # deckbuild options shared by steps 2-4: the Powerline floor and robust fitness
-BUILD_OPTS=( "${FORCE[@]}" --min-songs "$MIN_SONGS" --max-uninkable "$MAX_UNINKABLE" --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
+BUILD_OPTS=( "${FORCE[@]}" --min-songs "$MIN_SONGS" --min-one-drops "$MIN_ONE_DROPS" --max-uninkable "$MAX_UNINKABLE" --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
 
 # ---------------------------------------------------------------- 0 ---------
 log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks"
@@ -137,6 +145,20 @@ open(sys.argv[3], "w").write("".join(f"1 {n}\n" for n in names))
 print(f"{sys.argv[3]}: {len(names)} cards (all Core {'/'.join(sorted(inks))})")
 EOF
 fi
+
+# deckbuild clamps a floor the pool can't supply, so check it here instead
+"$PY" - "$DB" "$FULL" "$MIN_ONE_DROPS" <<'EOF'
+import sys
+sys.path.insert(0, ".")
+from lorcana.cards import CardDB
+db = CardDB(sys.argv[1]); need = int(sys.argv[3])
+names = [l.strip().split(" ", 1)[1] for l in open(sys.argv[2]) if l.strip() and not l.startswith("#")]
+ones = sorted({n for n in names if db.cards[n].cost == 1 and db.cards[n].card_type != "Action"})
+if 4 * len(ones) < need:
+    sys.exit(f"MIN_ONE_DROPS={need} but the pool has only {4*len(ones)} copies of 1-cost "
+             f"permanents ({', '.join(ones) or 'none'}). Add 1-drops to the pool or lower --min-one-drops.")
+print(f"1-drops in pool: {len(ones)} cards, up to {4*len(ones)} copies (floor {need})")
+EOF
 
 # seed decks: anything in seeds/ for this pair, plus the meta lists in these inks
 SEEDS=()
