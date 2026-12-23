@@ -41,7 +41,7 @@ def main():
             break
     if fin.get("best_g"):
         write(fin["best_g"], f"{prefix}_best.txt")
-        print(f"{prefix}_best.txt  best-ever greedy fitness={fin.get('best_f', 0):.3f}")
+        print(f"{prefix}_best.txt  best-ever fitness={fin.get('best_f', 0):.3f}")
 
 
 if __name__ == "__main__":

@@ -1029,9 +1029,10 @@ def _format_report(finalists, vfits, vorder, by_name, field_paths,
     L.append("  curve: " + "  ".join(f"{c}:{_curve[c]}"
                                      for c in sorted(_curve)))
     L.append("\nCAVEATS")
-    L.append("  * The GA searched with a WEAK policy; greedy undervalues decks that")
-    L.append("    need clever sequencing. The MCTS pass re-ranks finalists but cannot")
-    L.append("    recover a strong deck the search never explored.")
+    if pol == "greedy":
+        L.append("  * The GA searched with a WEAK policy; greedy undervalues decks that")
+        L.append("    need clever sequencing. The MCTS pass re-ranks finalists but cannot")
+        L.append("    recover a strong deck the search never explored.")
     L.append("  * This is a local optimum tuned to THIS field. A deck that beats these")
     L.append("    opponents may fold to a different one. Re-run with a wider field.")
     L.append("  * Confirm the champion with `gauntlet` before trusting it, and use")
