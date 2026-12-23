@@ -7,10 +7,9 @@
 # of uninkable cards. Enforced by `run.py deckbuild --force` and re-checked on
 # the result by tools/check_deck.py --require.
 #
-# Card pool: every GA step draws only from POOL (default
-# pools/powerline_ruby-amethyst.txt). Set POOL= (empty) to go back to the
-# generated pools: build_pool.py for steps 3-4 and every Core card in the two
-# inks for step 2.
+# Card pool: every GA step draws only from POOL.
+# Set POOL= (empty) to go back to the generated pools: build_pool.py for steps
+# 3-4 and every Core card in the two inks for step 2.
 #
 # Steps
 #   0  preflight   pools built, seeds legal, every card implemented
@@ -66,7 +65,7 @@ LAMBDA=${LAMBDA:-1.0}
 SMOKE=${SMOKE:-0}
 FROM=${FROM:-0}
 # Hand-made card pool for every GA step (empty = generated pools, see header).
-POOL=${POOL-pools/powerline_ruby-amethyst.txt}
+POOL=${POOL-pools/powerline_ruby-amethyst_meta14.txt}
 # Copy floors, one "NAME:N" per card. Each becomes its own --force (deckbuild)
 # and --require (check_deck) flag.
 REQUIRE=( "Powerline - World's Greatest Rock Star:4"
