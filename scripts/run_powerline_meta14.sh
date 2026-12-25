@@ -87,7 +87,7 @@ MIN_SONGS=${MIN_SONGS:-12}
 # searched deck (run.py deckbuild --min-one-drops)
 # maximum copies of uninkable cards in every searched deck (run.py deckbuild --max-uninkable)
 MAX_UNINKABLE=${MAX_UNINKABLE:-14}
-MIN_ONE_DROPS=${MIN_ONE_DROPS:-8}
+MIN_ONE_DROPS=${MIN_ONE_DROPS:-7}
 FORCE=();    for r in "${REQUIRE[@]}"; do FORCE+=(--force "$r"); done
 REQ_ARGS=(); for r in "${REQUIRE[@]}"; do REQ_ARGS+=(--require "$r"); done
 # Early stopping in steps 1, 5 and 6 (lorcana/analysis/early_stop.py): games are
