@@ -75,10 +75,11 @@ FROM=${FROM:-0}
 # Hand-made card pool for every GA step (empty = generated pools, see header).
 POOL=${POOL-pools/powerline_ruby-amethyst_meta14.txt}
 # Copy floors, one "NAME:N" per card. Each becomes its own --force (deckbuild)
-# and --require (check_deck) flag.
+# and --require (check_deck) flag. "A|B|C:N" means at least N copies of any ONE
+# of them; the GA picks which (and may play more than one).
 REQUIRE=( "Powerline - World's Greatest Rock Star:4"
-          "Powerline - Taking the Stage:2"
-#	  "Powerline - Musical Superstar:2"
+          # a shift target for World's Greatest Rock Star
+          "Powerline - Taking the Stage|Powerline - Musical Superstar|Morph - Little Imitator:2"
 	  "Peg - Late-Night Vocalist:2")
 # minimum number of songs in every deck the search makes (run.py deckbuild --min-songs)
 MIN_SONGS=${MIN_SONGS:-12}
@@ -158,13 +159,13 @@ EOF
 fi
 
 # A GA checkpoint resumes whenever its pool PATH matches, so one left in $RUN by
-# a greedy run, or by a run on another pool, would be picked up as if it were
+# a greedy run, or by a run on another pool or with other copy floors, would be picked up as if it were
 # this search. Stamp the folder and refuse a mismatch.
-STAMP="fitness=mcts:$S2_ITERS:$S3_ITERS:$S4_ITERS pool=$(sort "$FULL" | cksum | cut -d' ' -f1)"
+STAMP="fitness=mcts:$S2_ITERS:$S3_ITERS:$S4_ITERS pool=$(sort "$FULL" | cksum | cut -d' ' -f1) require=$(printf '%s\n' "${REQUIRE[@]}" | cksum | cut -d' ' -f1)"
 if [ "$FROM" -le 4 ] && ls "$RUN"/s[234].ck >/dev/null 2>&1 \
     && [ "$(cat "$RUN/search.stamp" 2>/dev/null)" != "$STAMP" ]; then
   echo "ERROR: $RUN holds GA checkpoints from a different search (greedy, another"
-  echo "pool or other iterations). Use a new folder, e.g. RUN=runs/powerline_mcts $0"
+  echo "pool, other copy floors or other iterations). Use a new folder, e.g. RUN=runs/powerline_mcts $0"
   exit 1
 fi
 if step 4; then echo "$STAMP" > "$RUN/search.stamp"; fi

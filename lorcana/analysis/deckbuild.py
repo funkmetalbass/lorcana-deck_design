@@ -93,7 +93,8 @@ def configure(force=None, min_songs=0, min_one_drops=0, max_uninkable=None):
 
 def parse_force(specs):
     """["NAME:N", ...] -> {NAME: N}. The count follows the LAST colon, so card
-    names containing colons work."""
+    names containing colons work. "A|B|C:N" is an either/or floor: at least N
+    copies of ONE of the names (see _pick_alternative)."""
     force = {}
     for f in specs:
         name, _, n = f.rpartition(":")
@@ -185,6 +186,15 @@ def genome_inks(g, by_name):
     return set().union(*(by_name[n].ink_types for n in g)) if g else set()
 
 
+def _pick_alternative(names, g, rng):
+    """Which card of an either/or floor carries it in this genome: the one the
+    deck already plays most, ties (including "none yet") broken at random. So a
+    deck that meets the floor is left alone, and the search is free to move
+    between the alternatives."""
+    top = max(g.get(n, 0) for n in names)
+    return rng.choice([n for n in names if g.get(n, 0) == top])
+
+
 def repair(g, pool, rng, ink_pair=None):
     """Force a genome back into legality: <=2 inks, 1..4 copies, exactly 60."""
     by_name = {c.name: c for c in pool}
@@ -226,8 +236,19 @@ def repair(g, pool, rng, ink_pair=None):
     # (with a one-time warning) rather than silently reintroduced as illegal.
     forced = {}
     for name, floor in FORCE.items():
+        if "|" in name:   # either/or floor
+            alts = [n.strip() for n in name.split("|")]
+            ok = [n for n in alts if any(c.name == n for c in legal)]
+            if len(ok) < len(alts) and not _FORCE_WARNED.get(name):
+                print(f"WARNING: not in the pool or off-ink, so not available "
+                      f"for the either/or floor: "
+                      f"{', '.join(n for n in alts if n not in ok)}")
+                _FORCE_WARNED[name] = True
+            if not ok:
+                continue
+            name = _pick_alternative(ok, g, rng)
         if name in by_name and any(c.name == name for c in legal):
-            fl = min(MAX_COPIES, max(1, floor))
+            fl = max(forced.get(name, 0), min(MAX_COPIES, max(1, floor)))
             forced[name] = fl
             g[name] = max(g.get(name, 0), fl)
         elif name in by_name and not _FORCE_WARNED.get(name):

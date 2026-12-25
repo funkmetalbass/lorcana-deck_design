@@ -162,6 +162,20 @@ _u, _f4 = _neutral_drift(seed)
 check("no-selection drift keeps a meta-like shape (<= 22 cards, >= 5 four-ofs)",
       _u <= 22 and _f4 >= 5, f"unique {_u:.1f}, four-ofs {_f4:.1f}")
 
+# --- either/or floors ("A|B|C:N") ---------------------------------------------
+_alts = sorted(c.name for c in pool if c.name != POWERLINE)[:3]
+D.configure(D.parse_force(["|".join(_alts) + ":2"]))
+_r = random.Random(3)
+_gs = [D.random_genome(pool, _r, INKS) for _ in range(60)]
+check("either/or: every deck has 2+ copies of one alternative",
+      all(max(g.get(n, 0) for n in _alts) >= 2 for g in _gs))
+_had = [D.repair({n: 2}, pool, _r, INKS) for n in _alts for _ in range(5)]
+check("either/or: the alternative a deck already plays is kept",
+      all(g.get(_alts[i // 5], 0) >= 2 for i, g in enumerate(_had)))
+check("either/or: the search reaches every alternative",
+      all(any(g.get(n, 0) >= 2 for g in _gs) for n in _alts))
+D.configure()
+
 # --- the same --seed gives the same deck in every process ---------------------
 # (Python randomizes string hashing per process; set iteration order must not
 # reach the search. It did until Dec 16, through the cluster seeds and

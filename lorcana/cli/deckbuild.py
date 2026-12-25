@@ -59,7 +59,8 @@ def register(sub):
     # deck constraints and search options (formerly tools/deckbuild_plus.py)
     s.add_argument("--force", action="append", default=[], metavar="NAME:N",
                    help="every deck holds at least N copies of NAME "
-                        "(repeatable; default: nothing forced)")
+                        "(repeatable; default: nothing forced). "
+                        "'A|B|C:N' = at least N copies of any one of them")
     s.add_argument("--min-songs", type=int, default=0,
                    help="floor on song copies (default 0 = none)")
     s.add_argument("--min-one-drops", type=int, default=0,
