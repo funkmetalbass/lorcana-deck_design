@@ -495,23 +495,39 @@ def random_genome(pool, rng, ink_pair=None):
 
 
 def seeded_genomes(pool, rng, n, ink_pair=None, seed_decks=()):
-    """Generation 0's seeded half: the seed decks first (each repaired, plus
-    two light mutants of it, so the seed's region of deck-space is explored
-    rather than a single point), then cluster seeds for the rest.
+    """Generation 0's seeded half: every seed deck first (repaired), then two
+    rounds of light mutants of them, so each seed's region of deck-space is
+    explored rather than a single point, then cluster seeds for the rest. When
+    the slots run out it is mutants that are left out, not seed decks. (Until
+    Dec 25 each seed was followed by its mutants, so with 8 slots the last 2 of
+    5 seed decks never played.)
 
     seed_decks: [(path, genome)], e.g. from read_seed_deck. Repaired, so the
     forced floors and the ink limits still apply."""
     names = {c.name for c in pool}
-    out = []
+    seeds = []
     for p, g in seed_decks:
+        base = os.path.basename(p)
         miss = [k for k in g if k not in names]
         if miss:
-            print(f"seed deck {os.path.basename(p)}: "
+            print(f"seed deck {base}: "
                   f"{len(miss)} card(s) not in pool, dropped: "
                   f"{', '.join(miss[:5])}")
-        out.append(repair(dict(g), pool, rng, ink_pair))
-        for _ in range(2):
-            out.append(mutate(dict(out[-1]), pool, rng, 0.15, ink_pair))
+        fixed = repair(dict(g), pool, rng, ink_pair)
+        if fixed in seeds:
+            print(f"seed deck {base}: same as an earlier seed deck, skipped")
+            continue
+        lost = sum(max(0, k - fixed.get(c, 0)) for c, k in g.items())
+        print(f"seed deck {base}: "
+              + (f"{lost} of its {genome_size(g)} cards replaced to fit the "
+                 f"pool and the deck constraints" if lost else
+                 "enters the search unchanged"))
+        seeds.append(fixed)
+    if len(seeds) > n:
+        print(f"WARNING: {len(seeds)} seed decks but only {n} seeded slots "
+              f"(half of --pop); the last {len(seeds) - n} are left out.")
+    out = seeds + [mutate(dict(g), pool, rng, 0.15, ink_pair)
+                   for _ in range(2) for g in seeds]
     out = out[:n]
     return out + _cluster_genomes(pool, rng, n - len(out), ink_pair)
 
@@ -572,7 +588,8 @@ def _init_fit(db_path, field_paths):
 
 def _fit_task(args):
     """(gid, serialized_genome, opp_idx, seed, seat0, pol, iters)
-    -> (gid, opp_idx, won)"""
+    -> (gid, opp_idx, seat0, won). Seat 0 goes first, so seat0 = the genome
+    was on the play."""
     gid, gser, opp_idx, seed, seat0, pol_name, iters = args
     db = _W["db"]
     by_name = db.cards
@@ -583,18 +600,34 @@ def _fit_task(args):
     polU = make_policy(pol_name, iters, seed=seed * 2 + 1)
     polO = make_policy(pol_name, iters, seed=seed * 2 + 2)
     won = _play(deck, deckO, polU, polO, seed, seat0)
-    return (gid, opp_idx, won)
+    return (gid, opp_idx, seat0, won)
+
+
+# Each matchup plays its own block of seeds (as in tools/field_eval.py). A game
+# seed fixes the deck's shuffle whatever the opponent, so with the same seeds in
+# every matchup (until Dec 25) a deck scored on 2 games x 15 opponents had only
+# 2 different draws, and its score was mostly the luck of those two.
+SEED_STRIDE = 100003
 
 
 def evaluate_population(genomes, db_path, field_paths, games, pol, iters,
                         workers, seed0, pool_obj=None, label=None, robust=None):
-    """Return list of win rates (0..1), one per genome, averaged over the field.
+    """Play every genome against the field and return one dict per genome:
+        score     what the search ranks by (see robust)
+        win_rate  over all its games (0..1)
+        on_play   win rate of the games it went first in
+        on_draw   win rate of the games it went second in
+    on_play / on_draw are None when there were no such games. Seats alternate
+    game by game within a matchup, and the first game's seat alternates by
+    opponent, so odd game counts balance out over the field.
+
     Every genome faces the SAME seeds, so comparisons between genomes are paired.
 
-    robust=(T, L) with L > 0 scores a genome instead by
+    robust=(T, L) with L > 0 scores a genome by
         mean - L * mean(max(0, T - wr_vs_each_opponent)),
     which pushes the search toward decks with no losing matchup rather than
-    decks that farm the easy ones (formerly tools/deckbuild_plus.py).
+    decks that farm the easy ones (formerly tools/deckbuild_plus.py). Otherwise
+    the score is the plain win rate.
 
     If `label` is set, emit a throttled PROGRESS line as games complete (used by
     the verification phase to show games-done / total). Unlabeled calls (the GA
@@ -604,13 +637,12 @@ def evaluate_population(genomes, db_path, field_paths, games, pol, iters,
         gser = tuple(sorted(g.items()))
         for opp_idx in range(len(field_paths)):
             for gi in range(games):
-                tasks.append((gid, gser, opp_idx, seed0 + gi,
-                              gi % 2 == 0, pol, iters))
+                tasks.append((gid, gser, opp_idx,
+                              seed0 + opp_idx * SEED_STRIDE + gi,
+                              (gi + opp_idx) % 2 == 0, pol, iters))
 
-    wins = Counter()
+    wins = Counter()        # by (gid, opponent, on the play?)
     played = Counter()
-    wins_o = Counter()      # by (gid, opponent), for the robust score
-    played_o = Counter()
     initargs = (db_path, field_paths)
 
     # Progress logging (only when labeled). Log ~1% increments, at least every
@@ -621,8 +653,11 @@ def evaluate_population(genomes, db_path, field_paths, games, pol, iters,
     _pg_start = time.time()
     _pg_every = max(1, _pg_total // 100)
 
-    def _pg_tick():
+    def _record(result):
         nonlocal _pg_done
+        gid, oi, seat0, won = result
+        wins[(gid, oi, seat0)] += won
+        played[(gid, oi, seat0)] += 1
         _pg_done += 1
         if label and (_pg_done % _pg_every == 0 or _pg_done == _pg_total):
             _el = time.time() - _pg_start
@@ -644,40 +679,45 @@ def evaluate_population(genomes, db_path, field_paths, games, pol, iters,
         if "db" not in _W:
             _init_fit(*initargs)
         for t in tasks:
-            gid, oi, won = _fit_task(t)
-            wins[gid] += won
-            played[gid] += 1
-            wins_o[(gid, oi)] += won
-            played_o[(gid, oi)] += 1
-            _pg_tick()
+            _record(_fit_task(t))
     elif pool_obj is not None:
         # Reuse the caller's long-lived Pool (see evolve()).
-        for gid, oi, won in pool_obj.imap_unordered(_fit_task, tasks, chunksize=_chunk):
-            wins[gid] += won
-            played[gid] += 1
-            wins_o[(gid, oi)] += won
-            played_o[(gid, oi)] += 1
-            _pg_tick()
+        for r in pool_obj.imap_unordered(_fit_task, tasks, chunksize=_chunk):
+            _record(r)
     else:
         with Pool(workers, initializer=_init_fit, initargs=initargs) as pool_:
-            for gid, oi, won in pool_.imap_unordered(_fit_task, tasks, chunksize=_chunk):
-                wins[gid] += won
-                played[gid] += 1
-                wins_o[(gid, oi)] += won
-                played_o[(gid, oi)] += 1
-                _pg_tick()
-    if robust is None or robust[1] <= 0:
-        return [wins[i] / played[i] if played[i] else 0.0 for i in range(len(genomes))]
-    T, L = robust
+            for r in pool_.imap_unordered(_fit_task, tasks, chunksize=_chunk):
+                _record(r)
+
+    opps = range(len(field_paths))
+
+    def _rate_of(gid, opponents, seats=(True, False)):
+        n = sum(played[(gid, oi, st)] for oi in opponents for st in seats)
+        w = sum(wins[(gid, oi, st)] for oi in opponents for st in seats)
+        return w / n if n else None
+
     out = []
-    nopp = len(field_paths)
     for gid in range(len(genomes)):
-        wr = [wins_o[(gid, oi)] / played_o[(gid, oi)] if played_o[(gid, oi)] else 0
-              for oi in range(nopp)]
-        mean = sum(wr) / nopp
-        short = sum(max(0.0, T - w) for w in wr) / nopp
-        out.append(mean - L * short)
+        mean = _rate_of(gid, opps) or 0.0
+        score = mean
+        if robust is not None and robust[1] > 0:
+            T, L = robust
+            wr = [_rate_of(gid, [oi]) or 0.0 for oi in opps]
+            mean = sum(wr) / len(wr)
+            score = mean - L * sum(max(0.0, T - w) for w in wr) / len(wr)
+        out.append({"score": score, "win_rate": mean,
+                    "on_play": _rate_of(gid, opps, (True,)),
+                    "on_draw": _rate_of(gid, opps, (False,))})
     return out
+
+
+def _pct(x, digits=0):
+    return "-" if x is None else f"{100 * x:.{digits}f}%"
+
+
+def _mean_stat(stats, key):
+    xs = [st[key] for st in stats if st[key] is not None]
+    return sum(xs) / len(xs) if xs else None
 
 
 # =====================================================================
@@ -774,7 +814,9 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
     fitness, report). force / min_songs / min_one_drops: deck constraints
     (see configure). seed_decks: decklist paths injected into generation 0.
     robust_target / robust_lambda: robust fitness when lambda > 0 (see
-    evaluate_population); 0 scores by the plain mean over the field."""
+    evaluate_population); 0 scores by the plain mean over the field.
+    verify_games=0 skips the verification: the champion is then the last
+    population's best-scoring deck."""
     configure(force, min_songs, min_one_drops, max_uninkable)
     seeds = [(p, read_seed_deck(p)) for p in seed_decks]
     robust = (robust_target, robust_lambda) if robust_lambda > 0 else None
@@ -832,7 +874,8 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
     # --- resume? ---
     start_gen = 0
     pop = None
-    cached_final = None   # {"sig":..., "fits":[...], "best_g":{...}, "best_f":float}
+    cached_final = None   # {"sig":..., "fits":[...], "stats":[...],
+                          #  "best_g":{...}, "best_f":float, "best_stats":{...}}
     # Signature of the settings that determine the final-scoring result. A cached
     # final block is only reused when this matches, so changing the field, games,
     # policy or fit-iters correctly forces a recompute (mirrors gauntlet's guard).
@@ -850,7 +893,9 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
         # signature they always had, so their checkpoints still match
         + ((f"robust:{robust_target}:{robust_lambda}",) if robust else ())
         # likewise the uninkable cap: only runs that set one sign it
-        + ((f"max_uninkable:{MAX_UNINKABLE}",) if MAX_UNINKABLE is not None else ()))
+        + ((f"max_uninkable:{MAX_UNINKABLE}",) if MAX_UNINKABLE is not None else ())
+        # scores from before each matchup had its own seeds don't compare
+        + (f"seed_stride:{SEED_STRIDE}",))
     if checkpoint and os.path.exists(checkpoint):
         try:
             with open(checkpoint) as f:
@@ -889,22 +934,26 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
         _pool = Pool(workers, initializer=_init_fit,
                      initargs=(db_path, field_paths))
     try:
-        best_g, best_f = None, -1.0
+        best_g, best_f, best_stats = None, -1.0, None
         for gen in range(start_gen, generations):
             _gen_start = time.time()
             _games_this_gen = len(pop) * len(field_paths) * games
             _log("PROGRESS", event="gen_start", gen=gen, of=generations,
                  pop=len(pop), games_this_gen=_games_this_gen)
 
-            fits = evaluate_population(pop, db_path, field_paths, games, pol, iters,
-                                       workers, seed0=seed + gen * 1000,
-                                       pool_obj=_pool, robust=robust)
+            stats = evaluate_population(pop, db_path, field_paths, games, pol, iters,
+                                        workers, seed0=seed + gen * 1000,
+                                        pool_obj=_pool, robust=robust)
+            fits = [st["score"] for st in stats]
             _elapsed = time.time() - _gen_start
 
             order = sorted(range(len(pop)), key=lambda i: -fits[i])
             if fits[order[0]] > best_f:
                 best_f, best_g = fits[order[0]], dict(pop[order[0]])
+                best_stats = stats[order[0]]
             mean_f = sum(fits) / len(fits)
+
+            top = stats[order[0]]
 
             # convergence signals
             _spread = statistics.pstdev(fits) if len(fits) > 1 else 0.0
@@ -919,11 +968,24 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
                  elapsed_s=f"{_elapsed:.0f}", games_per_s=f"{_gps:.2f}",
                  best=f"{100*fits[order[0]]:.1f}", mean=f"{100*mean_f:.1f}",
                  best_so_far=f"{100*best_f:.1f}", spread=f"{100*_spread:.1f}",
+                 best_win_rate=_pct(top["win_rate"], 1),
+                 best_on_play=_pct(top["on_play"], 1),
+                 best_on_draw=_pct(top["on_draw"], 1),
+                 mean_win_rate=_pct(_mean_stat(stats, "win_rate"), 1),
+                 mean_on_play=_pct(_mean_stat(stats, "on_play"), 1),
+                 mean_on_draw=_pct(_mean_stat(stats, "on_draw"), 1),
                  distinct_genomes=_distinct_genomes, distinct_cards=_distinct_cards,
                  eta_min=f"{_eta_min:.0f}")
 
-            print(f"  gen {gen:2d}/{generations}  best {100*fits[order[0]]:.0f}%  "
-                  f"mean {100*mean_f:.0f}%  (pop {len(pop)}, {games} games/deck)",
+            print(f"  gen {gen:2d}/{generations}  "
+                  + (f"best score {100*fits[order[0]]:.0f}, wins "
+                     if robust else "best wins ")
+                  + f"{_pct(top['win_rate'])} (play {_pct(top['on_play'])}, "
+                    f"draw {_pct(top['on_draw'])})  |  "
+                  + (f"average score {100*mean_f:.0f}, wins "
+                     if robust else "average wins ")
+                  + f"{_pct(_mean_stat(stats, 'win_rate'))}  "
+                    f"(pop {len(pop)}, {games} games/matchup)",
                   flush=True)
 
             # next generation: elites + offspring
@@ -953,15 +1015,18 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
         reuse_final = (cached_final is not None and start_gen >= generations)
         if reuse_final:
             fits = list(cached_final["fits"])
+            stats = list(cached_final["stats"])
             if cached_final.get("best_g") is not None:
                 best_g = cached_final["best_g"]
                 best_f = cached_final.get("best_f", best_f)
+                best_stats = cached_final.get("best_stats")
             _log("PROGRESS", event="final_scoring", status="skipped_cached")
             print("Skipping final-scoring pass; using cached scores from checkpoint.")
         else:
-            fits = evaluate_population(pop, db_path, field_paths, games, pol, iters,
-                                       workers, seed0=seed + 999999, pool_obj=_pool,
-                                       robust=robust)
+            stats = evaluate_population(pop, db_path, field_paths, games, pol, iters,
+                                        workers, seed0=seed + 999999, pool_obj=_pool,
+                                        robust=robust)
+            fits = [st["score"] for st in stats]
             # Persist the final-scoring result so a later verify-only resume can
             # skip this pass. Best-effort: a write failure never fails the run.
             if checkpoint and os.path.exists(checkpoint):
@@ -969,7 +1034,8 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
                     with open(checkpoint) as f:
                         _st = json.load(f)
                     _st["final"] = {"sig": final_sig, "fits": fits,
-                                    "best_g": best_g, "best_f": best_f}
+                                    "stats": stats, "best_g": best_g,
+                                    "best_f": best_f, "best_stats": best_stats}
                     tmp = checkpoint + ".tmp"
                     with open(tmp, "w") as f:
                         json.dump(_st, f)
@@ -978,51 +1044,70 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
                 except Exception:
                     pass
         order = sorted(range(len(pop)), key=lambda i: -fits[i])
-        finalists = [pop[i] for i in order[:verify_top]]
-        if best_g is not None and not any(g == best_g for g in finalists):
-            finalists.append(best_g)
+        finalists = [pop[i] for i in order[:max(1, verify_top)]]
+        if verify_games > 0:
+            if best_g is not None and not any(g == best_g for g in finalists):
+                finalists.append(best_g)
 
-        print(f"\nVerifying {len(finalists)} finalist(s) with MCTS "
-              f"({verify_games} games/opponent, {verify_iters} iters)... this is the slow part.")
-        _verify_start = time.time()
-        _log("VERIFY", event="start", finalists=len(finalists),
-             games_per_opp=verify_games, iters=verify_iters,
-             total_games=len(finalists) * len(field_paths) * verify_games)
-        vfits = evaluate_population(finalists, db_path, field_paths, verify_games,
-                                    "mcts", verify_iters, workers, seed0=seed + 7,
-                                    pool_obj=_pool, label="verify", robust=robust)
-        _log("VERIFY", event="done",
-             elapsed_min=f"{(time.time() - _verify_start) / 60:.1f}",
-             run_total_min=f"{(time.time() - _run_start) / 60:.1f}")
+            print(f"\nVerifying {len(finalists)} finalist(s) with MCTS "
+                  f"({verify_games} games/opponent, {verify_iters} iters)... this is the slow part.")
+            _verify_start = time.time()
+            _log("VERIFY", event="start", finalists=len(finalists),
+                 games_per_opp=verify_games, iters=verify_iters,
+                 total_games=len(finalists) * len(field_paths) * verify_games)
+            vstats = evaluate_population(finalists, db_path, field_paths, verify_games,
+                                         "mcts", verify_iters, workers, seed0=seed + 7,
+                                         pool_obj=_pool, label="verify", robust=robust)
+            _log("VERIFY", event="done",
+                 elapsed_min=f"{(time.time() - _verify_start) / 60:.1f}",
+                 run_total_min=f"{(time.time() - _run_start) / 60:.1f}")
+        else:
+            # no verification: the last population's own scores stand
+            vstats = [stats[i] for i in order[:len(finalists)]]
     finally:
         if _pool is not None:
             _pool.close()
             _pool.join()
-    vorder = sorted(range(len(finalists)), key=lambda i: -vfits[i])
+    vorder = sorted(range(len(finalists)), key=lambda i: -vstats[i]["score"])
     champion = finalists[vorder[0]]
 
-    report = _format_report(finalists, vfits, vorder, by_name, field_paths,
-                            pol, games, verify_games, verify_iters)
+    report = _format_report(finalists, vstats, vorder, by_name, field_paths,
+                            pol, games, verify_games, verify_iters, robust)
     print(report)
     if out_path:
         with open(out_path, "w") as f:
             f.write(genome_to_text(champion) + "\n")
         print(f"\nChampion decklist written to {out_path}")
-    return champion, vfits[vorder[0]], report
+    return champion, vstats[vorder[0]]["score"], report
 
 
-def _format_report(finalists, vfits, vorder, by_name, field_paths,
-                   pol, games, vgames, viters):
+def _format_report(finalists, vstats, vorder, by_name, field_paths,
+                   pol, games, vgames, viters, robust=None):
     L = []
     L.append("\n" + "=" * 74)
-    L.append("DECKBUILD RESULT (MCTS-verified)")
+    L.append("DECKBUILD RESULT " + ("(MCTS-verified)" if vgames > 0
+                                    else "(not verified)"))
     L.append("=" * 74)
     L.append(f"\nSearch fitness: {pol} @ {games} games/opponent")
-    L.append(f"Verification:   mcts @ {vgames} games/opponent, {viters} iters")
+    L.append(f"Verification:   mcts @ {vgames} games/opponent, {viters} iters"
+             if vgames > 0 else
+             "Verification:   none. The numbers below are from the search's own games, "
+             "so the top\n                decks look better than they are.")
     L.append(f"Field:          {', '.join(os.path.basename(p) for p in field_paths)}")
-    L.append("\nFinalists (MCTS win rate vs. the field):")
+    n_games = len(field_paths) * (vgames if vgames > 0 else games)
+    L.append(f"\nFinalists vs. the field ({n_games} games each):")
+    L.append("      " + ("score  " if robust else "")
+             + "win rate  on the play  on the draw")
     for rank, i in enumerate(vorder, 1):
-        L.append(f"  {rank}. {100*vfits[i]:5.1f}%   ({len(finalists[i])} unique cards)")
+        st = vstats[i]
+        L.append(f"  {rank}. " + (f"{100*st['score']:6.1f}  " if robust else " ")
+                 + f"{_pct(st['win_rate'], 1):>8s}  {_pct(st['on_play'], 1):>11s}  "
+                   f"{_pct(st['on_draw'], 1):>11s}   "
+                   f"({len(finalists[i])} unique cards)")
+    if robust:
+        L.append(f"  score = win rate minus {robust[1]:g} x the average shortfall below "
+                 f"{robust[0]:.0%} per matchup.")
+        L.append("  The search ranks decks by it. It is not a win rate.")
     champ = finalists[vorder[0]]
     L.append("\nCHAMPION DECKLIST (60 cards):")
     for name, k in sorted(champ.items(), key=lambda x: (-x[1], x[0])):

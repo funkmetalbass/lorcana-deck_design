@@ -106,6 +106,7 @@
 # --- Removal that isn't a song ---
 1 Intimidation Tactics
 1 Maleficent - Monstrous Dragon
+1 Maleficent - Exultant Spellcaster
 1 Red Alert
 1 Tigger - Bouncing All the Way
 #

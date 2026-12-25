@@ -15,7 +15,7 @@ def cmd_deckbuild(args):
     print(f"Evolving a {deckbuild.DECK_SIZE}-card deck from {args.pool}")
     print(f"  field: {', '.join(args.field)}")
     print(f"  {args.generations} generations x {args.pop} population, "
-          f"{args.games} games/deck on {workers} workers")
+          f"{args.games} games/matchup on {workers} workers")
     deckbuild.evolve(
         args.db, args.pool, args.field, ink_pair,
         generations=args.generations, pop_size=args.pop, games=args.games,
@@ -49,7 +49,10 @@ def register(sub):
                    help="search policy (greedy is ~1000x faster; default)")
     s.add_argument("--fit-iters", type=int, default=1,
                    help="MCTS iters if --fitness mcts")
-    s.add_argument("--verify-games", type=int, default=40)
+    s.add_argument("--verify-games", type=int, default=40,
+                   help="MCTS games per opponent for each finalist (default 40; "
+                        "0 = skip the verification and keep the search's own "
+                        "ranking)")
     s.add_argument("--verify-iters", type=int, default=100)
     s.add_argument("--verify-top", type=int, default=3)
     s.add_argument("--workers", type=int, default=None)
@@ -72,7 +75,8 @@ def register(sub):
                         "count in full; beats a --min-songs floor if they clash")
     s.add_argument("--seed-deck", action="append", default=[], metavar="FILE",
                    help="decklist injected into generation 0, repaired to the "
-                        "constraints, plus 2 light mutants (repeatable)")
+                        "constraints, plus 2 light mutants if there is room "
+                        "(repeatable)")
     s.add_argument("--robust-target", type=float, default=0.55,
                    help="target win rate for --robust-lambda (default 0.55)")
     s.add_argument("--robust-lambda", type=float, default=0.0,

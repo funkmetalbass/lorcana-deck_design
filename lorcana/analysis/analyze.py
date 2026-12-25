@@ -160,6 +160,8 @@ def analyze_deck(db, deckU, deckO, policyU, policyO, games, iters, seed,
     games_when_unseen = defaultdict(int)
 
     total_wins = 0
+    seat_wins = [0, 0]      # [on the play, on the draw]
+    seat_games = [0, 0]
     loss_lengths = []
     win_lengths = []
     loss_gaps = []
@@ -188,6 +190,8 @@ def analyze_deck(db, deckU, deckO, policyU, policyO, games, iters, seed,
             copies = tr.copies
             unique = tr.unique
         total_wins += won
+        seat_wins[seat] += won
+        seat_games[seat] += 1
 
         for (tp, label), n in getattr(g, "trig", {}).items():
             if tp == seat:
@@ -232,6 +236,7 @@ def analyze_deck(db, deckU, deckO, policyU, policyO, games, iters, seed,
 
     return {
         "games": games, "wins": total_wins,
+        "seat_wins": seat_wins, "seat_games": seat_games,
         "unique": unique, "copies": copies,
         "n_seen": n_seen, "n_played": n_played, "n_dead": n_dead, "n_inked": n_inked,
         "wins_when_played": wins_when_played, "games_when_played": games_when_played,
@@ -256,6 +261,11 @@ def format_report(R):
     L.append(f"\n{'='*78}")
     L.append(f"DECK DIAGNOSTICS: {R['label_u']} over {g} games  "
              f"(win rate {_rate(w, g):.0f}%)")
+    L.append("  " + "   ".join(
+        f"{name}: {_rate(sw, sg):.0f}% of {sg} games"
+        for name, sw, sg in zip(("on the play (went first)",
+                                 "on the draw (went second)"),
+                                R["seat_wins"], R["seat_games"])))
     L.append("="*78)
 
     # ---- per-card table ----

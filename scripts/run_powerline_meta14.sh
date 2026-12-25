@@ -18,7 +18,9 @@
 #   2  discover    MCTS GA over the pool: many decks, few games each
 #   3  refine      MCTS GA from step 2's best decks: deeper search, more games
 #   4  finish      MCTS GA over step 3's cards: most games, top decks verified
-#   5  final       top decks + baseline, paired seeds, MCTS, vs every meta deck
+#   5  final       top decks, your own list (seeds/powerline_<inks>_mine.txt),
+#                  earlier champions (seeds/powerline_<inks>_champ-*.txt) and the
+#                  baseline, paired seeds, MCTS, vs every meta deck
 #                  -> champion.txt (best robust score) + legality check
 #   6  cuts        gauntlet cut test on the champion (MCTS)
 #
@@ -32,19 +34,28 @@
 # below TARGET in each matchup, so the search prefers no losing matchups over
 # farming easy ones.
 #
-# Cost (measured Dec 23 on a 2-core box, both seats MCTS, in core-seconds per
-# game: ~14 at 25 iters, ~25 at 50, ~58 at 100, ~94 at 150). Upper bounds,
-# before early stopping trims steps 1, 5 and 6:
-#   1 baseline ~60 core-h | 2 discover ~60 | 3 refine ~70 | 4 finish + verify ~155
-#   5 final ~165 | 6 cuts ~100   => ~610 core-hours total
-#   (~2 days on 12 cores, ~19 h on 32, ~6 h on 96). FROM=2 skips the baseline;
-#   step 5 replays the meta Amethyst/Ruby list on its own seeds anyway.
+# That robust score is what steps 2-4 print as "score". It is not a win rate.
+# Win rates are printed next to it: overall, on the play (the deck went first)
+# and on the draw (it went second). Steps 2 and 3 pick decks but don't verify
+# them; step 4's verification is the first number to trust.
+#
+# Games per matchup in the GA steps: S2_GAMES, S3_GAMES, S4_GAMES. Keep them
+# even, so every matchup is half on the play and half on the draw.
+#
+# Cost (core-seconds per game, both seats MCTS: ~13 at 25 iters, ~24 at 50,
+# ~58 at 100, ~94 at 150). Upper bounds, before early stopping trims steps 1, 5
+# and 6:
+#   1 baseline ~80 core-h | 2 discover ~115 | 3 refine ~100 | 4 finish + verify ~210
+#   5 final ~190 | 6 cuts ~100   => ~800 core-hours total
+#   (~2.5 days on 13 cores). FROM=2 skips the baseline; step 5 replays the meta
+#   Amethyst/Ruby list on its own seeds anyway.
 #
 # Usage
 #   scripts/run_powerline_meta14.sh                 # full run
 #   SMOKE=1 scripts/run_powerline_meta14.sh         # plumbing check (~6 min on 2 cores
 #                                             # with a 3-deck FIELD_GLOB)
 #   S2_ITERS=40 scripts/run_powerline_meta14.sh     # stronger play in a GA step (also S3_, S4_)
+#   S4_GAMES=16 scripts/run_powerline_meta14.sh     # more games per matchup in a GA step
 #   INKS=Ruby,Steel scripts/run_powerline_meta14.sh # other partner ink
 #   FIELD_GLOB="meta_decks/*ruby*.txt" ...    # test against a subset
 #   PY=python3.12 RUN=runs/box2 scripts/run_powerline_meta14.sh  # per-machine interpreter/output dir
@@ -61,8 +72,15 @@ set -euo pipefail
 
 # command-line flags (everything else is set by environment variables below)
 #   --min-one-drops N   every searched deck has at least N copies of 1-cost
-#                       characters, items and locations (default 0, or the
+#                       characters, items and locations (default 7, or the
 #                       MIN_ONE_DROPS environment variable)
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --min-one-drops) MIN_ONE_DROPS=${2:?--min-one-drops needs a number}; shift 2 ;;
+    --min-one-drops=*) MIN_ONE_DROPS=${1#*=}; shift ;;
+    *) echo "Unknown option: $1 (settings are environment variables, see the header)"; exit 1 ;;
+  esac
+done
 ROOT=${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}   # repo root
 PY=${PY:-python3}
 DB="$ROOT/card_lists/master_list-core.json"
@@ -84,7 +102,9 @@ REQUIRE=( "Powerline - World's Greatest Rock Star:4"
 # minimum number of songs in every deck the search makes (run.py deckbuild --min-songs)
 MIN_SONGS=${MIN_SONGS:-12}
 # minimum copies of 1-cost permanents (characters, items, locations) in every
-# searched deck (run.py deckbuild --min-one-drops)
+# searched deck (run.py deckbuild --min-one-drops). Seed decks with fewer
+# are changed to fit before their first game (_mine has 3, _champ-dec22 has 4;
+# the log says how many cards). Step 5 plays the original lists either way.
 # maximum copies of uninkable cards in every searched deck (run.py deckbuild --max-uninkable)
 MAX_UNINKABLE=${MAX_UNINKABLE:-14}
 MIN_ONE_DROPS=${MIN_ONE_DROPS:-7}
@@ -107,22 +127,27 @@ FIELD=( $(cd "$ROOT" && ls -d $FIELD_GLOB | sed "s|^|$ROOT/|") )
 if [ "$SMOKE" = 1 ]; then
   BASE_GAMES=2;  VERIFY_ITERS=20
   S2_ITERS=4; S3_ITERS=4; S4_ITERS=4
-  G1=(--generations 2 --pop 8 --elite 2 --games 1)
-  G2=(--generations 1 --pop 8 --elite 2 --games 1)
-  G3=(--generations 1 --pop 6 --elite 2 --games 1)
-  V3=(--verify-top 2 --verify-games 1 --verify-iters 10)
+  S2_GAMES=2; S3_GAMES=2; S4_GAMES=2
+  G1=(--generations 2 --pop 8 --elite 2)
+  G2=(--generations 1 --pop 8 --elite 2)
+  G3=(--generations 1 --pop 6 --elite 2)
+  V3=(--verify-top 2 --verify-games 2 --verify-iters 10)
   FINAL_GAMES=2; CUT_GAMES=2; CUT_ITERS=10
 else
   BASE_GAMES=${BASE_GAMES:-40};  VERIFY_ITERS=${VERIFY_ITERS:-150}
   # MCTS iterations per decision in the three GA steps
   S2_ITERS=${S2_ITERS:-25}; S3_ITERS=${S3_ITERS:-50}; S4_ITERS=${S4_ITERS:-50}
-  G1=(--generations 12 --pop 40 --elite 6 --games 2)
-  G2=(--generations 6  --pop 24 --elite 5 --games 4)
-  G3=(--generations 8  --pop 16 --elite 4 --games 8)
+  # games per matchup in the three GA steps
+  S2_GAMES=${S2_GAMES:-4}; S3_GAMES=${S3_GAMES:-6}; S4_GAMES=${S4_GAMES:-12}
+  G1=(--generations 12 --pop 40 --elite 6)
+  G2=(--generations 6  --pop 24 --elite 5)
+  G3=(--generations 8  --pop 16 --elite 4)
   V3=(--verify-top 4 --verify-games 30 --verify-iters 100)
   FINAL_GAMES=${FINAL_GAMES:-60}; CUT_GAMES=60; CUT_ITERS=100
 fi
-G1+=(--fit-iters "$S2_ITERS"); G2+=(--fit-iters "$S3_ITERS"); G3+=(--fit-iters "$S4_ITERS")
+G1+=(--games "$S2_GAMES" --fit-iters "$S2_ITERS")
+G2+=(--games "$S3_GAMES" --fit-iters "$S3_ITERS")
+G3+=(--games "$S4_GAMES" --fit-iters "$S4_ITERS")
 
 log()  { echo "=== $* [$(date '+%F %T')]" | tee -a "$RUN/run.log"; }
 step() { [ "$FROM" -le "$1" ]; }
@@ -159,13 +184,13 @@ EOF
 fi
 
 # A GA checkpoint resumes whenever its pool PATH matches, so one left in $RUN by
-# a greedy run, or by a run on another pool or with other copy floors, would be picked up as if it were
+# a greedy run, or by a run on another pool or with other floors, would be picked up as if it were
 # this search. Stamp the folder and refuse a mismatch.
-STAMP="fitness=mcts:$S2_ITERS:$S3_ITERS:$S4_ITERS pool=$(sort "$FULL" | cksum | cut -d' ' -f1) require=$(printf '%s\n' "${REQUIRE[@]}" | cksum | cut -d' ' -f1)"
+STAMP="fitness=mcts:$S2_ITERS:$S3_ITERS:$S4_ITERS games=$S2_GAMES:$S3_GAMES:$S4_GAMES floors=$MIN_SONGS:$MIN_ONE_DROPS:$MAX_UNINKABLE pool=$(sort "$FULL" | cksum | cut -d' ' -f1) require=$(printf '%s\n' "${REQUIRE[@]}" | cksum | cut -d' ' -f1)"
 if [ "$FROM" -le 4 ] && ls "$RUN"/s[234].ck >/dev/null 2>&1 \
     && [ "$(cat "$RUN/search.stamp" 2>/dev/null)" != "$STAMP" ]; then
   echo "ERROR: $RUN holds GA checkpoints from a different search (greedy, another"
-  echo "pool, other copy floors or other iterations). Use a new folder, e.g. RUN=runs/powerline_mcts $0"
+  echo "pool, other floors, or other iterations or games per matchup). Use a new folder, e.g. RUN=runs/powerline_mcts $0"
   exit 1
 fi
 if step 4; then echo "$STAMP" > "$RUN/search.stamp"; fi
@@ -216,7 +241,7 @@ if step 2; then
   log "STEP 2 discover: MCTS GA ($S2_ITERS iters) over ${POOL:-all Core ${INKS} cards}"
   "$PY" run.py --db "$DB" deckbuild "${BUILD_OPTS[@]}" "${SEED_ARGS[@]}" --pool "$FULL" \
       --field "${FIELD[@]}" --inks "$INKS" "${G1[@]}" --fitness mcts \
-      --workers "$WORKERS" --verify-top 1 --verify-games 1 --verify-iters 1 \
+      --workers "$WORKERS" --verify-top 3 --verify-games 0 \
       --checkpoint "$RUN/s2.ck" --out "$RUN/s2_ga.txt" 2>&1 | tee "$RUN/s2.log" | { grep -v '^PROGRESS' || true; }
   "$PY" tools/union_from_checkpoint.py "$RUN/s2.ck" "$RUN/s2_union.txt"
   "$PY" tools/ck_top.py "$RUN/s2.ck" "$RUN/s2_top" 3
@@ -229,13 +254,13 @@ fi
 # ---------------------------------------------------------------- 3 ---------
 if step 3; then
   log "STEP 3 refine: MCTS GA ($S3_ITERS iters), more games per matchup"
-  # only step 2's best decks: they fill every seeded slot of the population
-  # (each seed enters with 2 mutants), and the seeds/ decks already competed there
+  # only step 2's best decks: with 2 mutants each they fill every seeded slot of
+  # the population, and the seeds/ decks already competed there
   S3_SEEDS=()
   for f in "$RUN"/s2_top_*.txt; do [ -e "$f" ] && S3_SEEDS+=(--seed-deck "$f"); done
   "$PY" run.py --db "$DB" deckbuild "${BUILD_OPTS[@]}" "${S3_SEEDS[@]}" --pool "$RUN/pool_refine.txt" \
       --field "${FIELD[@]}" --inks "$INKS" "${G2[@]}" --fitness mcts \
-      --workers "$WORKERS" --verify-top 1 --verify-games 1 --verify-iters 1 \
+      --workers "$WORKERS" --verify-top 4 --verify-games 0 \
       --checkpoint "$RUN/s3.ck" --out "$RUN/s3_ga.txt" 2>&1 | tee "$RUN/s3.log" | { grep -v '^PROGRESS' || true; }
   "$PY" tools/union_from_checkpoint.py "$RUN/s3.ck" "$RUN/pool_mcts.txt"
   "$PY" tools/ck_top.py "$RUN/s3.ck" "$RUN/s3_top" 4
@@ -258,10 +283,10 @@ fi
 if step 5; then
   log "STEP 5 final: candidates + baseline vs every meta deck (MCTS $VERIFY_ITERS)"
   CANDS=()
-  # your own list (seeds/powerline_<inks>_mine.txt) runs as a candidate too, so
-  # champion.txt is only a new deck if one beats it
+  # your own list and the earlier champions run as candidates too, so
+  # champion.txt is only a new deck if one beats them
   for f in "$RUN/s4_champion.txt" "$RUN"/s4_top_{1,2,best}.txt "$RUN/s3_top_1.txt" \
-           "$ROOT/seeds/powerline_${TAG}_mine.txt"; do
+           "$ROOT/seeds/powerline_${TAG}_mine.txt" "$ROOT/seeds/powerline_${TAG}"_champ-*.txt; do
     [ -e "$f" ] && CANDS+=("$f")
   done
   # drop exact duplicates so they don't waste games

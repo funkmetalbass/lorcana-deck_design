@@ -59,7 +59,7 @@ Dockerfile, deploy.sh      container image for big runs on AWS
 ## Commands
 
 ### `sim`, `watch` and `play`
-- **`sim`** plays `--games` games between deck A and deck B, alternating who goes first, and reports win rates, lore difference and game length.
+- **`sim`** plays `--games` games between deck A and deck B, alternating who goes first, and reports win rates (overall, on the play and on the draw), lore difference and game length.
 - **Policies**, for `--a` and `--b`:
   - `random` and `greedy` are fast baselines.
   - `mcts` is information-set MCTS with determinization; `--iters` sets its strength.
@@ -93,6 +93,7 @@ python3 run.py --deck-a my.txt gauntlet \
 ```
 
 - **Paired seeds.** The baseline deck and each cut deck play the *same* seeds against each opponent, so luck cancels out. That finds real effects with far fewer games.
+- **On the play and on the draw.** Deck A goes first in half the games. Every baseline win rate and every cut's mean change is also split by who went first. `analyze`, `deckbuild` and `tools/field_eval.py` report the same split.
 - **Mean and worst case.** Each candidate is scored by its average win-rate change across the field and by its worst single matchup.
   - `<- universal cut` means the cut helps on average and doesn't badly hurt any matchup.
   - `(matchup-dependent)` means it helps overall but tanks one pairing: a sideboard decision, not a maindeck cut.
@@ -117,12 +118,14 @@ python3 run.py --db card_lists/master_list-core.json deckbuild \
 ```
 
 - **Search and verification.** The search uses the fast greedy policy, or `--fitness mcts --fit-iters N`. The top decks are then re-scored with MCTS (`--verify-*`), because greedy undervalues decks that need careful sequencing.
+  - `--verify-games 0` skips the re-scoring, for a search whose top decks go on to another stage.
+- **Seeds.** Every deck in a generation plays the same games, but each matchup has its own seeds. A seed fixes the deck's shuffle, so before Dec 25, when all matchups shared seeds, 2 games against 15 opponents gave a deck only 2 different draws. Giving each matchup its own cuts the luck in a deck's score by about a third.
 - **`--checkpoint`** makes a run resumable. `tools/ck_top.py` writes the top decks from a checkpoint, and `tools/union_from_checkpoint.py` turns a population into the next stage's pool.
 - **Deck constraints** (all optional; by default nothing is forced):
   - `--force "NAME:N"` (repeatable): every deck holds at least N copies of NAME, when it's in the pool and in your inks.
   - `--min-songs N`, `--min-one-drops N`: floors on song copies and on 1-cost characters, locations and items.
-- **`--seed-deck FILE`** (repeatable) puts a decklist, repaired to the constraints, plus two light mutants of it, into the first generation.
-- **"No losing matchup" fitness:** `--robust-lambda L` scores a deck as its mean win rate minus L × the average shortfall below `--robust-target` (default 0.55) across the field. The default, 0, is the plain mean.
+- **`--seed-deck FILE`** (repeatable) puts a decklist, repaired to the constraints, plus two light mutants of it, into the first generation. If there isn't room (half of `--pop`), mutants are left out before seed decks. The log says how many cards the constraints changed in each one.
+- **"No losing matchup" fitness:** `--robust-lambda L` scores a deck as its mean win rate minus L × the average shortfall below `--robust-target` (default 0.55) across the field. The default, 0, is the plain mean. The output calls this number "score" and prints the real win rates next to it.
 - **Before Dec 16** `run.py deckbuild` forced 4× Powerline - World's Greatest Rock Star, 4× Max Goof - Chart Topper, 12 songs and 4 one-drops into every search, and these options lived in `tools/deckbuild_plus.py`. That script still works and now just passes its options through. The 3-stage scripts spell the old floors out, so their searches are unchanged.
 
 ### `pod` and `coconut`: 3-4 players
@@ -163,7 +166,7 @@ These are long, unattended runs. They work out the repo root from their own loca
 
 | Script | What it does | Smoke test |
 |---|---|---|
-| `run_powerline_meta14.sh` | Seven steps: a Powerline deck (2+ copies) vs the Set 14 meta, from preflight and baseline through greedy and MCTS genetic searches to a final check and cut tests (`pools/`, `seeds/`). Steps 1, 5 and 6 stop clearly losing decks and cuts early (`EARLY_STOP=0` plays every game) | `SMOKE=1 FIELD_GLOB="meta_decks/<3 decks>"` |
+| `run_powerline_meta14.sh` | Seven steps: a Powerline deck (2+ copies) vs the Set 14 meta, from preflight and baseline through three MCTS genetic searches to a final check and cut tests (`pools/`, `seeds/`). The final check also plays your own list and every `seeds/powerline_<inks>_champ-*.txt`. Steps 1, 5 and 6 stop clearly losing decks and cuts early (`EARLY_STOP=0` plays every game) | `SMOKE=1 FIELD_GLOB="meta_decks/<3 decks>"` |
 | `run_3stage_emruby.sh`, `run_3stage_emsteel.sh` | Four-stage `deckbuild` funnel for Emerald/Ruby or Emerald/Steel. Each stage's surviving population becomes the next stage's pool (`my_decks/em*_pool_N.txt`) | `SMOKE=1` (a few minutes; pools stay in the run folder) |
 | `test_emerald_steel.sh` | `analyze` an Emerald/Steel deck against every deck in `opponent_decks/`, matchups in parallel (`--workers`, `--games`, `--iters`, `--deck`, `--opp-dir`) | `--games 1 --iters 2` |
 | `test_emerald_steel_v2.sh`, `_v3.sh` | The same for the v2 and v3 decks, one matchup at a time | `GAMES=1 ITERS=2` |

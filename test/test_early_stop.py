@@ -79,8 +79,16 @@ def field_eval(tag, games, *extra):
 fixed_md, fixed_csv = field_eval("fixed20", 20)
 es_md, es_csv = field_eval("es20", 20, "--early-stop")
 check("field_eval --early-stop with 20 games (no looks) plays the same games",
-      [r[:5] for r in es_csv] == fixed_csv and es_csv[0][-1] == "dropped_at"
+      [r[:-1] for r in es_csv] == fixed_csv and es_csv[0][-1] == "dropped_at"
       and all(r[-1] == "" for r in es_csv[1:]))
+
+_rows = [dict(zip(fixed_csv[0], r)) for r in fixed_csv[1:]]
+check("field_eval: play and draw games are half each and add up to the total",
+      all(int(r["play_games"]) == int(r["draw_games"]) == 10
+          and int(r["play_wins"]) + int(r["draw_wins"]) == int(r["wins"])
+          for r in _rows), _rows[:2])
+check("field_eval: the report shows both",
+      "| opponent | win rate | 95% CI | on the play | on the draw | n |" in fixed_md)
 
 ref_md, ref_csv = field_eval("ref", 40, "--early-stop")
 check("field_eval drops the weak decks and records it",
@@ -106,7 +114,7 @@ KW = dict(games=30, iters=1, a_pol="greedy", b_pol="greedy", workers=1, seed0=0)
 
 
 def same_results(r1, r2):
-    return all(r1[k] == r2[k] for k in ("baseline", "cut", "played", "wins"))
+    return all(r1[k] == r2[k] for k in ("baseline", "cut", "played", "wins", "seats"))
 
 
 fixed = G.run_gauntlet(DB, STRONG, FIELD[:1], CANDS, **KW)
@@ -153,6 +161,20 @@ resumed2 = G.run_gauntlet(DB, STRONG, FIELD[:1], CANDS, early_stop=True,
                           margin=0.3, checkpoint=full, **KW)
 check("gauntlet: a fixed-mode checkpoint's later games for a dropped cut don't count",
       same_results(ref, resumed2) and resumed2["dropped"] == ref["dropped"])
+# play/draw: an independent replay of the baseline, seat by seat
+from lorcana.cards import CardDB, parse_decklist
+_db = CardDB(DB)
+_a, _o = (parse_decklist(p, _db)[0] for p in (STRONG, FIELD[0]))
+_won = [G._play(_a, _o, G.make_policy("greedy", 1, seed=2 * g + 1),
+                G.make_policy("greedy", 1, seed=2 * g + 2), g, g % 2 == 0)
+        for g in range(30)]
+check("gauntlet: the baseline's play/draw split matches a replay by seat",
+      fixed["seats"][(None, 0)] == [sum(_won[0::2]), 15, sum(_won[1::2]), 15],
+      (fixed["seats"][(None, 0)], sum(_won[0::2]), sum(_won[1::2])))
+check("gauntlet: a dropped cut's split covers its games up to the drop",
+      all(ref["seats"][(c, 0)][1::2] == [10, 10]
+          and ref["dropped_baseline_seats"][c][(None, 0)][1::2] == [10, 10]
+          for c in CANDS))
 rep = G.format_gauntlet(ref, ["opp"])
 check("the report tags dropped cuts", rep.count("dropped at n=20") == 2)
 

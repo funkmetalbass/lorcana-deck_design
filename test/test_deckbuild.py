@@ -8,9 +8,11 @@ _os.chdir(_ROOT)             # card_lists/, pools/, test/decks/ are root-relativ
 from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
 import os
 import random
+import re
 import sys
 from lorcana.analysis import deckbuild as D
-from lorcana.cards import CardDB
+from lorcana.analysis import gauntlet as G
+from lorcana.cards import CardDB, parse_decklist
 
 DB_PATH = "card_lists/master_list-infinity.json"
 POOL = "pools/powerline_ruby-emerald.txt"
@@ -57,19 +59,47 @@ check("a seed deck (repaired) leads generation 0", len(pop) == 6 and kept >= 40,
       (len(pop), kept))
 
 # --- robust fitness ----------------------------------------------------------
-genomes = pop[:3]
+# real decks that win some and lose some (the seed deck above loses every game)
+genomes = [D.read_seed_deck(f"test/decks/meta/set14meta_{n}.txt") for n in
+           ("emerald-steel_evasive", "amethyst-ruby_midrange", "amber-steel_aggro")]
 kw = dict(games=4, pol="greedy", iters=1, workers=1, seed0=100)
 
 
-def ev(field, robust=None):
+def stats(field, robust=None, **more):
     D._W.clear()          # the serial path caches the field per process
-    return D.evaluate_population(genomes, DB_PATH, field, robust=robust, **kw)
+    return D.evaluate_population(genomes, DB_PATH, field, robust=robust,
+                                 **{**kw, **more})
+
+
+def ev(field, robust=None, **more):
+    return [st["score"] for st in stats(field, robust, **more)]
 
 
 plain = ev([OPP_A, OPP_B])
 check("robust lambda 0 is the plain score, exactly",
       ev([OPP_A, OPP_B], robust=(0.55, 0.0)) == plain)
-wa, wb = ev([OPP_A]), ev([OPP_B])          # per-opponent win rates, same seeds
+
+
+def replay(genome, games):
+    """The same games played directly: {(opponent, on the play?): [wins, games]}.
+    Each opponent has its own block of seeds; seats alternate."""
+    deck = [db.cards[n] for n, k in sorted(genome.items()) for _ in range(k)]
+    t = {}
+    for oi, path in enumerate((OPP_A, OPP_B)):
+        opp = parse_decklist(path, db)[0]
+        for gi in range(games):
+            sd, first = 100 + oi * D.SEED_STRIDE + gi, (gi + oi) % 2 == 0
+            cell = t.setdefault((oi, first), [0, 0])
+            cell[0] += G._play(deck, opp, G.make_policy("greedy", 1, seed=2 * sd + 1),
+                               G.make_policy("greedy", 1, seed=2 * sd + 2), sd, first)
+            cell[1] += 1
+    return t
+
+
+_rp = [replay(g, 4) for g in genomes]
+wa, wb = ([(t[(oi, True)][0] + t[(oi, False)][0]) / 4 for t in _rp] for oi in (0, 1))
+check("the test games are a mix of wins and losses (or this tests nothing)",
+      0 < sum(wa + wb) < len(wa + wb) and len(set(wa + wb)) > 1, (wa, wb))
 T, L = 0.55, 1.0
 expect = [(a + b) / 2 - L * (max(0.0, T - a) + max(0.0, T - b)) / 2
           for a, b in zip(wa, wb)]
@@ -78,6 +108,65 @@ check("robust fitness = mean - L * mean shortfall under the target",
       all(abs(x - y) < 1e-12 for x, y in zip(got, expect)), (got, expect))
 check("with equal games per opponent, plain = mean of per-opponent rates",
       all(abs(p - (a + b) / 2) < 1e-12 for p, a, b in zip(plain, wa, wb)))
+
+# --- on the play / on the draw --------------------------------------------------
+_got, _want = stats([OPP_A, OPP_B], games=3), [replay(g, 3) for g in genomes]
+_w = [[t[(0, st)][0] + t[(1, st)][0] for st in (True, False)] for t in _want]
+check("play/draw win rates match a replay by seat, and odd game counts balance",
+      all(t[(0, st)][1] + t[(1, st)][1] == 3 for t in _want for st in (True, False))
+      and all(s_["on_play"] == p / 3 and s_["on_draw"] == d / 3
+              and abs(s_["win_rate"] - (p + d) / 6) < 1e-12
+              for s_, (p, d) in zip(_got, _w)), (_got, _w))
+_one = stats([OPP_A], games=1)
+check("no games on the draw: that rate is None, not 0",
+      all(s["on_draw"] is None and s["on_play"] in (0, 1) for s in _one), _one)
+
+# --- each matchup has its own shuffles ------------------------------------------
+_seeds = {}
+_orig = D._fit_task
+D._fit_task = lambda t: _seeds.setdefault(t[2], []).append(t[3]) or (t[0], t[2], t[4], 0)
+stats([OPP_A, OPP_B])
+D._fit_task = _orig
+check("no two matchups share a seed; every deck plays the same ones",
+      not set(_seeds[0]) & set(_seeds[1])
+      and all(len(set(v)) == 4 and len(v) == 4 * len(genomes)
+              for v in _seeds.values()), _seeds)
+
+# --- every seed deck enters before any mutant ------------------------------------
+_five = [(f"seed{i}.txt", D.random_genome(pool, random.Random(50 + i), INKS))
+         for i in range(5)]
+_g0 = D.seeded_genomes(pool, random.Random(9), 8, INKS, seed_decks=_five)
+check("5 seed decks in 8 slots: all 5 enter (2 were dropped until Dec 25)",
+      len(_g0) == 8 and all(g in _g0 for _, g in _five))
+_dup = D.seeded_genomes(pool, random.Random(9), 2, INKS,
+                        seed_decks=[_five[0], ("copy.txt", dict(_five[0][1])), _five[1]])
+check("a repeated seed deck takes one slot", _dup == [_five[0][1], _five[1][1]])
+
+# --- the report never calls the score a win rate ----------------------------------
+_st = [{"score": 0.38, "win_rate": 0.6, "on_play": 0.625, "on_draw": 4 / 7}]
+_rep = D._format_report([seed], _st, [0], db.cards, [OPP_A] * 15,
+                        "mcts", 2, 1, 1, (0.55, 1.0))
+check("the report shows score, win rate, on the play and on the draw",
+      "score  win rate  on the play  on the draw" in _rep
+      and [x for x in _rep.splitlines() if x.startswith("  1. ")][0].split()[1:5]
+      == ["38.0", "60.0%", "62.5%", "57.1%"], _rep[:900])
+
+# --- the Powerline pool holds our own best lists, and only the one-drop floor
+# --- (theirs: 3 and 4) can keep the search from playing them as they are ------------
+_core = CardDB("card_lists/master_list-core.json")
+_pp = D.load_pool("pools/powerline_ruby-amethyst_meta14.txt", _core, ["Ruby", "Amethyst"])
+_sh = open("scripts/run_powerline_meta14.sh").read()
+_dflt = {k: int(re.search(rf"^{k}=\$\{{{k}:-(\d+)\}}", _sh, re.M).group(1))
+         for k in ("MIN_SONGS", "MAX_UNINKABLE")}
+_req = re.findall(r'^\s*(?:REQUIRE=\(\s*)?"([^"]+:\d)"', _sh, re.M)
+D.configure(D.parse_force(_req), _dflt["MIN_SONGS"], 3,
+            _dflt["MAX_UNINKABLE"])
+for _f in ("mine", "champ-dec22"):
+    _g = D.read_seed_deck(f"seeds/powerline_ruby-amethyst_{_f}.txt")
+    check(f"the Powerline search takes {_f} unchanged at a one-drop floor of 3",
+          len(_req) == 3 and D.repair(dict(_g), _pp, random.Random(1),
+                                      ["Ruby", "Amethyst"]) == _g, (_req, _dflt))
+D.configure()
 
 # --- --max-uninkable: a ceiling on uninkable copies -------------------------
 unink = sorted(c.name for c in pool if not c.inkable and not c.is_song)

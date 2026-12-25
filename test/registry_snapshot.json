@@ -5146,7 +5146,7 @@
    "9d0f67270ae708d3"
   ],
   "_fit_task": [
-   "f024e198d29de438"
+   "8983412120f59060"
   ],
   "_flag_count": [
    "06358d9b03d70aba"
@@ -5155,7 +5155,7 @@
    "06321ca2c6952217"
   ],
   "_format_report": [
-   "a569a9e92e9a3527"
+   "f941aed46a17cc84"
   ],
   "_fp": [
    "52cbae33c80dbdd3"
@@ -5342,6 +5342,9 @@
   ],
   "_maurice": [
    "06069891a54fb83c"
+  ],
+  "_mean_stat": [
+   "ced4a90fe189008a"
   ],
   "_memo_by_card": [
    "e23da1f4046b09c0"
@@ -5797,13 +5800,19 @@
    "2fddafd68f53455b"
   ],
   "_partial_results": [
-   "c8480f9ee981d68f"
+   "96a202c8376d3bf7"
   ],
   "_pay_activation_cost": [
    "f65515f86790cf73"
   ],
+  "_pct": [
+   "e48b577853540d3b"
+  ],
   "_per_singer": [
    "bfb616d718de2559"
+  ],
+  "_pick_alternative": [
+   "eef8cdaf5f39f857"
   ],
   "_play": [
    "71f6c513bfa1223c"
@@ -5958,6 +5967,9 @@
   "_seat_score": [
    "9b51df9574391a17"
   ],
+  "_seat_table": [
+   "116f49f6439848bd"
+  ],
   "_self_challenging": [
    "c9bc5f5d4b952406"
   ],
@@ -6052,7 +6064,7 @@
    "ddcb574712c8e8ea"
   ],
   "_write_partial": [
-   "8478867006de556c"
+   "70c30512362ff7bb"
   ],
   "accepts_any_shift": [
    "6be3d9ec2844a728"
@@ -6094,7 +6106,7 @@
    "71d9914b529b1ca7"
   ],
   "analyze_deck": [
-   "69d1eabd88a492ce"
+   "13ba73fe90faaa50"
   ],
   "apply_activated": [
    "c10b2a9f468d4e2e"
@@ -6205,7 +6217,7 @@
    "3b73caea8b8b80f0"
   ],
   "cmd_deckbuild": [
-   "e7c95b24325f8daa"
+   "9857c67c96302c8d"
   ],
   "cmd_gauntlet": [
    "eaac8eec3de449ea"
@@ -6220,7 +6232,7 @@
    "a31127009eb4edd1"
   ],
   "cmd_sim": [
-   "02969df9180f63f0"
+   "7d9f079a6b64de50"
   ],
   "cmd_watch": [
    "23594309e56da1cf"
@@ -6508,10 +6520,10 @@
    "0d82ae18b16ebdae"
   ],
   "evaluate_population": [
-   "cc3a9012d8896a8f"
+   "f9026e3d5afea04c"
   ],
   "evolve": [
-   "8e8c85bbaa20c5e1"
+   "6772d3b642f42301"
   ],
   "extra_ink_allowance": [
    "f875bfa2c129efde"
@@ -6535,11 +6547,11 @@
    "d81dffd73fb153d4"
   ],
   "format_gauntlet": [
-   "15b4db86218e501f"
+   "aff59be3877bc992"
   ],
   "format_report": [
-   "0904afbce6a81580",
-   "8697a86c9f1218e7"
+   "8697a86c9f1218e7",
+   "b45f9401de7953a1"
   ],
   "frozen.__enter__": [
    "307c3c5e75a704a2"
@@ -6846,7 +6858,7 @@
    "723c4f5e3fcc812e"
   ],
   "parse_force": [
-   "aa7c1d429d87fb7a"
+   "f12d8650b5029641"
   ],
   "parse_keywords": [
    "96211fcc39a9d354"
@@ -6909,7 +6921,7 @@
    "149c1dee19007462"
   ],
   "register": [
-   "025a9bce3975068e",
+   "75b31c59a9b92e85",
    "816b671d210232b3",
    "883a929d387b2dba",
    "9b633113b017c8b5",
@@ -6928,7 +6940,7 @@
    "16261984c8a0180b"
   ],
   "repair": [
-   "4e2ba7b55104a8de"
+   "6900d40f20948ef0"
   ],
   "replace_banish": [
    "13367e123c5d1d3f"
@@ -6961,7 +6973,7 @@
    "0ee1d60fb8fff405"
   ],
   "run_gauntlet": [
-   "ef6219bda7ec7555"
+   "9c397468aa176ed7"
   ],
   "run_pod": [
    "a069ea95bd7aff86"
@@ -6973,7 +6985,7 @@
    "766ab6a88e2d32d5"
   ],
   "seeded_genomes": [
-   "9606eca75e1360c6"
+   "a8a82cd2f503b548"
   ],
   "self_resist_per": [
    "fcaac508b670970e"
