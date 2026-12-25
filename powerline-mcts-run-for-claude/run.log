@@ -1,0 +1,11 @@
+=== STEP 0 preflight  inks=Ruby,Amethyst workers=13 field=15 decks [2026-12-23 07:58:49]
+pool: pools/powerline_ruby-amethyst_meta14.txt (101 cards) for every step
+seeds: /home/funkmetalbass/git_projects/lorcana-deck_design/seeds/powerline_ruby-amethyst_ga-screen.txt /home/funkmetalbass/git_projects/lorcana-deck_design/seeds/powerline_ruby-amethyst_meta-swap.txt /home/funkmetalbass/git_projects/lorcana-deck_design/seeds/powerline_ruby-amethyst_mine.txt /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-ruby_midrange.txt
+=== STEP 2 discover: MCTS GA (25 iters) over pools/powerline_ruby-amethyst_meta14.txt [2026-12-23 07:58:50]
+refine pool: 101 cards
+=== STEP 3 refine: MCTS GA (50 iters), more games per matchup [2026-12-23 12:12:45]
+MCTS pool: 68 cards
+=== STEP 4 finish: MCTS GA (50 iters) over the refined union [2026-12-23 17:48:54]
+=== STEP 5 final: candidates + baseline vs every meta deck (MCTS 150) [2026-12-24 06:44:03]
+=== STEP 6 cut test on the champion (gauntlet, MCTS 100) [2026-12-24 15:40:22]
+=== DONE. champion: runs/powerline_mcts/champion.txt   report: runs/powerline_mcts/final.md [2026-12-24 22:23:10]

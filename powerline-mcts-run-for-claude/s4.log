@@ -1,0 +1,198 @@
+Evolving a 60-card deck from runs/powerline_mcts/pool_mcts.txt
+  field: /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_merida.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_circle.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_detectives.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_princesses.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-steel_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-emerald_retro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-ruby_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_shere-khan.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-steel_evasive.txt
+  8 generations x 16 population, 8 games/deck on 13 workers
+Pool: 68 unique legal cards (capacity 272 >= 60 required)
+Quota song: floor 12, pool has 17 ink-legal name(s) = 68 copies available
+Quota 1-cost permanent: floor 8, pool has 9 ink-legal name(s) = 36 copies available
+CONFIG  t=2026-12-23 17:48:54  pool_cards=68  field_decks=15  field=set14meta_amber-amethyst_merida.txt;set14meta_amber-amethyst_midrange.txt;set14meta_amber-emerald_aggro.txt;set14meta_amber-emerald_circle.txt;set14meta_amber-ruby_actions.txt;set14meta_amber-sapphire_detectives.txt;set14meta_amber-sapphire_princesses.txt;set14meta_amber-steel_aggro.txt;set14meta_amethyst-emerald_retro.txt;set14meta_amethyst-ruby_midrange.txt;set14meta_amethyst-steel_midrange.txt;set14meta_amethyst-steel_shere-khan.txt;set14meta_emerald-ruby_actions.txt;set14meta_emerald-sapphire_mickey-and-minnie.txt;set14meta_emerald-steel_evasive.txt  inks=Ruby,Amethyst  pop=16  generations=8  elite=4  games=8  policy=mcts  fit_iters=50  verify_top=4  verify_games=30  verify_iters=100  workers=13  seed=0  min_songs=12  min_one_drops=8  max_uninkable=14  forced=Peg - Late-Night Vocalist:2;Powerline - Taking the Stage:2;Powerline - World's Greatest Rock Star:4  games_per_gen=1920  robust=target=0.55;lambda=1.0  seed_decks=s3_top_1.txt;s3_top_2.txt;s3_top_3.txt;s3_top_4.txt;s3_top_best.txt
+seed deck s3_top_best.txt: 1 card(s) not in pool, dropped: Hercules - Mighty Leader
+PROGRESS  t=2026-12-23 17:48:54  event=gen_start  gen=0  of=8  pop=16  games_this_gen=1920
+PROGRESS  t=2026-12-23 18:58:26  event=gen_end  gen=0  of=8  elapsed_s=4172  games_per_s=0.46  best=52.8  mean=12.2  best_so_far=52.8  spread=22.1  distinct_genomes=16  distinct_cards=59  eta_min=487
+  gen  0/8  best 53%  mean 12%  (pop 16, 8 games/deck)
+PROGRESS  t=2026-12-23 18:58:26  event=checkpoint  gen_saved=1  path=runs/powerline_mcts/s4.ck
+PROGRESS  t=2026-12-23 18:58:26  event=gen_start  gen=1  of=8  pop=16  games_this_gen=1920
+PROGRESS  t=2026-12-23 20:04:09  event=gen_end  gen=1  of=8  elapsed_s=3942  games_per_s=0.49  best=40.0  mean=19.7  best_so_far=52.8  spread=13.6  distinct_genomes=16  distinct_cards=53  eta_min=394
+  gen  1/8  best 40%  mean 20%  (pop 16, 8 games/deck)
+PROGRESS  t=2026-12-23 20:04:09  event=checkpoint  gen_saved=2  path=runs/powerline_mcts/s4.ck
+PROGRESS  t=2026-12-23 20:04:09  event=gen_start  gen=2  of=8  pop=16  games_this_gen=1920
+PROGRESS  t=2026-12-23 21:12:44  event=gen_end  gen=2  of=8  elapsed_s=4116  games_per_s=0.47  best=59.7  mean=33.2  best_so_far=59.7  spread=13.2  distinct_genomes=16  distinct_cards=47  eta_min=343
+  gen  2/8  best 60%  mean 33%  (pop 16, 8 games/deck)
+PROGRESS  t=2026-12-23 21:12:44  event=checkpoint  gen_saved=3  path=runs/powerline_mcts/s4.ck
+PROGRESS  t=2026-12-23 21:12:44  event=gen_start  gen=3  of=8  pop=16  games_this_gen=1920
+PROGRESS  t=2026-12-23 22:23:45  event=gen_end  gen=3  of=8  elapsed_s=4260  games_per_s=0.45  best=46.2  mean=27.9  best_so_far=59.7  spread=11.5  distinct_genomes=16  distinct_cards=46  eta_min=284
+  gen  3/8  best 46%  mean 28%  (pop 16, 8 games/deck)
+PROGRESS  t=2026-12-23 22:23:45  event=checkpoint  gen_saved=4  path=runs/powerline_mcts/s4.ck
+PROGRESS  t=2026-12-23 22:23:45  event=gen_start  gen=4  of=8  pop=16  games_this_gen=1920
+PROGRESS  t=2026-12-23 23:26:40  event=gen_end  gen=4  of=8  elapsed_s=3776  games_per_s=0.51  best=50.2  mean=27.1  best_so_far=59.7  spread=10.7  distinct_genomes=16  distinct_cards=43  eta_min=189
+  gen  4/8  best 50%  mean 27%  (pop 16, 8 games/deck)
+PROGRESS  t=2026-12-23 23:26:40  event=checkpoint  gen_saved=5  path=runs/powerline_mcts/s4.ck
+PROGRESS  t=2026-12-23 23:26:40  event=gen_start  gen=5  of=8  pop=16  games_this_gen=1920
+PROGRESS  t=2026-12-24 00:32:01  event=gen_end  gen=5  of=8  elapsed_s=3921  games_per_s=0.49  best=52.2  mean=24.5  best_so_far=59.7  spread=14.0  distinct_genomes=16  distinct_cards=49  eta_min=131
+  gen  5/8  best 52%  mean 25%  (pop 16, 8 games/deck)
+PROGRESS  t=2026-12-24 00:32:02  event=checkpoint  gen_saved=6  path=runs/powerline_mcts/s4.ck
+PROGRESS  t=2026-12-24 00:32:02  event=gen_start  gen=6  of=8  pop=16  games_this_gen=1920
+PROGRESS  t=2026-12-24 01:37:18  event=gen_end  gen=6  of=8  elapsed_s=3916  games_per_s=0.49  best=47.3  mean=26.8  best_so_far=59.7  spread=12.8  distinct_genomes=16  distinct_cards=49  eta_min=65
+  gen  6/8  best 47%  mean 27%  (pop 16, 8 games/deck)
+PROGRESS  t=2026-12-24 01:37:18  event=checkpoint  gen_saved=7  path=runs/powerline_mcts/s4.ck
+PROGRESS  t=2026-12-24 01:37:18  event=gen_start  gen=7  of=8  pop=16  games_this_gen=1920
+PROGRESS  t=2026-12-24 02:43:05  event=gen_end  gen=7  of=8  elapsed_s=3947  games_per_s=0.49  best=52.7  mean=25.2  best_so_far=59.7  spread=20.4  distinct_genomes=16  distinct_cards=49  eta_min=0
+  gen  7/8  best 53%  mean 25%  (pop 16, 8 games/deck)
+PROGRESS  t=2026-12-24 02:43:05  event=checkpoint  gen_saved=8  path=runs/powerline_mcts/s4.ck
+PROGRESS  t=2026-12-24 03:51:26  event=final_scoring  status=computed_cached
+
+Verifying 5 finalist(s) with MCTS (30 games/opponent, 100 iters)... this is the slow part.
+VERIFY  t=2026-12-24 03:51:26  event=start  finalists=5  games_per_opp=30  iters=100  total_games=2250
+PROGRESS  t=2026-12-24 03:53:06  event=games  phase=verify  done=22  of=2250  pct=1.0  games_per_s=0.22  eta_min=170
+PROGRESS  t=2026-12-24 03:55:06  event=games  phase=verify  done=44  of=2250  pct=2.0  games_per_s=0.20  eta_min=184
+PROGRESS  t=2026-12-24 03:56:37  event=games  phase=verify  done=66  of=2250  pct=2.9  games_per_s=0.21  eta_min=172
+PROGRESS  t=2026-12-24 03:57:59  event=games  phase=verify  done=88  of=2250  pct=3.9  games_per_s=0.22  eta_min=161
+PROGRESS  t=2026-12-24 03:59:34  event=games  phase=verify  done=110  of=2250  pct=4.9  games_per_s=0.23  eta_min=158
+PROGRESS  t=2026-12-24 04:01:11  event=games  phase=verify  done=132  of=2250  pct=5.9  games_per_s=0.23  eta_min=157
+PROGRESS  t=2026-12-24 04:03:03  event=games  phase=verify  done=154  of=2250  pct=6.8  games_per_s=0.22  eta_min=158
+PROGRESS  t=2026-12-24 04:04:41  event=games  phase=verify  done=176  of=2250  pct=7.8  games_per_s=0.22  eta_min=156
+PROGRESS  t=2026-12-24 04:05:51  event=games  phase=verify  done=198  of=2250  pct=8.8  games_per_s=0.23  eta_min=149
+PROGRESS  t=2026-12-24 04:07:01  event=games  phase=verify  done=220  of=2250  pct=9.8  games_per_s=0.24  eta_min=144
+PROGRESS  t=2026-12-24 04:08:44  event=games  phase=verify  done=242  of=2250  pct=10.8  games_per_s=0.23  eta_min=144
+PROGRESS  t=2026-12-24 04:10:22  event=games  phase=verify  done=264  of=2250  pct=11.7  games_per_s=0.23  eta_min=142
+PROGRESS  t=2026-12-24 04:11:54  event=games  phase=verify  done=286  of=2250  pct=12.7  games_per_s=0.23  eta_min=141
+PROGRESS  t=2026-12-24 04:13:43  event=games  phase=verify  done=308  of=2250  pct=13.7  games_per_s=0.23  eta_min=141
+PROGRESS  t=2026-12-24 04:15:40  event=games  phase=verify  done=330  of=2250  pct=14.7  games_per_s=0.23  eta_min=141
+PROGRESS  t=2026-12-24 04:17:16  event=games  phase=verify  done=352  of=2250  pct=15.6  games_per_s=0.23  eta_min=139
+PROGRESS  t=2026-12-24 04:19:09  event=games  phase=verify  done=374  of=2250  pct=16.6  games_per_s=0.22  eta_min=139
+PROGRESS  t=2026-12-24 04:20:43  event=games  phase=verify  done=396  of=2250  pct=17.6  games_per_s=0.23  eta_min=137
+PROGRESS  t=2026-12-24 04:21:56  event=games  phase=verify  done=418  of=2250  pct=18.6  games_per_s=0.23  eta_min=134
+PROGRESS  t=2026-12-24 04:23:04  event=games  phase=verify  done=440  of=2250  pct=19.6  games_per_s=0.23  eta_min=130
+PROGRESS  t=2026-12-24 04:24:42  event=games  phase=verify  done=462  of=2250  pct=20.5  games_per_s=0.23  eta_min=129
+PROGRESS  t=2026-12-24 04:26:22  event=games  phase=verify  done=484  of=2250  pct=21.5  games_per_s=0.23  eta_min=127
+PROGRESS  t=2026-12-24 04:28:10  event=games  phase=verify  done=506  of=2250  pct=22.5  games_per_s=0.23  eta_min=127
+PROGRESS  t=2026-12-24 04:29:51  event=games  phase=verify  done=528  of=2250  pct=23.5  games_per_s=0.23  eta_min=125
+PROGRESS  t=2026-12-24 04:31:17  event=games  phase=verify  done=550  of=2250  pct=24.4  games_per_s=0.23  eta_min=123
+PROGRESS  t=2026-12-24 04:33:02  event=games  phase=verify  done=572  of=2250  pct=25.4  games_per_s=0.23  eta_min=122
+PROGRESS  t=2026-12-24 04:34:59  event=games  phase=verify  done=594  of=2250  pct=26.4  games_per_s=0.23  eta_min=121
+PROGRESS  t=2026-12-24 04:36:46  event=games  phase=verify  done=616  of=2250  pct=27.4  games_per_s=0.23  eta_min=120
+PROGRESS  t=2026-12-24 04:38:11  event=games  phase=verify  done=638  of=2250  pct=28.4  games_per_s=0.23  eta_min=118
+PROGRESS  t=2026-12-24 04:39:19  event=games  phase=verify  done=660  of=2250  pct=29.3  games_per_s=0.23  eta_min=115
+PROGRESS  t=2026-12-24 04:40:49  event=games  phase=verify  done=682  of=2250  pct=30.3  games_per_s=0.23  eta_min=114
+PROGRESS  t=2026-12-24 04:42:42  event=games  phase=verify  done=704  of=2250  pct=31.3  games_per_s=0.23  eta_min=113
+PROGRESS  t=2026-12-24 04:44:09  event=games  phase=verify  done=726  of=2250  pct=32.3  games_per_s=0.23  eta_min=111
+PROGRESS  t=2026-12-24 04:45:48  event=games  phase=verify  done=748  of=2250  pct=33.2  games_per_s=0.23  eta_min=109
+PROGRESS  t=2026-12-24 04:47:32  event=games  phase=verify  done=770  of=2250  pct=34.2  games_per_s=0.23  eta_min=108
+PROGRESS  t=2026-12-24 04:49:38  event=games  phase=verify  done=792  of=2250  pct=35.2  games_per_s=0.23  eta_min=107
+PROGRESS  t=2026-12-24 04:51:34  event=games  phase=verify  done=814  of=2250  pct=36.2  games_per_s=0.23  eta_min=106
+PROGRESS  t=2026-12-24 04:53:16  event=games  phase=verify  done=836  of=2250  pct=37.2  games_per_s=0.23  eta_min=105
+PROGRESS  t=2026-12-24 04:54:19  event=games  phase=verify  done=858  of=2250  pct=38.1  games_per_s=0.23  eta_min=102
+PROGRESS  t=2026-12-24 04:55:40  event=games  phase=verify  done=880  of=2250  pct=39.1  games_per_s=0.23  eta_min=100
+PROGRESS  t=2026-12-24 04:57:05  event=games  phase=verify  done=902  of=2250  pct=40.1  games_per_s=0.23  eta_min=98
+PROGRESS  t=2026-12-24 04:59:11  event=games  phase=verify  done=924  of=2250  pct=41.1  games_per_s=0.23  eta_min=97
+PROGRESS  t=2026-12-24 05:01:22  event=games  phase=verify  done=946  of=2250  pct=42.0  games_per_s=0.23  eta_min=96
+PROGRESS  t=2026-12-24 05:03:08  event=games  phase=verify  done=968  of=2250  pct=43.0  games_per_s=0.22  eta_min=95
+PROGRESS  t=2026-12-24 05:04:49  event=games  phase=verify  done=990  of=2250  pct=44.0  games_per_s=0.22  eta_min=93
+PROGRESS  t=2026-12-24 05:06:41  event=games  phase=verify  done=1012  of=2250  pct=45.0  games_per_s=0.22  eta_min=92
+PROGRESS  t=2026-12-24 05:08:49  event=games  phase=verify  done=1034  of=2250  pct=46.0  games_per_s=0.22  eta_min=91
+PROGRESS  t=2026-12-24 05:11:04  event=games  phase=verify  done=1056  of=2250  pct=46.9  games_per_s=0.22  eta_min=90
+PROGRESS  t=2026-12-24 05:12:58  event=games  phase=verify  done=1078  of=2250  pct=47.9  games_per_s=0.22  eta_min=89
+PROGRESS  t=2026-12-24 05:14:24  event=games  phase=verify  done=1100  of=2250  pct=48.9  games_per_s=0.22  eta_min=87
+PROGRESS  t=2026-12-24 05:15:51  event=games  phase=verify  done=1122  of=2250  pct=49.9  games_per_s=0.22  eta_min=85
+PROGRESS  t=2026-12-24 05:17:55  event=games  phase=verify  done=1144  of=2250  pct=50.8  games_per_s=0.22  eta_min=84
+PROGRESS  t=2026-12-24 05:19:37  event=games  phase=verify  done=1166  of=2250  pct=51.8  games_per_s=0.22  eta_min=82
+PROGRESS  t=2026-12-24 05:21:19  event=games  phase=verify  done=1188  of=2250  pct=52.8  games_per_s=0.22  eta_min=80
+PROGRESS  t=2026-12-24 05:23:41  event=games  phase=verify  done=1210  of=2250  pct=53.8  games_per_s=0.22  eta_min=79
+PROGRESS  t=2026-12-24 05:25:53  event=games  phase=verify  done=1232  of=2250  pct=54.8  games_per_s=0.22  eta_min=78
+PROGRESS  t=2026-12-24 05:27:44  event=games  phase=verify  done=1254  of=2250  pct=55.7  games_per_s=0.22  eta_min=76
+PROGRESS  t=2026-12-24 05:29:57  event=games  phase=verify  done=1276  of=2250  pct=56.7  games_per_s=0.22  eta_min=75
+PROGRESS  t=2026-12-24 05:31:24  event=games  phase=verify  done=1298  of=2250  pct=57.7  games_per_s=0.22  eta_min=73
+PROGRESS  t=2026-12-24 05:32:55  event=games  phase=verify  done=1320  of=2250  pct=58.7  games_per_s=0.22  eta_min=71
+PROGRESS  t=2026-12-24 05:34:14  event=games  phase=verify  done=1342  of=2250  pct=59.6  games_per_s=0.22  eta_min=70
+PROGRESS  t=2026-12-24 05:35:41  event=games  phase=verify  done=1364  of=2250  pct=60.6  games_per_s=0.22  eta_min=68
+PROGRESS  t=2026-12-24 05:37:48  event=games  phase=verify  done=1386  of=2250  pct=61.6  games_per_s=0.22  eta_min=66
+PROGRESS  t=2026-12-24 05:39:37  event=games  phase=verify  done=1408  of=2250  pct=62.6  games_per_s=0.22  eta_min=65
+PROGRESS  t=2026-12-24 05:41:08  event=games  phase=verify  done=1430  of=2250  pct=63.6  games_per_s=0.22  eta_min=63
+PROGRESS  t=2026-12-24 05:42:45  event=games  phase=verify  done=1452  of=2250  pct=64.5  games_per_s=0.22  eta_min=61
+PROGRESS  t=2026-12-24 05:44:41  event=games  phase=verify  done=1474  of=2250  pct=65.5  games_per_s=0.22  eta_min=60
+PROGRESS  t=2026-12-24 05:46:35  event=games  phase=verify  done=1496  of=2250  pct=66.5  games_per_s=0.22  eta_min=58
+PROGRESS  t=2026-12-24 05:48:40  event=games  phase=verify  done=1518  of=2250  pct=67.5  games_per_s=0.22  eta_min=57
+PROGRESS  t=2026-12-24 05:50:04  event=games  phase=verify  done=1540  of=2250  pct=68.4  games_per_s=0.22  eta_min=55
+PROGRESS  t=2026-12-24 05:51:20  event=games  phase=verify  done=1562  of=2250  pct=69.4  games_per_s=0.22  eta_min=53
+PROGRESS  t=2026-12-24 05:52:28  event=games  phase=verify  done=1584  of=2250  pct=70.4  games_per_s=0.22  eta_min=51
+PROGRESS  t=2026-12-24 05:54:21  event=games  phase=verify  done=1606  of=2250  pct=71.4  games_per_s=0.22  eta_min=49
+PROGRESS  t=2026-12-24 05:55:54  event=games  phase=verify  done=1628  of=2250  pct=72.4  games_per_s=0.22  eta_min=48
+PROGRESS  t=2026-12-24 05:57:45  event=games  phase=verify  done=1650  of=2250  pct=73.3  games_per_s=0.22  eta_min=46
+PROGRESS  t=2026-12-24 05:59:18  event=games  phase=verify  done=1672  of=2250  pct=74.3  games_per_s=0.22  eta_min=44
+PROGRESS  t=2026-12-24 06:01:10  event=games  phase=verify  done=1694  of=2250  pct=75.3  games_per_s=0.22  eta_min=43
+PROGRESS  t=2026-12-24 06:03:35  event=games  phase=verify  done=1716  of=2250  pct=76.3  games_per_s=0.22  eta_min=41
+PROGRESS  t=2026-12-24 06:05:23  event=games  phase=verify  done=1738  of=2250  pct=77.2  games_per_s=0.22  eta_min=39
+PROGRESS  t=2026-12-24 06:06:26  event=games  phase=verify  done=1760  of=2250  pct=78.2  games_per_s=0.22  eta_min=38
+PROGRESS  t=2026-12-24 06:07:53  event=games  phase=verify  done=1782  of=2250  pct=79.2  games_per_s=0.22  eta_min=36
+PROGRESS  t=2026-12-24 06:09:19  event=games  phase=verify  done=1804  of=2250  pct=80.2  games_per_s=0.22  eta_min=34
+PROGRESS  t=2026-12-24 06:11:02  event=games  phase=verify  done=1826  of=2250  pct=81.2  games_per_s=0.22  eta_min=32
+PROGRESS  t=2026-12-24 06:13:00  event=games  phase=verify  done=1848  of=2250  pct=82.1  games_per_s=0.22  eta_min=31
+PROGRESS  t=2026-12-24 06:14:46  event=games  phase=verify  done=1870  of=2250  pct=83.1  games_per_s=0.22  eta_min=29
+PROGRESS  t=2026-12-24 06:16:09  event=games  phase=verify  done=1892  of=2250  pct=84.1  games_per_s=0.22  eta_min=27
+PROGRESS  t=2026-12-24 06:17:44  event=games  phase=verify  done=1914  of=2250  pct=85.1  games_per_s=0.22  eta_min=26
+PROGRESS  t=2026-12-24 06:19:44  event=games  phase=verify  done=1936  of=2250  pct=86.0  games_per_s=0.22  eta_min=24
+PROGRESS  t=2026-12-24 06:21:54  event=games  phase=verify  done=1958  of=2250  pct=87.0  games_per_s=0.22  eta_min=22
+PROGRESS  t=2026-12-24 06:23:20  event=games  phase=verify  done=1980  of=2250  pct=88.0  games_per_s=0.22  eta_min=21
+PROGRESS  t=2026-12-24 06:24:41  event=games  phase=verify  done=2002  of=2250  pct=89.0  games_per_s=0.22  eta_min=19
+PROGRESS  t=2026-12-24 06:26:08  event=games  phase=verify  done=2024  of=2250  pct=90.0  games_per_s=0.22  eta_min=17
+PROGRESS  t=2026-12-24 06:27:35  event=games  phase=verify  done=2046  of=2250  pct=90.9  games_per_s=0.22  eta_min=16
+PROGRESS  t=2026-12-24 06:29:36  event=games  phase=verify  done=2068  of=2250  pct=91.9  games_per_s=0.22  eta_min=14
+PROGRESS  t=2026-12-24 06:31:21  event=games  phase=verify  done=2090  of=2250  pct=92.9  games_per_s=0.22  eta_min=12
+PROGRESS  t=2026-12-24 06:33:43  event=games  phase=verify  done=2112  of=2250  pct=93.9  games_per_s=0.22  eta_min=11
+PROGRESS  t=2026-12-24 06:35:33  event=games  phase=verify  done=2134  of=2250  pct=94.8  games_per_s=0.22  eta_min=9
+PROGRESS  t=2026-12-24 06:37:22  event=games  phase=verify  done=2156  of=2250  pct=95.8  games_per_s=0.22  eta_min=7
+PROGRESS  t=2026-12-24 06:39:27  event=games  phase=verify  done=2178  of=2250  pct=96.8  games_per_s=0.22  eta_min=6
+PROGRESS  t=2026-12-24 06:40:55  event=games  phase=verify  done=2200  of=2250  pct=97.8  games_per_s=0.22  eta_min=4
+PROGRESS  t=2026-12-24 06:42:07  event=games  phase=verify  done=2222  of=2250  pct=98.8  games_per_s=0.22  eta_min=2
+PROGRESS  t=2026-12-24 06:43:36  event=games  phase=verify  done=2244  of=2250  pct=99.7  games_per_s=0.22  eta_min=0
+PROGRESS  t=2026-12-24 06:44:02  event=games  phase=verify  done=2250  of=2250  pct=100.0  games_per_s=0.22  eta_min=0
+VERIFY  t=2026-12-24 06:44:02  event=done  elapsed_min=172.6  run_total_min=775.1
+
+==========================================================================
+DECKBUILD RESULT (MCTS-verified)
+==========================================================================
+
+Search fitness: mcts @ 8 games/opponent
+Verification:   mcts @ 30 games/opponent, 100 iters
+Field:          set14meta_amber-amethyst_merida.txt, set14meta_amber-amethyst_midrange.txt, set14meta_amber-emerald_aggro.txt, set14meta_amber-emerald_circle.txt, set14meta_amber-ruby_actions.txt, set14meta_amber-sapphire_detectives.txt, set14meta_amber-sapphire_princesses.txt, set14meta_amber-steel_aggro.txt, set14meta_amethyst-emerald_retro.txt, set14meta_amethyst-ruby_midrange.txt, set14meta_amethyst-steel_midrange.txt, set14meta_amethyst-steel_shere-khan.txt, set14meta_emerald-ruby_actions.txt, set14meta_emerald-sapphire_mickey-and-minnie.txt, set14meta_emerald-steel_evasive.txt
+
+Finalists (MCTS win rate vs. the field):
+  1.  46.7%   (17 unique cards)
+  2.  43.7%   (17 unique cards)
+  3.  38.1%   (17 unique cards)
+  4.  37.8%   (19 unique cards)
+  5.  34.9%   (16 unique cards)
+
+CHAMPION DECKLIST (60 cards):
+  4 Hades - Looking for a Deal  [Amethyst 5]
+  4 I2I  [Ruby 9]
+  4 Jebidiah Farnsworth - Cookie  [Ruby 2]
+  4 Junior Woodchuck Guidebook  [Amethyst 2]
+  4 Luisa Madrigal - Pushing Through  [Amethyst 1]
+  4 Merlin's Shop and Smithy - Magical Market  [Amethyst 2]
+  4 Peg - Late-Night Vocalist  [Ruby 2]
+  4 Powerline - World's Greatest Rock Star  [Ruby 6]
+  4 Rafiki - Mystical Fighter  [Amethyst 1]
+  4 Scrooge McDuck - Ghostly Ebenezer  [Ruby 2]
+  4 Wasabi - Called into Battle  [Ruby 5]
+  3 Everyone Knows Juanita  [Amethyst 5]
+  3 If She Doesn't Scare You  [Ruby 4]
+  3 Powerline - Taking the Stage  [Ruby 2]
+  3 Red Moon Ritual  [Ruby 7]
+  2 Mulan - Martial Arts Master  [Ruby 4]
+  2 Red Alert  [Ruby 4]
+
+  total: 60 cards, inks: ['Amethyst', 'Ruby']
+  songs: 13 (floor 12)
+  1-cost permanents: 8 (floor 8)
+  uninkable: 14 (max 14)
+  curve: 1:8  2:23  4:7  5:11  6:4  7:3  9:4
+
+CAVEATS
+  * This is a local optimum tuned to THIS field. A deck that beats these
+    opponents may fold to a different one. Re-run with a wider field.
+  * Confirm the champion with `gauntlet` before trusting it, and use
+    `analyze` to check its curve and loss patterns.
+
+Champion decklist written to runs/powerline_mcts/s4_champion.txt
+
+(deckbuild took 46509s)
