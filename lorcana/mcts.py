@@ -16,10 +16,25 @@ enablers, boost payoffs), which are exactly the lines the tree has to search
 deep to find. Both backup paths now call `_discount(raw, plies)` with plies
 measured the same way.
 """
-import math, random
+import math, os, random
 from .policies import greedy_policy
 
 ROLLOUT_TURN_CAP = 25   # half-turns beyond current before heuristic eval
+
+# Short-rollout experiment (branch short-rollout, Dec 26). Every MCTS policy
+# can stop its rollouts after fewer half-turns and score the position with a
+# different evaluator. The defaults reproduce the original search exactly.
+#   rollout_cap  half-turns a rollout may run before it is scored
+#                (None = ROLLOUT_TURN_CAP). 2 = finish the current turn and
+#                the opponent's next one, then score at the start of a turn.
+#   evaluator    "basic" (evaluate) or "plan" (evaluate_plan), or a function
+#                (game, perspective) -> value in [0, 1].
+# LORCANA_MCTS_ROLLOUT_CAP and LORCANA_MCTS_EVAL set the defaults for every
+# policy made by mcts_policy_factory, so pool workers and the CLI tools pick
+# them up without new flags. Unset, nothing changes.
+_ENV_CAP = os.environ.get("LORCANA_MCTS_ROLLOUT_CAP", "").strip()
+DEFAULT_ROLLOUT_CAP = int(_ENV_CAP) if _ENV_CAP else None
+DEFAULT_EVALUATOR = os.environ.get("LORCANA_MCTS_EVAL", "").strip() or "basic"
 UCB_C = 0.9
 DISCOUNT = 0.97         # per HALF-TURN value decay toward neutral
 
@@ -80,6 +95,78 @@ def evaluate(game, perspective):
     return 1.0 / (1.0 + math.exp(-score / 12.0))
 
 
+def _plan_side(game, q, active):
+    """Extra value for seat q that evaluate() can't see: what q can do on its
+    next turn. Cheap: one pass over q's hand and board."""
+    pl = game.players[q]
+    ink_next = pl.ink_total + (0 if active == q else 1)   # q may still ink once
+    s = 0.0
+    castable = 0
+    base_names = None
+    singers = None
+    for c in pl.hand:
+        if game.play_cost(q, c) <= ink_next:
+            castable += 1
+        if c.is_character:
+            targets = combos.shift_target_names(c)
+            if targets and c.shift_ink is not None and c.shift_ink <= ink_next:
+                if base_names is None:
+                    base_names = {ch.card.base_name for ch in game.my_chars(q)}
+                if targets & base_names:
+                    # a shift ready to land: half the shifted body's value
+                    s += 0.5 * (2.0 * (c.lore or 0)
+                                + 0.5 * ((c.strength or 0) + (c.willpower or 0)))
+        elif c.is_song:
+            if singers is None:
+                singers = [abilities.singer_value(game, ch) for ch in game.my_chars(q)]
+            if any(v >= c.cost for v in singers):
+                s += 0.5
+    s += 0.3 * min(castable, 3)
+    if q == active:
+        # the side to move quests first: its ready characters' lore is
+        # (nearly) banked
+        s += sum(game.eff_lore(ch) for ch in game.my_chars(q)
+                 if not ch.exerted and game.is_dry(ch))
+    return s
+
+
+def evaluate_plan(game, perspective):
+    """evaluate() plus next-turn potential: castable cards, shifts whose base
+    is in play, songs with a singer, and the side to move's ready quests.
+    Meant for short rollouts, which stop before plans pay off. 2 players only
+    (falls back to evaluate() otherwise)."""
+    if game.winner is not None or game.n > 2:
+        return evaluate(game, perspective)
+    me, op = game.players[perspective], game.players[1 - perspective]
+    score = 3.0 * (me.lore - op.lore)
+    for ch in game.chars.values():
+        v = 2.0 * game.eff_lore(ch) + 0.5 * (game.eff_strength(ch) + game.eff_willpower(ch) - ch.damage)
+        score += v if ch.owner == perspective else -v
+    for loc in game.locs.values():
+        v = 3.0 * game.loc_lore(loc) + 0.3 * (loc.card.willpower - loc.damage)
+        score += v if loc.owner == perspective else -v
+    score += 0.4 * (len(me.hand) - len(op.hand))
+    score += 0.3 * (me.ink_total - op.ink_total)
+    score += _plan_side(game, perspective, game.active) \
+        - _plan_side(game, 1 - perspective, game.active)
+    return 1.0 / (1.0 + math.exp(-score / 12.0))
+
+
+EVALUATORS = {"basic": evaluate, "plan": evaluate_plan}
+
+
+def _resolve_evaluator(ev):
+    if ev is None:
+        ev = DEFAULT_EVALUATOR
+    if callable(ev):
+        return ev
+    try:
+        return EVALUATORS[ev]
+    except KeyError:
+        raise ValueError(f"unknown MCTS evaluator {ev!r}; "
+                         f"choose from {sorted(EVALUATORS)}") from None
+
+
 def _seat_score(game, q):
     """Heuristic strength of seat q, on the same scale as evaluate()'s
     2-player score, with lore measured against the game's lore target."""
@@ -115,24 +202,32 @@ def _discount(raw, plies):
     return 0.5 + (raw - 0.5) * (DISCOUNT ** plies)
 
 
-def rollout(game, perspective, rng):
+def rollout(game, perspective, rng, cap=None, evaluator=evaluate):
     """Play out with the greedy policy; discount the result by elapsed
     half-turns so that faster wins (and slower losses) are preferred. This lets
-    the search distinguish a lethal line from one that merely wins eventually."""
+    the search distinguish a lethal line from one that merely wins eventually.
+
+    cap: half-turns before the position is scored (None = ROLLOUT_TURN_CAP)."""
     start_turn = game.turn
     # caps and discounts count 2-player half-turns; scale by seats so a
     # 4-player rollout covers the same number of rounds
-    cap_turn = game.turn + ROLLOUT_TURN_CAP * max(2, game.n) // 2
+    cap_turn = game.turn + (ROLLOUT_TURN_CAP if cap is None else cap) * max(2, game.n) // 2
     while game.winner is None and game.turn < cap_turn:
         a = greedy_policy(game, rng, epsilon=ROLLOUT_EPSILON)
         game.apply(a)
-    v = evaluate(game, perspective)
+    v = evaluator(game, perspective)
     return _discount(v, (game.turn - start_turn) * 2 // max(2, game.n))
 
 
-def search(game, iterations=400, rng=None, perspective=None):
-    """Returns (best_action, ranked list of (action, visits, mean value))."""
+def search(game, iterations=400, rng=None, perspective=None,
+           rollout_cap=None, evaluator=None):
+    """Returns (best_action, ranked list of (action, visits, mean value)).
+
+    rollout_cap / evaluator: see the module notes at the top (defaults: the
+    environment's settings, else the original 25 half-turns and evaluate())."""
     rng = rng or random.Random()
+    cap = DEFAULT_ROLLOUT_CAP if rollout_cap is None else rollout_cap
+    ev = _resolve_evaluator(evaluator)
     viewer = perspective if perspective is not None else game.active
     root = Node(game.active)
     root_turn = game.turn
@@ -180,9 +275,9 @@ def search(game, iterations=400, rng=None, perspective=None):
         # HALF-TURNS -- the same unit rollout() uses -- so an immediate win
         # outranks a deferred one without over-penalizing deep lines.
         if g.winner is None:
-            val = rollout(g, viewer, rng)
+            val = rollout(g, viewer, rng, cap, ev)
         else:
-            val = _discount(evaluate(g, viewer), (g.turn - root_turn) * 2 // max(2, g.n))
+            val = _discount(ev(g, viewer), (g.turn - root_turn) * 2 // max(2, g.n))
         for node_, a_ in path:
             e = node_.children[a_]
             e[0] += 1
@@ -196,8 +291,9 @@ def search(game, iterations=400, rng=None, perspective=None):
     return best, ranked
 
 
-def mcts_policy_factory(iterations=300, seed=None):
+def mcts_policy_factory(iterations=300, seed=None, rollout_cap=None, evaluator=None):
     rng = random.Random(seed)
+    _resolve_evaluator(evaluator)            # fail at creation on a bad name
     def policy(game, _rng=None):
         # A forced move (one legal action, which in practice means only
         # ("pass",)) has nothing to search, so the search and its rollouts are
@@ -208,7 +304,8 @@ def mcts_policy_factory(iterations=300, seed=None):
         legal = game.legal_actions()
         if len(legal) == 1:
             return legal[0]
-        best, _ = search(game, iterations=iterations, rng=rng)
+        best, _ = search(game, iterations=iterations, rng=rng,
+                         rollout_cap=rollout_cap, evaluator=evaluator)
         return best
     return policy
-from . import schema  # noqa: E402
+from . import abilities, combos, schema  # noqa: E402
