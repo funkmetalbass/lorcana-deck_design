@@ -6,7 +6,7 @@ _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/ is root-relative
 from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
-import random, subprocess
+import math, random, subprocess
 from lorcana import mcts
 from lorcana.policies import greedy_policy, default_mulligan
 
@@ -87,5 +87,51 @@ out = subprocess.run(
     capture_output=True, text=True, cwd=_ROOT).stdout.split()
 check("LORCANA_MCTS_ROLLOUT_CAP / LORCANA_MCTS_EVAL set the defaults",
       out == ["3", "plan"], out)
+
+# --- the plan score's ink count (fixed Dec 26) --------------------------------
+g = g0.clone()
+q = g.active
+g.turn_flags.discard("inked")
+before = g.players[q].ink_total
+cheap = next(c for c in db.cards.values() if c.cost == before + 1 and not c.is_song)
+g.players[q].hand[:] = [cheap]      # nothing else castable (castable is capped at 3)
+s_can = mcts._plan_side(g, q, q)
+g.turn_flags.add("inked")
+s_inked = mcts._plan_side(g, q, q)
+check("plan: the side to move that hasn't inked counts next ink for a card "
+      "costing one more", s_can > s_inked, (s_can, s_inked))
+
+# --- eval_features --------------------------------------------------------------
+from lorcana import eval_features as EF
+x0, x1 = EF.position(g0, 0), EF.position(g0, 1)
+check("features: one value per name", len(x0) == EF.N_FEATURES == len(EF.FEATURES))
+check("features: swapping the viewer negates the position",
+      all(abs(a + b) < 1e-12 for a, b in zip(x0, x1)))
+check("features: to_move is +1 for the side to move",
+      x0[EF.FEATURES.index("to_move")] == (1 if g0.active == 0 else -1))
+
+# --- learned evaluator ------------------------------------------------------------
+import json, tempfile
+wfile = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+json.dump({"version": EF.FEATURES_VERSION, "weights": {"lore": 0.2, "win_near": 2.0}}, wfile)
+wfile.close()
+ev = mcts._resolve_evaluator("learned:" + wfile.name)
+want = 1 / (1 + math.exp(-(0.2 * x0[EF.FEATURES.index("lore")]
+                           + 2.0 * x0[EF.FEATURES.index("win_near")])))
+check("learned: sigmoid of the weighted features", abs(ev(g0, 0) - want) < 1e-12,
+      (ev(g0, 0), want))
+check("learned: the two seats' values add up to 1", abs(ev(g0, 0) + ev(g0, 1) - 1) < 1e-12)
+check("learned: runs inside the search",
+      mcts.search(g0, iterations=4, rng=random.Random(2),
+                  rollout_cap=2, evaluator="learned:" + wfile.name)[0] in g0.legal_actions())
+for bad, why in (({"version": EF.FEATURES_VERSION + 1, "weights": {}}, "another version"),
+                 ({"version": EF.FEATURES_VERSION, "weights": {"nope": 1}}, "an unknown feature")):
+    bf = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+    json.dump(bad, bf); bf.close()
+    try:
+        mcts.load_learned(bf.name); ok = False
+    except ValueError:
+        ok = True
+    check(f"learned: weights for {why} are refused", ok)
 
 done()

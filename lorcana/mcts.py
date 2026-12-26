@@ -99,7 +99,12 @@ def _plan_side(game, q, active):
     """Extra value for seat q that evaluate() can't see: what q can do on its
     next turn. Cheap: one pass over q's hand and board."""
     pl = game.players[q]
-    ink_next = pl.ink_total + (0 if active == q else 1)   # q may still ink once
+    # q may still ink once before it next acts: on its next turn, or this
+    # turn if it is the side to move and hasn't inked yet. (Before Dec 26 the
+    # side to move never got the +1, though most positions are scored at the
+    # start of its turn, before it inks.)
+    can_ink = q != active or "inked" not in game.turn_flags
+    ink_next = pl.ink_total + (1 if can_ink else 0)
     s = 0.0
     castable = 0
     base_names = None
@@ -154,17 +159,59 @@ def evaluate_plan(game, perspective):
 
 EVALUATORS = {"basic": evaluate, "plan": evaluate_plan}
 
+# "learned" / "learned:PATH": a linear model over lorcana/eval_features.py,
+# fitted by tools/eval_fit.py. Without a path it reads
+# LORCANA_MCTS_EVAL_WEIGHTS, else lorcana/eval_weights.json.
+DEFAULT_WEIGHTS = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "eval_weights.json")
+_LEARNED = {}
+
+
+def load_learned(path):
+    """The evaluator for a weights file written by tools/eval_fit.py."""
+    path = os.path.abspath(path)
+    if path in _LEARNED:
+        return _LEARNED[path]
+    import json
+    with open(path) as fh:
+        spec = json.load(fh)
+    if spec.get("version") != F.FEATURES_VERSION:
+        raise ValueError(f"{path}: weights for feature version "
+                         f"{spec.get('version')}, this code has {F.FEATURES_VERSION}")
+    unknown = set(spec["weights"]) - set(F.FEATURES)
+    if unknown:
+        raise ValueError(f"{path}: unknown features {sorted(unknown)}")
+    w = [float(spec["weights"].get(n, 0.0)) for n in F.FEATURES]
+    used = [i for i, v in enumerate(w) if v]
+
+    def evaluate_learned(game, perspective):
+        if game.winner is not None or game.n > 2:
+            return evaluate(game, perspective)
+        x = F.position(game, perspective)
+        z = sum(w[i] * x[i] for i in used)
+        if z < -40:
+            return 0.0
+        return 1.0 / (1.0 + math.exp(-z))
+
+    evaluate_learned.path = path
+    _LEARNED[path] = evaluate_learned
+    return evaluate_learned
+
 
 def _resolve_evaluator(ev):
     if ev is None:
         ev = DEFAULT_EVALUATOR
     if callable(ev):
         return ev
+    if ev == "learned" or ev.startswith("learned:"):
+        path = ev[len("learned:"):] if ":" in ev else \
+            (os.environ.get("LORCANA_MCTS_EVAL_WEIGHTS") or DEFAULT_WEIGHTS)
+        return load_learned(path)
     try:
         return EVALUATORS[ev]
     except KeyError:
-        raise ValueError(f"unknown MCTS evaluator {ev!r}; "
-                         f"choose from {sorted(EVALUATORS)}") from None
+        raise ValueError(f"unknown MCTS evaluator {ev!r}; choose from "
+                         f"{sorted(EVALUATORS)} or learned[:PATH]") from None
 
 
 def _seat_score(game, q):
@@ -309,3 +356,4 @@ def mcts_policy_factory(iterations=300, seed=None, rollout_cap=None, evaluator=N
         return best
     return policy
 from . import abilities, combos, schema  # noqa: E402
+from . import eval_features as F  # noqa: E402

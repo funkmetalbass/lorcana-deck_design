@@ -88,7 +88,9 @@ PY=${PY:-python3}
 DB="$ROOT/card_lists/master_list-core.json"
 WORKERS=${WORKERS:-13}
 # MCTS rollouts (branch short-rollout): stop each rollout after
-# MCTS_ROLLOUT_CAP half-turns and score it with MCTS_EVAL (basic | plan).
+# MCTS_ROLLOUT_CAP half-turns and score it with MCTS_EVAL: basic, plan, or
+# learned[:PATH] (weights from tools/eval_fit.py; default
+# lorcana/eval_weights.json).
 # Unset = the original 25 half-turns and basic evaluator. Tests on the meta
 # field (tools/mcts_ab.py, Dec 26; claude/short-rollout-results.md in the
 # project): MCTS_ROLLOUT_CAP=2 MCTS_EVAL=plan at the same *_ITERS is ~100 Elo

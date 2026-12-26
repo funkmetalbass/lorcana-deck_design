@@ -5815,7 +5815,7 @@
    "eef8cdaf5f39f857"
   ],
   "_plan_side": [
-   "99c5469643bbc16f"
+   "9e0f3bd345da96df"
   ],
   "_play": [
    "71f6c513bfa1223c"
@@ -5902,7 +5902,7 @@
    "246290e6dd0e76a7"
   ],
   "_resolve_evaluator": [
-   "877b2a1ee1088381"
+   "b6c0492d74ecf518"
   ],
   "_resolve_target": [
    "8b512252fa86601c"
@@ -6686,6 +6686,9 @@
   "load": [
    "bb4082a4b0867aef"
   ],
+  "load_learned": [
+   "8e138b82ff4c7f3f"
+  ],
   "load_pod": [
    "bad3cfaa5a9c3b83"
   ],
@@ -6902,6 +6905,9 @@
   "pool_capacity": [
    "a1f81b36ff313b96"
   ],
+  "position": [
+   "b17059345c841f39"
+  ],
   "pre_challenge": [
    "65724257b3f14ed1"
   ],
@@ -7019,6 +7025,9 @@
   ],
   "show_board": [
    "bf6f6282f02fca83"
+  ],
+  "side_features": [
+   "da353c9542cb6ba5"
   ],
   "simulate_pod": [
    "2fcb722d752519bb"
