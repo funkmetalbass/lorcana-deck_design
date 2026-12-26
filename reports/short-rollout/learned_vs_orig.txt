@@ -1,0 +1,9 @@
+A = cap=25,eval=basic,iters=40
+B = cap=2,eval=learned:runs/evaldata/weights.json,iters=151
+games: 210/210  (105 complete pairs)
+A score: 0.100  (95% interval 0.062 to 0.138; 0.500 = equal)
+pairs: A won both 0, split 21, B won both 84
+Elo difference (A - B): -382
+A CPU per searched decision: 254 ms (6212 decisions)
+B CPU per searched decision: 256 ms (8051 decisions)
+average game length: 18.0 half-turns
