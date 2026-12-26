@@ -55,6 +55,8 @@
 #   SMOKE=1 scripts/run_powerline_meta14.sh         # plumbing check (~6 min on 2 cores
 #                                             # with a 3-deck FIELD_GLOB)
 #   S2_ITERS=40 scripts/run_powerline_meta14.sh     # stronger play in a GA step (also S3_, S4_)
+#   MCTS_ROLLOUT_CAP=2 MCTS_EVAL=plan scripts/run_powerline_meta14.sh
+#                                             # short MCTS rollouts, every step
 #   S4_GAMES=16 scripts/run_powerline_meta14.sh     # more games per matchup in a GA step
 #   INKS=Ruby,Steel scripts/run_powerline_meta14.sh # other partner ink
 #   FIELD_GLOB="meta_decks/*ruby*.txt" ...    # test against a subset
@@ -85,6 +87,18 @@ ROOT=${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}   # repo root
 PY=${PY:-python3}
 DB="$ROOT/card_lists/master_list-core.json"
 WORKERS=${WORKERS:-13}
+# MCTS rollouts (branch short-rollout): stop each rollout after
+# MCTS_ROLLOUT_CAP half-turns and score it with MCTS_EVAL (basic | plan).
+# Unset = the original 25 half-turns and basic evaluator. Tests on the meta
+# field (tools/mcts_ab.py, Dec 26; claude/short-rollout-results.md in the
+# project): MCTS_ROLLOUT_CAP=2 MCTS_EVAL=plan at the same *_ITERS is ~100 Elo
+# stronger than the original at a quarter of the CPU per move. Set them for a
+# whole run: the step 1/5/6 checkpoints don't record them, so don't resume a
+# run with different settings.
+MCTS_ROLLOUT_CAP=${MCTS_ROLLOUT_CAP:-}
+MCTS_EVAL=${MCTS_EVAL:-}
+if [ -n "$MCTS_ROLLOUT_CAP" ]; then export LORCANA_MCTS_ROLLOUT_CAP="$MCTS_ROLLOUT_CAP"; fi
+if [ -n "$MCTS_EVAL" ]; then export LORCANA_MCTS_EVAL="$MCTS_EVAL"; fi
 INKS=${INKS:-Ruby,Amethyst}
 TARGET=${TARGET:-0.55}
 LAMBDA=${LAMBDA:-1.0}
@@ -156,7 +170,7 @@ step() { [ "$FROM" -le "$1" ]; }
 BUILD_OPTS=( "${FORCE[@]}" --min-songs "$MIN_SONGS" --min-one-drops "$MIN_ONE_DROPS" --max-uninkable "$MAX_UNINKABLE" --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
 
 # ---------------------------------------------------------------- 0 ---------
-log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks"
+log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks rollout=${MCTS_ROLLOUT_CAP:-25}:${MCTS_EVAL:-basic}"
 CURATED="$RUN/pool_curated.txt"
 FULL="$RUN/pool_full.txt"
 if [ -n "$POOL" ]; then
@@ -186,7 +200,7 @@ fi
 # A GA checkpoint resumes whenever its pool PATH matches, so one left in $RUN by
 # a greedy run, or by a run on another pool or with other floors, would be picked up as if it were
 # this search. Stamp the folder and refuse a mismatch.
-STAMP="fitness=mcts:$S2_ITERS:$S3_ITERS:$S4_ITERS games=$S2_GAMES:$S3_GAMES:$S4_GAMES floors=$MIN_SONGS:$MIN_ONE_DROPS:$MAX_UNINKABLE pool=$(sort "$FULL" | cksum | cut -d' ' -f1) require=$(printf '%s\n' "${REQUIRE[@]}" | cksum | cut -d' ' -f1)"
+STAMP="fitness=mcts:$S2_ITERS:$S3_ITERS:$S4_ITERS games=$S2_GAMES:$S3_GAMES:$S4_GAMES floors=$MIN_SONGS:$MIN_ONE_DROPS:$MAX_UNINKABLE pool=$(sort "$FULL" | cksum | cut -d' ' -f1) require=$(printf '%s\n' "${REQUIRE[@]}" | cksum | cut -d' ' -f1)${MCTS_ROLLOUT_CAP:+ rollout=$MCTS_ROLLOUT_CAP}${MCTS_EVAL:+ eval=$MCTS_EVAL}"
 if [ "$FROM" -le 4 ] && ls "$RUN"/s[234].ck >/dev/null 2>&1 \
     && [ "$(cat "$RUN/search.stamp" 2>/dev/null)" != "$STAMP" ]; then
   echo "ERROR: $RUN holds GA checkpoints from a different search (greedy, another"

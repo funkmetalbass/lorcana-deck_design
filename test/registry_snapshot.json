@@ -5814,6 +5814,9 @@
   "_pick_alternative": [
    "eef8cdaf5f39f857"
   ],
+  "_plan_side": [
+   "99c5469643bbc16f"
+  ],
   "_play": [
    "71f6c513bfa1223c"
   ],
@@ -5897,6 +5900,9 @@
   ],
   "_replay_sung_song": [
    "246290e6dd0e76a7"
+  ],
+  "_resolve_evaluator": [
+   "877b2a1ee1088381"
   ],
   "_resolve_target": [
    "8b512252fa86601c"
@@ -6519,6 +6525,9 @@
   "evaluate": [
    "0d82ae18b16ebdae"
   ],
+  "evaluate_plan": [
+   "6512e1a28c309e2d"
+  ],
   "evaluate_population": [
    "f9026e3d5afea04c"
   ],
@@ -6738,7 +6747,7 @@
    "3b45dd35dadbf32c"
   ],
   "mcts_policy_factory": [
-   "4db1f67415c21555"
+   "7562a4e16c50688b"
   ],
   "mean_delta": [
    "3f2445a35a036830"
@@ -6964,7 +6973,7 @@
    "d78d6b9d600d666c"
   ],
   "rollout": [
-   "f35ed0791571de3f"
+   "9d7793ebdb9d4f30"
   ],
   "rules": [
    "1b2ce9cd7b090539"
@@ -6982,7 +6991,7 @@
    "c047dc0ca64739fc"
   ],
   "search": [
-   "766ab6a88e2d32d5"
+   "fcc9e9e587b00816"
   ],
   "seeded_genomes": [
    "a8a82cd2f503b548"
