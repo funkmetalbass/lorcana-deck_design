@@ -93,8 +93,10 @@ WORKERS=${WORKERS:-13}
 # lorcana/eval_weights.json).
 # Unset = the original 25 half-turns and basic evaluator. Tests on the meta
 # field (tools/mcts_ab.py, Dec 26; claude/short-rollout-results.md in the
-# project): MCTS_ROLLOUT_CAP=2 MCTS_EVAL=plan at the same *_ITERS is ~100 Elo
-# stronger than the original at a quarter of the CPU per move. Set them for a
+# project): at equal time per move, MCTS_ROLLOUT_CAP=2 MCTS_EVAL=learned is
+# ~380 Elo stronger than the original (plan: ~235), and MCTS_ROLLOUT_CAP=2
+# MCTS_EVAL=plan at the same *_ITERS is ~100 Elo stronger at a quarter of the
+# CPU per move. Set them for a
 # whole run: the step 1/5/6 checkpoints don't record them, so don't resume a
 # run with different settings.
 MCTS_ROLLOUT_CAP=${MCTS_ROLLOUT_CAP:-}
