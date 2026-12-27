@@ -13,7 +13,7 @@ that side showed this game, padded back up to 60 cards with more copies of
 the same cards, so draws in the search look like their deck.
 
 Not carried over: lasting effects ("this turn", "until your next turn"),
-characters at locations, ink drops, and anything the log never mentions.
+characters at locations, and anything the log never mentions.
 """
 import random
 from collections import Counter
@@ -146,7 +146,7 @@ def build_world(snap, db, my_model, opp_model, seed, warn=lambda m: None):
         pl.lore = side.lore
         pl.ink_total = len(side.ink)
         pl.ink_well = max(0, len(side.ink) - (side.spent if seat == 0 else 0))
-        pl.ink_drops = 0
+        pl.ink_drops = getattr(side, "drops", 0)
         pl.discard = _cards(db, side.discard, warn, side.label)
         for perm in side.permanents():
             card = db.get(perm.name)

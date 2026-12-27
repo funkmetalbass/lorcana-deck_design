@@ -170,7 +170,9 @@ def describe(g, snap):
     lines = []
     for seat, tag, side in ((0, "You", snap.me), (1, "Opponent", snap.opp)):
         pl = g.players[seat]
-        lines.append(f"{tag}: lore {pl.lore}, ink {pl.ink_total}, hand {len(pl.hand)}, "
+        drops = f" + {pl.ink_drops} ink drop{'s' if pl.ink_drops != 1 else ''}" \
+            if pl.ink_drops else ""
+        lines.append(f"{tag}: lore {pl.lore}, ink {pl.ink_total}{drops}, hand {len(pl.hand)}, "
                      f"deck {len(pl.deck)}, discard {len(pl.discard)}")
         perms = []
         for ch in g.my_chars(seat):

@@ -3638,7 +3638,7 @@
    "709c5043fea28cbe"
   ],
   "Side.__init__": [
-   "18142e2049c3a23c"
+   "0ced046ced3b1bf8"
   ],
   "Side.hand_names": [
    "8f84d389f9b09798"
@@ -3650,7 +3650,7 @@
    "81b907589aa00176"
   ],
   "Side.snapshot": [
-   "94287fcff86f3b8b"
+   "f603e114c4cb93d1"
   ],
   "Slot.__init__": [
    "1ae05c03534eb86d"
@@ -3685,8 +3685,11 @@
   "Tracker._snap": [
    "4cb4a998e7a3ce45"
   ],
+  "Tracker._spend": [
+   "10dadfa9ceda3458"
+  ],
   "Tracker.feed": [
-   "7f49fdfaa9583a0e"
+   "4a3f1060c8e6a105"
   ],
   "Tracker.finish": [
    "0576cd8ae85ecc4e"
@@ -6317,7 +6320,7 @@
    "6a24f80bc622b2c8"
   ],
   "build_world": [
-   "3891eea0ffea49ea"
+   "9c5225c20bb918b2"
   ],
   "build_worlds": [
    "26ca8168cb24abb3"
@@ -6485,7 +6488,7 @@
    "8e559835f7943919"
   ],
   "describe": [
-   "6eb637f0c7d0de53"
+   "f8d2e11d719e30af"
   ],
   "determinize": [
    "c246f6f3bde9015a"
@@ -6970,7 +6973,7 @@
    "a34eb2815d79997e"
   ],
   "normalize_partial": [
-   "b4e201080e382d0d"
+   "9e9a99794942decc"
   ],
   "note_card_under": [
    "4840243c32c4e2e9"
@@ -7081,7 +7084,7 @@
    "96211fcc39a9d354"
   ],
   "parse_line": [
-   "23a909c491468dab"
+   "6127b84f5b1116fd"
   ],
   "parse_printed_keywords": [
    "96211fcc39a9d354"

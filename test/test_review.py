@@ -173,6 +173,29 @@ check("real log: a world without decklists pads both decks out",
 check("real log: the face-down cards under the Petes are filled in",
       sorted(len(c.under) for c in w.my_chars(1) if c.card.name.startswith("Pete")) == [1, 2])
 
+# --- a real in-progress log -----------------------------------------------------
+LIVE = "test/logs/live_powerline_vs_amber_amethyst_merida.txt"
+with open(LIVE) as f:
+    lev, lpartial = logparse.parse(f.read(), name_ok=name_ok)
+check("live log: read as in-progress", lpartial)
+lt = tracker.track(lev, "Player 1", ctype, lambda n: db.get(n).text if db.get(n) else "")
+check("live log: no warnings, nothing unparsed", not lt.warnings and not lt.unparsed,
+      (lt.warnings, lt.unparsed))
+last = lt.my_turns[-1]
+check("live log: last turn is turn 4, nothing done yet",
+      last.turn == 4 and last.start is not None and last.now is None)
+h = last.start.me.hand_names()
+check("live log: hand of 7 all named, after mulligan and draws",
+      len(h) == 7 and None not in h and "Powerline - World's Greatest Rock Star" in h, h)
+check("live log: ink drops tracked for both players",
+      last.start.me.drops == 1 and last.start.opp.drops == 1)
+check("live log: opponent hand 4 after their mulligan of 4",
+      len(last.start.opp.hand) == 4)
+lw = build_world(last.start, db, deck(M + "set14meta_amber-amethyst_merida.txt"),
+                 deck(M + "set14meta_amber-amethyst_merida.txt"), seed=1)
+check("live log: the world has the ink drop", lw.players[0].ink_drops == 1
+      and lw.players[0].ink_ready == 2)
+
 # --- position and advisor ------------------------------------------------------
 A, B = deck(DECKS[0]), deck(DECKS[1])
 log, truths = synthlog.play_logged(A, B, seed=3)

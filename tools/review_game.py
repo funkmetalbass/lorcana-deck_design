@@ -213,8 +213,8 @@ def render(results, meta):
     out.append("")
     out.append("## What the rebuild leaves out")
     out.append("")
-    out.append("Effects that last a turn or more (\"this turn\", \"until your next turn\"), "
-               "characters at locations, and ink drops aren't rebuilt. Cards you never "
+    out.append("Effects that last a turn or more (\"this turn\", \"until your next turn\") "
+               "and characters at locations aren't rebuilt. Cards you never "
                "revealed are sampled from your deck, and the opponent's hand is sampled "
                "from their deck, so the engine doesn't see their real hand.")
     return "\n".join(out) + "\n"

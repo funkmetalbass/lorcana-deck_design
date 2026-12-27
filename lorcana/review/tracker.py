@@ -65,6 +65,7 @@ class Side:
         self.discard = []
         self.ink = []          # names (None when inked face down)
         self.spent = 0         # ink spent this turn
+        self.drops = 0         # ink drop counters (one-use ink, kept across turns)
         self.inked_this_turn = False
         self.played_this_turn = 0
 
@@ -81,6 +82,7 @@ class Side:
         s.discard = list(self.discard)
         s.ink = list(self.ink)
         s.spent = self.spent
+        s.drops = self.drops
         s.inked_this_turn = self.inked_this_turn
         s.played_this_turn = self.played_this_turn
         return s
@@ -217,6 +219,14 @@ class Tracker:
                         return s, c, zone
         return None, None, None
 
+    def _spend(self, s, cost):
+        """Pay `cost`: ready ink first, then ink drops (as the engine does)."""
+        ready = max(0, len(s.ink) - s.spent)
+        s.spent += cost
+        over = cost - ready
+        if over > 0:
+            s.drops = max(0, s.drops - over)
+
     def _boost_cost(self, name):
         import re
         text = self.card_text(name) if self.card_text else ""
@@ -303,6 +313,9 @@ class Tracker:
                 n -= len(drew)
             s.hand.extend(Slot(None, 0) for _ in range(max(0, n)))
             return
+        if kind == "drops":
+            self.side(ev[1]).drops = ev[2]
+            return
         if kind == "ink_hidden":
             self.side(ev[1]).ink.append(None)
             return
@@ -334,7 +347,7 @@ class Tracker:
             c.under.append(UNKNOWN)
             card_cost = self._boost_cost(name)
             if card_cost:
-                s.spent += card_cost
+                self._spend(s, card_cost)
             return
         if kind == "activate":
             return
@@ -362,7 +375,7 @@ class Tracker:
             s = self.side(ev[1])
             _, _, name, cost = ev
             self._leave_hand(s, name, lineno)
-            s.spent += cost
+            self._spend(s, cost)
             s.played_this_turn += 1
             ct = self.card_type(name)
             if ct is None:
@@ -381,7 +394,7 @@ class Tracker:
             _, _, top, base, cost = ev
             self._leave_hand(s, top, lineno)
             if cost:
-                s.spent += cost
+                self._spend(s, cost)
             s.played_this_turn += 1
             b = self._find(s, base)
             new = Copy(top, self.turn)

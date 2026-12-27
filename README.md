@@ -200,7 +200,7 @@ python3 tools/review_game.py live.txt --deck my_decks/deck.txt --turns last --ha
 - **The opponent's hand** is always sampled from their unseen cards, never read from the log, so the engine plays fair.
 - **Engine:** 2-half-turn rollouts scored by the learned evaluator (`lorcana/eval_weights.json`), at 2,400 iterations per decision. `--rollout-cap 25 --eval basic --iters 600` gives the original search.
 - **Speed:** about 2.5 minutes for an 8-turn game on 2 cores at the defaults; `--workers` runs turns in parallel and `--iters 600` is a 4× faster pass. Costs under about 5 points are noise.
-- **Not rebuilt:** effects lasting a turn or more, characters at locations, and ink drops.
+- **Not rebuilt:** effects lasting a turn or more, and characters at locations.
 - **Code:** in `lorcana/review/`; `test/test_review.py` checks the tracker against real engine games written out as logs.
 
 ## Card lists (`card_lists/`)

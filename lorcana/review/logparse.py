@@ -28,6 +28,7 @@ Each event is a tuple whose first field is its kind:
     ("tohand", P, source)             "P put a card into hand(SOURCE)"
     ("returned", name, P)             a permanent returned to P's hand
     ("boost", P, name, n_under)
+    ("drops", P, total)               ink drop counters P now has
     ("effect", line)                  ability text and step lines: nothing
                                       to track, the lines after them carry it
     ("won", P, lore)
@@ -69,15 +70,13 @@ RE_BOOST = re.compile(rf"^{PLAYER} boosted (.+?)(?: \((\d+) cards? under\))?\s*$
 RE_START_HAND = re.compile(rf"^{PLAYER}'s (?:starting|opening) hand: (.*)$")
 RE_MULL = re.compile(rf"^{PLAYER} mulliganed (.+)$")
 RE_MULL_FULL = re.compile(rf"^{PLAYER} mulliganed (\d+) cards?(?::\s*(.*?))?(?:\.\s*Drew:\s*(.*))?$")
+RE_DROPS = re.compile(rf"^{PLAYER} got (\d+) ink drops? from .+? \((\d+) total\)")
 RE_ACTIVATED = re.compile(rf"^{PLAYER} activated (.+?) on (.+?)\s*$")
 # lines that describe a step or an ability; the lines after them say what
 # actually happened
 RE_EFFECT = re.compile(
     r"^(?:Ready step|Set step|Draw step|Game started|Game over)"
-    r"|^.+?'s [A-Z0-9][A-Z0-9 ,.'!?&-]*?(?: |$)"
-    r"(?:deals|draws|puts|banishes|returns|chose|had no effect|- its condition"
-    r"|Discarded|gains|gives|reveals|looks|moves|readies|exerts|removes|lets|plays"
-    r"|triggers?|resolves?)")
+    r"|^.+?'s [A-Z0-9][A-Z0-9 ,.'&-]*[A-Z0-9!?](?: |$)")   # "X's ABILITY ..."
 RE_CHAL_HEAD = re.compile(rf"^{PLAYER} challenged (.+?) with (.+?)\s*$")
 RE_CHAL_SUM = re.compile(
     r"dealt \d+ dmg to (.+?) \((\d+)/\d+ \[WILLPOWER\][^)]*\), took \d+ dmg"
@@ -134,10 +133,20 @@ def is_partial(lines):
 
 
 def normalize_partial(lines):
+    """In-progress log -> finished grammar. lorcana_boardstate_partial does
+    most of it; the lines it leaves with "You"/"Opponent" (starting hand,
+    mulligans, ink drops, ...) are renamed here: you are Player 1."""
     if _ROOT not in sys.path:
         sys.path.insert(0, _ROOT)
     import lorcana_boardstate_partial as partial
-    return partial.normalize(lines)
+    out = []
+    for ln in partial.normalize(lines):
+        ln = re.sub(r"^Your ", "Player 1's ", ln)
+        ln = re.sub(r"^You ", "Player 1 ", ln)
+        ln = re.sub(r"^Opponent's ", "Player 2's ", ln)
+        ln = re.sub(r"^Opponent ", "Player 2 ", ln)
+        out.append(ln)
+    return out
 
 
 def parse_line(ln):
@@ -168,6 +177,9 @@ def parse_line(ln):
     m = RE_MULL.match(ln)
     if m:
         return ("mulligan", m.group(1), _split_names(m.group(2)), None)
+    m = RE_DROPS.match(ln)
+    if m:
+        return ("drops", m.group(1), int(m.group(3)))
     m = RE_INK_HIDDEN.match(ln)
     if m:
         return ("ink_hidden", m.group(1))
