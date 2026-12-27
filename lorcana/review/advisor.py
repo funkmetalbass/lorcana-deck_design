@@ -12,9 +12,11 @@ For each of your turns:
      "turn cost" = recommended value - your value, both measured one ply into
      the opponent's turn with the same search.
 
-Values come from mcts.search (win = 1, loss = 0, otherwise the engine's
-heuristic evaluation after a greedy rollout), so read them as estimated win
-chances, with noise of a few points at the default iterations.
+Values come from mcts.search (win = 1, loss = 0, otherwise the position
+score at the end of a greedy rollout), so read them as estimated win chances,
+with noise of a few points. search_kw passes rollout_cap and evaluator to
+every search; tools/review_game.py defaults to 2-half-turn rollouts scored by
+the learned evaluator.
 """
 import random
 from collections import defaultdict
@@ -24,14 +26,15 @@ from ..runner import fmt_action
 from .position import build_worlds
 
 
-def aggregate_search(worlds, iterations, rng):
+def aggregate_search(worlds, iterations, rng, search_kw=None):
     """Search each world with iterations // len(worlds) iterations; return
     [(action, visits, mean value)] summed over worlds, most visited first."""
     vis = defaultdict(int)
     tot = defaultdict(float)
     per = max(1, iterations // max(1, len(worlds)))
     for w in worlds:
-        _, ranked = mcts.search(w, iterations=per, rng=rng, perspective=0)
+        _, ranked = mcts.search(w, iterations=per, rng=rng, perspective=0,
+                                **(search_kw or {}))
         for a, n, v in ranked:
             vis[a] += n
             tot[a] += n * v
@@ -40,7 +43,7 @@ def aggregate_search(worlds, iterations, rng):
     return out
 
 
-def position_value(worlds, iterations, rng):
+def position_value(worlds, iterations, rng, search_kw=None):
     """Value, for seat 0, of positions where the opponent is to act (or the
     game is over)."""
     vals = []
@@ -52,16 +55,17 @@ def position_value(worlds, iterations, rng):
             live.append(w)
     per = max(1, iterations // max(1, len(worlds)))
     for w in live:
+        kw = search_kw or {}
         if w.active == 0:          # opponent's turn was skipped: search our move
-            _, ranked = mcts.search(w, iterations=per, rng=rng, perspective=0)
+            _, ranked = mcts.search(w, iterations=per, rng=rng, perspective=0, **kw)
             vals.append(max(v for _, _, v in ranked) if ranked else 0.5)
             continue
-        _, ranked = mcts.search(w, iterations=per, rng=rng, perspective=0)
+        _, ranked = mcts.search(w, iterations=per, rng=rng, perspective=0, **kw)
         vals.append(ranked[0][2] if ranked else mcts.evaluate(w, 0))
     return sum(vals) / len(vals) if vals else 0.5
 
 
-def recommend_line(worlds, iterations, rng, max_steps=30):
+def recommend_line(worlds, iterations, rng, max_steps=30, search_kw=None):
     """Play the aggregated best action until the turn ends.
     Returns (steps, worlds_after) where steps are dicts with the action text,
     its value, and the top alternatives at that point."""
@@ -76,7 +80,7 @@ def recommend_line(worlds, iterations, rng, max_steps=30):
             best = next(iter(legal_sets[0]))
             ranked = [(best, 1, None)]
         else:
-            ranked = aggregate_search(live, iterations, rng)
+            ranked = aggregate_search(live, iterations, rng, search_kw)
             # prefer an action legal in every world
             common = set.intersection(*legal_sets)
             pick = [r for r in ranked if r[0] in common] or ranked
@@ -105,7 +109,7 @@ EVAL_FACTOR = 4   # scoring a finished turn gets this many times the iterations
 
 
 def review_turn(my_turn, db, my_deck, opp_model, worlds_k=3, iterations=600,
-                seed=0, warn=lambda m: None):
+                seed=0, warn=lambda m: None, search_kw=None):
     """Everything the report needs for one of your turns. Both lines are
     scored with the same random stream (common random numbers), so the
     difference between them is steadier than either value."""
@@ -119,11 +123,12 @@ def review_turn(my_turn, db, my_deck, opp_model, worlds_k=3, iterations=600,
                                 worlds_k, seed, warn)
     w0 = start_worlds[0]
     res["board"] = describe(w0, snap)
-    steps, after = recommend_line(start_worlds, iterations, rng)
+    steps, after = recommend_line(start_worlds, iterations, rng, search_kw=search_kw)
     res["recommended"] = steps
     res["first_choices"] = steps[0]["alternatives"] if steps else []
     eval_iters = iterations * EVAL_FACTOR
-    res["best_value"] = position_value(after, eval_iters, random.Random(seed + 7))
+    res["best_value"] = position_value(after, eval_iters, random.Random(seed + 7),
+                                       search_kw)
     if my_turn.won:
         res["won"] = True
         res["your_value"] = 1.0
@@ -135,7 +140,7 @@ def review_turn(my_turn, db, my_deck, opp_model, worlds_k=3, iterations=600,
             if w.winner is None and w.active == 0:
                 w.apply(("pass",))
         res["your_value"] = position_value(end_worlds, eval_iters,
-                                           random.Random(seed + 7))
+                                           random.Random(seed + 7), search_kw)
         res["cost"] = res["best_value"] - res["your_value"]
         played = [ln for ln in my_turn.lines]
         res["unused_in_line"] = _cards_in_line_not_played(steps, played)
@@ -143,16 +148,20 @@ def review_turn(my_turn, db, my_deck, opp_model, worlds_k=3, iterations=600,
 
 
 def _cards_in_line_not_played(steps, your_lines):
-    """Cards the recommended line plays/sings/inks that never appear in what
-    you did this turn: the usual sign of a missed play or combo."""
-    text = "\n".join(ln for ln in your_lines
-                     if " played " in ln or " sang " in ln or " shifted " in ln).lower()
+    """Cards the recommended line plays/sings that never appear in what you
+    played this turn (the usual sign of a missed play or combo), plus "no ink
+    this turn" when the line inks and you didn't."""
+    played = "\n".join(ln for ln in your_lines
+                       if " played " in ln or " sang " in ln or " shifted " in ln).lower()
+    you_inked = any(" to ink" in ln for ln in your_lines)
     out = []
     for st in steps:
         a = st["action"]
         if a[0] in ("play", "sing", "sing_together", "play_discard") \
-                and a[1].lower() not in text:
+                and a[1].lower() not in played:
             out.append(a[1])
+        elif a[0] == "ink" and not you_inked:
+            out.append(f"no ink this turn (the engine inks {a[1]})")
     return out
 
 

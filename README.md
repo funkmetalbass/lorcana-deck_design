@@ -198,7 +198,8 @@ python3 tools/review_game.py live.txt --deck my_decks/deck.txt --turns last --ha
 - **Your hand:** the log doesn't show your opening hand, so the reviewer names it from what you inked and played later. Cards you never revealed are sampled from your deck (`--hand` names them on the last turn).
 - **Decklists are optional:** without `--deck` / `--opp-deck`, each side's deck is the file in `my_decks/`, `meta_decks/` or `opponent_decks/` that holds at least 60% of the cards it showed. Failing that, the cards it showed are used, padded to 60. You are Player 1 unless `--me` or `--deck` says otherwise.
 - **The opponent's hand** is always sampled from their unseen cards, never read from the log, so the engine plays fair.
-- **Speed:** 30–70 s per turn per core at the defaults (`--iters 600 --worlds 3`), so about 4 minutes for a 12-turn game on 2 cores; `--workers` runs turns in parallel and `--iters 200` is a quick pass. Costs under about 5 points are noise.
+- **Engine:** 2-half-turn rollouts scored by the learned evaluator (`lorcana/eval_weights.json`), at 2,400 iterations per decision. `--rollout-cap 25 --eval basic --iters 600` gives the original search.
+- **Speed:** about 2.5 minutes for an 8-turn game on 2 cores at the defaults; `--workers` runs turns in parallel and `--iters 600` is a 4× faster pass. Costs under about 5 points are noise.
 - **Not rebuilt:** effects lasting a turn or more, characters at locations, and ink drops.
 - **Code:** in `lorcana/review/`; `test/test_review.py` checks the tracker against real engine games written out as logs.
 

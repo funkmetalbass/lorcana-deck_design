@@ -195,5 +195,13 @@ check("advisor: a line that ends with a pass",
       [s["text"] for s in res["recommended"]])
 check("advisor: values in [0, 1]",
       0 <= res["best_value"] <= 1 and 0 <= res["your_value"] <= 1)
+res2 = advisor.review_turn(mt, db, A, opp, worlds_k=2, iterations=60, seed=1,
+                           search_kw={"rollout_cap": 2, "evaluator": "learned"})
+check("advisor with short rollouts + learned evaluator",
+      res2["recommended"] and res2["recommended"][-1]["action"] == ("pass",)
+      and 0 <= res2["best_value"] <= 1 and 0 <= res2["your_value"] <= 1)
+miss = advisor._cards_in_line_not_played(
+    [{"action": ("ink", "X - Y")}], ["Player 1 quested with A - B (+1 [LORE], 0 -> 1)"])
+check("a missed ink is flagged", miss and miss[0].startswith("no ink this turn"), miss)
 
 done()

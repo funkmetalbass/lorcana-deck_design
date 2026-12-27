@@ -17,9 +17,11 @@ matches the cards it showed (my_decks/, meta_decks/, opponent_decks/); if
 none holds 60% of them, the cards it showed, padded to 60, stand in for it.
 You are Player 1 unless --me says otherwise or --deck matches Player 2.
 
-Costs are estimates from the MCTS search (lorcana/mcts.py): a few points of
-noise at the default settings. Raise --iters for steadier numbers; the run
-time grows with it.
+Costs are estimates from the MCTS search (lorcana/mcts.py). By default it
+uses 2-half-turn rollouts scored by the learned evaluator, which plays far
+stronger than the original search at equal time; --rollout-cap 25 --eval
+basic --iters 600 gives the original. Expect a few points of noise; raise
+--iters for steadier numbers, at the cost of run time.
 """
 import argparse
 import glob
@@ -116,7 +118,8 @@ def _work(i):
     warns = []
     res = advisor.review_turn(mt, _G["db"], _G["mine"], _G["opp"],
                               worlds_k=_G["worlds"], iterations=_G["iters"],
-                              seed=_G["seed"] + mt.turn, warn=warns.append)
+                              seed=_G["seed"] + mt.turn, warn=warns.append,
+                              search_kw=_G["search_kw"])
     res["warnings"] = sorted(set(warns))
     res["my_n"] = _G["my_n"][mt.turn]
     return res
@@ -135,13 +138,13 @@ def render(results, meta):
     out.append(f"- **You:** {meta['me']}, deck: {meta['deck']}")
     out.append(f"- **Opponent's deck:** {meta['opp_source']}")
     out.append(f"- **Search:** {meta['iters']} iterations over {meta['worlds']} "
-               f"sampled worlds per decision")
+               f"sampled worlds per decision; {meta.get('engine', '')}")
     out.append("")
     scored = [r for r in results if r.get("cost") is not None]
     if scored:
         out.append("## Turns that cost the most")
         out.append("")
-        out.append("| Turn | Your line | Engine's line | Cost | Cards in the engine's line you didn't play |")
+        out.append("| Turn | Your line | Engine's line | Cost | What the engine's line does that you didn't |")
         out.append("|---|---|---|---|---|")
         for r in sorted(scored, key=lambda r: -r["cost"])[:8]:
             out.append(f"| {r['turn']} | {pct(r['your_value'])} | {pct(r['best_value'])} "
@@ -229,8 +232,16 @@ def main():
     ap.add_argument("--cards", default=DEFAULT_CARDS)
     ap.add_argument("--turns", default="all",
                     help='"all", "last", or turn numbers like 5,7,9')
-    ap.add_argument("--iters", type=int, default=600,
-                    help="MCTS iterations per decision, split across worlds")
+    ap.add_argument("--iters", type=int, default=2400,
+                    help="MCTS iterations per decision, split across worlds "
+                         "(600 is a 4x faster, noisier pass)")
+    ap.add_argument("--rollout-cap", type=int, default=2,
+                    help="half-turns an MCTS rollout plays before the position is "
+                         "scored (the original search: 25)")
+    ap.add_argument("--eval", default="learned",
+                    help='position score at the end of a rollout: "learned" (default; '
+                         'lorcana/eval_weights.json), "learned:PATH", "plan" or "basic" '
+                         '(the original search: basic)')
     ap.add_argument("--worlds", type=int, default=3,
                     help="hidden-card samples per position")
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 1)
@@ -288,6 +299,8 @@ def main():
     if not turns:
         sys.exit("no turns of yours found in the log (check --me)")
 
+    search_kw = {"rollout_cap": args.rollout_cap, "evaluator": args.eval}
+    _G.update(search_kw=search_kw)
     _G.update(turns=turns, my_n=my_n, db=db, mine=mine, opp=opp, iters=args.iters,
               worlds=args.worlds, seed=args.seed)
     print(f"reviewing {len(turns)} turn(s) as {me}\n  your deck: {mine.source}\n"
@@ -309,6 +322,7 @@ def main():
     meta = {"log": os.path.basename(args.log), "me": me,
             "deck": mine.source, "opp_source": opp.source,
             "iters": args.iters, "worlds": args.worlds,
+            "engine": f"rollouts of {args.rollout_cap} half-turns, {args.eval} evaluator",
             "tracker_warnings": t.warnings, "unparsed": t.unparsed}
     text = render(results, meta)
     if args.out:
