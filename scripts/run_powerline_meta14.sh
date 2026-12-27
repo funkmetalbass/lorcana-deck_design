@@ -118,13 +118,13 @@ REQUIRE=( "Powerline - World's Greatest Rock Star:4"
           "Powerline - Taking the Stage|Powerline - Musical Superstar|Morph - Little Imitator:2"
 	  "Peg - Late-Night Vocalist:2")
 # minimum number of songs in every deck the search makes (run.py deckbuild --min-songs)
-MIN_SONGS=${MIN_SONGS:-12}
+MIN_SONGS=${MIN_SONGS:-14}
 # minimum copies of 1-cost permanents (characters, items, locations) in every
 # searched deck (run.py deckbuild --min-one-drops). Seed decks with fewer
 # are changed to fit before their first game (_mine has 3, _champ-dec22 has 4;
 # the log says how many cards). Step 5 plays the original lists either way.
 # maximum copies of uninkable cards in every searched deck (run.py deckbuild --max-uninkable)
-MAX_UNINKABLE=${MAX_UNINKABLE:-14}
+MAX_UNINKABLE=${MAX_UNINKABLE:-10}
 MIN_ONE_DROPS=${MIN_ONE_DROPS:-7}
 FORCE=();    for r in "${REQUIRE[@]}"; do FORCE+=(--force "$r"); done
 REQ_ARGS=(); for r in "${REQUIRE[@]}"; do REQ_ARGS+=(--require "$r"); done
