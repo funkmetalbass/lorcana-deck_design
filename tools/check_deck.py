@@ -7,7 +7,8 @@
 "A|B|C:2" is an either/or floor: at least 2 copies of one of the names.
 
 Fails (exit 1) if a deck has a card missing from --db, fewer than 60 cards,
-more than 4 copies of a name, more than 2 inks, or misses a --require floor.
+more than 4 copies of a name, more than 2 inks, misses a --require floor, or holds
+more than --max-uninkable copies of uninkable cards.
 """
 import argparse
 import os
@@ -22,6 +23,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default="card_lists/master_list-core.json")
     ap.add_argument("--require", action="append", default=[])
+    ap.add_argument("--max-uninkable", type=int, default=None)
     ap.add_argument("decks", nargs="+")
     a = ap.parse_args()
     db = CardDB(a.db)
@@ -44,8 +46,11 @@ def main():
             have = max(cnt.get(x.strip(), 0) for x in n.split("|"))
             if have < k:
                 probs.append(f"needs >= {k} {n.replace('|', ' OR ')}, has {have}")
+        unink = sum(not c.inkable for c in cards)
+        if a.max_uninkable is not None and unink > a.max_uninkable:
+            probs.append(f"{unink} uninkable (> {a.max_uninkable})")
         status = "OK  " if not probs else "FAIL"
-        print(f"{status} {p}: {len(cards)} cards, {'/'.join(sorted(inks))}"
+        print(f"{status} {p}: {len(cards)} cards, {unink} uninkable, {'/'.join(sorted(inks))}"
               + ("" if not probs else "\n      " + "\n      ".join(probs)))
         bad += bool(probs)
     sys.exit(1 if bad else 0)

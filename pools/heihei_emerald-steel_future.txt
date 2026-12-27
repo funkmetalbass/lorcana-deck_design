@@ -1,0 +1,128 @@
+# Emerald/Steel pool for Heihei - Giant Rooster, future Core (Dec 27, 2026)
+# Hand-picked from card_lists/master_list-core-future.json (Core + leaked Set 15).
+#
+# Plan: get cards under your characters early, let Giant Rooster take one
+# (PECKING ORDER), then spend them to bounce opposing characters (BEAK OF DOOM).
+# Shifted onto Bumbling Rooster for 4 with a card to take, he bounces two.
+#
+# --- Heihei ---
+1 Heihei - Giant Rooster
+1 Heihei - Bumbling Rooster
+#
+# --- Puts a card under itself (fuel) ---
+1 Tinker Bell - Return of the Giant Fairy
+1 Megara - Secret Keeper
+1 Robin Hood - Ephemeral Archer
+1 Zeus - Missing His Spark
+1 Flynn Rider - Spectral Scoundrel
+1 Rapunzel - Ethereal Protector
+1 Goofy - Ghost of Jacob Marley
+1 Fairy Godmother - Magical Benefactor
+1 Little John - Impermanent Outlaw
+#
+# --- Puts a card under a Boost character, or rewards it ---
+1 Emily Quackfaster - Level-Headed Librarian
+1 Minnie Mouse - Mrs. Cratchit
+1 Donald Duck - Fred Honeywell
+1 Blessed Bagpipes
+1 Flintheart Glomgold - Scheming Billionaire
+#
+# --- Shift stacks (a shifted character has a card under it) ---
+1 Tinker Bell - Giant Fairy
+1 Tinker Bell - Tiny Tactician
+1 Robin Hood - Champion of Sherwood
+1 Robin Hood - Daydreamer
+1 Tod - All Alone
+1 Tod - Clever Fox
+1 Tod - Nimble Fox
+1 Tod & Copper - Best of Friends
+1 Tod - Knows All the Tricks
+1 Omnidroid - V.8
+1 Omnidroid - Scanning for Threats
+1 Omnidroid - V.9
+1 Omnidroid - V.10
+1 Omnidroid - Ultimate Iteration
+1 Kit Cloudkicker - Unpredictable Courier
+1 Kit Cloudkicker - Irrepressible Bear
+1 Kit Cloudkicker - Sure Shot
+1 Violet Parr - Force Field Practice
+1 Violet Parr - Super Resilient
+1 Webby Vanderquack - Mystery Enthusiast
+1 Webby Vanderquack - Junior Prospector
+1 Merida - Defiant Daughter
+1 Merida - Gifted Archer
+1 Don Karnage - Khan's Courier
+1 Don Karnage - Debonair Pirate
+1 Prince Phillip - Vanquisher of Foes
+1 Pete - Intimidating Guard
+#
+# --- Punishes a full hand after a bounce ---
+1 Shere Khan - Ruthless Tycoon
+1 Goliath - Clan Leader
+1 Daisy Duck - Secret Agent
+1 Donald Duck - Distracted Traveler
+1 Mickey Mouse - Snowboard Ace
+1 Sudden Chill
+1 Snowball Fight
+1 Mushu - Stealthy Dragon
+#
+# --- Pays off cards going to your discard (Beak of Doom costs count) ---
+1 Milo Thatch - Getting His Hands Dirty
+1 Helga Sinclair - No Backup Needed
+1 Helga Sinclair - Prepared for Anything
+1 Lyle Tiberius Rourke - Adventurer for Hire
+#
+# --- More bounce and removal ---
+1 Rapunzel - Tower Defender
+1 Finnick - Tiny Terror
+1 Put That Thing Back
+1 Mother Knows Best
+1 Above the Crowd
+1 Chernabog - Unnatural Force
+1 Strength of a Raging Fire
+1 Smash
+1 Fire the Cannons!
+1 Piercing Attack
+1 Look What You've Done
+1 Jousting Match
+1 Malicious, Mean, and Scary
+1 To Wither a Flower
+1 Windstorm
+1 Under the Sea
+#
+# --- Early bodies and card flow ---
+1 Darkwing Duck - Crime Fighter
+1 Stitch - Protector of Frogs
+1 Minnie Mouse - Curious Adventurer
+1 Pegasus - Gift for Hercules
+1 White Rabbit - Late Again
+1 Judy Hopps - Snowball Patrol
+1 Aladdin - Doing His Part
+1 Minnie Mouse - Spinning Skater
+1 Flash - Efficient Clerk
+1 Lilo - Bundled Up
+1 Ursula - Deceiver
+1 Toulouse - Rough and Tumble
+1 Strike a Good Match
+#
+# --- Rest of the Emerald/Steel Evasive meta list, and solid top end ---
+1 Angela - Night Warrior
+1 Francine - Eyeing the Evidence
+1 Max Goof - Rebellious Teen
+1 Vixey - Forest Friend
+1 Woolter & Jesse - Bellwether's Henchmen
+1 Angel - Experiment 624
+1 Elinor - Renowned Diplomat
+1 Gaetan Moliere - Clever Burrower
+1 The Queen - Devious Disguise
+1 Broadway - Sturdy and Strong
+1 Dr. Bushroot - Evil Botanist
+1 Cruella De Vil - Judgmental Traveler
+1 Winifred - Exasperated Elephant
+#
+# --- Tech: locations and actions ---
+1 Launchpad - Exceptional Pilot
+1 Fred - Big Stomper
+1 Freeze the Vine
+1 Keep the Ancient Ways
+1 Gizmoduck - Duckburg Defender
