@@ -1,0 +1,9 @@
+A = cap=2,eval=learned,iters=40
+B = cap=2,eval=learned,iters=40,mistake=0.2
+games: 210/210  (105 complete pairs)
+A score: 0.710  (95% interval 0.659 to 0.761; 0.500 = equal)
+pairs: A won both 46, split 57, B won both 2
+Elo difference (A - B): +155
+A CPU per searched decision: 66 ms (8431 decisions)
+B CPU per searched decision: 67 ms (7217 decisions)
+average game length: 19.7 half-turns

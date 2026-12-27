@@ -4,6 +4,9 @@
 Each side is a spec "cap=N,eval=NAME,iters=K":
     cap    rollout length in half-turns (default 25, today's search)
     eval   position evaluator: basic (default) or plan
+    mistake  chance per decision of playing another move than the best
+           (mcts.mistake_policy_factory; default 0), the deck search's
+           weaker pilot
     iters  MCTS iterations per decision; "auto" (B only) picks the count that
            costs the same CPU time per decision as A, measured on sample
            positions first (--calib-* options)
@@ -39,14 +42,15 @@ FIELD_DIR = "test/decks/meta"
 
 
 def parse_spec(s):
-    out = {"cap": 25, "eval": "basic", "iters": 40}
+    out = {"cap": 25, "eval": "basic", "iters": 40, "mistake": 0.0}
     for part in filter(None, (p.strip() for p in s.split(","))):
         k, _, v = part.partition("=")
         k = k.strip()
         if k not in out:
-            raise SystemExit(f"unknown key {k!r} in {s!r} (cap, eval, iters)")
+            raise SystemExit(f"unknown key {k!r} in {s!r} (cap, eval, iters, mistake)")
         out[k] = v.strip()
     out["cap"] = int(out["cap"])
+    out["mistake"] = float(out["mistake"])
     if out["iters"] != "auto":
         out["iters"] = int(out["iters"])
     mcts._resolve_evaluator(out["eval"])
@@ -54,7 +58,8 @@ def parse_spec(s):
 
 
 def spec_str(sp):
-    return f"cap={sp['cap']},eval={sp['eval']},iters={sp['iters']}"
+    return (f"cap={sp['cap']},eval={sp['eval']},iters={sp['iters']}"
+            + (f",mistake={sp['mistake']:g}" if sp["mistake"] else ""))
 
 
 # ---------------------------------------------------------------- workers ---
@@ -80,9 +85,14 @@ class _Timed:
     """An MCTS policy that records its CPU time on searched decisions."""
 
     def __init__(self, sp, seed):
-        self.pol = mcts.mcts_policy_factory(iterations=sp["iters"], seed=seed,
-                                            rollout_cap=sp["cap"],
-                                            evaluator=sp["eval"])
+        if sp["mistake"]:
+            self.pol = mcts.mistake_policy_factory(
+                iterations=sp["iters"], seed=seed, mistake_rate=sp["mistake"],
+                rollout_cap=sp["cap"], evaluator=sp["eval"])
+        else:
+            self.pol = mcts.mcts_policy_factory(iterations=sp["iters"], seed=seed,
+                                                rollout_cap=sp["cap"],
+                                                evaluator=sp["eval"])
         self.cpu = 0.0
         self.searched = 0
 

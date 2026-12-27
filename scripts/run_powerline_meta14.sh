@@ -56,6 +56,7 @@
 #                                             # with a 3-deck FIELD_GLOB)
 #   S2_ITERS=40 scripts/run_powerline_meta14.sh     # stronger play in a GA step (also S3_, S4_)
 #   MCTS_ROLLOUT_CAP=2 MCTS_EVAL=plan scripts/run_powerline_meta14.sh
+#   PILOT_MISTAKE=0.15 scripts/run_powerline_meta14.sh   # decks that forgive misplays
 #                                             # short MCTS rollouts, every step
 #   S4_GAMES=16 scripts/run_powerline_meta14.sh     # more games per matchup in a GA step
 #   INKS=Ruby,Steel scripts/run_powerline_meta14.sh # other partner ink
@@ -103,6 +104,17 @@ MCTS_ROLLOUT_CAP=${MCTS_ROLLOUT_CAP:-}
 MCTS_EVAL=${MCTS_EVAL:-}
 if [ -n "$MCTS_ROLLOUT_CAP" ]; then export LORCANA_MCTS_ROLLOUT_CAP="$MCTS_ROLLOUT_CAP"; fi
 if [ -n "$MCTS_EVAL" ]; then export LORCANA_MCTS_EVAL="$MCTS_EVAL"; fi
+# Weaker pilot for the deck being built (branch human-learning): in every step,
+# the Powerline deck's seat plays another move than its best with chance
+# PILOT_MISTAKE per decision (weighted toward moves the search liked), and can
+# search with fewer iterations (PILOT_ITERS). Its opponents keep full strength,
+# so the search favours decks that still win when misplayed.
+# Unset = both seats at full strength. Recorded in every checkpoint, so
+# changing it restarts the steps it affects.
+PILOT_MISTAKE=${PILOT_MISTAKE:-}
+PILOT_ITERS=${PILOT_ITERS:-}
+if [ -n "$PILOT_MISTAKE" ]; then export LORCANA_PILOT_MISTAKE="$PILOT_MISTAKE"; fi
+if [ -n "$PILOT_ITERS" ]; then export LORCANA_PILOT_ITERS="$PILOT_ITERS"; fi
 INKS=${INKS:-Ruby,Amethyst}
 TARGET=${TARGET:-0.55}
 LAMBDA=${LAMBDA:-1.0}
@@ -174,7 +186,7 @@ step() { [ "$FROM" -le "$1" ]; }
 BUILD_OPTS=( "${FORCE[@]}" --min-songs "$MIN_SONGS" --min-one-drops "$MIN_ONE_DROPS" --max-uninkable "$MAX_UNINKABLE" --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
 
 # ---------------------------------------------------------------- 0 ---------
-log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks rollout=${MCTS_ROLLOUT_CAP:-25}:${MCTS_EVAL:-basic}"
+log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks rollout=${MCTS_ROLLOUT_CAP:-25}:${MCTS_EVAL:-basic} pilot=${PILOT_MISTAKE:-0}:${PILOT_ITERS:-same}"
 CURATED="$RUN/pool_curated.txt"
 FULL="$RUN/pool_full.txt"
 if [ -n "$POOL" ]; then
@@ -204,7 +216,7 @@ fi
 # A GA checkpoint resumes whenever its pool PATH matches, so one left in $RUN by
 # a greedy run, or by a run on another pool or with other floors, would be picked up as if it were
 # this search. Stamp the folder and refuse a mismatch.
-STAMP="fitness=mcts:$S2_ITERS:$S3_ITERS:$S4_ITERS games=$S2_GAMES:$S3_GAMES:$S4_GAMES floors=$MIN_SONGS:$MIN_ONE_DROPS:$MAX_UNINKABLE pool=$(sort "$FULL" | cksum | cut -d' ' -f1) require=$(printf '%s\n' "${REQUIRE[@]}" | cksum | cut -d' ' -f1)${MCTS_ROLLOUT_CAP:+ rollout=$MCTS_ROLLOUT_CAP}${MCTS_EVAL:+ eval=$MCTS_EVAL}"
+STAMP="fitness=mcts:$S2_ITERS:$S3_ITERS:$S4_ITERS games=$S2_GAMES:$S3_GAMES:$S4_GAMES floors=$MIN_SONGS:$MIN_ONE_DROPS:$MAX_UNINKABLE pool=$(sort "$FULL" | cksum | cut -d' ' -f1) require=$(printf '%s\n' "${REQUIRE[@]}" | cksum | cut -d' ' -f1)${MCTS_ROLLOUT_CAP:+ rollout=$MCTS_ROLLOUT_CAP}${MCTS_EVAL:+ eval=$MCTS_EVAL}${PILOT_MISTAKE:+ pilot_mistake=$PILOT_MISTAKE}${PILOT_ITERS:+ pilot_iters=$PILOT_ITERS}"
 if [ "$FROM" -le 4 ] && ls "$RUN"/s[234].ck >/dev/null 2>&1 \
     && [ "$(cat "$RUN/search.stamp" 2>/dev/null)" != "$STAMP" ]; then
   echo "ERROR: $RUN holds GA checkpoints from a different search (greedy, another"

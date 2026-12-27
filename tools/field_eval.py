@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lorcana.cards import CardDB, parse_decklist  # noqa: E402
 from lorcana.analysis import early_stop as ES  # noqa: E402
 from lorcana.analysis.gauntlet import _play, make_policy  # noqa: E402
+from lorcana import pilot  # noqa: E402
 
 _W = {}
 
@@ -46,7 +47,7 @@ def _init(db_path, deck_paths, field_paths):
 
 def _task(t):
     di, oi, seed, seat0, pol, iters = t
-    polU = make_policy(pol, iters, seed=seed * 2 + 1)
+    polU = pilot.make_pilot(pol, iters, seed=seed * 2 + 1)   # the studied deck's seat
     polO = make_policy(pol, iters, seed=seed * 2 + 2)
     won = _play(_W["decks"][di], _W["field"][oi], polU, polO, seed, seat0)
     return t, won
@@ -181,7 +182,9 @@ def main():
     done = {}
     sig = json.dumps([a.db, [os.path.abspath(p) for p in a.decks],
                       [os.path.abspath(p) for p in a.field], a.policy,
-                      a.iters, a.seed])
+                      a.iters, a.seed]
+                     # only when set, so runs without a pilot keep their signature
+                     + ([pilot.describe()] if pilot.active() else []))
     ckf = None
     if a.checkpoint:
         if os.path.exists(a.checkpoint):
@@ -204,7 +207,9 @@ def main():
     todo = [t for t in tasks if _key(t) not in done]
     print(f"{len(a.decks)} deck(s) x {len(a.field)} opponents x {a.games} games "
           f"= {len(tasks)} games ({len(todo)} to play), policy={a.policy}"
-          f"{'/' + str(a.iters) if a.policy == 'mcts' else ''}, workers={a.workers}",
+          f"{'/' + str(a.iters) if a.policy == 'mcts' else ''}, workers={a.workers}"
+          + (f"\nthe studied decks are played by a weaker pilot: {pilot.describe()}"
+             if pilot.active() else ""),
           flush=True)
     t0 = time.time()
     stopper = None

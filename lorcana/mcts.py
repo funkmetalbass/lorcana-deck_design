@@ -355,5 +355,57 @@ def mcts_policy_factory(iterations=300, seed=None, rollout_cap=None, evaluator=N
                          rollout_cap=rollout_cap, evaluator=evaluator)
         return best
     return policy
+
+
+def mistake_policy_factory(iterations=300, seed=None, mistake_rate=0.0,
+                           rollout_cap=None, evaluator=None):
+    """An MCTS player that sometimes doesn't play its best move (branch
+    human-learning): a stand-in for a human pilot, so the deck search can
+    favour decks that still win when misplayed.
+
+    It searches exactly like mcts_policy_factory (same seed, same search
+    random stream). Then, with probability mistake_rate per decision that has a
+    choice, it plays another root action instead of the most visited one.
+    The pick is weighted by that action's visit count, so mistakes are moves
+    the search found plausible, not random ones. If the search visited no
+    alternative, it picks one at random from the other legal actions. Forced
+    moves are never mistakes. The coin flips use their own random stream, so
+    the search's stream stays aligned with the plain policy's.
+
+    policy.decisions / policy.mistakes count the choices and the mistakes."""
+    rng = random.Random(seed)
+    mrng = random.Random(f"mistakes:{seed}")
+    rate = float(mistake_rate)
+    if not 0.0 <= rate <= 1.0:
+        raise ValueError(f"mistake_rate must be in [0, 1], got {mistake_rate!r}")
+    _resolve_evaluator(evaluator)
+
+    def policy(game, _rng=None):
+        legal = game.legal_actions()
+        if len(legal) == 1:
+            return legal[0]
+        best, ranked = search(game, iterations=iterations, rng=rng,
+                              rollout_cap=rollout_cap, evaluator=evaluator)
+        policy.decisions += 1
+        if rate and mrng.random() < rate:
+            alts = [(a, v) for a, v, _m in ranked if a != best and v > 0]
+            if alts:
+                total = sum(v for _a, v in alts)
+                r = mrng.random() * total
+                for a, v in alts:
+                    r -= v
+                    if r < 0:
+                        break
+            else:
+                others = [a for a in legal if a != best]
+                a = mrng.choice(others) if others else best
+            if a != best:
+                policy.mistakes += 1
+            return a
+        return best
+
+    policy.decisions = 0
+    policy.mistakes = 0
+    return policy
 from . import abilities, combos, schema  # noqa: E402
 from . import eval_features as F  # noqa: E402

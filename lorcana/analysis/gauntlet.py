@@ -36,6 +36,7 @@ from ..engine import Game
 from ..policies import default_mulligan
 from . import early_stop as ES
 from .analyze import apply_cut, make_policy
+from .. import pilot
 
 
 # ---------------------------------------------------------------------
@@ -98,7 +99,7 @@ def _run_task(task):
     deckU = deckA if config is None else _apply_cut(deckA, config)
     deckO = _W["field"][opp_idx]
     # fresh policies per task, seeded off the game seed for determinism
-    polU = make_policy(_W["a_pol_name"], _W["iters"], seed=seed * 2 + 1)
+    polU = pilot.make_pilot(_W["a_pol_name"], _W["iters"], seed=seed * 2 + 1)
     polO = make_policy(_W["b_pol_name"], _W["iters"], seed=seed * 2 + 2)
     won = _play(deckU, deckO, polU, polO, seed, study_seat0)
     return (config, opp_idx, won)
@@ -130,6 +131,8 @@ def _run_signature(db_path, deckA_path, field_paths, candidates, games, iters,
         "candidates": list(candidates),
         "games": games, "iters": iters,
         "a_pol": a_pol, "b_pol": b_pol, "seed0": seed0,
+        # only when set, so runs without a pilot keep their signature
+        **({"pilot": pilot.describe()} if pilot.active() else {}),
     }, sort_keys=True)
     return hashlib.sha256(payload.encode()).hexdigest()[:16]
 
@@ -475,6 +478,9 @@ def format_gauntlet(R, field_labels, candidate_order=None, partial=None):
         lines.append(f"*** PARTIAL RESULTS -- {done}/{total} games ({pct:.0f}%) complete ***")
         lines.append("*** Numbers will shift as remaining games finish. ***")
     lines.append("=" * 78)
+    if pilot.active():
+        lines.append(f"The studied deck is played by a weaker pilot ({pilot.describe()}); "
+                     "its opponents are not.")
     dropped = R.get("dropped")
     if dropped is not None:
         es = R.get("early_stop", {})
