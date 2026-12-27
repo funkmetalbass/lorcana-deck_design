@@ -181,6 +181,12 @@ def render(results, meta):
         for k, st in enumerate(r["recommended"], 1):
             out.append(f"{k}. {st['text']}" + (f" ({pct(st['value'])})"
                                                if st["value"] is not None else ""))
+            eff = st.get("effects") or []
+            for e in eff:
+                out.append(f"   - {e}")
+            if st.get("rule_picked"):
+                out.append("   - *(target chosen by the card's built-in rule, "
+                           "not by the search)*")
         if r.get("won"):
             out.append("")
             out.append("You won this turn.")
@@ -214,7 +220,10 @@ def render(results, meta):
     out.append("## What the rebuild leaves out")
     out.append("")
     out.append("Effects that last a turn or more (\"this turn\", \"until your next turn\") "
-               "and characters at locations aren't rebuilt. Cards you never "
+               "and characters at locations aren't rebuilt. Targets and choices inside "
+               "abilities (who Hades - Looking for a Deal names, where damage goes) are "
+               "picked by each card's built-in rule in the engine, not searched; the line "
+               "shows what the rule picked, so check it against the board yourself. Cards you never "
                "revealed are sampled from your deck, and the opponent's hand is sampled "
                "from their deck, so the engine doesn't see their real hand.")
     return "\n".join(out) + "\n"

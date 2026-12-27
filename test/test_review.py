@@ -223,6 +223,30 @@ res2 = advisor.review_turn(mt, db, A, opp, worlds_k=2, iterations=60, seed=1,
 check("advisor with short rollouts + learned evaluator",
       res2["recommended"] and res2["recommended"][-1]["action"] == ("pass",)
       and 0 <= res2["best_value"] <= 1 and 0 <= res2["your_value"] <= 1)
+# effects and targets of a step: Hades names its target
+from lorcana.review.tracker import Slot
+hs = lt.my_turns[-1].start
+hs.me.hand.append(Slot("Hades - Looking for a Deal", 4))
+hs.me.ink += ["Peg - Late-Night Vocalist"] * 3
+hw = build_world(hs, db, deck(M + "set14meta_amber-amethyst_merida.txt"),
+                 deck(M + "set14meta_amber-amethyst_merida.txt"), seed=2)
+ha = next(a for a in hw.legal_actions() if a[0] == "play" and a[1].startswith("Hades"))
+hb = advisor._capture(hw)
+hw.log = []
+hw.apply(ha)
+heff = advisor.action_effects(hb, hw, ha, hw.log)
+check("Hades: the chosen opposing character is named",
+      any("WHAT D'YA SAY?" in e and "Mickey Mouse" in e for e in heff), heff)
+check("Hades: flagged as chosen by the card's rule", advisor.picked_by_rule(ha, heff))
+cw = build_world(hs, db, deck(M + "set14meta_amber-amethyst_merida.txt"),
+                 deck(M + "set14meta_amber-amethyst_merida.txt"), seed=2)
+ca = next(a for a in cw.legal_actions() if a[0] == "challenge")
+cb = advisor._capture(cw)
+cw.apply(ca)
+ceff = advisor.action_effects(cb, cw, ca, [])
+check("challenge: damage to the defender shown",
+      any("damage to the opponent's" in e for e in ceff), ceff)
+check("end turn: no effects listed", advisor.action_effects(cb, cw, ("pass",), []) == [])
 miss = advisor._cards_in_line_not_played(
     [{"action": ("ink", "X - Y")}], ["Player 1 quested with A - B (+1 [LORE], 0 -> 1)"])
 check("a missed ink is flagged", miss and miss[0].startswith("no ink this turn"), miss)

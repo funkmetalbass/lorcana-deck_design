@@ -3919,6 +3919,9 @@
   "_build_static_holders": [
    "effeeaccb58403ef"
   ],
+  "_capture": [
+   "82398e92bab6734e"
+  ],
   "_card": [
    "584e8adcb6c41443"
   ],
@@ -5290,6 +5293,9 @@
   "_extra_ink_turn": [
    "4fe1be5b2bf01c20"
   ],
+  "_fate": [
+   "4f5fc3a5049b79f2"
+  ],
   "_find_a_friend": [
    "9d0f67270ae708d3"
   ],
@@ -6205,6 +6211,9 @@
   "_thorough_investigation": [
    "1d5f9dccbc3cbdaa"
   ],
+  "_tidy_emit": [
+   "f1badd25e31e1ef3"
+  ],
   "_top_to_hand_or_bottom": [
    "ad210af43d26e5eb"
   ],
@@ -6237,6 +6246,9 @@
   ],
   "accepts_any_shift": [
    "6be3d9ec2844a728"
+  ],
+  "action_effects": [
+   "240deeb670893238"
   ],
   "action_ink_surcharge": [
    "115a254e352448fe"
@@ -7104,6 +7116,9 @@
   "pick_filler": [
    "55a6d3bbdd243bfd"
   ],
+  "picked_by_rule": [
+   "51946d955947d3ae"
+  ],
   "play_logged": [
    "359c3fcde5c88f3f"
   ],
@@ -7150,7 +7165,7 @@
    "63b843c4218b10bb"
   ],
   "recommend_line": [
-   "32f19ece66d1e85f"
+   "518e5ddcd5add494"
   ],
   "redirect_damage": [
    "149c1dee19007462"

@@ -19,7 +19,8 @@ every search; tools/review_game.py defaults to 2-half-turn rollouts scored by
 the learned evaluator.
 """
 import random
-from collections import defaultdict
+import re
+from collections import Counter, defaultdict
 
 from .. import mcts
 from ..runner import fmt_action
@@ -65,6 +66,146 @@ def position_value(worlds, iterations, rng, search_kw=None):
     return sum(vals) / len(vals) if vals else 0.5
 
 
+# --- what an action did: targets and side effects ----------------------------
+# Targets and choices inside abilities aren't part of the action the search
+# picks: each card's code chooses them with a fixed rule when the ability
+# resolves (Hades - Looking for a Deal: the opposing character with the most
+# lore). So the line shows them by comparing the board before and after each
+# step, plus the lines where a card's code names its choice.
+
+def _capture(g):
+    return {
+        "chars": {u: (c.card.name, c.owner, c.damage, c.exerted)
+                  for u, c in g.chars.items()},
+        "items": {it.uid: (it.card.name, q) for q in range(g.n) for it in g.items[q]},
+        "locs": {u: (l.card.name, l.owner, l.damage) for u, l in g.locs.items()},
+        "hand": [Counter(c.name for c in pl.hand) for pl in g.players],
+        "deck": [Counter(c.name for c in pl.deck) for pl in g.players],
+        "discard": [Counter(c.name for c in pl.discard) for pl in g.players],
+        "inkc": [Counter(c.name for c in pl.ink_cards) for pl in g.players],
+        "ink": [pl.ink_total for pl in g.players],
+        "lore": [pl.lore for pl in g.players],
+        "under": Counter(x.name for c in g.chars.values() for x in c.under),
+    }
+
+
+WHO = ("your", "the opponent's")
+WHO_SUBJ = ("you", "the opponent")
+
+
+def _fate(before, after, q, name):
+    """Where a permanent named `name` (owner q) went after leaving play."""
+    if after["discard"][q][name] > before["discard"][q][name]:
+        return "banished"
+    if after["hand"][q][name] > before["hand"][q][name]:
+        return "returned to hand"
+    if after["inkc"][q][name] > before["inkc"][q][name]:
+        return "put into the inkwell"
+    if after["deck"][q][name] > before["deck"][q][name]:
+        return "put into the deck"
+    if after["under"][name] > before["under"][name]:
+        return None          # shifted onto: not news
+    return "left play"
+
+
+_CHOICE_LINE = re.compile(r"^[A-Z][A-Z0-9 ,.'&-]*[A-Z!?]:\s")
+
+
+def _tidy_emit(line):
+    line = line.strip()
+    line = re.sub(r"\bP0 keeps\b", "you keep", line)
+    line = re.sub(r"\bP1 keeps\b", "the opponent keeps", line)
+    line = re.sub(r"\bP0\b", "you", line)
+    line = re.sub(r"\bP1\b", "the opponent", line)
+    return line
+
+
+def action_effects(before, g, action, emitted):
+    """Plain-English effects of `action`, from the board before and after it.
+    Your own draws are counted, not named: in a sampled world the card names
+    are random."""
+    if action[0] == "pass":
+        return []             # what follows is the opponent's turn starting
+    after = _capture(g)
+    p = 0
+    out = []
+    subject = set()
+    if action[0] in ("quest", "challenge", "move") and len(action) > 1:
+        subject.add(action[1])
+    # characters
+    for u, (name, q, dmg, ex) in before["chars"].items():
+        if u not in after["chars"]:
+            f = _fate(before, after, q, name)
+            if f:
+                out.append(f"{WHO[q].capitalize()} {name} {f}")
+            continue
+        _, _, dmg2, ex2 = after["chars"][u]
+        if dmg2 > dmg:
+            out.append(f"{dmg2 - dmg} damage to {WHO[q]} {name}")
+        elif dmg2 < dmg:
+            out.append(f"{dmg - dmg2} damage removed from {WHO[q]} {name}")
+        if ex2 != ex and u not in subject:
+            if action[0] in ("sing", "sing_together") and ex2 and q == p:
+                out.append(f"Sung by {name}")
+            else:
+                out.append(f"{WHO[q].capitalize()} {name} {'exerted' if ex2 else 'readied'}")
+    played = action[1] if action[0] in ("play", "play_discard") else None
+    for u, (name, q, _, ex) in after["chars"].items():
+        if u not in before["chars"] and not (name == played and q == p):
+            out.append(f"{name} enters play for {WHO_SUBJ[q]}")
+    for kind in ("items", "locs"):
+        for u, val in before[kind].items():
+            if u not in after[kind]:
+                name, q = val[0], val[1]
+                f = _fate(before, after, q, name)
+                if f:
+                    out.append(f"{WHO[q].capitalize()} {name} {f}")
+    for kind in ("items", "locs"):
+        for u, val in after[kind].items():
+            name, q = val[0], val[1]
+            if u not in before[kind] and not (name == played and q == p):
+                out.append(f"{name} enters play for {WHO_SUBJ[q]}")
+    # cards, ink, lore
+    for q in range(g.n):
+        drawn = sum(after["hand"][q].values()) - sum(before["hand"][q].values())
+        if action[0] in ("play", "sing", "sing_together", "ink", "play_discard") and q == p:
+            drawn += 1                       # the card that left the hand
+        if drawn > 0:
+            out.append(f"{WHO_SUBJ[q].capitalize()} draw{'s' if q else ''} {drawn}")
+        elif drawn < 0:
+            out.append(f"{WHO_SUBJ[q].capitalize()} discard{'s' if q else ''} {-drawn}")
+        ink = after["ink"][q] - before["ink"][q] - (1 if action[0] == "ink" and q == p else 0)
+        if ink:
+            out.append(f"{WHO_SUBJ[q].capitalize()} {'gain' if q == 0 else 'gains'} "
+                       f"{ink} ink" if ink > 0 else f"{WHO_SUBJ[q]} loses {-ink} ink")
+        lore = after["lore"][q] - before["lore"][q]
+        if action[0] == "quest" and q == p:
+            lore -= g.eff_lore(g.chars[action[1]]) if action[1] in g.chars else lore
+        if lore:
+            out.append(f"{WHO_SUBJ[q].capitalize()} {'+' if lore > 0 else ''}{lore} lore")
+    # what the card's code says it chose goes first
+    chose = [_tidy_emit(t.strip()) for t in emitted if _CHOICE_LINE.match(t.strip())]
+    return chose + out
+
+
+RULE_PICKED = ("play", "play_discard", "sing", "sing_together", "activate", "cast")
+
+
+def picked_by_rule(action, effects):
+    """True when an ability, not the action itself, chose who was affected:
+    the reviewer flags these, since the search didn't weigh other targets."""
+    if not effects:
+        return False
+    if any(":" in e for e in effects):          # the card's code named its choice
+        return True
+    if action[0] == "quest":                    # a quest trigger hit something
+        return any("damage" in e or "banished" in e or "returned" in e
+                   or "exerted" in e or "readied" in e for e in effects)
+    if action[0] not in RULE_PICKED:
+        return False
+    return any("opponent's" in e or e.startswith("Your ") for e in effects)
+
+
 def recommend_line(worlds, iterations, rng, max_steps=30, search_kw=None):
     """Play the aggregated best action until the turn ends.
     Returns (steps, worlds_after) where steps are dicts with the action text,
@@ -86,9 +227,10 @@ def recommend_line(worlds, iterations, rng, max_steps=30, search_kw=None):
             pick = [r for r in ranked if r[0] in common] or ranked
             best = pick[0][0]
         ref = next(w for w, s in zip(live, legal_sets) if best in s)
+        text = fmt_action(ref, best)
         steps.append({
             "action": best,
-            "text": fmt_action(ref, best),
+            "text": text,
             "value": ranked[0][2] if ranked[0][0] == best else
             next((v for a, _, v in ranked if a == best), None),
             "alternatives": [(fmt_action(ref, a), n, v) for a, n, v in ranked[:5]
@@ -97,7 +239,16 @@ def recommend_line(worlds, iterations, rng, max_steps=30, search_kw=None):
         nxt = []
         for w, s in zip(live, legal_sets):
             if best in s:
-                w.apply(best)
+                if w is ref:
+                    before = _capture(w)
+                    w.log = []
+                    w.apply(best)
+                    emitted, w.log = w.log, None
+                    eff = action_effects(before, w, best, emitted)
+                    steps[-1]["effects"] = eff
+                    steps[-1]["rule_picked"] = picked_by_rule(best, eff)
+                else:
+                    w.apply(best)
                 nxt.append(w)
         worlds = nxt + [w for w in worlds if w not in live]
         if best == ("pass",) or not nxt:
