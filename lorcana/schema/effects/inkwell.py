@@ -367,5 +367,26 @@ def _opponents_ink_top(g, p, ctx, eff):
             _ink_facedown(g, q, pl.deck.pop())
 
 
+@effect("swap_hand_inkwell")
+def _eff_swap_hand_inkwell(g, p, ctx, eff):
+    """Swap your hand with your inkwell, then put the top card of your deck
+    into your inkwell and exert all of it (Moana - Versatile Voyager
+    UNPREDICTABLE WATERS). Skipped when fewer than "min_ink" cards would be
+    left in the inkwell; above that the choice is left to search."""
+    pl = g.players[p]
+    if len(pl.hand) + 1 < eff.get("min_ink", 3):
+        return
+    pl.hand, pl.ink_cards = list(pl.ink_cards), list(pl.hand)
+    new = len(pl.ink_cards)
+    pl.ink_total, pl.ink_well = new, 0
+    g.emit(f"schema: P{p} swaps hand and inkwell "
+           f"({len(pl.hand)} in hand, {new} in inkwell)")
+    for _ in range(new):
+        g.card_inked(p)
+    if pl.deck:
+        _ink_facedown(g, p, pl.deck.pop())
+    pl.ink_well = 0
+
+
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402

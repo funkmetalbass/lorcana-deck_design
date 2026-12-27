@@ -7,7 +7,9 @@ from ..core import (
     apply_effect, check_condition, has_classification,
 )
 from ..statics import discard_protected, discard_protected_always
-from ..dispatch import _ink_facedown, dispatch_card_under, dispatch_self_mill
+from ..dispatch import (
+    _ink_facedown, dispatch_card_under, dispatch_self_mill, note_card_under,
+)
 from .common import _card_value, _under_pile
 
 
@@ -1572,6 +1574,38 @@ def _top_to_hand_or_bottom(g, p, ctx, eff):
         pl.hand.append(c)
     else:
         pl.deck.insert(0, c)
+
+
+@effect("look_top_named_under")
+def _eff_look_top_named_under(g, p, ctx, eff):
+    """Look at the top N; put every character card with this name facedown
+    under the source, the rest on the bottom (Madam Mim - Filling the Whole
+    Shop GROWING SPITE). Always: more cards under her are never worse."""
+    me = ctx.get("source")
+    if me is None or not _obj_is_char(me):
+        return
+    pl = g.players[p]
+    looked = [pl.deck.pop() for _ in range(min(eff.get("count", 4), len(pl.deck)))]
+    hits = [c for c in looked if c.is_character and c.base_name == eff["name"]]
+    for c in looked:
+        if c not in hits:
+            pl.deck.insert(0, c)
+    for c in hits:
+        _under_pile(me).append(c)
+        note_card_under(g, p, me)
+        dispatch_card_under(g, p, me, False)
+    g.emit(f"schema: puts {len(hits)} card(s) under {me.card.base_name}")
+
+
+@effect("each_hand_to_n")
+def _eff_each_hand_to_n(g, p, ctx, eff):
+    """Each player with more than N cards in hand chooses and discards down
+    to N (Shere Khan - Ruthless Tycoon ARTIFICIAL SCARCITY)."""
+    for q in g.seat_order(p):
+        if q != p and (discard_protected(g, q) or discard_protected_always(g, q)):
+            continue
+        _eff_hand_to_n(g, p, dict(ctx, turn_player=q),
+                       {"count": eff.get("count", 3), "no_draw": True})
 
 
 # Bound at the bottom: these modules import schema themselves.

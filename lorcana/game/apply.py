@@ -29,11 +29,14 @@ class ApplyMixin:
             choices[action[-1][0]] = action[-1][1]
             action = action[:-1]
         if not choices:
-            return self._apply(action)
+            self._apply(action)
+            self.check_lore_win()
+            return
         self.declines = frozenset(choices.get("decline", ()))
         self.action_choices = choices
         try:
-            return self._apply(action)
+            self._apply(action)
+            self.check_lore_win()
         finally:
             self.declines = frozenset()
             self.action_choices = {}
@@ -115,6 +118,19 @@ class ApplyMixin:
             if singer.uid in self.chars:
                 abilities.on_sing(self, p, singer, card)
                 schema.dispatch_sing(self, p, singer, card)
+                schema.dispatch_exert(self, singer)
+            return
+
+        if kind == "cast":
+            # Spells (Set 15): like singing, but by the character's own cost
+            card = self._hand_card(p, action[1])
+            caster = self.chars[action[2]]
+            caster.exerted = True
+            self.emit(f"{caster.card.base_name} casts {card.name}")
+            self._play_card(p, card, {"cast_by": caster.uid}, free=True)
+            if caster.uid in self.chars and self.winner is None:
+                schema.dispatch_cast(self, p, caster, card)
+                schema.dispatch_exert(self, caster)
             return
 
         if kind == "sing_together":
@@ -147,6 +163,7 @@ class ApplyMixin:
                     abilities.on_sing(self, p, c, card)   # MASH-UP, KARAOKE QUEEN
                 if c.uid in self.chars:
                     schema.dispatch_sing(self, p, c, card, together=True)
+                    schema.dispatch_exert(self, c)
             return
 
         if kind == "quest":
@@ -163,6 +180,7 @@ class ApplyMixin:
             self.turn_flags.add(("quested_uid", ch.uid))   # Isabela - Golden Child
             self.gain_lore(p, self.eff_lore(ch), f"{ch.card.base_name} quests")
             if self.winner is None:
+                schema.dispatch_exert(self, ch)
                 abilities.on_quest(self, ch, sh_banish=(choice == "sh_banish"),
                                    choice=choice)
             return
@@ -230,6 +248,9 @@ class ApplyMixin:
                                _d is not None and _d.damage > 0)
         if _d is not None:
             schema.pre_challenge(self, attacker, _d)   # Tiana - RO
+        schema.dispatch_exert(self, attacker)          # Tinker Bell - RotGF
+        if attacker.uid not in self.chars:
+            return
         # "While being challenged" statics (Enchantress TRUE FORM) read this.
         self.challenge_ctx = (attacker.uid, uid)
         try:
@@ -305,6 +326,8 @@ class ApplyMixin:
             schema.dispatch_challenge_damage_dealt(self, attacker, defender,
                                                   dmg_to_def)
         def_dies = defender.damage >= self.eff_willpower(defender)
+        if def_dies and abilities.heroic_sacrifice(self, defender):
+            def_dies = False       # saved before any "banishes" trigger
         atk_dies = attacker.damage >= self.eff_willpower(attacker)
         # EVEN THE SCORE / PUNY PIRATE! fire on the challenge outcome itself,
         # including mutual trades (unlike after_challenge_banish, which only

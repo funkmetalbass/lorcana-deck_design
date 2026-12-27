@@ -1,0 +1,818 @@
+[
+  {
+    "name": "Barley Lightfoot",
+    "version": "Noble Paladin",
+    "cost": 3,
+    "inkwell": true,
+    "ink": "Amber",
+    "inks": [
+      "Amber"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Hero",
+      "Knight"
+    ],
+    "text": "HEROIC SACRIFICE During each opponent's turn, if one of your other characters would be banished, you may remove all damage from them and banish this character instead.",
+    "strength": 3,
+    "willpower": 3,
+    "lore": 1,
+    "rarity": "Super_rare",
+    "collector_number": "8",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "willpower",
+      "lore"
+    ]
+  },
+  {
+    "name": "Wilden Lightfoot",
+    "version": "Just a Regular Guy",
+    "cost": 1,
+    "inkwell": true,
+    "ink": "Amber",
+    "inks": [
+      "Amber"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Mentor",
+      "Sorcerer"
+    ],
+    "text": "BLEND IN While there's a card under one of your characters, this character gets +1 {L}.",
+    "strength": 1,
+    "willpower": 2,
+    "lore": 1,
+    "rarity": "Common",
+    "collector_number": "10",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "willpower",
+      "lore"
+    ]
+  },
+  {
+    "name": "The Raven",
+    "version": "Faithful Companion",
+    "cost": 2,
+    "inkwell": false,
+    "ink": "Amber",
+    "inks": [
+      "Amber"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Ally"
+    ],
+    "text": "BAD OMEN Whenever this character quests, you may give chosen character -1 {S} until the start of your next turn.",
+    "strength": 1,
+    "willpower": 3,
+    "lore": 2,
+    "rarity": "Common",
+    "collector_number": "17",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Snow White",
+    "version": "Inkdark Adventurer",
+    "cost": 5,
+    "inkwell": false,
+    "ink": "Amber",
+    "inks": [
+      "Amber"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Hero",
+      "Princess"
+    ],
+    "text": "Shift 3 {I} (You may pay 3 {I} to play this on top of one of your characters named Snow White.)\nJOYFUL REUNION Whenever this character quests, look at the top 4 cards of your deck. You may reveal a character card and/or a Seven Dwarfs character card and put them into your hand. Put the rest on the bottom of your deck in any order.",
+    "strength": 3,
+    "willpower": 4,
+    "lore": 2,
+    "rarity": "Super_rare",
+    "collector_number": "23",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "cost",
+      "inkwell"
+    ]
+  },
+  {
+    "name": "Phantasmal River",
+    "version": "Eerie Waterfall",
+    "cost": 3,
+    "inkwell": false,
+    "ink": "Amber",
+    "inks": [
+      "Amber"
+    ],
+    "type": [
+      "Location"
+    ],
+    "classifications": [],
+    "text": "JOURNEY'S END Once per turn, whenever one of your characters is banished, you may put that card from your discard under this location facedown.\nTEEMING DEPTHS This location gets +1 {L} for each card under it.",
+    "willpower": 6,
+    "lore": 0,
+    "move_cost": 1,
+    "rarity": "Rare",
+    "collector_number": "34",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "cost",
+      "inkwell",
+      "willpower",
+      "lore"
+    ]
+  },
+  {
+    "name": "Kuzco",
+    "version": "Adorable Emperor",
+    "cost": 1,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "King"
+    ],
+    "text": null,
+    "strength": 0,
+    "willpower": 4,
+    "lore": 1,
+    "rarity": "Common",
+    "collector_number": "36",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Madam Mim",
+    "version": "Filling the Whole Shop",
+    "cost": 5,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Villain",
+      "Giant",
+      "Sorcerer"
+    ],
+    "text": "GROWING SPITE When you play this character, you may look at the top 4 cards of your deck. Reveal any number of character cards named Madam Mim and put them under her facedown. Put the rest on the bottom of your deck in any order.\nWICKED GLEE Put a card from under this character into your discard — Move 1 damage from chosen character to chosen opposing character.",
+    "strength": 4,
+    "willpower": 4,
+    "lore": 2,
+    "rarity": "Rare",
+    "collector_number": "39",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "willpower",
+      "lore"
+    ]
+  },
+  {
+    "name": "Hydra",
+    "version": "Many-Headed Monster",
+    "cost": 1,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Monster"
+    ],
+    "text": "Boost 2 {I} (Once during your turn, you may pay 2 {I} to put the top card of your deck facedown under this character.)\nREGROW When this character is banished in a challenge, if it had a card under it, you may play this character from your discard for free and it enters play exerted.\nGROWING THREAT This character gets +1 {S}, +1 {W}, and +1 {L} for each card under it.",
+    "strength": 1,
+    "willpower": 1,
+    "lore": 1,
+    "rarity": "Super_rare",
+    "collector_number": "42",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Reveal to Me",
+    "version": null,
+    "cost": 4,
+    "inkwell": false,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Action"
+    ],
+    "classifications": [
+      "Spell"
+    ],
+    "text": "(A character with cost 4 or more can {E} to cast this spell for free.)\nDraw 2 cards. If a Sorcerer or Fairy character cast this spell, all opponents reveal their hands and you gain 1 lore.",
+    "rarity": "Rare",
+    "collector_number": "64",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Cheshire Cat",
+    "version": "Giant Mischief-Maker",
+    "cost": 6,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Giant"
+    ],
+    "text": null,
+    "strength": 2,
+    "willpower": 9,
+    "lore": 3,
+    "rarity": "Unknown",
+    "collector_number": "",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "name",
+      "cost",
+      "rarity",
+      "collector_number"
+    ],
+    "note": "Only 'chief-Maker' of the subtitle is visible."
+  },
+  {
+    "name": "Heihei",
+    "version": "Giant Rooster",
+    "cost": 6,
+    "inkwell": false,
+    "ink": "Emerald",
+    "inks": [
+      "Emerald"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Ally",
+      "Giant"
+    ],
+    "text": "Shift 4 {I} (You may pay 4 {I} to play this on top of one of your characters named Heihei.)\nPECKING ORDER When you play this character, you may put a card from under one of your other characters under him.\nBEAK OF DOOM Put a card from under this character into your discard — Return chosen opposing character to their player's hand.",
+    "strength": 7,
+    "willpower": 4,
+    "lore": 2,
+    "rarity": "Super_rare",
+    "collector_number": "69",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Shere Khan",
+    "version": "Ruthless Tycoon",
+    "cost": 6,
+    "inkwell": true,
+    "ink": "Emerald",
+    "inks": [
+      "Emerald"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Villain"
+    ],
+    "text": "ARTIFICIAL SCARCITY At the end of your turn, each player with more than 3 cards in their hand chooses and discards cards until they have 3.",
+    "strength": 6,
+    "willpower": 5,
+    "lore": 2,
+    "rarity": "Unknown",
+    "collector_number": "",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "name",
+      "cost",
+      "rarity",
+      "collector_number"
+    ],
+    "note": "Only 'ss Tycoon' of the subtitle is visible."
+  },
+  {
+    "name": "Tigger",
+    "version": "Eager Barbarian",
+    "cost": 3,
+    "inkwell": false,
+    "ink": "Ruby",
+    "inks": [
+      "Ruby"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Ally",
+      "Tigger",
+      "Hunny"
+    ],
+    "text": "SEEKING ADVENTURE This character can quest the turn he's played.",
+    "strength": 1,
+    "willpower": 3,
+    "lore": 2,
+    "rarity": "Rare",
+    "collector_number": "106",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "cost",
+      "inkwell",
+      "willpower",
+      "lore"
+    ]
+  },
+  {
+    "name": "The Seven Dwarfs",
+    "version": "Found Family",
+    "cost": 7,
+    "inkwell": true,
+    "ink": "Ruby",
+    "inks": [
+      "Ruby"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Team",
+      "Ally",
+      "Seven Dwarfs"
+    ],
+    "text": "Seven Dwarfs Shift 6 {I} (You may pay 6 {I} to play this on top of one of your Seven Dwarfs characters.)\nREUNITED AT LAST For each Seven Dwarfs character card with a different name in your discard, this character gets +1 {L}.",
+    "strength": 7,
+    "willpower": 7,
+    "lore": 1,
+    "rarity": "Super_rare",
+    "collector_number": "111",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Lyle Tiberius Rourke",
+    "version": "In It for Himself",
+    "cost": 4,
+    "inkwell": true,
+    "ink": "Ruby",
+    "inks": [
+      "Ruby"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Villain"
+    ],
+    "text": "ACT OF BETRAYAL When you play this character, you may banish another chosen character of yours. If you do, chosen opponent loses 2 lore. If the banished character was a Villain character, you gain 2 lore.",
+    "strength": 3,
+    "willpower": 3,
+    "lore": 1,
+    "rarity": "Common",
+    "collector_number": "115",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "strength",
+      "willpower",
+      "lore"
+    ]
+  },
+  {
+    "name": "Moana",
+    "version": "Versatile Voyager",
+    "cost": 4,
+    "inkwell": false,
+    "ink": "Sapphire",
+    "inks": [
+      "Sapphire"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Hero",
+      "Princess"
+    ],
+    "text": "UNPREDICTABLE WATERS When you play this character, you may swap your hand with your inkwell. If you do, put the top card of your deck into your inkwell facedown and exert all cards in your inkwell.",
+    "strength": 3,
+    "willpower": 3,
+    "lore": 2,
+    "rarity": "Legendary",
+    "collector_number": "137",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Jafar",
+    "version": "Seeker of Knowledge",
+    "cost": 4,
+    "inkwell": false,
+    "ink": "Sapphire",
+    "inks": [
+      "Sapphire"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Villain",
+      "Sorcerer"
+    ],
+    "text": "DEVIOUS PLOT When you play this character, look at the top 5 cards of your deck. Put one into your hand and the rest on the bottom of your deck in any order.",
+    "strength": 3,
+    "willpower": 3,
+    "lore": 1,
+    "rarity": "Rare",
+    "collector_number": "138",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "cost",
+      "inkwell",
+      "willpower",
+      "lore"
+    ]
+  },
+  {
+    "name": "Pete",
+    "version": "Intimidating Guard",
+    "cost": 4,
+    "inkwell": true,
+    "ink": "Steel",
+    "inks": [
+      "Steel"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Villain",
+      "Knight"
+    ],
+    "text": "Shift 2 {I} (You may pay 2 {I} to play this on top of one of your characters named Pete.)\nDON'T MAKE ME LAUGH This character can't be challenged by characters with cost 3 or less.",
+    "strength": 3,
+    "willpower": 3,
+    "lore": 2,
+    "rarity": "Uncommon",
+    "collector_number": "183",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Rex",
+    "version": "Ultimate Dinosaur",
+    "cost": 7,
+    "inkwell": false,
+    "ink": "Steel",
+    "inks": [
+      "Steel"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Ally",
+      "Dinosaur",
+      "Toy"
+    ],
+    "text": "ROBOT ARMS When you play this character, draw 2 cards.\nTHEY FELL OFF! When this character is banished, choose and discard 2 cards.",
+    "strength": 5,
+    "willpower": 5,
+    "lore": 2,
+    "rarity": "Rare",
+    "collector_number": "188",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "cost",
+      "inkwell"
+    ]
+  },
+  {
+    "name": "Chernabog",
+    "version": "Emerging Evil",
+    "cost": 8,
+    "inkwell": false,
+    "ink": "Steel",
+    "inks": [
+      "Steel"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Villain"
+    ],
+    "text": "Resist +2 (Damage dealt to this character is reduced by 2.)\nSHADOW'S TOUCH When you play this character, deal 2 damage to each character in play.",
+    "strength": 7,
+    "willpower": 4,
+    "lore": 2,
+    "rarity": "Super_rare",
+    "collector_number": "194",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "cost"
+    ]
+  },
+  {
+    "name": "Tinker Bell",
+    "version": "Return of the Giant Fairy",
+    "cost": 3,
+    "inkwell": true,
+    "ink": "Steel",
+    "inks": [
+      "Steel"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Floodborn",
+      "Ally",
+      "Fairy",
+      "Giant"
+    ],
+    "text": "BIG ADVANTAGE When you play this character, put the top card of your deck under her facedown.\nGIANT SWIPE During your turn, whenever this character exerts, you may put a card from under her into your discard. If you do, deal 1 damage to each opposing character.",
+    "strength": 3,
+    "willpower": 4,
+    "lore": 1,
+    "rarity": "Super_rare",
+    "collector_number": "195",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Stitch",
+    "version": "Big Troublemaker",
+    "cost": 5,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Hero",
+      "Alien"
+    ],
+    "text": "Shift 3 {I} (You may pay 3 {I} to play this on top of one of your characters named Stitch.)\nCAUSE A RUCKUS Whenever this character quests, chosen opposing character can't ready at the start of their next turn.",
+    "strength": 4,
+    "willpower": 4,
+    "lore": 2,
+    "rarity": "Epic",
+    "collector_number": "208",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "willpower",
+      "lore"
+    ]
+  },
+  {
+    "name": "Scar",
+    "version": "Prowling the Inkdark",
+    "cost": 3,
+    "inkwell": true,
+    "ink": "Ruby",
+    "inks": [
+      "Ruby"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Villain"
+    ],
+    "text": "KNOW YOUR PLACE When you shift a character on top of this character, exert chosen opposing character with 1 {S} or less.",
+    "strength": 4,
+    "willpower": 3,
+    "lore": 1,
+    "rarity": "Epic",
+    "collector_number": "214",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Pascal",
+    "version": "Giant Chameleon",
+    "cost": 5,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Ally",
+      "Giant"
+    ],
+    "text": "Shift 3 {I}\nEvasive\nNEW PERSPECTIVE Put a card from under this character into your discard — Another chosen character of yours gets +1 {L} and gains Evasive until the start of your next turn.",
+    "strength": 4,
+    "willpower": 3,
+    "lore": 2,
+    "rarity": "Enchanted",
+    "collector_number": "226",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Gaston",
+    "version": "Ruthless Hunter",
+    "cost": 3,
+    "inkwell": true,
+    "ink": "Ruby",
+    "inks": [
+      "Ruby"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Villain"
+    ],
+    "text": "ROOM TO WORK When you play this character, you may banish another chosen character of yours. If you do, this character gets +3 {S} and gains Rush this turn.",
+    "strength": 2,
+    "willpower": 5,
+    "lore": 1,
+    "rarity": "Enchanted",
+    "collector_number": "233",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Ursula",
+    "version": "Becoming Vanessa",
+    "cost": 7,
+    "inkwell": false,
+    "ink": "Sapphire",
+    "inks": [
+      "Sapphire"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Villain",
+      "Sorcerer"
+    ],
+    "text": "Villain Shift 5 {I}\nULTIMATE DESIGN When you play this character, if you used Shift to play her, you may put chosen character into their player's inkwell facedown and exerted.",
+    "strength": 4,
+    "willpower": 5,
+    "lore": 2,
+    "rarity": "Enchanted",
+    "collector_number": "",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "name",
+      "cost",
+      "inkwell",
+      "strength",
+      "willpower",
+      "collector_number"
+    ],
+    "note": "Only 'ng Vanessa' of the subtitle is visible; strength and willpower are lost to glare."
+  },
+  {
+    "name": "Megara",
+    "version": "Double Agent",
+    "cost": 4,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Hero",
+      "Sorcerer"
+    ],
+    "text": "Evasive\nMEG'S GAMBIT Each opponent needs an additional 5 lore to win the game.",
+    "strength": 4,
+    "willpower": 3,
+    "lore": 1,
+    "rarity": "Iconic",
+    "collector_number": "241",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Scar",
+    "version": "Undisputed Ruler",
+    "cost": 6,
+    "inkwell": true,
+    "ink": "Ruby",
+    "inks": [
+      "Ruby"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Villain",
+      "King"
+    ],
+    "text": "Shift 4 {I}\nDEMAND RESPECT During your turn, whenever this character banishes another character in a challenge, you may play or shift a Villain character for free.",
+    "strength": 8,
+    "willpower": 5,
+    "lore": 1,
+    "rarity": "Iconic",
+    "collector_number": "242",
+    "set": {
+      "code": "15"
+    }
+  }
+]

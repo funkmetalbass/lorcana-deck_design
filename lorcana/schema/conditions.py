@@ -5,8 +5,9 @@ it.
 """
 from .tables import condition
 from .core import (
-    _card_matches, _char_matches, _matches, _obj_is_char, check_condition,
-    has_classification, has_singer,
+    _card_matches, _char_matches, _matches, _obj_is_char,
+    cards_under as _cards_under, check_condition, has_classification,
+    has_singer,
 )
 from .statics import item_has_ward
 from .dispatch import _ink_count
@@ -799,7 +800,10 @@ def _any_card_under(g, p):
 
 @condition("any_card_under")
 def _cond_any_card_under(g, p, ctx, cond):
-    """You have a character or location in play with a card under them."""
+    """You have a character or location in play with a card under them
+    ("characters_only": Wilden Lightfoot)."""
+    if cond.get("characters_only"):
+        return any(_cards_under(c) for c in g.my_chars(p))
     return _any_card_under(g, p)
 
 
@@ -851,11 +855,6 @@ def _cond_char_here(g, p, ctx, cond):
 @condition("hand_has")
 def _cond_hand_has(g, p, ctx, cond):
     return any(_card_matches(c, cond.get("filter")) for c in g.players[p].hand)
-
-
-def _cards_under(obj):
-    return len(getattr(obj, "boosted", None) or []) \
-        + len(getattr(obj, "under", None) or [])
 
 
 @condition("hand_has_type")
@@ -1110,6 +1109,23 @@ def _damaged_in_play_at_least(g, p, ctx, cond):
 @condition("inked_this_turn")
 def _inked_this_turn(g, p, ctx, cond):
     return "inked" in g.turn_flags or _ink_count(g, p) > 0
+
+
+@condition("cast_by")
+def _cond_cast_by(g, p, ctx, cond):
+    """A character with one of these classifications cast this spell (Reveal
+    to Me)."""
+    ch = g.chars.get((ctx.get("params") or {}).get("cast_by"))
+    return ch is not None and any(has_classification(g, ch, c)
+                                  for c in cond["classification_any"])
+
+
+@condition("banished_own_class")
+def _cond_banished_own_class(g, p, ctx, cond):
+    """The character banished by banish_own_then had this classification
+    (Lyle Tiberius Rourke - In It for Himself)."""
+    card = ctx.get("banished_card")
+    return card is not None and cond["classification"] in card.classifications
 
 
 # Bound at the bottom: these modules import schema themselves.

@@ -15,7 +15,8 @@ class Card:
                  "ink_types",
                  "card_type", "classifications", "strength", "willpower", "lore",
                  "move_cost", "text", "placeholder",
-                 "keywords", "residual", "schema_abilities", "_is_song")
+                 "keywords", "residual", "schema_abilities", "_is_song",
+                 "_is_spell")
 
     def __init__(self, name, raw):
         self.name = name
@@ -47,6 +48,10 @@ class Card:
         self._is_song = (self.card_type == "Action"
                          and ("sing this song" in self.text.lower()
                               or "Song" in self.classifications))
+        # Spells (Set 15): a character whose cost is high enough can exert to
+        # cast one for free. Singer doesn't count: spells aren't songs.
+        self._is_spell = (self.card_type == "Action"
+                          and "Spell" in self.classifications)
         # Phase 1: printed keywords parsed once at load
         desc = raw.get("Description", "") or ""
         self.keywords = parse_printed_keywords(desc)
@@ -84,6 +89,8 @@ class Card:
     def is_item(self): return self.card_type == "Item"
     @property
     def is_song(self): return self._is_song
+    @property
+    def is_spell(self): return self._is_spell
     @property
     def is_toy(self): return "Toy" in self.classifications
 

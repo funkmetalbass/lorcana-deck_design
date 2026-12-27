@@ -474,6 +474,19 @@ class GameCore:
                 + schema.extra_lore_needed(self, p) and self.winner is None:
             self.winner = p
 
+    def check_lore_win(self):
+        """A player may already have enough lore once an opposing "needs more
+        lore to win" character (Megara - Double Agent, Donald Duck - Flustered
+        Sorcerer) has left play."""
+        if self.winner is not None \
+                or not schema._on(self, "opponents_need_lore"):
+            return
+        for q in self.seat_order(self.active):
+            if self.players[q].lore >= self.lore_to_win \
+                    + schema.extra_lore_needed(self, q):
+                self.winner = q
+                return
+
     def exert(self, ch):
         """Exert a character by an effect. "Whenever an opposing character
         becomes exerted" watchers of the active player fire when it was

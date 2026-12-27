@@ -6,7 +6,7 @@ from .entries import entries_for
 from .gate import _all_perms, _on, _statics
 from .core import (
     _char_matches, _live, _matches, _obj_is_char, _once_key, apply_effect,
-    check_condition, has_classification,
+    cards_under, check_condition, discard_from_under, has_classification,
 )
 
 
@@ -97,6 +97,8 @@ def can_activate(g, p, obj, entry):
         return False
     if cost.get("discard", 0) > len(pl.hand):
         return False
+    if cost.get("under", 0) > cards_under(obj):
+        return False
     if cost.get("banish_own_item") and not any(i is not obj
                                                for i in g.items[p]):
         return False
@@ -131,6 +133,8 @@ def _pay_activation_cost(g, p, obj, entry, ctx):
         pl.hand.remove(card)
         g.discard_card(p, card)
         g.emit(f"schema: discards {card.name} (cost)")
+    for _ in range(cost.get("under", 0)):
+        discard_from_under(g, obj)
     if cost.get("banish_own_item"):
         # "Banish one of your other items" (Upgraded Chem Purse): an item
         # with its own banish payoff first, else the cheapest
@@ -159,7 +163,14 @@ def _pay_activation_cost(g, p, obj, entry, ctx):
             g.banish_char(obj, cause="effect")
         elif obj in g.items[p]:
             g.banish_item(obj)
+    if cost.get("exert", False) and _obj_is_char(obj):
+        _exerted(g, obj)
     return True
+
+
+def _exerted(g, ch):
+    from .dispatch import dispatch_exert
+    dispatch_exert(g, ch)
 
 
 def granted_activations(g, p):
@@ -195,6 +206,8 @@ def apply_granted_activation(g, p, action):
         ch.exerted = True
     if cost.get("ink"):
         g.pay_ink(p, cost["ink"])
+    if cost.get("exert"):
+        _exerted(g, ch)
     apply_effect(g, p, {"card": ch.card, "char": ch, "source": ch},
                    entry.get("effect"))
 

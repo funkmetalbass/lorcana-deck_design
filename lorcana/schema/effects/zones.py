@@ -1,6 +1,8 @@
 """Effects that move cards between zones and places: return to hand, move
 characters to locations, put cards under others, attach.
 """
+import re
+
 from ..tables import effect
 from ..entries import entries_for
 from ..core import (
@@ -8,7 +10,9 @@ from ..core import (
     apply_effect, has_classification,
 )
 from ..statics import item_has_ward
-from ..dispatch import note_returned, note_rfd
+from ..dispatch import (
+    dispatch_card_under, note_card_under, note_returned, note_rfd,
+)
 from .common import _best_location, _move_char_to, _return_own, _under_pile
 
 
@@ -781,6 +785,46 @@ def _move_one_each_draw(g, p, ctx, eff):
             moved += g.move_damage(c, tgt, 1)
     if moved:
         g.draw(p, moved)
+
+
+_UNDER_PAYOFF = re.compile(r"cards? (?:from )?under (?:him|her|it|them|this)\b")
+
+
+@effect("put_under_from_ally")
+def _eff_put_under_from_ally(g, p, ctx, eff):
+    """Put a card from under one of your other characters under this one
+    (Heihei - Giant Rooster PECKING ORDER). Heuristic donor: one with no use
+    for its cards, then the lowest Lore."""
+    me = ctx.get("source")
+    donors = [c for c in g.my_chars(p) if (c.under or c.boosted)
+              and (me is None or c.uid != me.uid)]
+    if me is None or not donors:
+        return
+    donor = min(donors, key=lambda c: (
+        bool(_UNDER_PAYOFF.search(re.sub(r"\([^)]*\)", "", c.card.text))),
+        g.eff_lore(c)))
+    card = donor.boosted.pop() if donor.boosted else donor.under.pop(0)
+    _under_pile(me).append(card)
+    g.emit(f"schema: moves a card from under {donor.card.base_name} to under "
+           f"{me.card.base_name}")
+    note_card_under(g, p, me)
+    dispatch_card_under(g, p, me, False)
+    g.check_banish(donor)              # Hydra shrinks when it loses a card
+
+
+@effect("put_banished_under_source")
+def _eff_put_banished_under_source(g, p, ctx, eff):
+    """Put the character card that was just banished from your discard
+    facedown under the source location (Phantasmal River JOURNEY'S END)."""
+    loc, ch = ctx.get("source"), ctx.get("char")
+    pl = g.players[p]
+    if loc is None or ch is None or ch.card not in pl.discard:
+        return
+    pl.discard.remove(ch.card)
+    _under_pile(loc).append(ch.card)
+    g.emit(f"schema: puts {ch.card.base_name} under {loc.card.base_name}")
+    note_card_under(g, p, loc)
+    dispatch_card_under(g, p, loc, False)
 
 
 # Bound at the bottom: these modules import schema themselves.
