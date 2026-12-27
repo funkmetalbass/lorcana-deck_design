@@ -4,6 +4,7 @@ once per singer, turn flags.
 from ..tables import effect
 from ..core import (
     _card_matches, _char_matches, _src, apply_effect, check_condition,
+    discard_from_under,
 )
 
 
@@ -186,6 +187,15 @@ def _per_singer(g, p, ctx, eff):
     n = len(getattr(g, "singers", []) or [])
     for _ in range(n):
         apply_effect(g, p, ctx, eff["effect"])
+
+
+@effect("discard_under_then")
+def _eff_discard_under_then(g, p, ctx, eff):
+    """You may put a card from under this character into your discard; if you
+    do, run "then" (Tinker Bell - Return of the Giant Fairy GIANT SWIPE)."""
+    me = _src(ctx)
+    if me is not None and discard_from_under(g, me) is not None:
+        apply_effect(g, p, ctx, eff["then"])
 
 
 # Bound at the bottom: these modules import schema themselves.

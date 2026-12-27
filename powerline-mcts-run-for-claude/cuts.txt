@@ -1,0 +1,44 @@
+
+==============================================================================
+GAUNTLET: candidate cuts vs. a field of opponent decks
+==============================================================================
+Early stopping: 0 cut(s) dropped (looks at 20, 30, 40, 50 games, z = 2.87, alpha 0.05, margin +0)
+
+Baseline Deck A win rate per opponent:
+    vs set14meta_amber-amethyst_merida    57%   (n=60)
+    vs set14meta_amber-amethyst_midrange    50%   (n=60)
+    vs set14meta_amber-emerald_aggro    57%   (n=60)
+    vs set14meta_amber-emerald_circle    72%   (n=60)
+    vs set14meta_amber-ruby_actions    43%   (n=60)
+    vs set14meta_amber-sapphire_detectives    53%   (n=60)
+    vs set14meta_amber-sapphire_princesses    50%   (n=60)
+    vs set14meta_amber-steel_aggro    55%   (n=60)
+    vs set14meta_amethyst-emerald_retro    50%   (n=60)
+    vs set14meta_amethyst-ruby_midrange    42%   (n=60)
+    vs set14meta_amethyst-steel_midrange    60%   (n=60)
+    vs set14meta_amethyst-steel_shere-khan    60%   (n=60)
+    vs set14meta_emerald-ruby_actions    78%   (n=60)
+    vs set14meta_emerald-sapphire_mickey-and-minnie    50%   (n=60)
+    vs set14meta_emerald-steel_evasive    55%   (n=60)
+    FIELD MEAN                     55%
+
+CANDIDATE CUTS (delta = win rate WITHOUT the card minus baseline)
+  Positive mean = cutting helps on average. worst = weakest matchup.
+  n = games completed for that candidate (per opponent).
+
+  cut this card                        mean  worst   per-opponent deltas
+  --------------------------------------------------------------------------
+  Peg - Late-Night Vocalist             +1%    -8%     -5  +15   -7   +7   +7   -5   -8   +5   +7   +0  +17   -5   +2   -8   -8  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+  Powerline - Taking the Stage          +0%   -12%     +5   +3   +0   +0   +0  -12  -10   +3   +0   +7  +12   +3   +0   -7   -3  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+  Pacha - Panicked Customer             -1%   -17%     +0   +5   -2   +2   -2   +3   +3   +3   +2   -5  -10   +0   +7  -17   +2  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+  Maleficent - Exultant Spellcaster     -2%   -17%     -3   +3   +5   -3   -3  -10  -17   +3   +0   +2   +3   -5   -3   +3   -7  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+  Higitus Figitus                       -3%   -15%     -3  +13   -2  -15   +2   -7   +5   +5   -8   -3   +5   -3   -5   -8  -13  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+  Wasabi - Called into Battle           -4%   -18%    -18   +2   +2   -5   +3   -5  -12   +5   -5   +2   +0  -10   -8   -5   -5  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+
+  Columns after 'worst' are per-opponent, in this order:
+    1:set14meta_amber-amethyst_merida | 2:set14meta_amber-amethyst_midrange | 3:set14meta_amber-emerald_aggro | 4:set14meta_amber-emerald_circle | 5:set14meta_amber-ruby_actions | 6:set14meta_amber-sapphire_detectives | 7:set14meta_amber-sapphire_princesses | 8:set14meta_amber-steel_aggro | 9:set14meta_amethyst-emerald_retro | 10:set14meta_amethyst-ruby_midrange | 11:set14meta_amethyst-steel_midrange | 12:set14meta_amethyst-steel_shere-khan | 13:set14meta_emerald-ruby_actions | 14:set14meta_emerald-sapphire_mickey-and-minnie | 15:set14meta_emerald-steel_evasive
+
+NOTE: a 'universal cut' helps on average and doesn't badly hurt any single
+matchup. Confirm the top candidates with a larger --games run before
+committing, and remember cuts are tested one at a time (interactions
+between two cuts are not captured).

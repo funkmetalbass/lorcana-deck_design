@@ -2,7 +2,9 @@
 """Play one or more decks against every deck in a field and report win rates.
 
 Every test deck faces the SAME seeds against each opponent, with seats
-alternating game by game, so two test decks are compared on paired games.
+alternating game by game, so two test decks are compared on paired games. Every
+win rate is also split by who went first: "on the play" (the test deck took the
+first turn) and "on the draw" (it went second).
 
 Usage (from the repo root):
     python3 tools/field_eval.py --db card_lists/master_list-core.json \
@@ -60,6 +62,10 @@ def label(p):
         if b.startswith(pre):
             b = b[len(pre):]
     return b.rsplit(".", 1)[0]
+
+
+def pct(x):
+    return "–" if x is None else f"{x:.1%}"
 
 
 def wilson(w, n, z=1.96):
@@ -230,18 +236,34 @@ def main():
     # checkpoint holds later games for it)
     dropped = stopper.dropped if stopper else {}
     res = {}
+    seat = {}       # (deck, opponent, on the play?) -> (wins, games)
     for t in tasks:
         di, oi = t[0], t[1]
         if di in dropped and game_no[t] >= dropped[di][0]:
             continue
         w, m = res.get((di, oi), (0, 0))
         res[(di, oi)] = (w + done[_key(t)], m + 1)
+        w, m = seat.get((di, oi, t[3]), (0, 0))
+        seat[(di, oi, t[3])] = (w + done[_key(t)], m + 1)
+
+    def seat_rate(di, oi, on_play):
+        w, m = seat.get((di, oi, on_play), (0, 0))
+        return w / m if m else None
+
+    def seat_mean(di, on_play):
+        xs = [x for x in (seat_rate(di, oi, on_play)
+                          for oi in range(len(a.field))) if x is not None]
+        return sum(xs) / len(xs) if xs else None
 
     opp = [label(p) for p in a.field]
     L = [f"# Field results ({a.policy}"
          f"{' ' + str(a.iters) + ' iters' if a.policy == 'mcts' else ''}, "
          f"{a.games} games per matchup, seats alternate"
-         f"{'; early stopping' if stopper else ''})", ""]
+         f"{'; early stopping' if stopper else ''})", "",
+         "On the play = the deck went first; on the draw = it went second. Each is "
+         "half of a matchup's games, so it is rougher than the win rate (at "
+         f"{a.games} games per matchup, about ±{98 / math.sqrt(max(1, a.games / 2)):.0f} "
+         "points for one matchup).", ""]
     if stopper:
         if stopper.looks:
             L.append(f"Early stopping: looks at {', '.join(map(str, stopper.looks))} "
@@ -259,21 +281,26 @@ def main():
         worst = min(range(len(wr)), key=lambda i: wr[i])
         below = sum(1 for x in wr if x < a.target)
         L.append(f"## {label(dp)}")
-        L.append(f"mean {mean:.1%} | worst {wr[worst]:.1%} vs {opp[worst]} | "
+        L.append(f"mean {mean:.1%} (on the play {pct(seat_mean(di, True))}, "
+                 f"on the draw {pct(seat_mean(di, False))}) | worst {wr[worst]:.1%} vs {opp[worst]} | "
                  f"{below} matchup(s) below {a.target:.0%}")
         if di in dropped:
             nd, leader, diff, se = dropped[di]
             L.append(f"dropped after {nd} games/matchup: R - R_leader = "
                      f"{diff:+.3f} ± {se:.3f} vs {label(a.decks[leader])}")
         L.append("")
-        L.append("| opponent | win rate | 95% CI | n |")
-        L.append("|---|---|---|---|")
+        L.append("| opponent | win rate | 95% CI | on the play | on the draw | n |")
+        L.append("|---|---|---|---|---|---|")
         for oi in sorted(range(len(wr)), key=lambda i: wr[i]):
             w, m = res[(di, oi)]
             lo, hi = wilson(w, m)
             flag = " ⚠" if wr[oi] < a.target else ""
-            L.append(f"| {opp[oi]} | {wr[oi]:.1%}{flag} | {lo:.0%}–{hi:.0%} | {m} |")
-            rows.append([label(dp), opp[oi], w, m, f"{wr[oi]:.4f}"]
+            L.append(f"| {opp[oi]} | {wr[oi]:.1%}{flag} | {lo:.0%}–{hi:.0%} | "
+                     f"{pct(seat_rate(di, oi, True))} | "
+                     f"{pct(seat_rate(di, oi, False))} | {m} |")
+            rows.append([label(dp), opp[oi], w, m, f"{wr[oi]:.4f}",
+                         *seat.get((di, oi, True), (0, 0)),
+                         *seat.get((di, oi, False), (0, 0))]
                         + ([dropped[di][0] if di in dropped else ""]
                            if stopper else []))
         L.append("")
@@ -286,12 +313,14 @@ def main():
     ranked = sorted(range(len(a.decks)), key=lambda d: -stats(d)[2])
     L.append(f"## Summary (paired seeds; robust = mean - {a.robust_lambda:g} x "
              f"mean shortfall below {a.target:.0%})")
-    L.append("| deck | robust | mean | worst | below target |")
-    L.append("|---|---|---|---|---|")
+    L.append("| deck | robust | mean | on the play | on the draw | worst | below target |")
+    L.append("|---|---|---|---|---|---|---|")
     for di in ranked:
         wr, mean, rob = stats(di)
         mark = f" (dropped at n={dropped[di][0]})" if di in dropped else ""
-        L.append(f"| {label(a.decks[di])}{mark} | {rob:.3f} | {mean:.1%} | {min(wr):.1%} | "
+        L.append(f"| {label(a.decks[di])}{mark} | {rob:.3f} | {mean:.1%} | "
+                 f"{pct(seat_mean(di, True))} | {pct(seat_mean(di, False))} | "
+                 f"{min(wr):.1%} | "
                  f"{sum(1 for x in wr if x < a.target)} |")
     if a.best_out:
         allowed = ({os.path.abspath(p) for p in a.best_among}
@@ -315,7 +344,8 @@ def main():
         os.makedirs(os.path.dirname(os.path.abspath(a.csv)), exist_ok=True)
         with open(a.csv, "w", newline="") as f:
             cw = csv.writer(f)
-            cw.writerow(["deck", "opponent", "wins", "games", "win_rate"]
+            cw.writerow(["deck", "opponent", "wins", "games", "win_rate",
+                         "play_wins", "play_games", "draw_wins", "draw_games"]
                         + (["dropped_at"] if stopper else []))
             cw.writerows(rows)
 

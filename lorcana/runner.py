@@ -63,6 +63,7 @@ def _fmt_action(game, a):
     if k == "play_discard": return f"Play {a[1]} from discard (Remember Me, enters exerted)"
     if k == "sing": return f"Sing {a[1]}"
     if k == "sing_together": return f"Sing Together {a[1]}"
+    if k == "cast": return f"Cast {a[1]}"
     if k == "play":
         s = f"Play {a[1]}"
         pd = dict(a[2]) if len(a) > 2 and a[2] else {}

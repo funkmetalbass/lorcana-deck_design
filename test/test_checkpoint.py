@@ -87,6 +87,8 @@ if os.path.exists(ppath):
     body = open(ppath).read()
     check("partial report marked PARTIAL", "PARTIAL RESULTS" in body)
     check("partial report shows sample sizes", "n=" in body)
+    check("partial report splits win rates by who went first",
+          "play   draw" in body and "unavailable" not in body, body[:300])
     os.remove(ppath)
 
 if os.path.exists(ckpath):

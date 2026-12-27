@@ -1,0 +1,143 @@
+Evolving a 60-card deck from runs/powerline_mcts/pool_full.txt
+  field: /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_merida.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_circle.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_detectives.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_princesses.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-steel_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-emerald_retro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-ruby_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_shere-khan.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-steel_evasive.txt
+  12 generations x 40 population, 2 games/deck on 13 workers
+Pool: 101 unique legal cards (capacity 404 >= 60 required)
+Quota song: floor 12, pool has 17 ink-legal name(s) = 68 copies available
+Quota 1-cost permanent: floor 8, pool has 10 ink-legal name(s) = 40 copies available
+CONFIG  t=2026-12-23 07:58:51  pool_cards=101  field_decks=15  field=set14meta_amber-amethyst_merida.txt;set14meta_amber-amethyst_midrange.txt;set14meta_amber-emerald_aggro.txt;set14meta_amber-emerald_circle.txt;set14meta_amber-ruby_actions.txt;set14meta_amber-sapphire_detectives.txt;set14meta_amber-sapphire_princesses.txt;set14meta_amber-steel_aggro.txt;set14meta_amethyst-emerald_retro.txt;set14meta_amethyst-ruby_midrange.txt;set14meta_amethyst-steel_midrange.txt;set14meta_amethyst-steel_shere-khan.txt;set14meta_emerald-ruby_actions.txt;set14meta_emerald-sapphire_mickey-and-minnie.txt;set14meta_emerald-steel_evasive.txt  inks=Ruby,Amethyst  pop=40  generations=12  elite=6  games=2  policy=mcts  fit_iters=25  verify_top=1  verify_games=1  verify_iters=1  workers=13  seed=0  min_songs=12  min_one_drops=8  max_uninkable=14  forced=Peg - Late-Night Vocalist:2;Powerline - Taking the Stage:2;Powerline - World's Greatest Rock Star:4  games_per_gen=1200  robust=target=0.55;lambda=1.0  seed_decks=powerline_ruby-amethyst_ga-screen.txt;powerline_ruby-amethyst_meta-swap.txt;powerline_ruby-amethyst_mine.txt;set14meta_amethyst-ruby_midrange.txt
+seed deck powerline_ruby-amethyst_ga-screen.txt: 4 card(s) not in pool, dropped: Dragon Fire, Peter Pan - Vine Duelist, Goliath - Transformed Warrior, Roller Bob - Sid's Toy
+seed deck powerline_ruby-amethyst_mine.txt: 1 card(s) not in pool, dropped: Maleficent - Exultant Spellcaster
+seed deck set14meta_amethyst-ruby_midrange.txt: 1 card(s) not in pool, dropped: Medallion Weights
+PROGRESS  t=2026-12-23 07:58:51  event=gen_start  gen=0  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 08:22:55  event=gen_end  gen=0  of=12  elapsed_s=1444  games_per_s=0.83  best=43.3  mean=6.0  best_so_far=43.3  spread=20.4  distinct_genomes=40  distinct_cards=98  eta_min=265
+  gen  0/12  best 43%  mean 6%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 08:22:55  event=checkpoint  gen_saved=1  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 08:22:55  event=gen_start  gen=1  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 08:44:36  event=gen_end  gen=1  of=12  elapsed_s=1301  games_per_s=0.92  best=47.0  mean=11.2  best_so_far=47.0  spread=19.7  distinct_genomes=40  distinct_cards=89  eta_min=217
+  gen  1/12  best 47%  mean 11%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 08:44:36  event=checkpoint  gen_saved=2  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 08:44:36  event=gen_start  gen=2  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 09:03:33  event=gen_end  gen=2  of=12  elapsed_s=1136  games_per_s=1.06  best=47.0  mean=8.0  best_so_far=47.0  spread=18.4  distinct_genomes=40  distinct_cards=89  eta_min=170
+  gen  2/12  best 47%  mean 8%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 09:03:33  event=checkpoint  gen_saved=3  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 09:03:33  event=gen_start  gen=3  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 09:23:47  event=gen_end  gen=3  of=12  elapsed_s=1215  games_per_s=0.99  best=64.7  mean=20.8  best_so_far=64.7  spread=22.6  distinct_genomes=40  distinct_cards=90  eta_min=162
+  gen  3/12  best 65%  mean 21%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 09:23:48  event=checkpoint  gen_saved=4  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 09:23:48  event=gen_start  gen=4  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 09:43:32  event=gen_end  gen=4  of=12  elapsed_s=1185  games_per_s=1.01  best=60.3  mean=18.3  best_so_far=64.7  spread=16.8  distinct_genomes=40  distinct_cards=88  eta_min=138
+  gen  4/12  best 60%  mean 18%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 09:43:32  event=checkpoint  gen_saved=5  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 09:43:32  event=gen_start  gen=5  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 10:02:50  event=gen_end  gen=5  of=12  elapsed_s=1158  games_per_s=1.04  best=64.0  mean=19.4  best_so_far=64.7  spread=21.5  distinct_genomes=40  distinct_cards=90  eta_min=116
+  gen  5/12  best 64%  mean 19%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 10:02:51  event=checkpoint  gen_saved=6  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 10:02:51  event=gen_start  gen=6  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 10:21:08  event=gen_end  gen=6  of=12  elapsed_s=1097  games_per_s=1.09  best=54.3  mean=4.4  best_so_far=64.7  spread=21.3  distinct_genomes=40  distinct_cards=85  eta_min=91
+  gen  6/12  best 54%  mean 4%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 10:21:08  event=checkpoint  gen_saved=7  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 10:21:08  event=gen_start  gen=7  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 10:40:05  event=gen_end  gen=7  of=12  elapsed_s=1137  games_per_s=1.06  best=63.3  mean=24.8  best_so_far=64.7  spread=16.5  distinct_genomes=40  distinct_cards=81  eta_min=76
+  gen  7/12  best 63%  mean 25%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 10:40:05  event=checkpoint  gen_saved=8  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 10:40:05  event=gen_start  gen=8  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 10:57:35  event=gen_end  gen=8  of=12  elapsed_s=1050  games_per_s=1.14  best=53.7  mean=13.3  best_so_far=64.7  spread=21.2  distinct_genomes=40  distinct_cards=86  eta_min=53
+  gen  8/12  best 54%  mean 13%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 10:57:35  event=checkpoint  gen_saved=9  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 10:57:35  event=gen_start  gen=9  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 11:17:26  event=gen_end  gen=9  of=12  elapsed_s=1191  games_per_s=1.01  best=71.3  mean=32.1  best_so_far=71.3  spread=20.1  distinct_genomes=38  distinct_cards=86  eta_min=40
+  gen  9/12  best 71%  mean 32%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 11:17:26  event=checkpoint  gen_saved=10  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 11:17:26  event=gen_start  gen=10  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 11:36:15  event=gen_end  gen=10  of=12  elapsed_s=1130  games_per_s=1.06  best=53.0  mean=17.6  best_so_far=71.3  spread=23.2  distinct_genomes=38  distinct_cards=85  eta_min=19
+  gen 10/12  best 53%  mean 18%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 11:36:15  event=checkpoint  gen_saved=11  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 11:36:15  event=gen_start  gen=11  of=12  pop=40  games_this_gen=1200
+PROGRESS  t=2026-12-23 11:54:32  event=gen_end  gen=11  of=12  elapsed_s=1096  games_per_s=1.09  best=75.0  mean=17.3  best_so_far=75.0  spread=19.9  distinct_genomes=39  distinct_cards=88  eta_min=0
+  gen 11/12  best 75%  mean 17%  (pop 40, 2 games/deck)
+PROGRESS  t=2026-12-23 11:54:32  event=checkpoint  gen_saved=12  path=runs/powerline_mcts/s2.ck
+PROGRESS  t=2026-12-23 12:12:43  event=final_scoring  status=computed_cached
+
+Verifying 2 finalist(s) with MCTS (1 games/opponent, 1 iters)... this is the slow part.
+VERIFY  t=2026-12-23 12:12:43  event=start  finalists=2  games_per_opp=1  iters=1  total_games=30
+PROGRESS  t=2026-12-23 12:12:43  event=games  phase=verify  done=1  of=30  pct=3.3  games_per_s=3.07  eta_min=0
+PROGRESS  t=2026-12-23 12:12:43  event=games  phase=verify  done=2  of=30  pct=6.7  games_per_s=5.35  eta_min=0
+PROGRESS  t=2026-12-23 12:12:43  event=games  phase=verify  done=3  of=30  pct=10.0  games_per_s=7.20  eta_min=0
+PROGRESS  t=2026-12-23 12:12:43  event=games  phase=verify  done=4  of=30  pct=13.3  games_per_s=9.51  eta_min=0
+PROGRESS  t=2026-12-23 12:12:43  event=games  phase=verify  done=5  of=30  pct=16.7  games_per_s=11.87  eta_min=0
+PROGRESS  t=2026-12-23 12:12:43  event=games  phase=verify  done=6  of=30  pct=20.0  games_per_s=13.47  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=7  of=30  pct=23.3  games_per_s=14.02  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=8  of=30  pct=26.7  games_per_s=15.45  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=9  of=30  pct=30.0  games_per_s=15.48  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=10  of=30  pct=33.3  games_per_s=16.36  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=11  of=30  pct=36.7  games_per_s=17.19  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=12  of=30  pct=40.0  games_per_s=18.62  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=13  of=30  pct=43.3  games_per_s=19.58  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=14  of=30  pct=46.7  games_per_s=17.49  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=15  of=30  pct=50.0  games_per_s=17.65  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=16  of=30  pct=53.3  games_per_s=17.91  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=17  of=30  pct=56.7  games_per_s=17.12  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=18  of=30  pct=60.0  games_per_s=17.00  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=19  of=30  pct=63.3  games_per_s=17.37  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=20  of=30  pct=66.7  games_per_s=18.12  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=21  of=30  pct=70.0  games_per_s=18.15  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=22  of=30  pct=73.3  games_per_s=18.90  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=23  of=30  pct=76.7  games_per_s=19.53  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=24  of=30  pct=80.0  games_per_s=20.13  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=25  of=30  pct=83.3  games_per_s=20.64  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=26  of=30  pct=86.7  games_per_s=21.28  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=27  of=30  pct=90.0  games_per_s=20.27  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=28  of=30  pct=93.3  games_per_s=20.54  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=29  of=30  pct=96.7  games_per_s=19.91  eta_min=0
+PROGRESS  t=2026-12-23 12:12:44  event=games  phase=verify  done=30  of=30  pct=100.0  games_per_s=20.32  eta_min=0
+VERIFY  t=2026-12-23 12:12:44  event=done  elapsed_min=0.0  run_total_min=253.9
+
+==========================================================================
+DECKBUILD RESULT (MCTS-verified)
+==========================================================================
+
+Search fitness: mcts @ 2 games/opponent
+Verification:   mcts @ 1 games/opponent, 1 iters
+Field:          set14meta_amber-amethyst_merida.txt, set14meta_amber-amethyst_midrange.txt, set14meta_amber-emerald_aggro.txt, set14meta_amber-emerald_circle.txt, set14meta_amber-ruby_actions.txt, set14meta_amber-sapphire_detectives.txt, set14meta_amber-sapphire_princesses.txt, set14meta_amber-steel_aggro.txt, set14meta_amethyst-emerald_retro.txt, set14meta_amethyst-ruby_midrange.txt, set14meta_amethyst-steel_midrange.txt, set14meta_amethyst-steel_shere-khan.txt, set14meta_emerald-ruby_actions.txt, set14meta_emerald-sapphire_mickey-and-minnie.txt, set14meta_emerald-steel_evasive.txt
+
+Finalists (MCTS win rate vs. the field):
+  1.  58.7%   (20 unique cards)
+  2.  27.7%   (18 unique cards)
+
+CHAMPION DECKLIST (60 cards):
+  4 Hercules - Mighty Leader  [Ruby 4]
+  4 Héctor Rivera - Street Musician  [Ruby 1]
+  4 Peter Pan & Tinker Bell - Fast Friends  [Amethyst;Ruby 6]
+  4 Powerline - World's Greatest Rock Star  [Ruby 6]
+  4 Rafiki - Mystical Fighter  [Amethyst 1]
+  3 Demona - Scourge of the Wyvern Clan  [Amethyst 6]
+  3 Goofy - Dancing Superstar  [Ruby 5]
+  3 Higitus Figitus  [Amethyst 6]
+  3 Liquidator - Iced Over  [Ruby 2]
+  3 Marching Off to Battle  [Ruby 4]
+  3 Max Goof - Rockin' Teen  [Ruby 3]
+  3 Red Moon Ritual  [Ruby 7]
+  3 Scrooge McDuck - Ebenezer Scrooge  [Ruby 4]
+  3 Taran - Magically Armed  [Amethyst 5]
+  3 Ursula - Voice Stealer  [Amethyst 5]
+  2 I2I  [Ruby 9]
+  2 Peg - Late-Night Vocalist  [Ruby 2]
+  2 Pegasus - Searching High and Low  [Ruby 6]
+  2 Poor Unfortunate Souls  [Amethyst 2]
+  2 Powerline - Taking the Stage  [Ruby 2]
+
+  total: 60 cards, inks: ['Amethyst', 'Ruby']
+  songs: 13 (floor 12)
+  1-cost permanents: 8 (floor 8)
+  uninkable: 13 (max 14)
+  curve: 1:8  2:9  3:3  4:10  5:9  6:16  7:3  9:2
+
+CAVEATS
+  * This is a local optimum tuned to THIS field. A deck that beats these
+    opponents may fold to a different one. Re-run with a wider field.
+  * Confirm the champion with `gauntlet` before trusting it, and use
+    `analyze` to check its curve and loss patterns.
+
+Champion decklist written to runs/powerline_mcts/s2_ga.txt
+
+(deckbuild took 15234s)

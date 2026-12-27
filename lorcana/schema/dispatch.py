@@ -59,6 +59,11 @@ _TARGETED = {
     "look_top_ink_and_place": lambda g, p, eff: bool(g.players[p].deck),
     "return_from_inkwell": lambda g, p, eff: bool(g.players[p].ink_cards),
     "cycle_hand": lambda g, p, eff: bool(g.players[p].hand),
+    "put_under_from_ally": lambda g, p, eff: any(
+        c.under or c.boosted for c in g.my_chars(p)),
+    # the card itself is still in hand here: hand - 1 + the top card
+    "swap_hand_inkwell": lambda g, p, eff:
+        len(g.players[p].hand) >= eff.get("min_ink", 3),
 }
 
 
@@ -256,6 +261,24 @@ def dispatch_quest_here(g, ch):
              [e])
 
 
+def dispatch_exert(g, ch):
+    """'Whenever this character exerts' (Tinker Bell - Return of the Giant
+    Fairy). Fires when it quests, sings, casts, uses an [Exert] ability, or
+    challenges -- in a challenge before damage is dealt."""
+    ents = entries_for(ch.card.name, "on_exert")
+    if ents and ch.uid in g.chars:
+        _run(g, ch.owner, {"card": ch.card, "char": ch, "source": ch}, ents)
+
+
+def dispatch_cast(g, p, caster, spell):
+    """'Whenever this character casts a spell', for the character that
+    exerted to cast it."""
+    ents = entries_for(caster.card.name, "on_cast")
+    if ents:
+        _run(g, p, {"card": caster.card, "char": caster, "source": caster,
+                    "spell": spell}, ents)
+
+
 def dispatch_shifted_onto(g, p, old_card, obj):
     """'When you shift a character on top of this character' -- the ability
     on the card that was shifted onto; it acts on the merged character."""
@@ -350,6 +373,7 @@ def dispatch_granted_here(g, p, ch, loc):
     cost = eff.get("cost") or {}
     if cost.get("exert"):
         ch.exerted = True
+        dispatch_exert(g, ch)
     if cost.get("ink"):
         g.pay_ink(p, cost["ink"])
     apply_effect(g, p, {"card": ch.card, "char": ch, "source": ch}, eff["effect"])
@@ -754,7 +778,8 @@ def dispatch_ally_banished(g, ch, cause="damage"):
     # engine.banish_char removes the character before dispatching, so a
     # watcher that includes itself has to be considered separately -- it is
     # no longer in g.my_chars.
-    watchers = list(g.my_chars(p)) + list(g.items[p]) + [ch]
+    watchers = list(g.my_chars(p)) + list(g.items[p]) \
+        + list(g.my_locs(p)) + [ch]              # Phantasmal River
     for src in watchers:
         ents = entries_for(src.card.name, "on_ally_banished")
         for e in ents:

@@ -16,6 +16,10 @@ each candidate by:
   worst_delta  -- the single worst matchup (guards against matchup-dependent cuts)
 A universally-good cut has mean_delta > 0 AND worst_delta not badly negative.
 
+Seats alternate game by game. The report also splits each win rate and mean
+delta by who went first: on the play (Deck A took the first turn) and on the
+draw (Deck A went second).
+
 Parallelism
 -----------
 Work is a flat list of (config_id, opponent_id, seed) tasks. A multiprocessing
@@ -174,8 +178,21 @@ def _open_checkpoint(path, signature, is_new):
     return f
 
 
+def _seat_table(outcomes):
+    """{(config, opp_idx, game index): won} -> {(config, opp_idx):
+    [wins on the play, games on the play, wins on the draw, games on the draw]}.
+    Deck A goes first in the even games (see run_gauntlet)."""
+    seats = {}
+    for (config, opp_idx, gi), won in outcomes.items():
+        t = seats.setdefault((config, opp_idx), [0, 0, 0, 0])
+        k = 2 * (gi % 2)
+        t[k] += won
+        t[k + 1] += 1
+    return seats
+
+
 def _partial_results(wins, played, candidates, n_opp, dropped=None,
-                     drop_base=None):
+                     drop_base=None, seats=None):
     """Build a results dict from whatever has completed so far."""
     def wr(config, opp_idx):
         n = played[(config, opp_idx)]
@@ -183,7 +200,7 @@ def _partial_results(wins, played, candidates, n_opp, dropped=None,
     baseline = [wr(None, o) for o in range(n_opp)]
     cut = {c: [wr(c, o) for o in range(n_opp)] for c in candidates}
     R = {"baseline": baseline, "cut": cut, "n_opp": n_opp,
-         "wins": dict(wins), "played": dict(played)}
+         "wins": dict(wins), "played": dict(played), "seats": seats or {}}
     if dropped is not None:
         R["dropped"] = dict(dropped)
         R["dropped_baseline"] = dict(drop_base or {})
@@ -191,12 +208,13 @@ def _partial_results(wins, played, candidates, n_opp, dropped=None,
 
 
 def _write_partial(path, wins, played, candidates, n_opp, field_labels,
-                   done, total, dropped=None, drop_base=None):
+                   done, total, dropped=None, drop_base=None, seats=None):
     """Atomically write the current standings to `path`. Written on every
     progress tick so a stalled or killed run still leaves usable results."""
     if not path:
         return
-    R = _partial_results(wins, played, candidates, n_opp, dropped, drop_base)
+    R = _partial_results(wins, played, candidates, n_opp, dropped, drop_base,
+                         seats)
     try:
         body = format_gauntlet(R, field_labels, partial=(done, total))
     except Exception as e:                      # never let reporting kill a run
@@ -289,6 +307,7 @@ def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
     # a dropped cut is compared with the baseline's games up to its drop
     # (the same seeds), not with all of the baseline's games
     drop_base = {}
+    drop_seats = {}             # the same games, split by seat
 
     def _tick():
         """Update the terminal counter AND flush a partial report to disk."""
@@ -299,7 +318,8 @@ def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
             ckpt_file.flush()
         _write_partial(partial_out, wins, played, candidates, n_opp, labels,
                        overall_done, overall_total,
-                       stopper.dropped if stopper else None, drop_base)
+                       stopper.dropped if stopper else None, drop_base,
+                       _seat_table(outcome) if partial_out else None)
 
     # map task_key -> task so imap_unordered results can be tied back for logging
     task_by_key = {_task_key(t): t for t in tasks}
@@ -332,6 +352,9 @@ def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
                 newly = stopper.decide(hi, outs)
                 for c in newly:
                     drop_base[c] = [sum(outs[None][o]) / hi for o in range(n_opp)]
+                    drop_seats[c] = _seat_table({
+                        (None, o, g): outcome[(None, o, g)]
+                        for o in range(n_opp) for g in range(hi)})
                 if newly:
                     # dropped cuts play no more games
                     total = done + sum(
@@ -388,9 +411,14 @@ def run_gauntlet(db_path, deckA_path, field_paths, candidates, games, iters,
         cut[config] = [wr(config, o) for o in range(n_opp)]
     R = {"baseline": baseline, "cut": cut, "n_opp": n_opp,
          "games": games, "wins": dict(wins), "played": dict(played)}
+    R["seats"] = _seat_table({
+        k: won for k, won in outcome.items()
+        if stopper is None or k[0] not in stopper.dropped
+        or k[2] < stopper.dropped[k[0]][0]})
     if stopper is not None:
         R["dropped"] = dict(stopper.dropped)
         R["dropped_baseline"] = drop_base
+        R["dropped_baseline_seats"] = drop_seats
         R["early_stop"] = {"looks": stopper.looks, "z": stopper.z,
                            "alpha": drop_alpha, "margin": margin}
     return R
@@ -424,6 +452,20 @@ def format_gauntlet(R, field_labels, candidate_order=None, partial=None):
     base = R["baseline"]
     n = R["n_opp"]
     played = R.get("played", {})
+    seats = R.get("seats", {})
+
+    def seat_rate(table, config, i, on_draw):
+        t = table.get((config, i), (0, 0, 0, 0))
+        w, m = t[2 * on_draw], t[2 * on_draw + 1]
+        return w / m if m else None
+
+    def fmt(x, sign=""):
+        return "-" if x is None else f"{100 * x:{sign}.0f}%"
+
+    def avg(xs):
+        xs = [x for x in xs if x is not None]
+        return sum(xs) / len(xs) if xs else None
+
     lines = []
     lines.append("\n" + "=" * 78)
     lines.append("GAUNTLET: candidate cuts vs. a field of opponent decks")
@@ -445,11 +487,18 @@ def format_gauntlet(R, field_labels, candidate_order=None, partial=None):
                             f"games, z = {es['z']:.2f}, alpha {es['alpha']:g}, "
                             f"margin {es['margin']:+g})" if es else ""))
     base_mean = sum(base) / n if n else 0.0
-    lines.append("\nBaseline Deck A win rate per opponent:")
+    lines.append("\nBaseline Deck A win rate per opponent (play = Deck A went first, "
+                 "draw = second):")
+    lw = max([24] + [len(lab) for lab in field_labels])
+    lines.append(f"    {'':{lw + 3}s} {'all':>6s} {'play':>6s} {'draw':>6s}")
     for i, lab in enumerate(field_labels):
         ng = played.get((None, i), 0)
-        lines.append(f"    vs {lab:24s} {100*base[i]:5.0f}%   (n={ng})")
-    lines.append(f"    {'FIELD MEAN':27s} {100*base_mean:5.0f}%")
+        lines.append(f"    vs {lab:{lw}s} {100*base[i]:5.0f}% "
+                     f"{fmt(seat_rate(seats, None, i, 0)):>6s} "
+                     f"{fmt(seat_rate(seats, None, i, 1)):>6s}   (n={ng})")
+    lines.append(f"    {'FIELD MEAN':{lw + 3}s} {100*base_mean:5.0f}% "
+                 + " ".join(f"{fmt(avg(seat_rate(seats, None, i, d) for i in range(n))):>6s}"
+                            for d in (0, 1)))
 
     # per-candidate deltas
     rows = []
@@ -460,7 +509,14 @@ def format_gauntlet(R, field_labels, candidate_order=None, partial=None):
         mean_d = sum(deltas) / n if n else 0.0
         worst_d = min(deltas) if deltas else 0.0
         ns = [played.get((config, i), 0) for i in range(n)]
-        rows.append((config, mean_d, worst_d, deltas, ns))
+        bseats = (R.get("dropped_baseline_seats") or {}).get(config, seats)
+        by_seat = []                        # mean delta on the play, on the draw
+        for d in (0, 1):
+            pairs = [(seat_rate(seats, config, i, d), seat_rate(bseats, None, i, d))
+                     for i in range(n)]
+            by_seat.append(avg(c - b0 for c, b0 in pairs
+                               if c is not None and b0 is not None))
+        rows.append((config, mean_d, worst_d, deltas, ns, by_seat))
     # good universal cut = high mean, and worst-case not badly negative
     rows.sort(key=lambda r: (-(r[1]), -r[2]))
     if candidate_order == "worst":
@@ -468,10 +524,12 @@ def format_gauntlet(R, field_labels, candidate_order=None, partial=None):
 
     lines.append("\nCANDIDATE CUTS (delta = win rate WITHOUT the card minus baseline)")
     lines.append("  Positive mean = cutting helps on average. worst = weakest matchup.")
+    lines.append("  play / draw = the mean delta when Deck A went first / second.")
     lines.append("  n = games completed for that candidate (per opponent).")
-    lines.append(f"\n  {'cut this card':34s} {'mean':>6s} {'worst':>6s}   per-opponent deltas")
+    lines.append(f"\n  {'cut this card':34s} {'mean':>6s} {'worst':>6s} {'play':>6s} "
+                 f"{'draw':>6s}   per-opponent deltas")
     lines.append("  " + "-" * 74)
-    for config, mean_d, worst_d, deltas, ns in rows:
+    for config, mean_d, worst_d, deltas, ns, by_seat in rows:
         per = " ".join(f"{100*d:+4.0f}" for d in deltas)
         nstr = "/".join(str(x) for x in ns)
         flag = ""
@@ -482,10 +540,11 @@ def format_gauntlet(R, field_labels, candidate_order=None, partial=None):
             flag = "  <- universal cut"
         elif mean_d > 0.02 and worst_d <= -0.05:
             flag = "  (matchup-dependent)"
-        lines.append(f"  {config[:34]:34s} {100*mean_d:+5.0f}% {100*worst_d:+5.0f}%   "
+        lines.append(f"  {config[:34]:34s} {100*mean_d:+5.0f}% {100*worst_d:+5.0f}% "
+                     f"{fmt(by_seat[0], '+'):>6s} {fmt(by_seat[1], '+'):>6s}   "
                      f"{per}  n={nstr}{flag}")
 
-    lines.append("\n  Columns after 'worst' are per-opponent, in this order:")
+    lines.append("\n  Columns after 'draw' are per-opponent, in this order:")
     lines.append("    " + " | ".join(f"{i+1}:{lab}" for i, lab in enumerate(field_labels)))
     lines.append("\nNOTE: a 'universal cut' helps on average and doesn't badly hurt any single\n"
                  "matchup. Confirm the top candidates with a larger --games run before\n"

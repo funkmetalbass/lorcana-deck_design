@@ -17,6 +17,7 @@ def cmd_sim(args):
     polA = make_policy(args.a, args.iters, seed=1)
     polB = make_policy(args.b, args.iters, seed=2)
     wins = [0, 0]
+    a_first = [0, 0]        # Deck A's wins on the play, on the draw
     lore_diff = 0
     turns = []
     t0 = time.time()
@@ -32,12 +33,18 @@ def cmd_sim(args):
             la, lb = g.players[1].lore, g.players[0].lore
         if w is not None:
             wins[w] += 1
+            a_first[i % 2] += w == 0
         lore_diff += la - lb
         turns.append(g.turn)
     dt = time.time() - t0
     n = args.games
     print(f"\n{n} games in {dt:.1f}s ({dt/n:.2f}s/game)  |  Deck A policy: {args.a}, Deck B policy: {args.b}")
     print(f"Deck A wins: {wins[0]} ({100*wins[0]/n:.0f}%)   Deck B wins: {wins[1]} ({100*wins[1]/n:.0f}%)")
+    on_play, on_draw = (n + 1) // 2, n // 2
+    print(f"Deck A on the play (went first): {a_first[0]}/{on_play} "
+          f"({100*a_first[0]/max(1, on_play):.0f}%)   "
+          f"on the draw (went second): {a_first[1]}/{on_draw} "
+          f"({100*a_first[1]/max(1, on_draw):.0f}%)")
     print(f"Avg lore diff (A-B): {lore_diff/n:+.1f}   Avg game length: {sum(turns)/n:.1f} half-turns")
 
 

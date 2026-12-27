@@ -4,6 +4,8 @@
     python3 tools/check_deck.py --db card_lists/master_list-core.json \
         --require "Powerline - World's Greatest Rock Star:2" deck1.txt deck2.txt
 
+"A|B|C:2" is an either/or floor: at least 2 copies of one of the names.
+
 Fails (exit 1) if a deck has a card missing from --db, fewer than 60 cards,
 more than 4 copies of a name, more than 2 inks, or misses a --require floor.
 """
@@ -38,8 +40,10 @@ def main():
         probs += [f"{k}x {n} (>4)" for n, k in cnt.items() if k > 4]
         if len(inks) > 2:
             probs.append(f"{len(inks)} inks {sorted(inks)}")
-        probs += [f"needs >= {k} {n}, has {cnt.get(n, 0)}"
-                  for n, k in req.items() if cnt.get(n, 0) < k]
+        for n, k in req.items():
+            have = max(cnt.get(x.strip(), 0) for x in n.split("|"))
+            if have < k:
+                probs.append(f"needs >= {k} {n.replace('|', ' OR ')}, has {have}")
         status = "OK  " if not probs else "FAIL"
         print(f"{status} {p}: {len(cards)} cards, {'/'.join(sorted(inks))}"
               + ("" if not probs else "\n      " + "\n      ".join(probs)))

@@ -1,0 +1,39 @@
+{
+ "version": 1,
+ "weights": {
+  "lore": 0.11805062625482766,
+  "win_near": 5.983642204835822,
+  "board_lore": -0.04277555704649331,
+  "board_body": 0.04255260242959545,
+  "n_chars": 0.07012773484833708,
+  "loc_hp": 0.052412143246447954,
+  "hand": 0.13514725064559188,
+  "ink": 0.2783125917607079,
+  "can_ink": 0.09692474090868826,
+  "inkables": 0.03578710093555923,
+  "castable": -0.028386498790767094,
+  "castable_cost": 0.03590137153354567,
+  "shift_ready": 0.02209928683478284,
+  "songs_singable": 0.028654091316742854,
+  "to_move": 0.11941277447876233,
+  "ready_lore_to_move": 0.09585357914491761,
+  "at_risk_lore": -0.09387229811812894,
+  "evasive_lore": -0.018829123532177656,
+  "resist": 0.0035868503209937346,
+  "fragile": 0.0020989793638928125,
+  "items": 0.6145146840503619,
+  "at_location": -0.008804621653929433
+ },
+ "pick": "1se",
+ "penalty": 0.0014379865641860595,
+ "cv_logloss": 0.4808166360664054,
+ "games": 20000,
+ "positions": 428075,
+ "sources": [
+  "20,000 MCTS self-play games (cap=2,eval=plan,iters=40), eval_data.py --seed 1, run Dec 26 on the user's machine"
+ ],
+ "tested": {
+  "vs plan, equal time (420 games)": "A score 0.314 (0.277-0.352), +136 Elo for learned",
+  "vs original MCTS, equal time (210 games)": "A score 0.100 (0.062-0.138), +382 Elo for learned"
+ }
+}

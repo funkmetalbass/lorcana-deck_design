@@ -432,6 +432,8 @@ def static_location_lore(g, loc):
         if eff.get("per") == "character_here":
             total += eff.get("amount", 0) * sum(
                 1 for c in g.chars.values() if c.location == loc.uid)
+        elif eff.get("per") == "cards_under":          # Phantasmal River
+            total += eff.get("amount", 0) * len(loc.under)
         else:
             total += eff.get("amount", 0)
     return total
@@ -1041,6 +1043,10 @@ def static_count(g, ch, per, eff):
     if per == "strongest_other":                      # Zeus - MLB
         return max((g.eff_strength(c) for c in g.chars.values()
                     if c.uid != ch.uid), default=0)
+    if per == "names_in_discard":                     # The Seven Dwarfs - FF
+        return len({c.base_name for c in g.players[p].discard
+                    if c.is_character
+                    and eff.get("classification") in c.classifications})
     if per == "other_named":
         return sum(1 for c in g.my_chars(p) if c.uid != ch.uid
                    and c.card.base_name == eff.get("name"))
@@ -1151,13 +1157,19 @@ def can_challenge_ready_filtered(g, attacker, defender):
 
 
 def extra_lore_needed(g, p):
-    """Donald Duck - Flustered Sorcerer: opponents need 25 lore to win."""
+    """How much more than usual p needs to win. "total": Donald Duck -
+    Flustered Sorcerer (opponents need 25 lore), which doesn't stack;
+    "additional": Megara - Double Agent (+5 each), which does."""
     if not (_on(g, "opponents_need_lore")):
         return 0
+    total = extra = 0
     for q in g.opponents(p):
         for src, e, eff in _statics(g, list(g.my_chars(q)), "opponents_need_lore"):
-            return max(0, eff.get("total", 25) - g.lore_to_win)
-    return 0
+            if eff.get("additional"):
+                extra += eff["additional"]
+            else:
+                total = max(total, eff.get("total", 25) - g.lore_to_win)
+    return total + extra
 
 
 def shift_discount(g, p, card):
