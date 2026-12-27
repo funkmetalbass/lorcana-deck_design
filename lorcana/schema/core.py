@@ -349,6 +349,28 @@ def _src(ctx):
     return ctx.get("source") or ctx.get("char")
 
 
+def cards_under(obj):
+    """How many cards are under a permanent (Boost, abilities, Shift)."""
+    return len(getattr(obj, "boosted", None) or ()) \
+        + len(getattr(obj, "under", None) or ())
+
+
+def discard_from_under(g, obj):
+    """"Put a card from under this character into your discard" (Heihei -
+    Giant Rooster and the Set 15 Giants). Facedown Boost / ability cards go
+    first, then the oldest card it was shifted onto. Returns the card."""
+    if getattr(obj, "boosted", None):
+        card = obj.boosted.pop()
+    elif getattr(obj, "under", None):
+        card = obj.under.pop(0)
+    else:
+        return None
+    g.players[obj.owner].discard.append(card)
+    g.turn_discards[obj.owner] = g.turn_discards.get(obj.owner, 0) + 1
+    g.emit(f"{obj.card.base_name}: {card.name} goes from under to discard")
+    return card
+
+
 def _live(g, src, e):
     return check_condition(g, src.owner,
                              {"card": src.card,

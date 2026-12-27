@@ -1708,6 +1708,18 @@
     "type": "actions_played_this_turn",
     "exactly": 3
    }
+  },
+  {
+   "trigger": "on_cast",
+   "effect": {
+    "type": "cost_reduce",
+    "amount": 2,
+    "filter": "action"
+   },
+   "source": "(same ability, when exerting to cast a spell)",
+   "condition": {
+    "type": "your_turn"
+   }
   }
  ],
  "Fred - Big Stomper": [
@@ -3380,6 +3392,17 @@
     "amount": 1
    },
    "source": "(RAVEN'S CALL, on sing)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_cast",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "source": "(same ability, when exerting to cast a spell)",
    "condition": {
     "type": "your_turn"
    }
@@ -5222,6 +5245,17 @@
    "condition": {
     "type": "self_at_location"
    }
+  },
+  {
+   "trigger": "on_cast",
+   "effect": {
+    "type": "play_location_free",
+    "max_cost": 4
+   },
+   "source": "(same ability, when exerting to cast a spell)",
+   "condition": {
+    "type": "your_turn"
+   }
   }
  ],
  "Syndrome's Remote": [
@@ -5413,6 +5447,16 @@
     "type": "bambi"
    },
    "source": "(Boost 2 (keyword). [COME SEE! on sing)",
+   "condition": {
+    "type": "your_turn"
+   }
+  },
+  {
+   "trigger": "on_cast",
+   "effect": {
+    "type": "bambi"
+   },
+   "source": "(same ability, when exerting to cast a spell)",
    "condition": {
     "type": "your_turn"
    }
@@ -23331,6 +23375,502 @@
     "amount": 1
    },
    "source": "[UNDERDOG] If this is your first turn and you're not the first player, you pay 1 Ink less to play this character. (The auto parser produced no entry for this card; same entry as the other UNDERDOG cards.)"
+  }
+ ],
+ "Wilden Lightfoot - Just a Regular Guy": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1
+   },
+   "condition": {
+    "type": "any_card_under",
+    "characters_only": true
+   },
+   "source": "[BLEND IN] While there's a card under one of your characters, this character gets +1 Lore."
+  }
+ ],
+ "The Raven - Faithful Companion": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "stat_mod",
+    "target": "strongest_opposing",
+    "stat": "str",
+    "amount": -1,
+    "duration": "until_your_next"
+   },
+   "optional": true,
+   "source": "[BAD OMEN] Whenever this character quests, you may give chosen character -1 Strength until the start of your next turn."
+  }
+ ],
+ "Snow White - Inkdark Adventurer": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "look_take_each",
+    "count": 4,
+    "filters": [
+     {
+      "card_type": "character",
+      "classification": "Seven Dwarfs"
+     },
+     {
+      "card_type": "character"
+     }
+    ]
+   },
+   "source": "Shift 3 Ink (You may pay 3 Ink to play this on top of one of your characters named Snow White.) [JOYFUL REUNION] Whenever this character quests, look at the top 4 cards of your deck. You may reveal a character card and/or a Seven Dwarfs character card and put them into your hand. Put the rest on the bottom of your deck in any order."
+  }
+ ],
+ "Phantasmal River - Eerie Waterfall": [
+  {
+   "trigger": "on_ally_banished",
+   "effect": {
+    "type": "put_banished_under_source"
+   },
+   "once_per_turn": true,
+   "source": "[JOURNEY'S END] Once per turn, whenever one of your characters is banished, you may put that card from your discard under this location facedown. [TEEMING DEPTHS] This location gets +1 Lore for each card under it. (Always.)"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_location_lore",
+    "amount": 1,
+    "per": "cards_under"
+   },
+   "source": "(same card)"
+  }
+ ],
+ "Madam Mim - Filling the Whole Shop": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_top_named_under",
+    "count": 4,
+    "name": "Madam Mim"
+   },
+   "source": "[GROWING SPITE] When you play this character, you may look at the top 4 cards of your deck. Reveal any number of character cards named Madam Mim and put them under her facedown. Put the rest on the bottom of your deck in any order. [WICKED GLEE] Put a card from under this character into your discard — Move 1 damage from chosen character to chosen opposing character."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "move_damage_to_opposing",
+    "amount": 1
+   },
+   "cost": {
+    "under": 1
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "you_have_damaged_character"
+     },
+     {
+      "type": "opponent_target_present"
+     }
+    ]
+   },
+   "source": "(same card)"
+  }
+ ],
+ "Hydra - Many-Headed Monster": [
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "play_self_from_discard",
+    "free": true,
+    "exerted": true
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "self_banished_in_challenge"
+     },
+     {
+      "type": "has_card_under"
+     }
+    ]
+   },
+   "source": "Boost 2 Ink (Once during your turn, you may pay 2 Ink to put the top card of your deck facedown under this character.) [REGROW] When this character is banished in a challenge, if it had a card under it, you may play this character from your discard for free and it enters play exerted. [GROWING THREAT] This character gets +1 Strength, +1 Willpower, and +1 Lore for each card under it. (Always.)"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 1,
+    "per": "cards_under"
+   },
+   "source": "(same card)"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "will",
+    "amount": 1,
+    "per": "cards_under"
+   },
+   "source": "(same card)"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1,
+    "per": "cards_under"
+   },
+   "source": "(same card)"
+  }
+ ],
+ "Reveal to Me": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 2
+     },
+     {
+      "type": "conditional",
+      "if": {
+       "type": "cast_by",
+       "classification_any": [
+        "Sorcerer",
+        "Fairy"
+       ]
+      },
+      "then": {
+       "type": "sequence",
+       "effects": [
+        {
+         "type": "reveal_hand"
+        },
+        {
+         "type": "gain_lore",
+         "amount": 1
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "source": "(A character with cost 4 or more can [Exert] to cast this spell for free.) Draw 2 cards. If a Sorcerer or Fairy character cast this spell, all opponents reveal their hands and you gain 1 lore."
+  }
+ ],
+ "Heihei - Giant Rooster": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "put_under_from_ally"
+   },
+   "optional": true,
+   "source": "Shift 4 Ink (You may pay 4 Ink to play this on top of one of your characters named Heihei.) [PECKING ORDER] When you play this character, you may put a card from under one of your other characters under him. [BEAK OF DOOM] Put a card from under this character into your discard — Return chosen opposing character to their player's hand."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "return_to_hand"
+   },
+   "cost": {
+    "under": 1
+   },
+   "condition": {
+    "type": "opponent_target_present"
+   },
+   "source": "(same card)"
+  }
+ ],
+ "Shere Khan - Ruthless Tycoon": [
+  {
+   "trigger": "on_turn_end",
+   "effect": {
+    "type": "each_hand_to_n",
+    "count": 3
+   },
+   "source": "[ARTIFICIAL SCARCITY] At the end of your turn, each player with more than 3 cards in their hand chooses and discards cards until they have 3."
+  }
+ ],
+ "Tigger - Eager Barbarian": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_keyword",
+    "keyword": "quest_when_wet"
+   },
+   "source": "[SEEKING ADVENTURE] This character can quest the turn he's played."
+  }
+ ],
+ "The Seven Dwarfs - Found Family": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "lore",
+    "amount": 1,
+    "per": "names_in_discard",
+    "classification": "Seven Dwarfs"
+   },
+   "source": "Seven Dwarfs Shift 6 Ink (You may pay 6 Ink to play this on top of one of your Seven Dwarfs characters.) [REUNITED AT LAST] For each Seven Dwarfs character card with a different name in your discard, this character gets +1 Lore."
+  }
+ ],
+ "Lyle Tiberius Rourke - In It for Himself": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_own_then",
+    "prefer": "Villain",
+    "then": {
+     "type": "sequence",
+     "effects": [
+      {
+       "type": "opponent_lose_lore",
+       "amount": 2
+      },
+      {
+       "type": "conditional",
+       "if": {
+        "type": "banished_own_class",
+        "classification": "Villain"
+       },
+       "then": {
+        "type": "gain_lore",
+        "amount": 2
+       }
+      }
+     ]
+    }
+   },
+   "optional": true,
+   "condition": {
+    "type": "own_matching",
+    "other": true
+   },
+   "source": "[ACT OF BETRAYAL] When you play this character, you may banish another chosen character of yours. If you do, chosen opponent loses 2 lore. If the banished character was a Villain character, you gain 2 lore."
+  }
+ ],
+ "Moana - Versatile Voyager": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "swap_hand_inkwell",
+    "min_ink": 3
+   },
+   "optional": true,
+   "source": "[UNPREDICTABLE WATERS] When you play this character, you may swap your hand with your inkwell. If you do, put the top card of your deck into your inkwell facedown and exert all cards in your inkwell."
+  }
+ ],
+ "Jafar - Seeker of Knowledge": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_at_top",
+    "count": 5
+   },
+   "source": "[DEVIOUS PLOT] When you play this character, look at the top 5 cards of your deck. Put one into your hand and the rest on the bottom of your deck in any order."
+  }
+ ],
+ "Pete - Intimidating Guard": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "challenge_protection",
+    "scope": "self",
+    "attacker_filter": {
+     "max_cost": 3
+    }
+   },
+   "source": "Shift 2 Ink (You may pay 2 Ink to play this on top of one of your characters named Pete.) [DON'T MAKE ME LAUGH] This character can't be challenged by characters with cost 3 or less."
+  }
+ ],
+ "Rex - Ultimate Dinosaur": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 2
+   },
+   "source": "[ROBOT ARMS] When you play this character, draw 2 cards. [THEY FELL OFF!] When this character is banished, choose and discard 2 cards."
+  },
+  {
+   "trigger": "on_banish",
+   "effect": {
+    "type": "draw_then_discard",
+    "amount": 0,
+    "discard": 2
+   },
+   "source": "(same card)"
+  }
+ ],
+ "Chernabog - Emerging Evil": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "damage_all_chars",
+    "amount": 2
+   },
+   "source": "Resist +2 (Damage dealt to this character is reduced by 2.) [SHADOW'S TOUCH] When you play this character, deal 2 damage to each character in play."
+  }
+ ],
+ "Tinker Bell - Return of the Giant Fairy": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "top_under_self"
+   },
+   "source": "[BIG ADVANTAGE] When you play this character, put the top card of your deck under her facedown. [GIANT SWIPE] During your turn, whenever this character exerts, you may put a card from under her into your discard. If you do, deal 1 damage to each opposing character."
+  },
+  {
+   "trigger": "on_exert",
+   "effect": {
+    "type": "discard_under_then",
+    "then": {
+     "type": "damage_each",
+     "amount": 1
+    }
+   },
+   "condition": {
+    "type": "all_of",
+    "all_of": [
+     {
+      "type": "your_turn"
+     },
+     {
+      "type": "has_card_under"
+     },
+     {
+      "type": "opponent_target_present"
+     }
+    ]
+   },
+   "source": "(same card) (Always, when there is an opposing character. In a challenge it resolves before damage.)"
+  }
+ ],
+ "Stitch - Big Troublemaker": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "no_ready_chosen"
+   },
+   "source": "Shift 3 Ink (You may pay 3 Ink to play this on top of one of your characters named Stitch.) [CAUSE A RUCKUS] Whenever this character quests, chosen opposing character can't ready at the start of their next turn."
+  }
+ ],
+ "Scar - Prowling the Inkdark": [
+  {
+   "trigger": "on_shifted_onto",
+   "effect": {
+    "type": "exert_chosen",
+    "filter": {
+     "max_strength": 1
+    }
+   },
+   "source": "[KNOW YOUR PLACE] When you shift a character on top of this character, exert chosen opposing character with 1 Strength or less."
+  }
+ ],
+ "Pascal - Giant Chameleon": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "buff_other_until",
+    "grants": {
+     "lore": 1,
+     "evasive": 0
+    }
+   },
+   "cost": {
+    "under": 1
+   },
+   "condition": {
+    "type": "own_matching",
+    "other": true
+   },
+   "source": "Shift 3 Ink Evasive [NEW PERSPECTIVE] Put a card from under this character into your discard — Another chosen character of yours gets +1 Lore and gains Evasive until the start of your next turn."
+  }
+ ],
+ "Gaston - Ruthless Hunter": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "banish_own_then",
+    "then": {
+     "type": "sequence",
+     "effects": [
+      {
+       "type": "stat_mod",
+       "target": "self",
+       "stat": "str",
+       "amount": 3,
+       "duration": "eot"
+      },
+      {
+       "type": "grant_keyword",
+       "keyword": "rush",
+       "target": "self",
+       "duration": "eot"
+      }
+     ]
+    }
+   },
+   "optional": true,
+   "condition": {
+    "type": "own_matching",
+    "other": true
+   },
+   "source": "[ROOM TO WORK] When you play this character, you may banish another chosen character of yours. If you do, this character gets +3 Strength and gains Rush this turn."
+  }
+ ],
+ "Ursula - Becoming Vanessa": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "ink_chosen"
+   },
+   "condition": {
+    "type": "played_via_shift"
+   },
+   "source": "Villain Shift 5 Ink [ULTIMATE DESIGN] When you play this character, if you used Shift to play her, you may put chosen character into their player's inkwell facedown and exerted. (Aims at an opposing character.)"
+  }
+ ],
+ "Megara - Double Agent": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "opponents_need_lore",
+    "additional": 5
+   },
+   "source": "Evasive [MEG'S GAMBIT] Each opponent needs an additional 5 lore to win the game."
+  }
+ ],
+ "Scar - Undisputed Ruler": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "play_or_shift_free",
+    "filter": {
+     "classification": "Villain"
+    }
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "Shift 4 Ink [DEMAND RESPECT] During your turn, whenever this character banishes another character in a challenge, you may play or shift a Villain character for free. (Always.)"
+  }
+ ],
+ "Barley Lightfoot - Noble Paladin": [
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "engine_hook"
+   },
+   "source": "[HEROIC SACRIFICE] During each opponent's turn, if one of your other characters would be banished, you may remove all damage from them and banish this character instead. (abilities.heroic_sacrifice; only for a character worth more than Barley.)"
   }
  ]
 }

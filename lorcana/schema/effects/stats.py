@@ -916,6 +916,23 @@ def _stealth_mode(g, p, ctx, eff):
     g._play_card(p, card, {"exerted": True}, free=True)
 
 
+@effect("buff_other_until")
+def _eff_buff_other_until(g, p, ctx, eff):
+    """Another chosen character of yours gets these stats / keywords until
+    the start of your next turn (Pascal - Giant Chameleon NEW PERSPECTIVE).
+    Heuristic: one that can still quest this turn, then the highest Lore."""
+    me = _src(ctx)
+    pool = [c for c in g.my_chars(p) if me is None or c.uid != me.uid]
+    if not pool:
+        return
+    tgt = max(pool, key=lambda c: (not c.exerted and g.is_dry(c),
+                                   g.eff_lore(c), g.eff_strength(c)))
+    for kind, amt in eff["grants"].items():
+        g.effects.append({"kind": kind, "target": tgt.uid, "amount": amt,
+                          "until": p})
+    g.emit(f"schema: {tgt.card.base_name} gets {eff['grants']}")
+
+
 # Bound at the bottom: these modules import schema themselves.
 from ... import abilities  # noqa: E402
 from ... import abilities as A  # noqa: E402

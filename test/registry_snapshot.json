@@ -157,7 +157,7 @@
   "Baloo - Laid-Back Bear": "vanilla | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
   "Baloo - Ol' Iron Paws": "manual | 8471a74707b00ca7 | static:1 | 65b273f7a71d9e1f",
   "Baloo - von Bruinwald XIII": "auto,keywords | 7a566a467ea0c90c | on_banish:1 | 3acd220c7dd7232c",
-  "Bambi - Ethereal Fawn": "manual | 351691c7d35cf16b | on_challenges:1 on_quest:1 on_sing:1 | 429cec0fc17a422e",
+  "Bambi - Ethereal Fawn": "manual | fb1459c7b5a17157 | on_cast:1 on_challenges:1 on_quest:1 on_sing:1 | 83c024a895bd17b0",
   "Bambi - Little Prince": "manual | 74929970f859b788 | on_opponent_play_character:1 on_play:1 | 5a80ed686a1cf22b",
   "Bambi - Prince of the Forest": "vanilla | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
   "Banzai - Gluttonous Predator": "vanilla | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
@@ -213,7 +213,7 @@
   "Belle - Always Reading": "manual | 04215dc737976554 | static:1 | c0230446271f4cc2",
   "Belle - Apprentice Inventor": "manual | e6ef94bfe2ba9b69 | static:1 | 3acfc7054df460ec",
   "Belle - Bookworm": "manual | cd2683ee491c8fe5 | static:1 | dd48db500d3ab656",
-  "Belle - Exceptional Writer": "manual,keywords | 1866a99e8749a43e | on_challenges:1 on_play_action:1 on_quest:1 on_sing:1 | 94d3d8884ec56efe",
+  "Belle - Exceptional Writer": "manual,keywords | 815e6a4d106b849c | on_cast:1 on_challenges:1 on_play_action:1 on_quest:1 on_sing:1 | 07be592be2d2e3a9",
   "Belle - Hidden Archer": "manual,keywords | 2b707cb21e5f5632 | on_challenged:1 | de649dea3d272145",
   "Belle - Inventive Engineer": "auto | 0dbcde8d0604a7d3 | on_quest:1 | 9d0904ef5f64f160",
   "Belle - Mechanic Extraordinaire": "manual,keywords | 5d4da846fae1784c | on_quest:1 static:1 | 49cc0c35b0e0a3af",
@@ -669,7 +669,7 @@
   "Fauna - Good-Natured Fairy": "keywords,vanilla | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
   "Felicia - Always Hungry": "keywords,vanilla | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
   "Fergus - King of DunBroch": "keywords,vanilla | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
-  "Fergus - Outpost Builder": "manual | c2f15cbd9dc31166 | on_challenges:1 on_location_challenged_banished:1 on_quest:1 on_sing:1 | f24e43ecc6e8b51c",
+  "Fergus - Outpost Builder": "manual | 70a34582fac0baae | on_cast:1 on_challenges:1 on_location_challenged_banished:1 on_quest:1 on_sing:1 | 7d78a1c5286a2e4e",
   "Fergus McDuck - Scrooge's Father": "auto | dca230d97ab74794 | on_play:1 | e18560d7d0937e56",
   "Fflewddur Fflam - Luckless Bard": "manual | 7c782e35a86d1a7d | on_play:1 | 4291a4f86c5fed4b",
   "Fidget - Ratigan's Henchman": "keywords,vanilla | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
@@ -1375,7 +1375,7 @@
   "Maid Marian - Lady of the Lists": "auto | f2317ae55e61d475 | on_play:1 | b7350262e0ab3b8b",
   "Make the Potion": "auto | 77e40f69d9205411 | on_play:1 | 660b3c861653ac10",
   "Making Magic": "manual | b57803dcd51da2fe | on_play:1 | 6d98252cfdf6a468",
-  "Maleficent & Diablo - Evil Incarnate": "manual,keywords | 5babcbb81776b5ba | on_challenges:1 on_quest:1 on_sing:1 static:1 | c6f8b71dc35d1c82",
+  "Maleficent & Diablo - Evil Incarnate": "manual,keywords | 23ab17a67bce4a5d | on_cast:1 on_challenges:1 on_quest:1 on_sing:1 static:1 | 1b1588ecd91b1fe8",
   "Maleficent - Biding Her Time": "vanilla | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
   "Maleficent - Exultant Spellcaster": "vanilla | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
   "Maleficent - Formidable Queen": "manual,keywords | 2e978d9e8b6fd92a | on_play:1 | eea325aff23a6a95",
@@ -2685,15 +2685,17 @@
   "actions_played_this_turn": "_cond_actions_played_this_turn 46249d00f4b7ec70",
   "all_of": "_cond_all_of aea3aee0088c2761",
   "another_location_free": "_cond_another_location_free 48483f15cdef19e3",
-  "any_card_under": "_cond_any_card_under d2e72520e0cc8e23",
+  "any_card_under": "_cond_any_card_under d7da4c931da6240e",
   "any_in_play": "_any_in_play 6faf1032be15273c",
   "any_of": "_cond_any_of 1d8a2656d48937ef",
   "attacker_damaged": "_attacker_damaged 3ab099b893d1be44",
   "banished_in_challenge_this_turn": "_cond_banished_in_challenge f7e51cf0ff4009f0",
+  "banished_own_class": "_cond_banished_own_class e3b8c0f4cec9798e",
   "being_challenged": "_cond_being_challenged 3e0692217fccfb38",
   "can_kill_with_damage": "_cond_can_kill_with_damage a9de0e2006b91a48",
   "can_move_damage_here": "_cond_can_move_damage_here 484dea720289d205",
   "cards_played_this_turn": "_cond_cards_played_this_turn 3af68fde45986c37",
+  "cast_by": "_cond_cast_by a1e03e0a92621fa8",
   "challenge_target_damaged": "_challenge_target_damaged 23d13b5854d0df8f",
   "challenge_target_matches": "_challenge_target_matches 434467fdbce449eb",
   "challenged_this_turn": "_cond_challenged_this_turn 70c16e73741443bf",
@@ -2852,7 +2854,7 @@
   "banish_own_item_then": "_eff_banish_own_item_then 1d23f78c3b6c3db4",
   "banish_own_items_then": "_banish_own_items_then 93a3e84af8f550cd",
   "banish_own_record_name": "_eff_banish_own_record_name f58e4285a8db5a6f",
-  "banish_own_then": "_eff_banish_own_then cf4851705f98e916",
+  "banish_own_then": "_eff_banish_own_then 0254bdf38770d7da",
   "banish_own_to_draw": "_eff_banish_own_to_draw 89161d665d900eb4",
   "banish_same_name": "_eff_banish_same_name b105d1549c298d2f",
   "banish_self": "_eff_banish_self 658c28e2244df3d3",
@@ -2881,6 +2883,7 @@
   "buff_banish_eot": "_buff_banish_eot 15c14ff0791d945c",
   "buff_chosen_turn": "_eff_buff_chosen_turn 09895ff2742b9719",
   "buff_here": "_buff_here ca8bd9b8bd6394ca",
+  "buff_other_until": "_eff_buff_other_until 808ad370fc9cf03e",
   "buff_own_bonus_if": "_buff_own_bonus_if 69865e9e03bf8498",
   "buff_per_damage": "_buff_per_damage 13b844b47d31df98",
   "buff_per_hand": "_buff_per_hand a84f3fc302b5d38c",
@@ -2951,6 +2954,7 @@
   "discard_two_or_action": "_discard_two_or_action 9b842e25def23f1b",
   "discard_type_then": "_eff_discard_type_then addf02b5e82947ee",
   "discard_type_then_draw": "_eff_discard_type_then_draw 88278c0e8de3a99f",
+  "discard_under_then": "_eff_discard_under_then c82d18b0712804db",
   "divebomb": "_divebomb 3d196cefd7681242",
   "drain_gain": "_drain_gain 34fd3d25dab52d25",
   "drain_if_ahead": "_drain_if_ahead 37c557fe0dfb4cfe",
@@ -2971,6 +2975,7 @@
   "draw_then_top": "_draw_then_top 9eb4569419fe4f3f",
   "draw_to_match": "_draw_to_match c452eac8fb3ae3f4",
   "each_discard_hand_draw": "_each_discard_hand_draw 178ca55725b31050",
+  "each_hand_to_n": "_eff_each_hand_to_n eb896567806814e5",
   "each_ink_char": "_each_ink_char 97d4f7c634187cea",
   "each_ink_two_chars": "_eff_each_ink_two_chars a8fda90770c6771e",
   "each_play_char_free": "_each_play_char_free 28492a6035d7f319",
@@ -3074,6 +3079,7 @@
   "look_take_item_maybe_play": "_look_take_item_maybe_play 145e120527c81787",
   "look_top_hand_ink": "_eff_look_top_hand_ink e86151fded654566",
   "look_top_ink_and_place": "_eff_look_top_ink_and_place 159af7b5dcf307aa",
+  "look_top_named_under": "_eff_look_top_named_under 5c00ef58c86e942c",
   "look_top_take_rest_discard": "_eff_look_top_take_rest_discard e0550f9544ba25ae",
   "lore_from_discard_bottom": "_eff_lore_from_discard_bottom 43e94a6d2ad4b030",
   "lore_from_other_then_return": "_lore_from_other_then_return a7301f965628c224",
@@ -3147,9 +3153,10 @@
   "play_from_inkwell": "_play_from_inkwell 63560bb4d745902c",
   "play_item_free_hand_or_discard": "_play_item_free_hand_or_discard fb3140894cb49385",
   "play_location_free": "_eff_play_location_free a50880548b5b92bb",
+  "play_or_shift_free": "_eff_play_or_shift_free ad263f2579c745a6",
   "play_same_name_as_self": "_play_same_name_as_self 206569c9bbd9fbdb",
   "play_same_name_free": "_eff_play_same_name_free 744fb51f1f052d54",
-  "play_self_from_discard": "_eff_play_self_from_discard 23db3b872e532546",
+  "play_self_from_discard": "_eff_play_self_from_discard eb3b750a74068d9f",
   "play_self_from_discard_exerted": "_play_self_from_discard_exerted 2bb36f33f5dd2ee3",
   "protect_all_own": "_protect_all_own 03af9c848731b62a",
   "protect_chosen": "_eff_protect_chosen e3238e62592c943c",
@@ -3159,11 +3166,13 @@
   "pump_by_willpower": "_eff_pump_by_willpower e396eeea1215b08b",
   "punch": "_eff_punch cda7baf40b36a1c4",
   "punisher": "_punisher e0c78d73837f310a",
+  "put_banished_under_source": "_eff_put_banished_under_source 0c0aa560ac8154c8",
   "put_damage_triggering": "_put_damage_triggering a32e284df861a8e0",
   "put_top_into_inkwell": "_eff_put_top_into_inkwell 8e1486762ed5fce3",
   "put_top_under_boosted": "_eff_put_top_under_boosted d9f32548bbbe7332",
   "put_top_under_self": "_eff_put_top_under_self 76c524fad3ce0bac",
   "put_top_under_source": "_eff_put_top_under_source 5bae3720d89f13ed",
+  "put_under_from_ally": "_eff_put_under_from_ally 811106d27d459d5c",
   "quackerjack": "_eff_quackerjack 3b487ad718f9c6d5",
   "quest_lock": "_eff_quest_lock a56dc21fc9e4cda7",
   "ready_all_damage": "_ready_all_damage 4dd811ce0ab2d94f",
@@ -3251,6 +3260,7 @@
   "stealth_mode": "_stealth_mode 752617d58710849b",
   "sudden_scare": "_eff_sudden_scare 1b09621d5513b469",
   "support_with_willpower": "_eff_support_with_willpower 2dd158a2669b68f4",
+  "swap_hand_inkwell": "_eff_swap_hand_inkwell 6f0d1e9dfa01bd1b",
   "tax_or_debuff": "_tax_or_debuff 42f200fd4871fa2c",
   "then_if_moved": "_eff_then_if_moved 8e9d8e0a5b313e87",
   "this_is_business": "_eff_this_is_business ba6232036f7f09b1",
@@ -3271,7 +3281,7 @@
    "62d11a7326147001"
   ],
   "ActionsMixin._legal_actions": [
-   "cfa7fdbf92ba7c1c"
+   "d60653551b922219"
   ],
   "ActionsMixin.challenge_targets": [
    "003e6c74a2c0b561"
@@ -3280,13 +3290,13 @@
    "f20483bf890f5f9a"
   ],
   "ApplyMixin._apply": [
-   "1f80b1513b2e47b7"
+   "91e266f28950c905"
   ],
   "ApplyMixin._challenge": [
-   "1448670eab096fc7"
+   "7fc38b87f5dc924d"
   ],
   "ApplyMixin._challenge_damage": [
-   "5d656efc49d93d03"
+   "075068d307f6250c"
   ],
   "ApplyMixin._challenge_inner": [
    "48a34c29c6a3b955"
@@ -3298,10 +3308,10 @@
    "9d915711eefb1b1a"
   ],
   "ApplyMixin.apply": [
-   "598324452850c796"
+   "f102230041689a11"
   ],
   "Card.__init__": [
-   "659c277018d43844"
+   "951dc7daf0387a3e"
   ],
   "Card.__repr__": [
    "765e6d969b2cff5f"
@@ -3320,6 +3330,9 @@
   ],
   "Card.is_song.get": [
    "214c1e19b1dfffb3"
+  ],
+  "Card.is_spell.get": [
+   "1b2eb81532e30174"
   ],
   "Card.is_toy.get": [
    "e16a5facd3f8592f"
@@ -3364,7 +3377,7 @@
    "3f83e171353185fe"
   ],
   "DeckTracker.observe_before": [
-   "83afa2cde34dd04e"
+   "7b3883c6d6d0d8f3"
   ],
   "DiscardPile.__delitem__": [
    "920c84223977dbe7"
@@ -3452,6 +3465,9 @@
   ],
   "GameCore.check_banish": [
    "6a2dabf8dad01822"
+  ],
+  "GameCore.check_lore_win": [
+   "287e5b850c59c757"
   ],
   "GameCore.clone": [
    "1693cf5be55e463d"
@@ -3819,9 +3835,6 @@
   "_card_value": [
    "281abde9e0d19d78"
   ],
-  "_cards_under": [
-   "26c017b5e56bb877"
-  ],
   "_challenge_target_damaged": [
    "23d13b5854d0df8f"
   ],
@@ -3859,13 +3872,16 @@
    "48483f15cdef19e3"
   ],
   "_cond_any_card_under": [
-   "d2e72520e0cc8e23"
+   "d7da4c931da6240e"
   ],
   "_cond_any_of": [
    "1d8a2656d48937ef"
   ],
   "_cond_banished_in_challenge": [
    "f7e51cf0ff4009f0"
+  ],
+  "_cond_banished_own_class": [
+   "e3b8c0f4cec9798e"
   ],
   "_cond_being_challenged": [
    "3e0692217fccfb38"
@@ -3878,6 +3894,9 @@
   ],
   "_cond_cards_played_this_turn": [
    "3af68fde45986c37"
+  ],
+  "_cond_cast_by": [
+   "a1e03e0a92621fa8"
   ],
   "_cond_challenged_this_turn": [
    "70c16e73741443bf"
@@ -4372,7 +4391,7 @@
    "f58e4285a8db5a6f"
   ],
   "_eff_banish_own_then": [
-   "cf4851705f98e916"
+   "0254bdf38770d7da"
   ],
   "_eff_banish_own_to_draw": [
    "89161d665d900eb4"
@@ -4418,6 +4437,9 @@
   ],
   "_eff_buff_chosen_turn": [
    "09895ff2742b9719"
+  ],
+  "_eff_buff_other_until": [
+   "808ad370fc9cf03e"
   ],
   "_eff_buff_your_filtered": [
    "f064e08730cdf1c6"
@@ -4539,6 +4561,9 @@
   "_eff_discard_type_then_draw": [
    "88278c0e8de3a99f"
   ],
+  "_eff_discard_under_then": [
+   "c82d18b0712804db"
+  ],
   "_eff_drain_then_draw_per_lore": [
    "a8115730043c2b00"
   ],
@@ -4565,6 +4590,9 @@
   ],
   "_eff_draw_then_discard_random": [
    "6c3dfefd4dc8a12d"
+  ],
+  "_eff_each_hand_to_n": [
+   "eb896567806814e5"
   ],
   "_eff_each_ink_two_chars": [
    "a8fda90770c6771e"
@@ -4746,6 +4774,9 @@
   "_eff_look_top_ink_and_place": [
    "159af7b5dcf307aa"
   ],
+  "_eff_look_top_named_under": [
+   "5c00ef58c86e942c"
+  ],
   "_eff_look_top_take_rest_discard": [
    "e0550f9544ba25ae"
   ],
@@ -4878,11 +4909,14 @@
   "_eff_play_location_free": [
    "a50880548b5b92bb"
   ],
+  "_eff_play_or_shift_free": [
+   "ad263f2579c745a6"
+  ],
   "_eff_play_same_name_free": [
    "744fb51f1f052d54"
   ],
   "_eff_play_self_from_discard": [
-   "23db3b872e532546"
+   "eb3b750a74068d9f"
   ],
   "_eff_protect_chosen": [
    "e3238e62592c943c"
@@ -4892,6 +4926,9 @@
   ],
   "_eff_punch": [
    "cda7baf40b36a1c4"
+  ],
+  "_eff_put_banished_under_source": [
+   "0c0aa560ac8154c8"
   ],
   "_eff_put_top_into_inkwell": [
    "8e1486762ed5fce3"
@@ -4904,6 +4941,9 @@
   ],
   "_eff_put_top_under_source": [
    "5bae3720d89f13ed"
+  ],
+  "_eff_put_under_from_ally": [
+   "811106d27d459d5c"
   ],
   "_eff_quackerjack": [
    "3b487ad718f9c6d5"
@@ -5076,6 +5116,9 @@
   "_eff_support_with_willpower": [
    "2dd158a2669b68f4"
   ],
+  "_eff_swap_hand_inkwell": [
+   "6f0d1e9dfa01bd1b"
+  ],
   "_eff_then_if_moved": [
    "8e9d8e0a5b313e87"
   ],
@@ -5136,6 +5179,9 @@
   "_exert_triggering_then": [
    "d7e10893766be519"
   ],
+  "_exerted": [
+   "e59087e0ea2b0e77"
+  ],
   "_exerted_char_here": [
    "02570c7f726f6c98"
   ],
@@ -5152,7 +5198,7 @@
    "06358d9b03d70aba"
   ],
   "_fmt_action": [
-   "06321ca2c6952217"
+   "16cb59553089582d"
   ],
   "_format_report": [
    "f941aed46a17cc84"
@@ -5200,7 +5246,7 @@
    "2d9794629ca9985e"
   ],
   "_greedy_choice": [
-   "457d8a9442ef8caf"
+   "f9493045ca4504c3"
   ],
   "_guitar_target": [
    "14997b04b9d769d8"
@@ -5288,6 +5334,9 @@
   ],
   "_kakamora_chief": [
    "9ca0d57e62bfae3e"
+  ],
+  "_keep_value": [
+   "641bf898745df839"
   ],
   "_keyword_candidate_lines": [
    "4364e74d8ada60f1"
@@ -5803,7 +5852,7 @@
    "96a202c8376d3bf7"
   ],
   "_pay_activation_cost": [
-   "f65515f86790cf73"
+   "ff06de0b12f755ac"
   ],
   "_pct": [
    "e48b577853540d3b"
@@ -6118,7 +6167,7 @@
    "2263534d869357e8"
   ],
   "apply_granted_activation": [
-   "50398356160ee461"
+   "a5b0f2e82004b7ba"
   ],
   "attacker_takes_no_challenge_damage": [
    "c83c677c46685cf3"
@@ -6148,7 +6197,7 @@
    "6a24f80bc622b2c8"
   ],
   "can_activate": [
-   "eea364f306581ca4"
+   "05099328af994b8e"
   ],
   "can_challenge_evasive": [
    "7762ccbc2476696e"
@@ -6183,6 +6232,9 @@
   "card_sources": [
    "f662f98f90051fc9"
   ],
+  "cards_under": [
+   "f8ad4fb6bc1d11cb"
+  ],
   "challenge_damage": [
    "9b9bb9d8cb68201b"
   ],
@@ -6199,7 +6251,7 @@
    "aebe520223991c9b"
   ],
   "classification_shift": [
-   "507ed1eaadf6ff7f"
+   "46ae2a03f610ed73"
   ],
   "clean_text": [
    "2f778655fdeb9685"
@@ -6306,6 +6358,9 @@
   "determinize": [
    "c246f6f3bde9015a"
   ],
+  "discard_from_under": [
+   "74e9d2f486b49fc4"
+  ],
   "discard_protected": [
    "6366162532b17936"
   ],
@@ -6328,7 +6383,7 @@
    "f19d3f60dd2bd524"
   ],
   "dispatch_ally_banished": [
-   "fc493b5e8763c7aa"
+   "2058c29ad7e3b341"
   ],
   "dispatch_ally_banishes_in_challenge": [
    "7a7ab29df3c67c1b"
@@ -6368,6 +6423,9 @@
   ],
   "dispatch_card_under": [
    "30ee85aac0146780"
+  ],
+  "dispatch_cast": [
+   "f76d2631cc9535c4"
   ],
   "dispatch_challenge_at_location": [
    "5f5970574466cc7e"
@@ -6414,8 +6472,11 @@
   "dispatch_drop_removed": [
    "29028864025cad9d"
   ],
+  "dispatch_exert": [
+   "2cf7e960a231489b"
+  ],
   "dispatch_granted_here": [
-   "dbdb026007cba75b"
+   "37c332fee1ee8ce2"
   ],
   "dispatch_item_banished": [
    "5a1b73f2942306ae"
@@ -6529,7 +6590,7 @@
    "f875bfa2c129efde"
   ],
   "extra_lore_needed": [
-   "76fd58325cf23227"
+   "e6b370dfa9d27df8"
   ],
   "extra_matches": [
    "f7311bacd5d3899a"
@@ -6640,6 +6701,9 @@
   ],
   "here_play_discount": [
    "5be5a275077fb00e"
+  ],
+  "heroic_sacrifice": [
+   "1aaaba4979cf4981"
   ],
   "is_header_line": [
    "530666295916cb30"
@@ -6943,7 +7007,7 @@
    "6900d40f20948ef0"
   ],
   "replace_banish": [
-   "13367e123c5d1d3f"
+   "60313b663b2625c8"
   ],
   "replace_damage": [
    "f20b3a5f2f4008d9"
@@ -7026,6 +7090,12 @@
   "skip_draw": [
    "2ba82b48812d99e0"
   ],
+  "spell_bonus_classes": [
+   "2c4f1067028a16c5"
+  ],
+  "spell_casters": [
+   "a0aac78759af25ff"
+  ],
   "start_of_turn": [
    "7bfd3c55aff4ac52"
   ],
@@ -7033,7 +7103,7 @@
    "b6722c8ba7bc4ffe"
   ],
   "static_count": [
-   "3a2d9d4bd546509e"
+   "0f49ab44b33ccf19"
   ],
   "static_discount": [
    "7de5522df3feb9be"
@@ -7057,7 +7127,7 @@
    "f79beb8d666809c2"
   ],
   "static_location_lore": [
-   "178f287f2197e02d"
+   "e6322d55b2705a44"
   ],
   "static_location_resist": [
    "62403b6f74ddfebb"

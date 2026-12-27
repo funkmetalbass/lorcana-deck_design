@@ -188,6 +188,7 @@ They read card willpower from `card_lists/master_list-infinity.json` by default 
 - **`card_lists/downloadcardlist.py`** downloads every set from the Lorcast API into `raw/`, then applies `card_fixes.py` and `card_corrections.json` (the log is `fix_log.txt`). It writes two lists:
   - `master_list-infinity.json`: every set,
   - `master_list-core.json`: Core, Sets 9-14.
+- `build_future.py` adds the leaked cards in `leaked_set15.json` to the Core list and writes `master_list-core-future.json`. Re-run it after editing the leaks or rebuilding the Core list. Cards with guessed numbers carry `_Guessed` and load as placeholders.
 - **`tools/list_unimplemented.py`** regenerates `unimplemented_cards.tsv`, which is currently empty. Add `--decks a.txt b.txt --check` to gate a set of decklists.
 
 ## How it works

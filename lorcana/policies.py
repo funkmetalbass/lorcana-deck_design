@@ -265,7 +265,7 @@ def _greedy_choice(game, rng, epsilon):
 
     # 4. play the most expensive playable card (prefer characters)
     plays = act_of("play") + act_of("sing") + act_of("sing_together") \
-        + act_of("play_discard")
+        + act_of("play_discard") + act_of("cast")
     if plays:
         def play_val(a):
             # Remember Me plays come from the discard, everything else from hand
@@ -274,11 +274,21 @@ def _greedy_choice(game, rng, epsilon):
             for c in zone:
                 if c.name == a[1]:
                     return (c.cost + (0.5 if c.is_character else 0)
-                            + (2 if a[0].startswith("sing") else 0))
+                            + (2 if a[0].startswith("sing") or a[0] == "cast"
+                               else 0))
             return 0
         best = max(plays, key=play_val)
         if play_val(best) > 0:
             return best
+
+    # 4a. abilities paid for with a card from under the character (Heihei -
+    #     Giant Rooster, Madam Mim, Pascal): free, and only offered when they
+    #     do something.
+    for a in _activates:
+        if a[1] == "schema" and a[2] in game.chars:
+            ents = schema.activated_entries(game.chars[a[2]].card.name)
+            if a[3] < len(ents) and (ents[a[3]].get("cost") or {}).get("under"):
+                return a
 
     # 4b. cheap item activations once nothing is left to play (Rivera Family
     #     Photo, The Torn Corner, Ancestral Guitar): an item's exert is free

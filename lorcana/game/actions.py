@@ -137,6 +137,14 @@ class ActionsMixin:
                         and ("singt", card.name) not in seen_names:
                     acts.append(("sing_together", card.name))
                     seen_names.add(("singt", card.name))
+        # cast a spell for free by exerting a character (Set 15)
+        for card in pl.hand:
+            if not card.is_spell or ("cast", card.name) in seen_names \
+                    or schema.blocks_opponent_play(self, p, card):
+                continue
+            seen_names.add(("cast", card.name))
+            for c in abilities.spell_casters(self, p, card):
+                acts.append(("cast", card.name, c.uid))
         # quests. Reckless characters can't quest (generic, Phase 1). A character
         # questing at Sleepy Hollow MAY banish it for 2 lore + Evasive -> expose
         # both choices as separate actions.

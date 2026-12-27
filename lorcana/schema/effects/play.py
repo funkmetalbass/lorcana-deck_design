@@ -71,7 +71,8 @@ def _eff_play_from_discard_then_bottom(g, p, ctx, eff):
 @effect("play_self_from_discard")
 def _eff_play_self_from_discard(g, p, ctx, eff):
     """Play the card in ctx from your discard (Mother Gothel MUMMY'S BACK).
-    Costs are paid normally unless the entry says otherwise."""
+    Costs are paid normally unless the entry says otherwise; "exerted": it
+    enters play exerted (Hydra - Many-Headed Monster REGROW)."""
     card = ctx.get("card")
     pl = g.players[p]
     if card is None or card not in pl.discard:
@@ -81,7 +82,8 @@ def _eff_play_self_from_discard(g, p, ctx, eff):
         return
     pl.discard.remove(card)
     g.emit(f"schema: plays {card.name} from discard")
-    g._play_card(p, card, {}, free=free)
+    g._play_card(p, card, {"exerted": True} if eff.get("exerted") else {},
+                 free=free)
 
 
 @effect("play_same_name_free")
@@ -301,6 +303,32 @@ def _each_play_char_free(g, p, ctx, eff):
             g._play_card(q, c, {}, free=True)
             if g.winner is not None:
                 return
+
+
+@effect("play_or_shift_free")
+def _eff_play_or_shift_free(g, p, ctx, eff):
+    """Play or shift a matching character from your hand for free (Scar -
+    Undisputed Ruler DEMAND RESPECT). Heuristic: the most expensive one;
+    shifted if that upgrades a cheaper character that can still act this
+    turn, else played as a new body."""
+    pl = g.players[p]
+    pool = [c for c in pl.hand if c.is_character
+            and _card_matches(c, eff.get("filter"))]
+    if not pool:
+        return
+    pick = max(pool, key=lambda c: c.cost)
+    params = {}
+    for opt in abilities.play_param_options(g, p, pick):
+        pd = dict(opt)
+        base = g.chars.get(pd.get("shift"))
+        if base is None or pd.get("drop_shift") or pd.get("alt_shift") \
+                or pd.get("discard_shift") or pd.get("temporary"):
+            continue
+        if not base.exerted and g.is_dry(base) and base.card.cost < pick.cost:
+            params = pd
+            break
+    g.emit(f"schema: {'shifts' if params else 'plays'} {pick.name} (free)")
+    g._play_card(p, pick, params, free=True)
 
 
 # Bound at the bottom: these modules import schema themselves.

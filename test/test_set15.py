@@ -1,0 +1,386 @@
+"""Forced-scenario tests for the leaked Set 15 (Into the Inkdark) cards.
+
+They use card_lists/master_list-core-future.json, whose _Guessed fields are
+placeholders. Positions avoid relying on guessed stats where possible, so
+most checks should survive the real numbers.
+
+Run:  python3 test/test_set15.py
+"""
+
+import os as _os, sys as _sys
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)   # import lorcana from the repo root
+_os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
+from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
+import random
+
+from lorcana import abilities, schema
+from lorcana.policies import greedy_policy
+
+db, C, FILLER = cards("card_lists/master_list-core-future.json")
+from list_unimplemented import is_covered  # noqa: E402
+
+raw = raw_cards()
+s15 = [n for n, r in raw.items() if r.get("Set") == "15"]
+check("28 leaked cards, all load", len(s15) == 28 and all(db.get(n) for n in s15))
+missing = [n for n in s15 if not is_covered(db.get(n))]
+check("all Set 15 cards implemented", not missing, missing)
+core = raw_cards("core")
+check("the Core cards are unchanged", all(raw.get(n) == r for n, r in core.items()))
+check("guessed cards are flagged", all(bool(raw[n].get("_Guessed")) == db.get(n).placeholder
+                                       for n in s15))
+
+TOD = "Tod - Clever Fox"                      # 1/2/1, cost 3
+BIG = "Headless Manhorse - Manny"               # 5/10/1, cost 6, vanilla
+VILLAIN = next(n for n, r in raw.items() if r["CardType"] == "Character"
+               and "Villain" in r["Classification"] and "Description" not in r
+               and r["Set"] != "15" and int(r["Cost Ink"]) <= 4)
+
+
+def cast(g, name):
+    return [a for a in g.legal_actions() if a[0] == "cast" and a[1] == name]
+
+
+def declined(g, name):
+    """The play action for `name` that declines its "you may"."""
+    return [a for a in plays(g, name) if isinstance(a[-1], tuple) and a[-1]
+            and a[-1][0] == "decline"]
+
+
+def hold(g, name, p=0):
+    g.players[p].hand.append(C(name)); register(g, name)
+
+
+# --- Amber ----------------------------------------------------------------
+BARLEY = "Barley Lightfoot - Noble Paladin"
+g = fresh(active=1)
+b = put(g, BARLEY, 0); big = put(g, BIG, 0, exerted=True)
+big.damage = g.eff_willpower(big) - 1
+atk = put(g, TOD, 1)
+challenge(g, atk, big)
+check("Barley: banished instead, damage removed", alive(g, big) and big.damage == 0 and not alive(g, b))
+g = fresh(active=0)
+b = put(g, BARLEY, 0); big = put(g, BIG, 0)
+g.banish_char(big, cause="effect")
+check("Barley: not on your own turn", not alive(g, big) and alive(g, b))
+g = fresh(active=1)
+b = put(g, BARLEY, 0); small = put(g, TOD, 0)
+g.banish_char(small, cause="effect")
+check("Barley: keeps himself over a lesser body", not alive(g, small) and alive(g, b))
+g = fresh(active=1)
+b = put(g, BARLEY, 0)
+g.banish_char(b, cause="effect")
+check("Barley: can't save himself", not alive(g, b))
+g = fresh(active=1); ink(g, 1, 9)
+b = put(g, BARLEY, 0); big = put(g, "Cheshire Cat - Giant Mischief-Maker", 0, exerted=True)   # 2/9/3
+big.damage = 8
+scar = put(g, "Scar - Undisputed Ruler", 1); hold(g, VILLAIN, 1)
+challenge(g, scar, big)
+check("Barley: a saved character wasn't banished in the challenge",
+      len(g.my_chars(1)) == 1 and alive(g, scar) and alive(g, big) and not alive(g, b))
+
+g = fresh()
+w = put(g, "Wilden Lightfoot - Just a Regular Guy", 0); base = g.eff_lore(w)
+loc = put_loc(g, "Phantasmal River - Eerie Waterfall", 0); loc.under.append(C(TOD))
+check("Wilden: a card under a location doesn't count", g.eff_lore(w) == base)
+t = put(g, TOD, 0); t.boosted.append(C(TOD))
+check("Wilden: +1 Lore with a card under a character", g.eff_lore(w) == base + 1)
+
+g = fresh()
+r = put(g, "The Raven - Faithful Companion", 0); o = put(g, BIG, 1); s0 = g.eff_strength(o)
+quest(g, r)
+check("Raven: -1 Strength", g.eff_strength(o) == s0 - 1)
+g.apply(("pass",))
+check("Raven: lasts through the opponent's turn", g.eff_strength(o) == s0 - 1)
+g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Raven: ends at your next turn", g.eff_strength(o) == s0)
+
+g = fresh()
+sw = put(g, "Snow White - Inkdark Adventurer", 0)
+dwarf = next(n for n, r in raw.items() if "Seven Dwarfs" in r.get("Classification", "") and r["Set"] != "15")
+g.players[0].deck = [C(TOD)] * 5 + [C("Reveal to Me"), C(BIG), C(dwarf), C("Reveal to Me")]
+quest(g, sw)
+check("Snow White: takes a Dwarf and another character",
+      sorted(c.name for c in g.players[0].hand) == sorted([dwarf, BIG]))
+g = fresh()
+sw = put(g, "Snow White - Inkdark Adventurer", 0)
+g.players[0].deck = [C(TOD)] * 9
+quest(g, sw)
+check("Snow White: only one without a Dwarf", len(g.players[0].hand) == 1 and len(g.players[0].deck) == 8)
+
+g = fresh()
+loc = put_loc(g, "Phantasmal River - Eerie Waterfall", 0); l0 = g.loc_lore(loc)
+a, b2 = put(g, TOD, 0), put(g, BIG, 0)
+g.banish_char(a); g.banish_char(b2)
+check("Phantasmal River: one card per turn, +1 Lore", len(loc.under) == 1
+      and g.loc_lore(loc) == l0 + 1 and len(g.players[0].discard) == 1)
+g.apply(("pass",))
+g.banish_char(put(g, TOD, 0))
+check("Phantasmal River: again on the opponent's turn", len(loc.under) == 2)
+g.banish_char(put(g, TOD, 1))
+check("Phantasmal River: not for opposing characters", len(loc.under) == 2)
+
+# --- Amethyst -------------------------------------------------------------
+MIM = "Madam Mim - Filling the Whole Shop"
+other_mim = next(n for n in raw if n.startswith("Madam Mim - ") and n != MIM and raw[n]["Set"] != "15")
+g = fresh(); ink(g, 0, 9)
+g.players[0].deck = [C(BIG)] * 5 + [C(other_mim), C(TOD), C(MIM), C(TOD)]
+play(g, MIM)
+m = mine(g, "Madam Mim")[0]
+check("Mim: both Mims from the top 4 go under her", len(m.boosted) == 2 and len(g.players[0].deck) == 7)
+o = put(g, BIG, 1); t = put(g, BIG, 0, damage=2)
+check("Mim: moves 1 damage", activate(g, m) and t.damage == 1 and o.damage == 1 and len(m.boosted) == 1
+      and len(g.players[0].discard) == 1)
+check("Mim: again while cards remain", activate(g, m) and o.damage == 2 and not m.boosted)
+check("Mim: not without a card under her", not activate(g, m))
+
+HYDRA = "Hydra - Many-Headed Monster"
+g = fresh(active=1)
+h = put(g, HYDRA, 0, exerted=True); h.boosted = [C(TOD), C(TOD)]
+check("Hydra: +1/+1/+1 per card", (g.eff_strength(h), g.eff_willpower(h), g.eff_lore(h)) == (3, 3, 3))
+atk = put(g, BIG, 1)
+challenge(g, atk, h)
+hs = mine(g, "Hydra")
+check("Hydra: returns exerted with nothing under it", len(hs) == 1 and hs[0].uid != h.uid
+      and hs[0].exerted and not hs[0].boosted and len(g.players[0].discard) == 2)
+g = fresh(active=1)
+h = put(g, HYDRA, 0, exerted=True); atk = put(g, BIG, 1)
+challenge(g, atk, h)
+check("Hydra: stays down without a card under it", not mine(g, "Hydra"))
+g = fresh(active=1)
+h = put(g, HYDRA, 0); h.boosted = [C(TOD)]
+g.banish_char(h, cause="effect")
+check("Hydra: only in a challenge", not mine(g, "Hydra"))
+g = fresh(); ink(g, 0, 2); h = put(g, HYDRA, 0)
+check("Hydra: Boost 2 offered", bool(acts(g, "boost")))
+
+SPELL = "Reveal to Me"
+g = fresh(); ink(g, 0, 4)
+play(g, SPELL)
+check("Reveal to Me: paid for, draws 2 and no lore", len(g.players[0].hand) == 2 and g.players[0].lore == 0)
+g = fresh(); hold(g, SPELL)
+j = put(g, "Jafar - Seeker of Knowledge", 0); big = put(g, BIG, 0); small = put(g, "Hydra - Many-Headed Monster", 0)
+wet = put(g, "Megara - Double Agent", 0, turn=10)
+cs = cast(g, SPELL)
+check("Reveal to Me: castable by a Sorcerer or another character", {a[2] for a in cs} == {j.uid, big.uid})
+g.apply(next(a for a in cs if a[2] == j.uid))
+check("Reveal to Me: cast by a Sorcerer", j.exerted and g.players[0].lore == 1 and len(g.players[0].hand) == 2
+      and g.players[0].discard[-1].name == SPELL)
+g = fresh(); hold(g, SPELL); big = put(g, BIG, 0)
+g.apply(cast(g, SPELL)[0])
+check("Reveal to Me: cast by someone else, no lore", big.exerted and g.players[0].lore == 0
+      and len(g.players[0].hand) == 2)
+g = fresh(); hold(g, SPELL)
+put(g, TOD, 0)
+check("Reveal to Me: cost 3 can't cast it", not cast(g, SPELL))
+check("Reveal to Me: a spell isn't a song", not C(SPELL).is_song and not acts(g, "sing"))
+
+g = fresh()
+s = put(g, "Stitch - Big Troublemaker", 0); o = put(g, BIG, 1, exerted=True)
+quest(g, s); g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Stitch: they stay exerted", o.exerted)
+
+PASCAL = "Pascal - Giant Chameleon"
+g = fresh()
+p_ = put(g, PASCAL, 0); t = put(g, TOD, 0); l0 = g.eff_lore(t)
+check("Pascal: nothing under him", not activate(g, p_))
+p_.under = [C(TOD)]
+check("Pascal: +1 Lore and Evasive", activate(g, p_) and g.eff_lore(t) == l0 + 1 and g.has_evasive(t) and not p_.under)
+g.apply(("pass",))
+check("Pascal: until your next turn", g.has_evasive(t))
+g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Pascal: then it ends", not g.has_evasive(t) and g.eff_lore(t) == l0)
+g = fresh(); p_ = put(g, PASCAL, 0); p_.under = [C(TOD)]
+check("Pascal: needs another character", not activate(g, p_))
+
+MEG = "Megara - Double Agent"
+g = fresh(); meg = put(g, MEG, 0)
+g.players[1].lore = 19; g.gain_lore(1, 5)
+check("Megara: 24 isn't enough", g.winner is None)
+put(g, MEG, 0)
+g.gain_lore(1, 1)
+check("Megara: two copies stack to 30", g.winner is None)
+g.players[0].lore = 19; g.gain_lore(0, 1)
+check("Megara: doesn't affect you", g.winner == 0)
+g = fresh(active=1); meg = put(g, MEG, 0, exerted=True); atk = put(g, BIG, 1)
+g.players[1].lore = 22
+atk2 = put(g, "Megara - Double Agent", 1)               # Evasive attacker
+challenge(g, atk2, meg)
+check("Megara: once she's gone, 22 lore wins", not alive(g, meg) and g.winner == 1)
+
+# --- Emerald --------------------------------------------------------------
+HEI = "Heihei - Giant Rooster"
+g = fresh(); ink(g, 0, 6)
+d = put(g, TOD, 0); d.boosted = [C(BIG)]
+play(g, HEI)
+h = mine(g, "Heihei")[0]
+check("Heihei: takes a card from under an ally", h.boosted == [C(BIG)] and not d.boosted)
+o = put(g, BIG, 1)
+check("Heihei: returns an opposing character", activate(g, h) and not alive(g, o)
+      and g.players[1].hand[-1].name == BIG and g.players[0].discard == [C(BIG)] and not h.exerted)
+g = fresh(); ink(g, 0, 4)
+base = put(g, "Heihei - Created by the Vine", 0); hold(g, HEI)
+sh = [a for a in plays(g, HEI) if dict(a[2]).get("shift") == base.uid]
+g.apply(sh[0]); o1, o2 = put(g, BIG, 1), put(g, TOD, 1)
+check("Heihei: Shift 4 gives one use", activate(g, base) and not activate(g, base) and len(g.my_chars(1)) == 1)
+g = fresh(); ink(g, 0, 6)
+d = put(g, TOD, 0); d.boosted = [C(BIG)]; hold(g, HEI)
+check("Heihei: taking the card is optional", bool(declined(g, HEI)))
+g = fresh(); ink(g, 0, 6); hold(g, HEI); put(g, TOD, 0)
+check("Heihei: no choice when nothing is under an ally", not declined(g, HEI))
+
+g = fresh(); k = put(g, "Shere Khan - Ruthless Tycoon", 0)
+g.players[0].hand = [C(TOD)] * 5; g.players[1].hand = [C(TOD)] * 6
+g.apply(("pass",))
+check("Shere Khan: both down to 3 (then P1 draws)", len(g.players[0].hand) == 3 and len(g.players[1].hand) == 4)
+g.players[1].hand = [C(TOD)] * 6
+g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Shere Khan: not at the end of their turn", len(g.players[1].hand) == 6)
+
+# --- Ruby -----------------------------------------------------------------
+g = fresh(); t = put(g, "Tigger - Eager Barbarian", 0, turn=10); w = put(g, TOD, 0, turn=10)
+check("Tigger: quests the turn he's played", can_quest(g, t) and not can_quest(g, w))
+
+DW = "The Seven Dwarfs - Found Family"
+dwarfs = [n for n, r in raw.items() if "Seven Dwarfs" in r.get("Classification", "") and r["Set"] != "15"]
+g = fresh(); ink(g, 0, 6)
+d = put(g, dwarfs[0], 0); put(g, TOD, 0); hold(g, DW)
+sh = [a for a in plays(g, DW) if dict(a[2]).get("shift")]
+check("Seven Dwarfs: Shift 6 onto a Dwarf only", [dict(a[2])["shift"] for a in sh] == [d.uid])
+g = fresh(); f = put(g, DW, 0)
+g.players[0].discard = [C(n) for n in dwarfs[:3]] + [C(dwarfs[0]), C(TOD)]
+check("Seven Dwarfs: +1 Lore per name", g.eff_lore(f) == 1 + len({C(n).base_name for n in dwarfs[:3]}))
+
+LYLE = "Lyle Tiberius Rourke - In It for Himself"
+for victim, gain in ((VILLAIN, 2), (TOD, 0)):
+    g = fresh(); ink(g, 0, 4); v = put(g, victim, 0); g.players[1].lore = 5
+    play(g, LYLE)
+    check(f"Lyle: banishes {victim}", not alive(g, v) and g.players[1].lore == 3 and g.players[0].lore == gain)
+g = fresh(); ink(g, 0, 4); g.players[1].lore = 5; hold(g, LYLE)
+check("Lyle: no choice when alone", not declined(g, LYLE))
+g.apply(plays(g, LYLE)[0])
+check("Lyle: alone, nothing happens", g.players[1].lore == 5 and len(mine(g, "Lyle Tiberius Rourke")) == 1)
+g = fresh(); ink(g, 0, 4); v = put(g, TOD, 0); hold(g, LYLE)
+g.apply(declined(g, LYLE)[0])
+check("Lyle: can decline", alive(g, v))
+
+GAS = "Gaston - Ruthless Hunter"
+g = fresh(); ink(g, 0, 3); v = put(g, TOD, 0); o = put(g, TOD, 1, exerted=True)
+play(g, GAS); ga = mine(g, "Gaston")[0]
+check("Gaston: 5 Strength and Rush", not alive(g, v) and g.eff_strength(ga) == 5 and can_challenge(g, ga, o))
+g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Gaston: this turn only", g.eff_strength(ga) == 2)
+
+g = fresh(); ink(g, 0, 9); s = put(g, "Scar - Prowling the Inkdark", 0)
+weak, strong = put(g, TOD, 1), put(g, BIG, 1); hold(g, "Scar - Undisputed Ruler")
+g.apply(next(a for a in plays(g, "Scar - Undisputed Ruler") if dict(a[2]).get("shift")))
+check("Scar PtI: exerts one with 1 Strength or less", weak.exerted and not strong.exerted)
+
+SCAR = "Scar - Undisputed Ruler"
+g = fresh(); s = put(g, SCAR, 0); o = put(g, TOD, 1, exerted=True); hold(g, VILLAIN); hold(g, TOD)
+challenge(g, s, o)
+check("Scar UR: plays a Villain free", len(g.my_chars(0)) == 2 and [c.name for c in g.players[0].hand] == [TOD])
+g = fresh(); s = put(g, SCAR, 0); low = put(g, "Scar - Prowling the Inkdark", 0)
+o = put(g, TOD, 1, exerted=True); hold(g, SCAR)
+challenge(g, s, o)
+check("Scar UR: or shifts one free", low.card.name == SCAR and len(g.my_chars(0)) == 2 and not low.exerted)
+g = fresh(active=1); s = put(g, SCAR, 0, exerted=True); atk = put(g, TOD, 1); hold(g, VILLAIN)
+challenge(g, atk, s)
+check("Scar UR: only during your turn", not alive(g, atk) and len(g.players[0].hand) == 1)
+
+# --- Sapphire -------------------------------------------------------------
+MOANA = "Moana - Versatile Voyager"
+g = fresh(); ink(g, 0, 5); g.players[0].ink_cards = [C(BIG)] * 5
+g.players[0].hand = [C(TOD)] * 3; top = g.players[0].deck[-1]
+play(g, MOANA)
+pl = g.players[0]
+check("Moana: hand and inkwell swap, plus the top card", pl.hand == [C(BIG)] * 5
+      and pl.ink_cards == [C(TOD)] * 3 + [top] and pl.ink_total == 4 and pl.ink_ready == 0)
+g = fresh(); ink(g, 0, 5); g.players[0].ink_cards = [C(BIG)] * 5; g.players[0].hand = [C(TOD)] * 3; hold(g, MOANA)
+g.apply(declined(g, MOANA)[0])
+check("Moana: can decline", g.players[0].ink_total == 5 and len(g.players[0].hand) == 3)
+g = fresh(); ink(g, 0, 5); g.players[0].ink_cards = [C(BIG)] * 5; g.players[0].hand = [C(TOD)]
+play(g, MOANA)
+check("Moana: never leaves a tiny inkwell", g.players[0].ink_total == 5)
+
+g = fresh(); ink(g, 0, 9); g.players[0].deck = [C(TOD)] * 6 + [C(BIG)] + [C(TOD)] * 4
+play(g, "Jafar - Seeker of Knowledge")
+check("Jafar: best of the top 5", [c.name for c in g.players[0].hand] == [BIG] and len(g.players[0].deck) == 10)
+
+URS = "Ursula - Becoming Vanessa"
+g = fresh(); ink(g, 0, 5); v = put(g, VILLAIN, 0); put(g, TOD, 0); o = put(g, BIG, 1); hold(g, URS)
+sh = [a for a in plays(g, URS) if dict(a[2]).get("shift")]
+check("Ursula: Villain Shift 5", [dict(a[2])["shift"] for a in sh] == [v.uid])
+g.apply(sh[0])
+check("Ursula: opposing character into their inkwell", not alive(g, o) and g.players[1].ink_total == 1
+      and g.players[1].ink_ready == 0)
+g = fresh(); ink(g, 0, 9); o = put(g, BIG, 1); play(g, URS)
+check("Ursula: only if shifted", alive(g, o))
+
+# --- Steel ----------------------------------------------------------------
+g = fresh(); pe = put(g, "Pete - Intimidating Guard", 1, exerted=True)
+a3, a8 = put(g, TOD, 0), put(g, BIG, 0)
+check("Pete: cost 3 can't challenge him", not can_challenge(g, a3, pe) and can_challenge(g, a8, pe))
+
+REX = "Rex - Ultimate Dinosaur"
+g = fresh(); ink(g, 0, 9); play(g, REX); r = mine(g, "Rex")[0]
+check("Rex: draws 2", len(g.players[0].hand) == 2)
+g.players[0].hand.append(C(TOD)); g.banish_char(r)
+check("Rex: discards 2 when banished", len(g.players[0].hand) == 1)
+g.players[0].hand = []; g.banish_char(put(g, REX, 0))
+check("Rex: empty hand is fine", not g.players[0].hand)
+
+g = fresh(); ink(g, 0, 9); a, o = put(g, BIG, 0), put(g, BIG, 1); play(g, "Chernabog - Emerging Evil")
+check("Chernabog: 2 to everyone, Resist +2 saves him", a.damage == o.damage == 2
+      and mine(g, "Chernabog")[0].damage == 0)
+
+TINK = "Tinker Bell - Return of the Giant Fairy"
+g = fresh(); ink(g, 0, 3); play(g, TINK); t = mine(g, "Tinker Bell")[0]
+check("Tinker Bell: a card goes under her", len(t.boosted) == 1 and len(g.players[0].deck) == 19)
+t.turn_played = 1; o1, o2 = put(g, BIG, 1), put(g, BIG, 1)
+quest(g, t)
+check("Tinker Bell: questing deals 1 to each", o1.damage == o2.damage == 1 and not t.boosted)
+g = fresh(); t = put(g, TINK, 0); t.boosted = [C(TOD)]
+o1, o2 = put(g, TOD, 1, exerted=True, damage=1), put(g, BIG, 1)
+challenge(g, t, o1)
+check("Tinker Bell: challenging deals it before damage", not alive(g, o1) and o2.damage == 1 and t.damage == 0)
+g = fresh(); t = put(g, TINK, 0); o = put(g, BIG, 1); quest(g, t)
+check("Tinker Bell: nothing under her, no damage", o.damage == 0)
+
+# --- whole games ------------------------------------------------------------
+def deck(inks):
+    names = [n for n in s15 if db.get(n).ink_types <= set(inks)]
+    names += sorted(n for n, r in core.items() if set(r["InkType"].split(";")) <= set(inks)
+                    and is_covered(db.get(n)))[:40]
+    out = [db.get(n) for n in names for _ in range(4)]
+    return out[:60]
+
+
+pairs = [("Amber", "Amethyst"), ("Emerald", "Ruby"), ("Sapphire", "Steel"), ("Amethyst", "Steel"),
+         ("Amber", "Ruby"), ("Emerald", "Sapphire")]
+bad = []
+for seed in range(60):
+    a, b = random.Random(seed).sample(pairs, 2)
+    A_, B_ = deck(a), deck(b)
+    g = Game(A_, B_, seed=seed); g.start(); rng = random.Random(seed)
+    total = [len(A_), len(B_)]
+    try:
+        for step in range(3000):
+            if g.winner is not None:
+                break
+            g.apply(greedy_policy(g, rng, 0.3))
+            if step % 7 == 0:
+                for q in (0, 1):
+                    pl = g.players[q]
+                    n = len(pl.deck) + len(pl.hand) + len(pl.discard) + len(pl.ink_cards)
+                    n += sum(1 + schema.cards_under(x) for x in
+                             g.my_chars(q) + g.my_locs(q) + list(g.items[q]))
+                    if n != total[q] or len(pl.ink_cards) != pl.ink_total or pl.ink_well > pl.ink_total:
+                        raise AssertionError(f"cards: P{q} {n}/{total[q]}, ink {len(pl.ink_cards)}/{pl.ink_total}")
+        else:
+            bad.append((seed, "no winner"))
+    except Exception as e:                       # noqa: BLE001
+        bad.append((seed, repr(e)))
+check("60 random games finish and no card is lost or duplicated", not bad, bad[:3])
+
+done()

@@ -76,7 +76,7 @@ class DeckTracker:
         elif kind == "play":
             self.played.add(action[1])
             self._record_curve(action[1])
-        elif kind in ("sing", "sing_together"):
+        elif kind in ("sing", "sing_together", "cast"):
             self.played.add(action[1])
 
     def _record_curve(self, name):

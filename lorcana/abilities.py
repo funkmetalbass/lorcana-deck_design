@@ -124,7 +124,7 @@ def classification_shift(card):
     None. Combo / Duo / Temporary forms have their own parsers."""
     global _CLS_SHIFT_RE
     if _CLS_SHIFT_RE is None:
-        _CLS_SHIFT_RE = re.compile(r"\b([A-Z][A-Za-z]+) Shift\s+(\d+)")
+        _CLS_SHIFT_RE = re.compile(r"\b(Seven Dwarfs|[A-Z][A-Za-z]+) Shift\s+(\d+)")
     for m in _CLS_SHIFT_RE.finditer(keywords.clean_text(card.text)):
         if m.group(1) not in ("Combo", "Duo", "Temporary"):
             return (m.group(1), int(m.group(2)))
@@ -155,6 +155,38 @@ def shift_cost(card):
     if cs is not None:
         return cs[1]
     return None
+
+
+_SPELL_RE = None
+
+
+@_memo_by_card
+def spell_bonus_classes(card):
+    """The classifications a spell rewards: "If a Sorcerer or Fairy character
+    cast this spell" -> {"Sorcerer", "Fairy"} (Reveal to Me)."""
+    global _SPELL_RE
+    if _SPELL_RE is None:
+        _SPELL_RE = re.compile(r"\bIf an? ([A-Z][\w ]*?)(?: or ([A-Z][\w ]*?))? "
+                               r"character cast this spell")
+    m = _SPELL_RE.search(keywords.clean_text(card.text))
+    return frozenset(x for x in m.groups() if x) if m else frozenset()
+
+
+def spell_casters(g, p, card):
+    """Characters of p that can exert to cast this spell for free: at most
+    one the spell rewards and one it doesn't, so search weighs the bonus
+    against losing a better quester. Within each group the lowest Lore goes
+    first, then the cheapest."""
+    pool = [c for c in g.my_chars(p) if not c.exerted and g.is_dry(c)
+            and c.card.cost >= card.cost]
+    want = spell_bonus_classes(card)
+    out = []
+    for bonus in (True, False):
+        grp = [c for c in pool
+               if any(has_classification(g, c, w) for w in want) == bonus]
+        if grp:
+            out.append(min(grp, key=lambda c: (g.eff_lore(c), c.card.cost)))
+    return out
 
 
 _BOOST_RE = None
@@ -779,8 +811,39 @@ def replace_damage(g, ch, amount, challenged=False, source=None):
     return amount
 
 
+def _keep_value(g, ch):
+    """Rough worth of a body in play, for deciding who to sacrifice."""
+    return (2 * g.eff_lore(ch) + ch.card.cost
+            + len(ch.under) + len(ch.boosted))
+
+
+def heroic_sacrifice(g, ch):
+    """Barley Lightfoot - Noble Paladin HEROIC SACRIFICE: during each
+    opponent's turn, if one of your other characters would be banished, you
+    may remove all damage from them and banish Barley instead. Returns True
+    if ch was saved. Heuristic "may": only for a character worth more than
+    Barley."""
+    if g.active == ch.owner or ch.uid not in g.chars:
+        return False
+    paladins = [c for c in g.my_chars(ch.owner) if c.uid != ch.uid
+                and c.card.name == "Barley Lightfoot - Noble Paladin"]
+    if not paladins or g.eff_willpower(ch) <= 0 \
+            or (ch.damage and schema.damage_locked(g)):
+        return False
+    barley = min(paladins, key=lambda c: _keep_value(g, c))
+    if _keep_value(g, ch) <= _keep_value(g, barley):
+        return False
+    g.emit(f"HEROIC SACRIFICE: Barley is banished instead of "
+           f"{ch.card.base_name}")
+    g.remove_damage(ch, ch.damage)
+    g.banish_char(barley, cause="effect")
+    return True
+
+
 def replace_banish(g, ch):
     """Banish replacement. Return True if the banish was replaced."""
+    if heroic_sacrifice(g, ch):
+        return True
     # Adventuring Duo THINKING OF YOU: inkwell facedown & exerted instead.
     if ch.card.name == "Mickey Mouse & Minnie Mouse - Adventuring Duo":
         p = ch.owner
@@ -2026,6 +2089,14 @@ HAND_ELSEWHERE = frozenset({
 # Manifest of implementations & assumptions, for user audit
 # =====================================================================
 ASSUMPTIONS = [
+ "SET 15 IS FROM LEAKS. Card data marked _Guessed in master_list-core-future.json is a "
+ "placeholder. Spells: a ready, dry character with cost >= the spell's cost can exert to cast it "
+ "free; Singer and 'can't sing' effects don't apply (no official rules text yet).",
+ "'Put a card from under this character into your discard' takes Boost / ability cards first, "
+ "then the oldest card it was shifted onto. It counts as a card put into your discard this "
+ "turn, not as discarding.",
+ "Moana - Versatile Voyager UNPREDICTABLE WATERS is offered as accept / decline, but only when "
+ "the new inkwell would hold 3+ cards.",
  "PHASE 1 KEYWORDS are generic pool-wide: printed Bodyguard, Evasive, Alert, Rush, Ward, "
  "Reckless, Support, Resist +N, Challenger +N, Singer N, Shift N, and Sing Together N are "
  "parsed from card text and enforced by the engine with no per-card code. Prose-granted "

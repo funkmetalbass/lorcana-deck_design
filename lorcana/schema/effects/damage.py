@@ -326,15 +326,19 @@ def _eff_banish_own_to_draw(g, p, ctx, eff):
 @effect("banish_own_then")
 def _eff_banish_own_then(g, p, ctx, eff):
     """Banish another of your characters; if you do, run a follow-on effect
-    (Sid Phillips PLAYTIME'S OVER)."""
+    (Sid Phillips PLAYTIME'S OVER). "prefer": a classification whose banish
+    is worth 2 lore more (Lyle Tiberius Rourke - In It for Himself)."""
     me = ctx.get("char")
     pool = [c for c in g.my_chars(p)
             if (me is None or c.uid != me.uid)
             and _char_matches(g, c, eff.get("filter"))]
     if not pool:
         return
-    victim = min(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c),
-                                      c.card.cost))
+    prefer = eff.get("prefer")
+    victim = min(pool, key=lambda c: (
+        g.eff_lore(c) - (2 if prefer in c.card.classifications else 0),
+        g.eff_strength(c), c.card.cost))
+    ctx["banished_card"] = victim.card
     g.emit(f"schema: banishes own {victim.card.base_name}")
     g.banish_char(victim, cause="effect")
     if eff.get("then") and g.winner is None:
