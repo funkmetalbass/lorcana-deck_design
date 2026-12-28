@@ -1,0 +1,155 @@
+# Emerald/Steel card pool vs the Set 14 meta (meta_decks/*.txt)
+# Use with: deckbuild --pool my_decks/emsteel_meta14_pool.txt --inks Emerald,Steel
+# One line per card name; the deckbuilder picks 1-4 copies of each.
+
+# ---- A. Evasive meta shell (set14meta_emerald-steel_evasive.txt, all 19) ----
+1 Darkwing Duck - Crime Fighter
+1 Pegasus - Gift for Hercules
+1 Tod - All Alone
+1 Flash - Efficient Clerk
+1 Toulouse - Rough and Tumble
+1 Ursula - Deceiver
+1 White Rabbit - Late Again
+1 Angela - Night Warrior
+1 Francine - Eyeing the Evidence
+1 Max Goof - Rebellious Teen
+1 Mushu - Stealthy Dragon
+1 Vixey - Forest Friend
+1 Woolter & Jesse - Bellwether's Henchmen
+1 Angel - Experiment 624
+1 Elinor - Renowned Diplomat
+1 Gaetan Moliere - Clever Burrower
+1 The Queen - Devious Disguise
+1 Broadway - Sturdy and Strong
+1 Strength of a Raging Fire
+
+# ---- B. Emerald/Steel cards proven in other meta decks ----
+1 Tinker Bell - Giant Fairy
+1 Shere Khan - Khan Industries CEO
+1 Goliath - Clan Leader
+1 Wildcat - Unconventional Mechanic
+1 Violet Parr - Force Field Practice
+1 Stitch - Protector of Frogs
+1 Lilo - Bundled Up
+1 You Broke My Smolder
+1 Tod - Clever Fox
+1 Strike a Good Match
+1 Malicious, Mean, and Scary
+1 Under the Sea
+1 Above the Crowd
+1 Strange Things
+1 Improvise
+1 Another Tale to Spin
+1 Aladdin - Doing His Part
+1 Lenny - Toy Binoculars
+1 Milo Thatch - Getting His Hands Dirty
+1 Prince Phillip - Vanquisher of Foes
+1 Dr. Bushroot - Evil Botanist
+1 Chernabog - Unnatural Force
+1 To Wither a Flower
+1 Don Karnage - Debonair Pirate
+1 Don Karnage - Khan's Courier
+1 Finnick - Tiny Terror
+1 Minnie Mouse - Curious Adventurer
+1 Minnie Mouse - Spinning Skater
+1 Lyle Tiberius Rourke - Adventurer for Hire
+1 Winifred - Exasperated Elephant
+1 The Huntsman - On the Queen's Orders
+
+# ---- C. Sweepers: vs go-wide (Amber aggro x2, Detectives, Princesses) ----
+# Windstorm also deals +2 to Evasive: the Evasive mirror, Peter Pan's Shadow, Dumbo
+1 Windstorm
+1 Dinky - Has the Brains
+1 Shere Khan - Fearsome Tiger
+1 Education or Elimination
+1 Trust In Me
+1 Bellwether - Master Manipulator
+1 Cruella De Vil - Judgmental Traveler
+1 Jetsam - Opportunistic Eel
+1 Tinker Bell - Most Helpful
+1 Tinker Bell - Tiny Tactician
+
+# ---- D. Spot removal: vs Demona, Hades, Lionheart, Milo, Phillip ----
+1 Smash
+1 Jousting Match
+1 Ink Explosion
+1 Three Arrows
+1 Look What You've Done
+1 Fire the Cannons!
+1 Piercing Attack
+1 Air Drop
+1 Chomp!
+1 The Terror That Flaps in the Night
+1 Mushu - Sneaky Dragon
+1 Robin Hood - Capable Fighter
+1 Robin Hood - Ephemeral Archer
+1 Kit Cloudkicker - Unpredictable Courier
+1 Kit Cloudkicker - Sure Shot
+1 Omnidroid - V.8
+1 Omnidroid - V.9
+1 Helga Sinclair - Prepared for Anything
+1 Darkwing Duck - Shadowy Superhero
+1 David Xanatos - Steel Clan Leader
+1 Berlioz - Tiny Rascal
+1 The Robot Queen
+
+# ---- E. Location / item hate: Merlin's Shop (19 copies in field), Guidebook,
+#         Retro Evolution Device, Torn Corner, Rivera Family Photo ----
+1 Launchpad - Exceptional Pilot
+1 Fred - Big Stomper
+1 Freeze the Vine
+1 Sabotage
+1 Benja - Guardian of the Dragon Gem
+1 Donald Duck - Along for the Ride
+
+# ---- F. Action / song / hand disruption: vs the two Actions decks + Circle ----
+1 Keep the Ancient Ways
+1 Gizmoduck - Duckburg Defender
+1 Sudden Chill
+1 Snowball Fight
+1 Daisy Duck - Secret Agent
+
+# ---- G. More Evasive threats ----
+1 Tod & Copper - Best of Friends
+1 Tod - Nimble Fox
+1 Tod - Knows All the Tricks
+1 Genie - Of the Lamp
+1 Copper - Hound Pup
+1 Copper - Creative Storyteller
+1 Copper - Champion of the Forest
+1 Kaa - Secretive Snake
+1 Jock - Enjoying the Sights
+1 Flotsam - Slippery as an Eel
+1 Hiro Hamada - Versatile Inventor
+1 Jasmine - Fearless Princess
+
+# ---- H. Ward / Bodyguard / defense ----
+1 Merida - Defiant Daughter
+1 Big Mama - Clever and Calming
+1 Kaa - Suspicious Serpent
+1 Kuzco - Temperamental Emperor
+1 Goofy - Emerald Champion
+1 Prince Charming - Protector of the Realm
+1 Hercules - Beloved Hero
+1 Fergus - King of DunBroch
+1 Maudie - Exasperated Nursemaid
+
+# ---- I. Lore bodies ----
+1 Robin Hood - Daydreamer
+1 Grand Councilwoman - Galactic Authority
+1 Nala - Undaunted Lioness
+1 Lawrence - Jealous Manservant
+1 Megavolt - Electrical Menace
+1 John Smith - Skillful Explorer
+1 Kevin - Flightless Bird
+1 Rapunzel & Flynn Rider - Unlikely Pair
+
+# ---- J. Card flow / ramp ----
+1 Rebecca Cunningham - Savvy Manager
+1 Kronk - Meat Hut Cook
+1 Tiana - Restauranteur
+1 Bobby Zimuruski - Spray Cheese Kid
+1 Card Advantage
+1 Molly Cunningham - Remembers to Share
+1 Kit Cloudkicker - Irrepressible Bear
+1 Khan Transport Delivery
