@@ -1,0 +1,79 @@
+# Ruby/Steel Locations pool vs the Set 14 Core meta (Dec 28, 2026)
+# From card_lists/master_list-core.json; every card is implemented.
+#
+# Base: the 16 cards of my_decks/ruby-steel_locations.txt (the same list as
+# meta_decks/set14meta_ruby-steel_locations.txt). Cheap characters, six cheap
+# locations that add Strength and lore, Beast - Snowfield Troublemaker
+# challenging from a location without taking damage, Raya +1 Lore per
+# location, and a discard theme for Rivera Family Photo.
+#
+# The 18 additions are all inkable (the base list runs 16 uninkables):
+#   - more payoff for having several locations, and free moves to them;
+#   - discard payoffs for Rivera Family Photo / Remote Inklands;
+#   - answers to the field: its Evasive decks (Amethyst/Ruby, Emerald/Steel),
+#     Tinker Bell - Giant Fairy's 1-damage pings, and Raging Storm / action
+#     combo decks.
+# Note: Flash - Efficient Clerk removes Rush from all characters, Beast's
+# too. The search decides whether he stays.
+#
+# --- base list ---
+1 Dash Parr - Dodgeball Dynamo
+1 Dash Parr - Super Fast
+1 Raya - Determined Explorer
+1 Beast - Snowfield Troublemaker
+1 Lilo - Bundled Up
+1 Diablo - Watchful Raven
+1 Randall Boggs - Envious Coworker
+1 Flash - Efficient Clerk
+1 You Broke My Smolder
+1 Rivera Family Photo
+1 Khan Stadium - State of the Art
+1 Beast's Castle - Winter Gardens
+1 Zootopia - Police Headquarters
+1 Remote Inklands - Desert Ruins
+1 Carl's House - Flying High
+1 Castle Wyvern - Above the Clouds
+#
+# --- more locations, more payoff for them ---
+# 3: +1 Lore and Resist +1 per location you have (4 lore with 3 locations)
+1 John Silver - Greedy Treasure Seeker
+# 3: +1 Lore per other location while a character is here; locations cost 1 less
+1 Illuminary Tunnels - Linked Caverns
+# 2: Resist +1 while here (shrugs off Tinker Bell's 1-damage ping)
+1 Maui's Place of Exile - Hidden Island
+# 3: a 2-lore location with 6 Willpower
+1 Fat Cat's Club - Seedy Headquarters
+# 3: quest here, banish it: 2 lore and Evasive until your next turn
+1 Sleepy Hollow - The Bridge
+# 1: replay a location costing 3 or less from your discard (draws with Sleepy Hollow)
+1 Get to Safety!
+#
+# --- free moves (Carl's House, Zootopia and Beast want characters moved) ---
+# 3: Evasive; moves himself and another character to a location, +2 Strength
+1 Tuk Tuk - Lively Partner
+# 2: moves herself and another character to a location, +1 Lore this turn
+1 Roxanne - Concert Lover
+# 1: exert: move a character to a location for free; Khan Stadium +2 Willpower
+1 Hyperia City Express
+# 2: move two characters to one location; it gains Resist +2
+1 The Game's Afoot!
+#
+# --- discard payoffs (Rivera Family Photo, Remote Inklands, Smolder) ---
+# 4: +2 Lore with 10+ cards in your discard
+1 Land of the Dead - Marigold Bridge
+# 3: draw with 10+ in discard; free from the deck with Rivera Family Photo out
+1 The Torn Corner
+#
+# --- answers to the field ---
+# 3: damage equal to your character count (go-wide); a song any 3-cost can sing
+1 Strength of a Raging Fire
+# 4: 1 to everything, +2 to Evasive (Amethyst/Ruby, Emerald/Steel Evasive)
+1 Windstorm
+# 2: opponents can't play actions next turn (Raging Storm, songs, action combos)
+1 Toulouse - Rough and Tumble
+# 2: Evasive 3/3 Reckless; trades with the field's Evasive questers
+1 Jebidiah Farnsworth - Cookie
+# 3: Challenger +2 and Resist +2 on one character until your next turn
+1 Angela - Night Warrior
+# 1: +1 Strength and draw a card
+1 Inner Strength
