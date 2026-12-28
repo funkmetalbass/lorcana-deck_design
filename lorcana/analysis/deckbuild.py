@@ -38,6 +38,7 @@ from multiprocessing import Pool
 
 from ..cards import CardDB, parse_decklist
 from .gauntlet import _play, make_policy
+from .. import pilot
 
 DECK_SIZE = 60
 MAX_COPIES = 4
@@ -597,7 +598,7 @@ def _fit_task(args):
     for name, k in gser:
         deck.extend([by_name[name]] * k)
     deckO = _W["field"][opp_idx]
-    polU = make_policy(pol_name, iters, seed=seed * 2 + 1)
+    polU = pilot.make_pilot(pol_name, iters, seed=seed * 2 + 1)   # the genome's seat
     polO = make_policy(pol_name, iters, seed=seed * 2 + 2)
     won = _play(deck, deckO, polU, polO, seed, seat0)
     return (gid, opp_idx, seat0, won)
@@ -867,6 +868,7 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
          games_per_gen=pop_size * len(field_paths) * games,
          **({"robust": f"target={robust_target};lambda={robust_lambda}"}
             if robust else {}),
+         **({"pilot": pilot.describe()} if pilot.active() else {}),
          **({"seed_decks": ";".join(os.path.basename(p) for p, _ in seeds)}
             if seeds else {}))
     _run_start = time.time()
@@ -895,7 +897,9 @@ def evolve(db_path, pool_path, field_paths, ink_pair,
         # likewise the uninkable cap: only runs that set one sign it
         + ((f"max_uninkable:{MAX_UNINKABLE}",) if MAX_UNINKABLE is not None else ())
         # scores from before each matchup had its own seeds don't compare
-        + (f"seed_stride:{SEED_STRIDE}",))
+        + (f"seed_stride:{SEED_STRIDE}",)
+        # a weaker pilot for the studied deck changes every score
+        + ((pilot.describe(),) if pilot.active() else ()))
     if checkpoint and os.path.exists(checkpoint):
         try:
             with open(checkpoint) as f:

@@ -5149,6 +5149,12 @@
   "_endless_winter": [
    "e8952452fe77c35e"
   ],
+  "_env_float": [
+   "bee4e6d192b70c90"
+  ],
+  "_env_int": [
+   "1dfaa6f71d6a3414"
+  ],
   "_evaluate_multi": [
    "a792ee9e607a927f"
   ],
@@ -5192,7 +5198,7 @@
    "9d0f67270ae708d3"
   ],
   "_fit_task": [
-   "8983412120f59060"
+   "13af8abb86f06674"
   ],
   "_flag_count": [
    "06358d9b03d70aba"
@@ -6002,10 +6008,10 @@
    "02ce22b60223d5d8"
   ],
   "_run_signature": [
-   "9a7a5fac30c1ab41"
+   "10fdf32adc57a456"
   ],
   "_run_task": [
-   "6380507e33032b0a"
+   "ddda88192e761260"
   ],
   "_run_task_ck": [
    "d2560ea6e1d60408"
@@ -6132,6 +6138,9 @@
   ],
   "activated_entries": [
    "c3f0cdb12f244adc"
+  ],
+  "active": [
+   "887871d66e84de09"
   ],
   "active_keys": [
    "f199ba351156014d"
@@ -6360,6 +6369,9 @@
   ],
   "defender_returns_when_challenged": [
    "8e559835f7943919"
+  ],
+  "describe": [
+   "da1ad5763d49d921"
   ],
   "determinize": [
    "c246f6f3bde9015a"
@@ -6593,7 +6605,7 @@
    "f9026e3d5afea04c"
   ],
   "evolve": [
-   "6772d3b642f42301"
+   "2594de7ffd2fb427"
   ],
   "extra_ink_allowance": [
    "f875bfa2c129efde"
@@ -6617,7 +6629,7 @@
    "d81dffd73fb153d4"
   ],
   "format_gauntlet": [
-   "aff59be3877bc992"
+   "6c92b124101315ee"
   ],
   "format_report": [
    "8697a86c9f1218e7",
@@ -6810,6 +6822,9 @@
   "main": [
    "641894623d043468"
   ],
+  "make_pilot": [
+   "37539ac1d0d2fcc2"
+  ],
   "make_policy": [
    "3b45dd35dadbf32c"
   ],
@@ -6821,6 +6836,9 @@
   ],
   "memoized": [
    "3496f574ed91ee00"
+  ],
+  "mistake_policy_factory": [
+   "5486e41419584bb5"
   ],
   "modal_options": [
    "a0de36387474f6f8"
