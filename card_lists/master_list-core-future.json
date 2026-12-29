@@ -17316,9 +17316,9 @@
   "Rex - Ultimate Dinosaur": {
     "Rarity": "Rare",
     "Description": "<strong>[ROBOT ARMS]</strong> When you play this character, draw 2 cards.<br>\n<strong>[THEY FELL OFF!]</strong> When this character is banished, choose and discard 2 cards.",
-    "Cost Ink": "7",
+    "Cost Ink": "5",
     "Character Version": "Ultimate Dinosaur",
-    "InkwellIcononCard": "No",
+    "InkwellIcononCard": "Yes",
     "InkType": "Steel",
     "CardType": "Character",
     "Classification": "Storyborn;Ally;Dinosaur;Toy",
