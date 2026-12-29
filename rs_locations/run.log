@@ -1,8 +1,0 @@
-=== STEP 0 preflight  workers=6 field=18 decks rollout=2:learned pilot=mistake:0.1 [2026-12-28 07:04:20]
-pool: pools/ruby-steel_locations_meta14.txt (34 cards)
-=== STEP 1 baseline (MCTS 150, 40 games per matchup) [2026-12-28 07:04:20]
-=== STEP 0 preflight  workers=6 field=18 decks rollout=2:learned pilot=mistake:0.1 [2026-12-28 07:04:48]
-pool: pools/ruby-steel_locations_meta14.txt (34 cards)
-=== STEP 1 baseline (MCTS 150, 40 games per matchup) [2026-12-28 07:04:49]
-=== STEP 2 discover (MCTS 25, 6 games per matchup) [2026-12-28 10:45:55]
-=== STEP 2 discover (MCTS 25, 6 games per matchup) [2026-12-28 10:49:09]
