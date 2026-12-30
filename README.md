@@ -1,10 +1,10 @@
 # rs_locations_carlfix on Joe-ASUS-Zenbook14: running
 
-- Updated: 2026-12-30 17:54:31 EST
+- Updated: 2026-12-30 18:24:36 EST
 - Command: `scripts/run_rs_locations.sh`
 - Code: b2abe44
-- Last sign of progress: 20 min ago
-- Load: 12.18 12.15 12.10; free memory: 22.6 GB
+- Last sign of progress: 0 min ago
+- Load: 11.77 12.00 12.05; free memory: 22.6 GB
 - Processes in the run: 19, 12 of them computing
 
 ## Steps
@@ -80,21 +80,6 @@ mean 32.2% (on the play 42.8%, on the draw 21.7%) | worst 7.5% vs amber-emerald_
 
 ## Last output
 ```
-  2 Winterspell  [Steel 1]
-
-  total: 60 cards, inks: ['Ruby', 'Steel']
-  songs: 0 (floor 0)
-  1-cost permanents: 12 (floor 0)
-  uninkable: 12 (max 12)
-  curve: 1:14  2:27  3:11  4:4  5:4
-
-CAVEATS
-  * This is a local optimum tuned to THIS field. A deck that beats these
-    opponents may fold to a different one. Re-run with a wider field.
-  * Confirm the champion with `gauntlet` before trusting it, and use
-    `analyze` to check its curve and loss patterns.
-
-Champion decklist written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3_ga.txt
 
 (deckbuild took 10570s)
 UNION: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3.ck: 24 decks -> 35 unique cards -> /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/pool_finish.txt
@@ -105,4 +90,19 @@ UNION: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_ca
 /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3_top_best.txt  best ever in one generation: score=0.372  win rate 49.3% (on the play 61.1%, on the draw 37.5%)
 finish pool: 35 cards
 === STEP 4 finish (MCTS 50, 12 games per matchup) [2026-12-30 16:16:52]
+Evolving a 60-card deck from /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/pool_finish.txt
+  field: /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_merida.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald
+  8 generations x 16 population, 12 games/matchup on 12 workers
+Pool: 35 unique legal cards (capacity 140 >= 60 required)
+CONFIG  t=2026-12-30 16:16:52  pool_cards=35  field_decks=18  field=set14meta_amber-amethyst_merida.txt;set14meta_amber-amethyst_midrange.txt;set14meta_amber-emerald_aggro.txt;set14meta_amber-emerald_circle.txt;set14meta_amber-ruby_actions.txt;set14meta_amber-sapphire_detectives.txt;set14meta_amber-
+seed deck s3_top_1.txt: enters the search unchanged
+seed deck s3_top_2.txt: enters the search unchanged
+seed deck s3_top_3.txt: enters the search unchanged
+seed deck s3_top_4.txt: enters the search unchanged
+seed deck s3_top_best.txt: enters the search unchanged
+  gen  0/8  best score 19, wins 39% (play 51%, draw 27%)  |  average score -7, wins 25%  (pop 16, 12 games/matchup)
+  gen  1/8  best score 29, wins 44% (play 59%, draw 29%)  |  average score 15, wins 37%  (pop 16, 12 games/matchup)
+  gen  2/8  best score 23, wins 42% (play 50%, draw 33%)  |  average score 11, wins 35%  (pop 16, 12 games/matchup)
+  gen  3/8  best score 31, wins 46% (play 58%, draw 34%)  |  average score 13, wins 36%  (pop 16, 12 games/matchup)
+  gen  4/8  best score 24, wins 42% (play 55%, draw 29%)  |  average score 13, wins 36%  (pop 16, 12 games/matchu
 ```
