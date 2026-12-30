@@ -16,7 +16,7 @@ enablers, boost payoffs), which are exactly the lines the tree has to search
 deep to find. Both backup paths now call `_discount(raw, plies)` with plies
 measured the same way.
 """
-import math, os, random
+import collections, math, os, random
 from .policies import greedy_policy
 
 ROLLOUT_TURN_CAP = 25   # half-turns beyond current before heuristic eval
@@ -259,9 +259,22 @@ def rollout(game, perspective, rng, cap=None, evaluator=evaluate):
     # caps and discounts count 2-player half-turns; scale by seats so a
     # 4-player rollout covers the same number of rounds
     cap_turn = game.turn + (ROLLOUT_TURN_CAP if cap is None else cap) * max(2, game.n) // 2
+    turn, n, hist = game.turn, 0, None
     while game.winner is None and game.turn < cap_turn:
         a = greedy_policy(game, rng, epsilon=ROLLOUT_EPSILON)
+        q = game.active
         game.apply(a)
+        if game.turn != turn:
+            turn, n = game.turn, 0
+            continue
+        n += 1
+        if n >= loopguard.ROLLOUT_CAP - 12:       # keep the last few for the report
+            if hist is None:
+                hist = collections.deque(maxlen=12)
+            hist.append((q, a))
+            if n >= loopguard.ROLLOUT_CAP:
+                loopguard.report("rollout", game, n, hist)
+                break
     v = evaluator(game, perspective)
     return _discount(v, (game.turn - start_turn) * 2 // max(2, game.n))
 
@@ -407,5 +420,5 @@ def mistake_policy_factory(iterations=300, seed=None, mistake_rate=0.0,
     policy.decisions = 0
     policy.mistakes = 0
     return policy
-from . import abilities, combos, schema  # noqa: E402
+from . import abilities, combos, loopguard, schema  # noqa: E402
 from . import eval_features as F  # noqa: E402

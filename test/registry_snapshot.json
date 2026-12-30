@@ -5445,6 +5445,9 @@
   "_mufasa_ink": [
    "a0509109abb723de"
   ],
+  "_name": [
+   "7b7bd16b28b4c504"
+  ],
   "_name_and_reveal_ink": [
    "cddd04eb6b5db348"
   ],
@@ -5881,7 +5884,7 @@
    "9e0f3bd345da96df"
   ],
   "_play": [
-   "71f6c513bfa1223c"
+   "393e66f253be4e46"
   ],
   "_play_from_inkwell": [
    "63560bb4d745902c"
@@ -5924,6 +5927,9 @@
   ],
   "_rate": [
    "fda95766469c3cda"
+  ],
+  "_readable": [
+   "5f75b02cadba9ca1"
   ],
   "_ready_all_damage": [
    "4dd811ce0ab2d94f"
@@ -7053,6 +7059,9 @@
   "replace_damage": [
    "f20b3a5f2f4008d9"
   ],
+  "report": [
+   "17461e14688f8210"
+  ],
   "residual_prose": [
    "b5a7696c8f3f49ef"
   ],
@@ -7069,13 +7078,13 @@
    "d78d6b9d600d666c"
   ],
   "rollout": [
-   "9d7793ebdb9d4f30"
+   "9a278ecfa4f04e98"
   ],
   "rules": [
    "1b2ce9cd7b090539"
   ],
   "run_game": [
-   "0ee1d60fb8fff405"
+   "a195b9f48921c578"
   ],
   "run_gauntlet": [
    "9c397468aa176ed7"

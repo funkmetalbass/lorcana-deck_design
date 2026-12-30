@@ -26,6 +26,7 @@ Work is a flat list of (config_id, opponent_id, seed) tasks. A multiprocessing
 pool plays them; each worker loads decks once per task-chunk. Seeds are carried
 in the task so results are deterministic regardless of worker scheduling.
 """
+import collections
 import os
 import random
 from collections import defaultdict
@@ -36,7 +37,7 @@ from ..engine import Game
 from ..policies import default_mulligan
 from . import early_stop as ES
 from .analyze import apply_cut, make_policy
-from .. import pilot
+from .. import loopguard, pilot
 
 
 # ---------------------------------------------------------------------
@@ -49,9 +50,20 @@ def _play(deckU, deckO, polU, polO, seed, study_on_seat0):
         g = Game(deckO, deckU, seed=seed); seat = 1
     g.start(mulligan_fn=lambda game, p: default_mulligan(game, p))
     rng = random.Random(seed)
+    turn, n, hist = g.turn, 0, collections.deque(maxlen=12)
     while g.winner is None and g.turn < 120:
         pol = polU if g.active == seat else polO
-        g.apply(pol(g, rng))
+        a = pol(g, rng)
+        q = g.active
+        g.apply(a)
+        if g.turn != turn:
+            turn, n = g.turn, 0
+            continue
+        n += 1
+        hist.append((q, a))
+        if n >= loopguard.GAME_CAP:          # a turn that never ends: stop as at the turn cap
+            loopguard.report("game", g, n, hist)
+            break
     if g.winner is None and g.players[0].lore != g.players[1].lore:
         g.winner = 0 if g.players[0].lore > g.players[1].lore else 1
     return int(g.winner == seat)

@@ -2,13 +2,14 @@
 format actions and boards for people. Used by the CLI, the analysis tools,
 the tests and tools/.
 """
+import collections
 import random
 import sys
 
 from .cards import CardDB, parse_decklist
 from .engine import Game
 from .policies import default_mulligan, random_policy, greedy_policy
-from . import mcts
+from . import loopguard, mcts
 
 
 def load(db_path, a_path, b_path):
@@ -127,13 +128,23 @@ def run_game(deckA, deckB, polA, polB, seed=None, log=None, turn_cap=120, first=
         pass
     g.start(mulligan_fn=lambda game, p: default_mulligan(game, p))
     rng = random.Random(seed)
+    turn, n, hist = g.turn, 0, collections.deque(maxlen=12)
     while g.winner is None and g.turn < turn_cap:
         pol = polA if g.active == 0 else polB
         a = pol(g, rng)
         if log is not None:
             log.append(f"P{g.active}: {fmt_action(g, a)}")
+        q = g.active
         g.apply(a)
-    if g.winner is None:  # turn cap: decide on lore
+        if g.turn != turn:
+            turn, n = g.turn, 0
+            continue
+        n += 1
+        hist.append((q, a))
+        if n >= loopguard.GAME_CAP:          # a turn that never ends: stop as at the turn cap
+            loopguard.report("game", g, n, hist)
+            break
+    if g.winner is None:  # turn cap (or a stopped loop): decide on lore
         if g.players[0].lore != g.players[1].lore:
             g.winner = 0 if g.players[0].lore > g.players[1].lore else 1
     return g
