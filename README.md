@@ -1,6 +1,6 @@
 # rs_locations on Joe-ASUS-Zenbook14: running
 
-- Updated: 2026-12-30 01:47:25 EST
+- Updated: 2026-12-30 02:17:31 EST
 - Command: `scripts/run_rs_locations.sh`
 - Code: fdf436f
 
@@ -9,6 +9,7 @@
 === STEP 0 preflight  workers=13 field=18 decks rollout=2:learned pilot=mistake:0.1 [2026-12-29 22:16:46]
 === STEP 1 baseline (MCTS 150, 40 games per matchup) [2026-12-29 22:16:47]
 === STEP 2 discover (MCTS 25, 6 games per matchup) [2026-12-29 22:49:14]
+=== STEP 3 refine (MCTS 50, 8 games per matchup) [2026-12-30 02:02:51]
 ```
 
 ## baseline.md
@@ -75,29 +76,29 @@ mean 31.5% (on the play 41.7%, on the draw 21.4%) | worst 12.5% vs amber-amethys
 
 ## Last output
 ```
-| amber-emerald_circle | 50.0% ⚠ | 35%–65% | 40.0% | 60.0% | 40 |
-| amber-ruby_actions | 65.0% | 50%–78% | 75.0% | 55.0% | 40 |
-| emerald-ruby_actions | 82.5% | 68%–91% | 90.0% | 75.0% | 40 |
+  3 Castle Wyvern - Above the Clouds  [Steel 2]
+  3 Khan Stadium - State of the Art  [Ruby 1]
+  3 Roxanne - Concert Lover  [Ruby 2]
+  3 Zootopia - Police Headquarters  [Steel 1]
 
-## Summary (paired seeds; robust = mean - 1 x mean shortfall below 55%)
-| deck | robust | mean | on the play | on the draw | worst | below target |
-|---|---|---|---|---|---|---|
-| ruby-steel_locations | 0.060 | 31.5% | 41.7% | 21.4% | 12.5% | 16 |
-| ruby-steel_locations_plus | 0.025 | 29.6% | 38.3% | 20.8% | 7.5% | 16 |
+  total: 60 cards, inks: ['Ruby', 'Steel']
+  songs: 0 (floor 0)
+  1-cost permanents: 14 (floor 0)
+  uninkable: 12 (max 12)
+  curve: 1:14  2:26  3:12  4:4  5:4
 
-(1948s)
-=== STEP 2 discover (MCTS 25, 6 games per matchup) [2026-12-29 22:49:14]
-Evolving a 60-card deck from /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations/pool.txt
-  field: /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_merida.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald
-  12 generations x 40 population, 6 games/matchup on 13 workers
-Pool: 35 unique legal cards (capacity 140 >= 60 required)
-CONFIG  t=2026-12-29 22:49:15  pool_cards=35  field_decks=18  field=set14meta_amber-amethyst_merida.txt;set14meta_amber-amethyst_midrange.txt;set14meta_amber-emerald_aggro.txt;set14meta_amber-emerald_circle.txt;set14meta_amber-ruby_actions.txt;set14meta_amber-sapphire_detectives.txt;set14meta_amber-
-seed deck ruby-steel_locations_plus.txt: enters the search unchanged
-seed deck set14meta_ruby-steel_locations.txt: 4 of its 60 cards replaced to fit the pool and the deck constraints
-  gen  0/12  best score 27, wins 44% (play 54%, draw 33%)  |  average score -18, wins 19%  (pop 40, 6 games/matchup)
-  gen  1/12  best score 23, wins 41% (play 61%, draw 20%)  |  average score 1, wins 29%  (pop 40, 6 games/matchup)
-  gen  2/12  best score 17, wins 39% (play 41%, draw 37%)  |  average score 5, wins 32%  (pop 40, 6 games/matchup)
-  gen  3/12  best score 27, wins 44% (play 48%, draw 41%)  |  average score 4, wins 31%  (pop 40, 6 games/matchup)
-  gen  4/12  best score 42, wins 54% (play 56%, draw 52%)  |  average score 12, wins 35%  (pop 40, 6 games/matchup)
-  gen  5/12  best score 19, wins 40% (play 52%, draw 28%)  |  average score 2, wins 30%  (pop 40, 6 games/matchu
+CAVEATS
+  * This is a local optimum tuned to THIS field. A deck that beats these
+    opponents may fold to a different one. Re-run with a wider field.
+  * Confirm the champion with `gauntlet` before trusting it, and use
+    `analyze` to check its curve and loss patterns.
+
+Champion decklist written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations/s2_ga.txt
+
+(deckbuild took 11616s)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations/s2_top_1.txt  score=0.374  win rate 50.9% (on the play 53.7%, on the draw 48.1%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations/s2_top_2.txt  score=0.316  win rate 46.3% (on the play 53.7%, on the draw 38.9%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations/s2_top_3.txt  score=0.288  win rate 45.4% (on the play 48.1%, on the draw 42.6%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations/s2_top_best.txt  best ever in one generation: score=0.419  win rate 53.7% (on the play 55.6%, on the draw 51.9%)
+=== STEP 3 refine (MCTS 50, 8 games per matchup) [2026-12-30 02:02:51]
 ```
