@@ -144,4 +144,32 @@ mx.location = house.uid            # placed there directly; he can't move away
 check("Carl's House: Max Goof - Rockin' Teen can't be moved by it",
       not activate(g, house))
 
+# =====================================================================
+# Free moves: Carl's House has move cost 0, so with two in play a character
+# could move back and forth forever, and the AI might never end its turn.
+# legal_actions offers a free move only to a location the character hasn't
+# been at this turn; paid moves stay unlimited. (Dec 30)
+# =====================================================================
+g = fresh(turn=6, active=0)
+h1 = put_loc(g, CARL, 0); h2 = put_loc(g, CARL, 0)
+ry = put(g, "Raya - Determined Explorer", 0); ry.location = h1.uid
+ink(g, 0, 0)
+n = 0
+while n < 10:
+    m = [x for x in g.legal_actions() if x[0] == "move" and x[1] == ry.uid]
+    if not m:
+        break
+    g.apply(m[0]); n += 1
+check("free moves: one move between two Carl's Houses, not a loop", n == 1, n)
+ks = put_loc(g, "Khan Stadium - State of the Art", 0)
+ink(g, 0, 1)
+check("free moves: a paid move to a new location is still offered",
+      bool(acts(g, "move", ry.uid, ks.uid)))
+g.apply(acts(g, "move", ry.uid, ks.uid)[0])
+check("free moves: no free move back to a house it was at this turn",
+      not acts(g, "move", ry.uid, h1.uid) and not acts(g, "move", ry.uid, h2.uid))
+g.turn_flags.clear()               # a new turn
+check("free moves: next turn the house is offered again",
+      bool(acts(g, "move", ry.uid, h1.uid)))
+
 done()

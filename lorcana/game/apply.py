@@ -232,6 +232,8 @@ class ApplyMixin:
                 _d += schema.location_move_discount(self, ch, loc)
                 self.pay_ink(p, max(0, loc.card.move_cost - _d))
             self.last_move_from = ch.location
+            if ch.location is not None:      # where it was (legal_actions' free-move guard)
+                self.turn_flags.add(("visited", ch.uid, ch.location))
             ch.location = loc.uid
             self.emit(f"{ch.card.base_name} moves to {loc.card.base_name}")
             abilities.on_move(self, ch, loc, zoo_draw=(choice != "zoo_skip"))

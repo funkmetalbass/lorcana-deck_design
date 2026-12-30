@@ -3283,7 +3283,7 @@
    "62d11a7326147001"
   ],
   "ActionsMixin._legal_actions": [
-   "d60653551b922219"
+   "5fe381cfe2c7caf9"
   ],
   "ActionsMixin.challenge_targets": [
    "003e6c74a2c0b561"
@@ -3292,7 +3292,7 @@
    "f20483bf890f5f9a"
   ],
   "ApplyMixin._apply": [
-   "91e266f28950c905"
+   "0d8519f4c2628e49"
   ],
   "ApplyMixin._challenge": [
    "7fc38b87f5dc924d"
@@ -6900,7 +6900,7 @@
    "cc059c49bca701d7"
   ],
   "on_move": [
-   "be544d98df55c0f1"
+   "8909808a16270d6a"
   ],
   "on_pay_to_play": [
    "1304ac3914ec3966"

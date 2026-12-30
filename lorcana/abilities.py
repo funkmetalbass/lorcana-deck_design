@@ -733,6 +733,9 @@ def on_banish(g, ch, cause="damage"):
 
 def on_move(g, ch, loc, zoo_draw=True):
     p = ch.owner
+    # every move, by action or effect: legal_actions offers no free move to a
+    # location this character was already at this turn
+    g.turn_flags.add(("visited", ch.uid, loc.uid))
     schema.dispatch_move(g, ch, loc)
     if loc.card.name == "Zootopia - Police Headquarters":
         flag = ("zoo", loc.uid)

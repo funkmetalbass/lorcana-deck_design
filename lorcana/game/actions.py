@@ -227,6 +227,13 @@ class ActionsMixin:
                 if _cost:
                     _cost = max(0, _cost - schema.move_discount(self, ch)
                                 - schema.location_move_discount(self, ch, loc))
+                # A free move only to a location this character hasn't been
+                # at this turn: with two move-cost-0 locations (Carl's House)
+                # a character could otherwise move back and forth forever,
+                # and the AI would never end its turn. Paid moves are
+                # unlimited, since ink runs out. (Dec 30)
+                if _cost == 0 and ("visited", ch.uid, loc.uid) in self.turn_flags:
+                    continue
                 if ch.location != loc.uid and _cost is not None \
                         and pl.ink_ready >= _cost:
                     if loc.card.name == "Zootopia - Police Headquarters" \
