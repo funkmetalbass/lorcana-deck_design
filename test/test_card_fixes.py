@@ -102,4 +102,46 @@ check("Max: Voyage moves the other character", goofy.location == preserve.uid,
       goofy.location)
 check("Max: Voyage leaves him where he is", mx.location is None, mx.location)
 
+# =====================================================================
+# Carl's House - Flying High, MOVING DAY: "Once during your turn, you may
+# move chosen character from here to another location for free. If you do,
+# gain 1 lore." The parser had built it from wrong text (it moved 1 damage
+# counter from here to another location). Fixed Dec 30.
+# =====================================================================
+CARL = "Carl's House - Flying High"
+g = fresh(turn=4, active=0)
+house = put_loc(g, CARL, 0)
+check("Carl's House: no MOVING DAY with no character here", not activate(g, house))
+stadium = put_loc(g, "Khan Stadium - State of the Art", 0)
+bst = put(g, "Beast - Snowfield Troublemaker", 0)
+bst.location = house.uid
+lore0 = g.players[0].lore
+dmg0 = (house.damage, stadium.damage)
+check("Carl's House: MOVING DAY is offered with a character here",
+      activate(g, house))
+check("Carl's House: the character moves to the other location",
+      bst.location == stadium.uid, bst.location)
+check("Carl's House: ... and you gain 1 lore", g.players[0].lore == lore0 + 1,
+      (lore0, g.players[0].lore))
+check("Carl's House: no damage counters move", (house.damage, stadium.damage) == dmg0)
+bst.location = house.uid
+check("Carl's House: once per turn", not activate(g, house))
+
+g = fresh(turn=4, active=0)
+house = put_loc(g, CARL, 0)
+bst = put(g, "Beast - Snowfield Troublemaker", 0)
+bst.location = house.uid
+check("Carl's House: not offered without another location of yours",
+      not activate(g, house))
+put_loc(g, "Khan Stadium - State of the Art", 1)          # the opponent's
+check("Carl's House: an opposing location doesn't count", not activate(g, house))
+
+g = fresh(turn=4, active=0)
+house = put_loc(g, CARL, 0)
+put_loc(g, "Khan Stadium - State of the Art", 0)
+mx = put(g, MAX, 0)
+mx.location = house.uid            # placed there directly; he can't move away
+check("Carl's House: Max Goof - Rockin' Teen can't be moved by it",
+      not activate(g, house))
+
 done()

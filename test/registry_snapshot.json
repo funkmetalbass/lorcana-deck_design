@@ -329,7 +329,7 @@
   "Carl Fredricksen - Loving Husband": "auto | 394d203cfcdc5b4b | on_play:1 | ad64953c5c0893cd",
   "Carl Fredricksen - On the Move": "python | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
   "Carl Fredricksen - Wilderness Guide": "vanilla | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
-  "Carl's House - Flying High": "auto | 03d643660b5ee2cb | activated:1 | c023f6a2ab339b85",
+  "Carl's House - Flying High": "manual,auto | c9b41d728e5c00d2 | activated:1 | e6bb4713f0acebe4",
   "Casa Madrigal - Casita": "manual | 0d5674d7bcfd5ed8 | on_turn_start:1 | c8e5e3e117ae0b8f",
   "Casa Madrigal - Courtyard": "manual | 21e701a3a7274d08 | on_quest_here:1 | 6c15ff75ca218595",
   "Castle Wyvern - Above the Clouds": "python | 4f53cda18c2baa0c | - | e3b0c44298fc1c14",
@@ -2701,6 +2701,7 @@
   "challenged_this_turn": "_cond_challenged_this_turn 70c16e73741443bf",
   "challenges_this_turn_exactly": "_challenges_this_turn_exactly e2802fcb297d3b87",
   "char_here": "_cond_char_here 0f04fce9bd6766a7",
+  "char_here_can_move": "_cond_char_here_can_move 36ace8cde792ade1",
   "char_here_matching": "_char_here_matching 2f3ef84d97e65922",
   "char_quested_this_turn": "_cond_char_quested_this_turn 7841582c03b97aed",
   "character_banished_this_turn": "_cond_character_banished_this_turn f8ec4f04295efd7e",
@@ -3095,6 +3096,7 @@
   "mirror_damage": "_eff_mirror_damage 7194d7e8c4c02d97",
   "morgana": "_eff_morgana 783a70f6e5cb874c",
   "most_cards_discard": "_eff_most_cards_discard 05965d625082c60a",
+  "move_char_here_to_other": "_move_char_here_to_other cf430efbf515cce2",
   "move_damage": "_eff_move_damage 9da77846696d9a2c",
   "move_damage_from_here": "_move_damage_from_here a5fc7f793ab5abec",
   "move_damage_to_opposing": "_eff_move_damage_to_opposing 9db6469e2d2730a8",
@@ -3903,6 +3905,9 @@
   ],
   "_cond_char_here": [
    "0f04fce9bd6766a7"
+  ],
+  "_cond_char_here_can_move": [
+   "36ace8cde792ade1"
   ],
   "_cond_char_quested_this_turn": [
    "7841582c03b97aed"
@@ -5412,6 +5417,9 @@
   ],
   "_more_items_than_opponents": [
    "326261979bbdea65"
+  ],
+  "_move_char_here_to_other": [
+   "cf430efbf515cce2"
   ],
   "_move_char_to": [
    "782f49193996038d"

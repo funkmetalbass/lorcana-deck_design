@@ -717,6 +717,30 @@ def _move_here_to_other(g, p, ctx, eff):
         _move_char_to(g, c, max(others, key=lambda l: g.loc_lore(l)))
 
 
+@effect("move_char_here_to_other")
+def _move_char_here_to_other(g, p, ctx, eff):
+    """Move a character of yours from this location to another of your
+    locations for free, then run 'then' ("If you do": only when one moved).
+    Carl's House - Flying High, MOVING DAY.
+
+    The AI's choice: a character here that has already acted (exerted)
+    first, then the most lore; the destination is _best_location's pick
+    (an unused move-here trigger, then lore, then willpower)."""
+    loc = ctx.get("source")
+    here = getattr(loc, "uid", None)
+    pool = [c for c in g.my_chars(p) if c.location == here
+            and abilities.can_move_to_locations(g, c)]
+    if not pool:
+        return
+    dest = _best_location(g, p, exclude=here)
+    if dest is None:
+        return
+    c = max(pool, key=lambda c: (c.exerted, g.eff_lore(c), c.card.cost))
+    _move_char_to(g, c, dest, f"({loc.card.base_name})")
+    if eff.get("then"):
+        apply_effect(g, p, ctx, eff["then"])
+
+
 @effect("return_all_exerted")
 def _return_all_exerted(g, p, ctx, eff):
     """Return all other exerted characters to their players' hands (Jasmine -

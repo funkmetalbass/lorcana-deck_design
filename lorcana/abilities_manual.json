@@ -23872,5 +23872,26 @@
    },
    "source": "[HEROIC SACRIFICE] During each opponent's turn, if one of your other characters would be banished, you may remove all damage from them and banish this character instead. (abilities.heroic_sacrifice; only for a character worth more than Barley.)"
   }
+ ],
+ "Carl's House - Flying High": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "move_char_here_to_other",
+    "then": {
+     "type": "gain_lore",
+     "amount": 1
+    }
+   },
+   "cost": {
+    "ink": 0
+   },
+   "once_per_turn": true,
+   "condition": {
+    "type": "char_here_can_move"
+   },
+   "source": "[MOVING DAY] Once during your turn, you may move chosen character from here to another location for free. If you do, gain 1 lore.",
+   "note": "Replaces the parser's entry, which was made from wrong card text (it moved 1 damage counter). Fixed Dec 30."
+  }
  ]
 }

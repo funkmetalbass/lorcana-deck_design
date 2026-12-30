@@ -852,6 +852,18 @@ def _cond_char_here(g, p, ctx, cond):
                                    for c in g.my_chars(p))
 
 
+@condition("char_here_can_move")
+def _cond_char_here_can_move(g, p, ctx, cond):
+    """A character of yours here that may move, and another location of yours
+    to move it to (Carl's House - Flying High)."""
+    loc = ctx.get("source")
+    here = getattr(loc, "uid", None)
+    if loc is None or not any(l.uid != here for l in g.my_locs(p)):
+        return False
+    return any(c.location == here and A.can_move_to_locations(g, c)
+               for c in g.my_chars(p))
+
+
 @condition("hand_has")
 def _cond_hand_has(g, p, ctx, cond):
     return any(_card_matches(c, cond.get("filter")) for c in g.players[p].hand)
