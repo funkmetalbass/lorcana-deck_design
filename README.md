@@ -1,10 +1,10 @@
 # rs_locations_carlfix on Joe-ASUS-Zenbook14: running
 
-- Updated: 2026-12-30 15:54:14 EST
+- Updated: 2026-12-30 16:24:19 EST
 - Command: `scripts/run_rs_locations.sh`
 - Code: b2abe44
-- Last sign of progress: 2 min ago
-- Load: 11.95 11.98 12.03; free memory: 22.6 GB
+- Last sign of progress: 7 min ago
+- Load: 12.10 12.09 12.07; free memory: 22.6 GB
 - Processes in the run: 19, 12 of them computing
 
 ## Steps
@@ -13,6 +13,7 @@
 === STEP 1 baseline (MCTS 150, 40 games per matchup) [2026-12-30 09:23:10]
 === STEP 2 discover (MCTS 25, 6 games per matchup) [2026-12-30 09:56:44]
 === STEP 3 refine (MCTS 50, 8 games per matchup) [2026-12-30 13:20:42]
+=== STEP 4 finish (MCTS 50, 12 games per matchup) [2026-12-30 16:16:52]
 ```
 
 ## baseline.md
@@ -79,29 +80,29 @@ mean 32.2% (on the play 42.8%, on the draw 21.7%) | worst 7.5% vs amber-emerald_
 
 ## Last output
 ```
+  2 Winterspell  [Steel 1]
+
+  total: 60 cards, inks: ['Ruby', 'Steel']
+  songs: 0 (floor 0)
+  1-cost permanents: 12 (floor 0)
+  uninkable: 12 (max 12)
+  curve: 1:14  2:27  3:11  4:4  5:4
+
+CAVEATS
+  * This is a local optimum tuned to THIS field. A deck that beats these
+    opponents may fold to a different one. Re-run with a wider field.
+  * Confirm the champion with `gauntlet` before trusting it, and use
     `analyze` to check its curve and loss patterns.
 
-Champion decklist written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s2_ga.txt
+Champion decklist written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3_ga.txt
 
-(deckbuild took 12238s)
-/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s2_top_1.txt  score=0.312  win rate 48.1% (on the play 50.0%, on the draw 46.3%)
-/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s2_top_2.txt  score=0.306  win rate 47.2% (on the play 51.9%, on the draw 42.6%)
-/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s2_top_3.txt  score=0.284  win rate 46.3% (on the play 57.4%, on the draw 35.2%)
-/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s2_top_best.txt  best ever in one generation: score=0.444  win rate 54.6% (on the play 63.0%, on the draw 46.3%)
-=== STEP 3 refine (MCTS 50, 8 games per matchup) [2026-12-30 13:20:42]
-Evolving a 60-card deck from /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/pool.txt
-  field: /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_merida.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald
-  6 generations x 24 population, 8 games/matchup on 12 workers
-Pool: 35 unique legal cards (capacity 140 >= 60 required)
-CONFIG  t=2026-12-30 13:20:42  pool_cards=35  field_decks=18  field=set14meta_amber-amethyst_merida.txt;set14meta_amber-amethyst_midrange.txt;set14meta_amber-emerald_aggro.txt;set14meta_amber-emerald_circle.txt;set14meta_amber-ruby_actions.txt;set14meta_amber-sapphire_detectives.txt;set14meta_amber-
-seed deck s2_top_1.txt: enters the search unchanged
-seed deck s2_top_2.txt: enters the search unchanged
-seed deck s2_top_3.txt: enters the search unchanged
-seed deck s2_top_best.txt: enters the search unchanged
-  gen  0/6  best score 21, wins 41% (play 53%, draw 29%)  |  average score -4, wins 27%  (pop 24, 8 games/matchup)
-  gen  1/6  best score 23, wins 41% (play 51%, draw 31%)  |  average score 9, wins 34%  (pop 24, 8 games/matchup)
-  gen  2/6  best score 30, wins 46% (play 50%, draw 42%)  |  average score 11, wins 35%  (pop 24, 8 games/matchup)
-  gen  3/6  best score 31, wins 47% (play 62%, draw 31%)  |  average score 12, wins 35%  (pop 24, 8 games/matchup)
-  gen  4/6  best score 37, wins 49% (play 61%, draw 38%)  |  average score 21, wins 40%  (pop 24, 8 games/matchup)
-  gen  5/6  best score 31, wins 47% (play 61%, draw 32%)  |  average score 12,
+(deckbuild took 10570s)
+UNION: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3.ck: 24 decks -> 35 unique cards -> /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/pool_finish.txt
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3_top_1.txt  score=0.346  win rate 47.9% (on the play 59.7%, on the draw 36.1%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3_top_2.txt  score=0.297  win rate 46.5% (on the play 51.4%, on the draw 41.7%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3_top_3.txt  score=0.253  win rate 41.7% (on the play 55.6%, on the draw 27.8%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3_top_4.txt  score=0.229  win rate 41.0% (on the play 44.4%, on the draw 37.5%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3_top_best.txt  best ever in one generation: score=0.372  win rate 49.3% (on the play 61.1%, on the draw 37.5%)
+finish pool: 35 cards
+=== STEP 4 finish (MCTS 50, 12 games per matchup) [2026-12-30 16:16:52]
 ```
