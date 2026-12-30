@@ -33,6 +33,7 @@
 1 Remote Inklands - Desert Ruins
 1 Carl's House - Flying High
 1 Castle Wyvern - Above the Clouds
+1 Winterspell
 #
 # --- more locations, more payoff for them ---
 # 3: +1 Lore and Resist +1 per location you have (4 lore with 3 locations)

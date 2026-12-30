@@ -53,7 +53,7 @@ ROOT=${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}   # repo root
 cd "$ROOT"
 PY=${PY:-python3}
 DB=${DB:-"$ROOT/card_lists/master_list-core.json"}
-WORKERS=${WORKERS:-6}
+WORKERS=${WORKERS:-13}
 export LORCANA_MCTS_ROLLOUT_CAP=${MCTS_ROLLOUT_CAP:-2}
 export LORCANA_MCTS_EVAL=${MCTS_EVAL:-learned}      # learned | plan | basic
 # the deck being built is played with mistakes (lorcana/pilot.py); 0 = off
@@ -63,7 +63,7 @@ INKS=Ruby,Steel
 POOL=${POOL:-pools/ruby-steel_locations_meta14.txt}
 # Copy floors, "NAME:N"; "A|B:N" = at least N of one of them
 REQUIRE=( "Beast - Snowfield Troublemaker:4" )
-MAX_UNINKABLE=${MAX_UNINKABLE:-16}
+MAX_UNINKABLE=${MAX_UNINKABLE:-12}
 MIN_ONE_DROPS=${MIN_ONE_DROPS:-0}                   # off unless you set it
 TARGET=${TARGET:-0.55}
 LAMBDA=${LAMBDA:-1.0}
