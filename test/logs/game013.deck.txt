@@ -1,18 +1,23 @@
-4 Max Goof - Chart Topper
-4 Malicious, Mean, and Scary
-4 Angel - Siren Singer
-3 Akood et Emuti
-3 Put That Thing Back
-4 Aurora - Delightful Musician
-3 Max Goof - Karaoke Star
-4 Miguel Rivera - Street Musician
-3 Strike a Good Match
-3 Powerline - Megastar
-3 Under the Sea
-4 Max Goof - Music Lover
-3 Max Goof - Rebellious Teen
-4 Above the Crowd
-4 Mickey Mouse - Amber Champion
-3 Ariel - Ethereal Voice
-2 Education or Elimination
-2 Mickey Mouse - Best in Town
+# Approximate list: the real one is lost. Every card here was shown in games 012-014; the copy counts are guesses.
+3 Arthur - Merlin's Assistant
+3 Beast - Snowfield Troublemaker
+2 Beast's Castle - Winter Gardens
+3 Bunch of Balloons
+2 Carl's House - Flying High
+3 Castle Wyvern - Above the Clouds
+3 Dash Parr - Dodgeball Dynamo
+3 Diablo - Watchful Raven
+3 Elsa - Concerned Sister
+3 Flash - Efficient Clerk
+2 Heihei - At the Crosswalk
+3 John Silver - Greedy Treasure Seeker
+3 Khan Stadium - State of the Art
+3 Pocahontas - Steadfast Traveler
+3 Randall Boggs - Envious Coworker
+3 Raya - Determined Explorer
+2 Remote Inklands - Desert Ruins
+2 Rivera Family Photo
+3 Shere Khan - Menacing Predator
+2 Winterspell
+3 You Broke My Smolder
+3 Zootopia - Police Headquarters
