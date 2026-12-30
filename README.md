@@ -46,6 +46,7 @@ card_lists/                card lists built from the Lorcast API, and the build 
 meta_decks/                the 15 Set 14 Core meta decklists
 my_decks/                  your decks and card pools (incl. the four Coconut decks)
 opponent_decks/            the default opponent field for the Emerald/Steel and 3-stage scripts
+styles/                    fitted play styles (tools/style_fit.py)
 pools/, seeds/             card pools and seed decks for the Powerline deck search
 scripts/                   long-running deck-search and analysis pipelines (bash)
 tools/                     helper scripts: pools, checkpoints, coverage, regression checks
@@ -184,6 +185,20 @@ python3 lorcana_boardstate_partial.py live.txt --annotate -       # in-progress 
 
 They read card willpower from `card_lists/master_list-infinity.json` by default (`--cards` overrides it), and warn if no card list can be read.
 
+## Learning your style from game logs
+Save each finished game as `test/logs/gameNNN.log`, with your decklist in `gameNNN.deck.txt` and the opponent's in `gameNNN.meta.txt`.
+
+```bash
+python3 tools/review_game.py test/logs/game017.log --deck test/logs/game017.deck.txt   # the engine's line for each of your turns
+python3 tools/style_fit.py test/logs/game0*.log --name my-style                        # -> styles/my-style.json
+python3 tools/style_check.py styles/my-style.json test/logs/game0*.log                 # does it play like you?
+PILOT_STYLE=styles/my-style.json RUN=runs/rs_loc_mystyle scripts/run_rs_locations.sh   # design a deck for it
+```
+
+- **`style_fit.py`** learns which moves you choose, compared with what the engine's search thinks of each one, and how you mulligan. It knows kinds of moves (an early quest, a risky challenge), not cards, so it applies to decks you haven't played. It prints how well it predicts games, and whole decks, that were held out. Refit it when you add logs.
+- **`LORCANA_PILOT_STYLE`** (`PILOT_STYLE` in the two scripts above) makes the deck being built be played that way, in the search, `field_eval.py` and the gauntlet. The opponents keep full strength. It replaces `PILOT_MISTAKE` and `PILOT_ITERS`, and it's part of every checkpoint's signature.
+- **Taken-back moves** stay in the client's logs as if they had happened. `lorcana/review/logclean.py` finds them by contradiction and drops them.
+
 ## Card lists (`card_lists/`)
 - **`card_lists/downloadcardlist.py`** downloads every set from the Lorcast API into `raw/`, then applies `card_fixes.py` and `card_corrections.json` (the log is `fix_log.txt`). It writes two lists:
   - `master_list-infinity.json`: every set,
@@ -207,6 +222,8 @@ lorcana/schema/          data-driven abilities: the effect, condition and trigge
 lorcana/abilities_manual.json, abilities_auto.json   ability entries (manual overrides auto)
 lorcana/policies.py      mulligan, random and greedy policies (greedy also drives MCTS rollouts)
 lorcana/mcts.py          information-set MCTS with determinization
+lorcana/style.py         a pilot fitted to one person's logged games; lorcana/pilot.py picks the studied deck's pilot
+lorcana/review/          game logs -> positions and decisions, and the turn-by-turn reviewer
 lorcana/analysis/        the analysis commands' logic: analyze.py, gauntlet.py, deckbuild.py, pod.py
                          (lorcana.analyze etc. are aliases of these modules)
 lorcana/coconut.py       Format Coconut rules (the Coconut cards' effects, deck rules)

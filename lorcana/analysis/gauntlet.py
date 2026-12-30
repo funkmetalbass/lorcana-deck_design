@@ -34,7 +34,6 @@ from multiprocessing import Pool
 
 from ..cards import CardDB, parse_decklist
 from ..engine import Game
-from ..policies import default_mulligan
 from . import early_stop as ES
 from .analyze import apply_cut, make_policy
 from .. import loopguard, pilot
@@ -48,7 +47,7 @@ def _play(deckU, deckO, polU, polO, seed, study_on_seat0):
         g = Game(deckU, deckO, seed=seed); seat = 0
     else:
         g = Game(deckO, deckU, seed=seed); seat = 1
-    g.start(mulligan_fn=lambda game, p: default_mulligan(game, p))
+    g.start(mulligan_fn=pilot.mulligan_for(seat, polU))
     rng = random.Random(seed)
     turn, n, hist = g.turn, 0, collections.deque(maxlen=12)
     while g.winner is None and g.turn < 120:
