@@ -1,0 +1,10 @@
+=== STEP 0 preflight  workers=13 field=18 decks rollout=2:learned pilot=mistake:0.1 [2026-12-29 22:04:28]
+pool: pools/ruby-steel_locations_meta14.txt (35 cards)
+=== STEP 1 baseline (MCTS 10, 2 games per matchup) [2026-12-29 22:04:29]
+=== STEP 2 discover (MCTS 4, 2 games per matchup) [2026-12-29 22:04:44]
+=== STEP 3 refine (MCTS 4, 2 games per matchup) [2026-12-29 22:05:55]
+finish pool: 27 cards
+=== STEP 4 finish (MCTS 4, 2 games per matchup) [2026-12-29 22:06:42]
+=== STEP 5 final (MCTS 10, up to 2 games per matchup) [2026-12-29 22:07:36]
+=== STEP 6 cut test on the champion (MCTS 5) [2026-12-29 22:08:06]
+=== DONE. champion: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/champion.txt   report: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/final.md [2026-12-29 22:08:42]

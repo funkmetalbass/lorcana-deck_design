@@ -1,0 +1,473 @@
+=== STEP 0 preflight  workers=13 field=18 decks rollout=2:learned pilot=mistake:0.1 [2026-12-29 22:04:28]
+pool: pools/ruby-steel_locations_meta14.txt (35 cards)
+OK   /home/funkmetalbass/git_projects/lorcana-deck_design/seeds/ruby-steel_locations_plus.txt: 60 cards, 10 uninkable, Ruby/Steel
+0 unimplemented
+=== STEP 1 baseline (MCTS 10, 2 games per matchup) [2026-12-29 22:04:29]
+2 deck(s) x 18 opponents x 2 games = 72 games (72 to play), policy=mcts/10, workers=13
+the studied decks are played by a weaker pilot: pilot=mistake:0.1
+early stopping: no look below 2 games per matchup (the first is at 20); every game is played
+  games 0-1: 2 deck(s) active, 72 played (72 this run)  15s elapsed
+
+# Field results (mcts 10 iters, 2 games per matchup, seats alternate; early stopping)
+
+On the play = the deck went first; on the draw = it went second. Each is half of a matchup's games, so it is rougher than the win rate (at 2 games per matchup, about ±98 points for one matchup).
+
+Early stopping: no look below 2 games per matchup; every game was played.
+
+## ruby-steel_locations_plus
+mean 30.6% (on the play 44.4%, on the draw 16.7%) | worst 0.0% vs amber-amethyst_merida | 16 matchup(s) below 55%
+
+| opponent | win rate | 95% CI | on the play | on the draw | n |
+|---|---|---|---|---|---|
+| amber-amethyst_merida | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-ruby_actions | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-sapphire_detectives | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-sapphire_princesses | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-steel_aggro | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-ruby_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-steel_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-ruby_actions | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-sapphire_mickey-and-minnie | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-emerald_aggro | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amber-emerald_circle | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amethyst-emerald_retro | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amethyst-steel_shere-khan | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| emerald-steel_evasive | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| emerald-steel_midrange | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| ruby-steel_locations | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amber-amethyst_midrange | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+| amber-steel_lilo-stitch-song | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+
+## ruby-steel_locations
+mean 36.1% (on the play 33.3%, on the draw 38.9%) | worst 0.0% vs amber-amethyst_merida | 15 matchup(s) below 55%
+
+| opponent | win rate | 95% CI | on the play | on the draw | n |
+|---|---|---|---|---|---|
+| amber-amethyst_merida | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-amethyst_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-steel_aggro | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-emerald_retro | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-steel_shere-khan | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-sapphire_mickey-and-minnie | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-steel_evasive | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-steel_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-emerald_aggro | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amber-emerald_circle | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amber-ruby_actions | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amber-sapphire_detectives | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amber-sapphire_princesses | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amethyst-ruby_midrange | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amethyst-steel_midrange | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amber-steel_lilo-stitch-song | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+| emerald-ruby_actions | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+| ruby-steel_locations | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+
+## Summary (paired seeds; robust = mean - 1 x mean shortfall below 55%)
+| deck | robust | mean | on the play | on the draw | worst | below target |
+|---|---|---|---|---|---|---|
+| ruby-steel_locations | 0.097 | 36.1% | 33.3% | 38.9% | 0.0% | 15 |
+| ruby-steel_locations_plus | 0.011 | 30.6% | 44.4% | 16.7% | 0.0% | 16 |
+
+(15s)
+=== STEP 2 discover (MCTS 4, 2 games per matchup) [2026-12-29 22:04:44]
+Evolving a 60-card deck from /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/pool.txt
+  field: /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_merida.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_circle.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_detectives.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_princesses.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-steel_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-steel_lilo-stitch-song.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-emerald_retro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-ruby_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_shere-khan.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-steel_evasive.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-steel_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_ruby-steel_locations.txt
+  1 generations x 12 population, 2 games/matchup on 13 workers
+Pool: 35 unique legal cards (capacity 140 >= 60 required)
+CONFIG  t=2026-12-29 22:04:45  pool_cards=35  field_decks=18  field=set14meta_amber-amethyst_merida.txt;set14meta_amber-amethyst_midrange.txt;set14meta_amber-emerald_aggro.txt;set14meta_amber-emerald_circle.txt;set14meta_amber-ruby_actions.txt;set14meta_amber-sapphire_detectives.txt;set14meta_amber-sapphire_princesses.txt;set14meta_amber-steel_aggro.txt;set14meta_amber-steel_lilo-stitch-song.txt;set14meta_amethyst-emerald_retro.txt;set14meta_amethyst-ruby_midrange.txt;set14meta_amethyst-steel_midrange.txt;set14meta_amethyst-steel_shere-khan.txt;set14meta_emerald-ruby_actions.txt;set14meta_emerald-sapphire_mickey-and-minnie.txt;set14meta_emerald-steel_evasive.txt;set14meta_emerald-steel_midrange.txt;set14meta_ruby-steel_locations.txt  inks=Ruby,Steel  pop=12  generations=1  elite=2  games=2  policy=mcts  fit_iters=4  verify_top=3  verify_games=0  verify_iters=100  workers=13  seed=0  min_songs=0  min_one_drops=0  max_uninkable=12  forced=Beast - Snowfield Troublemaker:4  games_per_gen=432  robust=target=0.55;lambda=1.0  pilot=pilot=mistake:0.1  seed_decks=ruby-steel_locations_plus.txt;set14meta_ruby-steel_locations.txt
+seed deck ruby-steel_locations_plus.txt: enters the search unchanged
+seed deck set14meta_ruby-steel_locations.txt: 4 of its 60 cards replaced to fit the pool and the deck constraints
+  gen  0/1  best score 29, wins 47% (play 61%, draw 33%)  |  average score 3, wins 33%  (pop 12, 2 games/matchup)
+
+==========================================================================
+DECKBUILD RESULT (not verified)
+==========================================================================
+
+Search fitness: mcts @ 2 games/opponent
+Verification:   none. The numbers below are from the search's own games, so the top
+                decks look better than they are.
+Field:          set14meta_amber-amethyst_merida.txt, set14meta_amber-amethyst_midrange.txt, set14meta_amber-emerald_aggro.txt, set14meta_amber-emerald_circle.txt, set14meta_amber-ruby_actions.txt, set14meta_amber-sapphire_detectives.txt, set14meta_amber-sapphire_princesses.txt, set14meta_amber-steel_aggro.txt, set14meta_amber-steel_lilo-stitch-song.txt, set14meta_amethyst-emerald_retro.txt, set14meta_amethyst-ruby_midrange.txt, set14meta_amethyst-steel_midrange.txt, set14meta_amethyst-steel_shere-khan.txt, set14meta_emerald-ruby_actions.txt, set14meta_emerald-sapphire_mickey-and-minnie.txt, set14meta_emerald-steel_evasive.txt, set14meta_emerald-steel_midrange.txt, set14meta_ruby-steel_locations.txt
+
+Finalists vs. the field (36 games each):
+      score  win rate  on the play  on the draw
+  1.   27.5     50.0%        44.4%        55.6%   (16 unique cards)
+  2.   18.3     41.7%        27.8%        55.6%   (17 unique cards)
+  3.   15.8     41.7%        33.3%        50.0%   (15 unique cards)
+  score = win rate minus 1 x the average shortfall below 55% per matchup.
+  The search ranks decks by it. It is not a win rate.
+
+CHAMPION DECKLIST (60 cards):
+  4 Beast - Snowfield Troublemaker  [Ruby 2]
+  4 Diablo - Watchful Raven  [Ruby 2]
+  4 Fat Cat's Club - Seedy Headquarters  [Steel 3]
+  4 Jebidiah Farnsworth - Cookie  [Ruby 2]
+  4 John Silver - Greedy Treasure Seeker  [Steel 3]
+  4 Khan Stadium - State of the Art  [Ruby 1]
+  4 Lilo - Bundled Up  [Steel 2]
+  4 Randall Boggs - Envious Coworker  [Ruby 2]
+  4 Remote Inklands - Desert Ruins  [Ruby 2]
+  4 Rivera Family Photo  [Ruby 1]
+  4 The Game's Afoot!  [Steel 2]
+  4 Zootopia - Police Headquarters  [Steel 1]
+  3 Dash Parr - Super Fast  [Ruby 5]
+  3 Hyperia City Express  [Steel 1]
+  3 Inner Strength  [Ruby 1]
+  3 Raya - Determined Explorer  [Steel 1]
+
+  total: 60 cards, inks: ['Ruby', 'Steel']
+  songs: 0 (floor 0)
+  1-cost permanents: 18 (floor 0)
+  uninkable: 8 (max 12)
+  curve: 1:21  2:28  3:8  5:3
+
+CAVEATS
+  * This is a local optimum tuned to THIS field. A deck that beats these
+    opponents may fold to a different one. Re-run with a wider field.
+  * Confirm the champion with `gauntlet` before trusting it, and use
+    `analyze` to check its curve and loss patterns.
+
+Champion decklist written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s2_ga.txt
+
+(deckbuild took 70s)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s2_top_1.txt  score=0.275  win rate 50.0% (on the play 44.4%, on the draw 55.6%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s2_top_2.txt  score=0.183  win rate 41.7% (on the play 27.8%, on the draw 55.6%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s2_top_3.txt  score=0.158  win rate 41.7% (on the play 33.3%, on the draw 50.0%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s2_top_best.txt  best ever in one generation: score=0.294  win rate 47.2% (on the play 61.1%, on the draw 33.3%)
+=== STEP 3 refine (MCTS 4, 2 games per matchup) [2026-12-29 22:05:55]
+Evolving a 60-card deck from /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/pool.txt
+  field: /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_merida.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_circle.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_detectives.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_princesses.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-steel_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-steel_lilo-stitch-song.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-emerald_retro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-ruby_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_shere-khan.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-steel_evasive.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-steel_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_ruby-steel_locations.txt
+  1 generations x 8 population, 2 games/matchup on 13 workers
+Pool: 35 unique legal cards (capacity 140 >= 60 required)
+CONFIG  t=2026-12-29 22:05:56  pool_cards=35  field_decks=18  field=set14meta_amber-amethyst_merida.txt;set14meta_amber-amethyst_midrange.txt;set14meta_amber-emerald_aggro.txt;set14meta_amber-emerald_circle.txt;set14meta_amber-ruby_actions.txt;set14meta_amber-sapphire_detectives.txt;set14meta_amber-sapphire_princesses.txt;set14meta_amber-steel_aggro.txt;set14meta_amber-steel_lilo-stitch-song.txt;set14meta_amethyst-emerald_retro.txt;set14meta_amethyst-ruby_midrange.txt;set14meta_amethyst-steel_midrange.txt;set14meta_amethyst-steel_shere-khan.txt;set14meta_emerald-ruby_actions.txt;set14meta_emerald-sapphire_mickey-and-minnie.txt;set14meta_emerald-steel_evasive.txt;set14meta_emerald-steel_midrange.txt;set14meta_ruby-steel_locations.txt  inks=Ruby,Steel  pop=8  generations=1  elite=2  games=2  policy=mcts  fit_iters=4  verify_top=4  verify_games=0  verify_iters=100  workers=13  seed=0  min_songs=0  min_one_drops=0  max_uninkable=12  forced=Beast - Snowfield Troublemaker:4  games_per_gen=288  robust=target=0.55;lambda=1.0  pilot=pilot=mistake:0.1  seed_decks=s2_top_1.txt;s2_top_2.txt;s2_top_3.txt;s2_top_best.txt
+seed deck s2_top_1.txt: enters the search unchanged
+seed deck s2_top_2.txt: enters the search unchanged
+seed deck s2_top_3.txt: enters the search unchanged
+seed deck s2_top_best.txt: same as an earlier seed deck, skipped
+  gen  0/1  best score 42, wins 58% (play 56%, draw 61%)  |  average score 4, wins 33%  (pop 8, 2 games/matchup)
+
+==========================================================================
+DECKBUILD RESULT (not verified)
+==========================================================================
+
+Search fitness: mcts @ 2 games/opponent
+Verification:   none. The numbers below are from the search's own games, so the top
+                decks look better than they are.
+Field:          set14meta_amber-amethyst_merida.txt, set14meta_amber-amethyst_midrange.txt, set14meta_amber-emerald_aggro.txt, set14meta_amber-emerald_circle.txt, set14meta_amber-ruby_actions.txt, set14meta_amber-sapphire_detectives.txt, set14meta_amber-sapphire_princesses.txt, set14meta_amber-steel_aggro.txt, set14meta_amber-steel_lilo-stitch-song.txt, set14meta_amethyst-emerald_retro.txt, set14meta_amethyst-ruby_midrange.txt, set14meta_amethyst-steel_midrange.txt, set14meta_amethyst-steel_shere-khan.txt, set14meta_emerald-ruby_actions.txt, set14meta_emerald-sapphire_mickey-and-minnie.txt, set14meta_emerald-steel_evasive.txt, set14meta_emerald-steel_midrange.txt, set14meta_ruby-steel_locations.txt
+
+Finalists vs. the field (36 games each):
+      score  win rate  on the play  on the draw
+  1.   38.1     52.8%        55.6%        50.0%   (16 unique cards)
+  2.   38.1     52.8%        44.4%        61.1%   (16 unique cards)
+  3.   37.5     50.0%        38.9%        61.1%   (17 unique cards)
+  4.   26.9     47.2%        44.4%        50.0%   (17 unique cards)
+  score = win rate minus 1 x the average shortfall below 55% per matchup.
+  The search ranks decks by it. It is not a win rate.
+
+CHAMPION DECKLIST (60 cards):
+  4 Beast - Snowfield Troublemaker  [Ruby 2]
+  4 Diablo - Watchful Raven  [Ruby 2]
+  4 Fat Cat's Club - Seedy Headquarters  [Steel 3]
+  4 Jebidiah Farnsworth - Cookie  [Ruby 2]
+  4 John Silver - Greedy Treasure Seeker  [Steel 3]
+  4 Khan Stadium - State of the Art  [Ruby 1]
+  4 Lilo - Bundled Up  [Steel 2]
+  4 Randall Boggs - Envious Coworker  [Ruby 2]
+  4 Remote Inklands - Desert Ruins  [Ruby 2]
+  4 Rivera Family Photo  [Ruby 1]
+  4 The Game's Afoot!  [Steel 2]
+  4 Zootopia - Police Headquarters  [Steel 1]
+  3 Dash Parr - Super Fast  [Ruby 5]
+  3 Flash - Efficient Clerk  [Steel 2]
+  3 Inner Strength  [Ruby 1]
+  3 Raya - Determined Explorer  [Steel 1]
+
+  total: 60 cards, inks: ['Ruby', 'Steel']
+  songs: 0 (floor 0)
+  1-cost permanents: 15 (floor 0)
+  uninkable: 11 (max 12)
+  curve: 1:18  2:31  3:8  5:3
+
+CAVEATS
+  * This is a local optimum tuned to THIS field. A deck that beats these
+    opponents may fold to a different one. Re-run with a wider field.
+  * Confirm the champion with `gauntlet` before trusting it, and use
+    `analyze` to check its curve and loss patterns.
+
+Champion decklist written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s3_ga.txt
+
+(deckbuild took 47s)
+UNION: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s3.ck: 8 decks -> 27 unique cards -> /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/pool_finish.txt
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s3_top_1.txt  score=0.381  win rate 52.8% (on the play 55.6%, on the draw 50.0%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s3_top_2.txt  score=0.381  win rate 52.8% (on the play 44.4%, on the draw 61.1%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s3_top_3.txt  score=0.375  win rate 50.0% (on the play 38.9%, on the draw 61.1%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s3_top_4.txt  score=0.269  win rate 47.2% (on the play 44.4%, on the draw 50.0%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s3_top_best.txt  best ever in one generation: score=0.417  win rate 58.3% (on the play 55.6%, on the draw 61.1%)
+finish pool: 27 cards
+=== STEP 4 finish (MCTS 4, 2 games per matchup) [2026-12-29 22:06:42]
+Evolving a 60-card deck from /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/pool_finish.txt
+  field: /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_merida.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_circle.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_detectives.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_princesses.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-steel_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-steel_lilo-stitch-song.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-emerald_retro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-ruby_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_shere-khan.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-steel_evasive.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-steel_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_ruby-steel_locations.txt
+  1 generations x 8 population, 2 games/matchup on 13 workers
+Pool: 27 unique legal cards (capacity 108 >= 60 required)
+CONFIG  t=2026-12-29 22:06:43  pool_cards=27  field_decks=18  field=set14meta_amber-amethyst_merida.txt;set14meta_amber-amethyst_midrange.txt;set14meta_amber-emerald_aggro.txt;set14meta_amber-emerald_circle.txt;set14meta_amber-ruby_actions.txt;set14meta_amber-sapphire_detectives.txt;set14meta_amber-sapphire_princesses.txt;set14meta_amber-steel_aggro.txt;set14meta_amber-steel_lilo-stitch-song.txt;set14meta_amethyst-emerald_retro.txt;set14meta_amethyst-ruby_midrange.txt;set14meta_amethyst-steel_midrange.txt;set14meta_amethyst-steel_shere-khan.txt;set14meta_emerald-ruby_actions.txt;set14meta_emerald-sapphire_mickey-and-minnie.txt;set14meta_emerald-steel_evasive.txt;set14meta_emerald-steel_midrange.txt;set14meta_ruby-steel_locations.txt  inks=Ruby,Steel  pop=8  generations=1  elite=2  games=2  policy=mcts  fit_iters=4  verify_top=2  verify_games=2  verify_iters=5  workers=13  seed=0  min_songs=0  min_one_drops=0  max_uninkable=12  forced=Beast - Snowfield Troublemaker:4  games_per_gen=288  robust=target=0.55;lambda=1.0  pilot=pilot=mistake:0.1  seed_decks=s3_top_1.txt;s3_top_2.txt;s3_top_3.txt;s3_top_4.txt;s3_top_best.txt
+seed deck s3_top_1.txt: enters the search unchanged
+seed deck s3_top_2.txt: enters the search unchanged
+seed deck s3_top_3.txt: enters the search unchanged
+seed deck s3_top_4.txt: enters the search unchanged
+seed deck s3_top_best.txt: same as an earlier seed deck, skipped
+  gen  0/1  best score 42, wins 58% (play 56%, draw 61%)  |  average score 1, wins 31%  (pop 8, 2 games/matchup)
+
+Verifying 2 finalist(s) with MCTS (2 games/opponent, 5 iters)... this is the slow part.
+VERIFY  t=2026-12-29 22:07:29  event=start  finalists=2  games_per_opp=2  iters=5  total_games=72
+VERIFY  t=2026-12-29 22:07:36  event=done  elapsed_min=0.1  run_total_min=0.9
+
+==========================================================================
+DECKBUILD RESULT (MCTS-verified)
+==========================================================================
+
+Search fitness: mcts @ 2 games/opponent
+Verification:   mcts @ 2 games/opponent, 5 iters
+Field:          set14meta_amber-amethyst_merida.txt, set14meta_amber-amethyst_midrange.txt, set14meta_amber-emerald_aggro.txt, set14meta_amber-emerald_circle.txt, set14meta_amber-ruby_actions.txt, set14meta_amber-sapphire_detectives.txt, set14meta_amber-sapphire_princesses.txt, set14meta_amber-steel_aggro.txt, set14meta_amber-steel_lilo-stitch-song.txt, set14meta_amethyst-emerald_retro.txt, set14meta_amethyst-ruby_midrange.txt, set14meta_amethyst-steel_midrange.txt, set14meta_amethyst-steel_shere-khan.txt, set14meta_emerald-ruby_actions.txt, set14meta_emerald-sapphire_mickey-and-minnie.txt, set14meta_emerald-steel_evasive.txt, set14meta_emerald-steel_midrange.txt, set14meta_ruby-steel_locations.txt
+
+Finalists vs. the field (36 games each):
+      score  win rate  on the play  on the draw
+  1.   26.9     47.2%        50.0%        44.4%   (16 unique cards)
+  2.   20.8     41.7%        50.0%        33.3%   (16 unique cards)
+  score = win rate minus 1 x the average shortfall below 55% per matchup.
+  The search ranks decks by it. It is not a win rate.
+
+CHAMPION DECKLIST (60 cards):
+  4 Beast - Snowfield Troublemaker  [Ruby 2]
+  4 Castle Wyvern - Above the Clouds  [Steel 2]
+  4 Diablo - Watchful Raven  [Ruby 2]
+  4 Inner Strength  [Ruby 1]
+  4 Jebidiah Farnsworth - Cookie  [Ruby 2]
+  4 Khan Stadium - State of the Art  [Ruby 1]
+  4 Lilo - Bundled Up  [Steel 2]
+  4 Raya - Determined Explorer  [Steel 1]
+  4 Remote Inklands - Desert Ruins  [Ruby 2]
+  4 Rivera Family Photo  [Ruby 1]
+  4 Strength of a Raging Fire  [Steel 3]
+  4 Zootopia - Police Headquarters  [Steel 1]
+  3 Fat Cat's Club - Seedy Headquarters  [Steel 3]
+  3 John Silver - Greedy Treasure Seeker  [Steel 3]
+  3 Randall Boggs - Envious Coworker  [Ruby 2]
+  3 The Game's Afoot!  [Steel 2]
+
+  total: 60 cards, inks: ['Ruby', 'Steel']
+  songs: 4 (floor 0)
+  1-cost permanents: 16 (floor 0)
+  uninkable: 8 (max 12)
+  curve: 1:20  2:30  3:10
+
+CAVEATS
+  * This is a local optimum tuned to THIS field. A deck that beats these
+    opponents may fold to a different one. Re-run with a wider field.
+  * Confirm the champion with `gauntlet` before trusting it, and use
+    `analyze` to check its curve and loss patterns.
+
+Champion decklist written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s4_champion.txt
+
+(deckbuild took 54s)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s4_top_1.txt  score=0.381  win rate 52.8% (on the play 55.6%, on the draw 50.0%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s4_top_2.txt  score=0.381  win rate 52.8% (on the play 44.4%, on the draw 61.1%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s4_top_3.txt  score=0.300  win rate 50.0% (on the play 55.6%, on the draw 44.4%)
+/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s4_top_best.txt  best ever in one generation: score=0.417  win rate 58.3% (on the play 55.6%, on the draw 61.1%)
+=== STEP 5 final (MCTS 10, up to 2 games per matchup) [2026-12-29 22:07:36]
+OK   /home/funkmetalbass/git_projects/lorcana-deck_design/seeds/ruby-steel_locations_plus.txt: 60 cards, 10 uninkable, Ruby/Steel
+OK   /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s4_champion.txt: 60 cards, 8 uninkable, Ruby/Steel
+OK   /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s4_top_1.txt: 60 cards, 11 uninkable, Ruby/Steel
+4 deck(s) x 18 opponents x 2 games = 144 games (144 to play), policy=mcts/10, workers=13
+the studied decks are played by a weaker pilot: pilot=mistake:0.1
+early stopping: no look below 2 games per matchup (the first is at 20); every game is played
+  games 0-1: 4 deck(s) active, 144 played (144 this run)  29s elapsed
+
+# Field results (mcts 10 iters, 2 games per matchup, seats alternate; early stopping)
+
+On the play = the deck went first; on the draw = it went second. Each is half of a matchup's games, so it is rougher than the win rate (at 2 games per matchup, about ±98 points for one matchup).
+
+Early stopping: no look below 2 games per matchup; every game was played.
+
+## ruby-steel_locations_plus
+mean 30.6% (on the play 44.4%, on the draw 16.7%) | worst 0.0% vs amber-amethyst_merida | 16 matchup(s) below 55%
+
+| opponent | win rate | 95% CI | on the play | on the draw | n |
+|---|---|---|---|---|---|
+| amber-amethyst_merida | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-ruby_actions | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-sapphire_detectives | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-sapphire_princesses | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-steel_aggro | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-ruby_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-steel_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-ruby_actions | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-sapphire_mickey-and-minnie | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-emerald_aggro | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amber-emerald_circle | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amethyst-emerald_retro | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amethyst-steel_shere-khan | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| emerald-steel_evasive | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| emerald-steel_midrange | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| ruby-steel_locations | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amber-amethyst_midrange | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+| amber-steel_lilo-stitch-song | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+
+## s4_champion
+mean 30.6% (on the play 44.4%, on the draw 16.7%) | worst 0.0% vs amber-amethyst_midrange | 17 matchup(s) below 55%
+
+| opponent | win rate | 95% CI | on the play | on the draw | n |
+|---|---|---|---|---|---|
+| amber-amethyst_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-emerald_aggro | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-ruby_actions | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-sapphire_detectives | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-sapphire_princesses | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-ruby_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-sapphire_mickey-and-minnie | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-steel_evasive | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-amethyst_merida | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amber-emerald_circle | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amber-steel_aggro | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amber-steel_lilo-stitch-song | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amethyst-emerald_retro | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amethyst-steel_midrange | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amethyst-steel_shere-khan | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| emerald-ruby_actions | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| emerald-steel_midrange | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| ruby-steel_locations | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+
+## s4_top_1
+mean 19.4% (on the play 11.1%, on the draw 27.8%) | worst 0.0% vs amber-amethyst_merida | 17 matchup(s) below 55%
+
+| opponent | win rate | 95% CI | on the play | on the draw | n |
+|---|---|---|---|---|---|
+| amber-amethyst_merida | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-sapphire_detectives | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-sapphire_princesses | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-steel_aggro | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-steel_lilo-stitch-song | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-emerald_retro | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-ruby_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-steel_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-steel_shere-khan | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-sapphire_mickey-and-minnie | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-steel_evasive | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-steel_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-amethyst_midrange | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amber-emerald_aggro | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amber-emerald_circle | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amber-ruby_actions | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| ruby-steel_locations | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| emerald-ruby_actions | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+
+## ruby-steel_locations
+mean 36.1% (on the play 33.3%, on the draw 38.9%) | worst 0.0% vs amber-amethyst_merida | 15 matchup(s) below 55%
+
+| opponent | win rate | 95% CI | on the play | on the draw | n |
+|---|---|---|---|---|---|
+| amber-amethyst_merida | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-amethyst_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-steel_aggro | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-emerald_retro | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amethyst-steel_shere-khan | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-sapphire_mickey-and-minnie | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-steel_evasive | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| emerald-steel_midrange | 0.0% ⚠ | 0%–66% | 0.0% | 0.0% | 2 |
+| amber-emerald_aggro | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amber-emerald_circle | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amber-ruby_actions | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amber-sapphire_detectives | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amber-sapphire_princesses | 50.0% ⚠ | 9%–91% | 100.0% | 0.0% | 2 |
+| amethyst-ruby_midrange | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amethyst-steel_midrange | 50.0% ⚠ | 9%–91% | 0.0% | 100.0% | 2 |
+| amber-steel_lilo-stitch-song | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+| emerald-ruby_actions | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+| ruby-steel_locations | 100.0% | 34%–100% | 100.0% | 100.0% | 2 |
+
+## Summary (paired seeds; robust = mean - 1 x mean shortfall below 55%)
+| deck | robust | mean | on the play | on the draw | worst | below target |
+|---|---|---|---|---|---|---|
+| ruby-steel_locations | 0.097 | 36.1% | 33.3% | 38.9% | 0.0% | 15 |
+| s4_champion | 0.036 | 30.6% | 44.4% | 16.7% | 0.0% | 17 |
+| ruby-steel_locations_plus | 0.011 | 30.6% | 44.4% | 16.7% | 0.0% | 16 |
+| s4_top_1 | -0.186 | 19.4% | 11.1% | 27.8% | 0.0% | 17 |
+
+Best (robust score): s4_champion -> /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/champion.txt
+
+(29s)
+OK   /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/champion.txt: 60 cards, 8 uninkable, Ruby/Steel
+=== STEP 6 cut test on the champion (MCTS 5) [2026-12-29 22:08:06]
+Selecting candidates via a quick analysis pass (auto mode)...
+Auto-selected 6 candidate cuts: ['Rivera Family Photo', 'Zootopia - Police Headquarters', "Fat Cat's Club - Seedy Headquarters", 'Strength of a Raging Fire', 'Diablo - Watchful Raven', 'Lilo - Bundled Up']
+
+Running gauntlet: 6 candidate(s) + baseline x 18 opponent(s) x 2 games = 252 games on 13 workers.
+  gauntlet 1/252 (0%)  0.0m elapsed  60000000000.0 games/min  ETA ~0m     gauntlet 2/252 (1%)  0.0m elapsed  514.9 games/min  ETA ~0m     gauntlet 3/252 (1%)  0.0m elapsed  383.1 games/min  ETA ~1m     gauntlet 4/252 (2%)  0.0m elapsed  429.0 games/min  ETA ~1m     gauntlet 5/252 (2%)  0.0m elapsed  462.3 games/min  ETA ~1m     gauntlet 6/252 (2%)  0.0m elapsed  511.5 games/min  ETA ~0m     gauntlet 7/252 (3%)  0.0m elapsed  460.5 games/min  ETA ~1m     gauntlet 8/252 (3%)  0.0m elapsed  479.3 games/min  ETA ~1m     gauntlet 9/252 (4%)  0.0m elapsed  482.9 games/min  ETA ~1m     gauntlet 10/252 (4%)  0.0m elapsed  528.9 games/min  ETA ~0m     gauntlet 11/252 (4%)  0.0m elapsed  534.9 games/min  ETA ~0m     gauntlet 12/252 (5%)  0.0m elapsed  565.6 games/min  ETA ~0m     gauntlet 13/252 (5%)  0.0m elapsed  597.8 games/min  ETA ~0m     gauntlet 14/252 (6%)  0.0m elapsed  592.8 games/min  ETA ~0m     gauntlet 15/252 (6%)  0.0m elapsed  626.8 games/min  ETA ~0m     gauntlet 16/252 (6%)  0.0m elapsed  638.8 games/min  ETA ~0m     gauntlet 17/252 (7%)  0.0m elapsed  667.6 games/min  ETA ~0m     gauntlet 18/252 (7%)  0.0m elapsed  624.3 games/min  ETA ~0m     gauntlet 19/252 (8%)  0.0m elapsed  638.3 games/min  ETA ~0m     gauntlet 20/252 (8%)  0.0m elapsed  623.3 games/min  ETA ~0m     gauntlet 21/252 (8%)  0.0m elapsed  610.6 games/min  ETA ~0m     gauntlet 22/252 (9%)  0.0m elapsed  631.5 games/min  ETA ~0m     gauntlet 23/252 (9%)  0.0m elapsed  638.9 games/min  ETA ~0m     gauntlet 24/252 (10%)  0.0m elapsed  663.6 games/min  ETA ~0m     gauntlet 25/252 (10%)  0.0m elapsed  635.9 games/min  ETA ~0m     gauntlet 26/252 (10%)  0.0m elapsed  634.9 games/min  ETA ~0m     gauntlet 27/252 (11%)  0.0m elapsed  630.8 games/min  ETA ~0m     gauntlet 28/252 (11%)  0.0m elapsed  630.9 games/min  ETA ~0m     gauntlet 29/252 (12%)  0.0m elapsed  653.1 games/min  ETA ~0m     gauntlet 30/252 (12%)  0.0m elapsed  659.4 games/min  ETA ~0m     gauntlet 31/252 (12%)  0.0m elapsed  678.9 games/min  ETA ~0m     gauntlet 32/252 (13%)  0.0m elapsed  695.4 games/min  ETA ~0m     gauntlet 33/252 (13%)  0.1m elapsed  615.5 games/min  ETA ~0m     gauntlet 34/252 (13%)  0.1m elapsed  617.4 games/min  ETA ~0m     gauntlet 35/252 (14%)  0.1m elapsed  634.6 games/min  ETA ~0m     gauntlet 36/252 (14%)  0.1m elapsed  622.5 games/min  ETA ~0m     gauntlet 37/252 (15%)  0.1m elapsed  639.1 games/min  ETA ~0m     gauntlet 38/252 (15%)  0.1m elapsed  637.0 games/min  ETA ~0m     gauntlet 39/252 (15%)  0.1m elapsed  645.2 games/min  ETA ~0m     gauntlet 40/252 (16%)  0.1m elapsed  657.7 games/min  ETA ~0m     gauntlet 41/252 (16%)  0.1m elapsed  655.5 games/min  ETA ~0m     gauntlet 42/252 (17%)  0.1m elapsed  655.1 games/min  ETA ~0m     gauntlet 43/252 (17%)  0.1m elapsed  637.5 games/min  ETA ~0m     gauntlet 44/252 (17%)  0.1m elapsed  642.2 games/min  ETA ~0m     gauntlet 45/252 (18%)  0.1m elapsed  655.7 games/min  ETA ~0m     gauntlet 46/252 (18%)  0.1m elapsed  663.5 games/min  ETA ~0m     gauntlet 47/252 (19%)  0.1m elapsed  675.0 games/min  ETA ~0m     gauntlet 48/252 (19%)  0.1m elapsed  683.6 games/min  ETA ~0m     gauntlet 49/252 (19%)  0.1m elapsed  676.2 games/min  ETA ~0m     gauntlet 50/252 (20%)  0.1m elapsed  673.4 games/min  ETA ~0m     gauntlet 51/252 (20%)  0.1m elapsed  647.5 games/min  ETA ~0m     gauntlet 52/252 (21%)  0.1m elapsed  657.6 games/min  ETA ~0m     gauntlet 53/252 (21%)  0.1m elapsed  658.7 games/min  ETA ~0m     gauntlet 54/252 (21%)  0.1m elapsed  646.1 games/min  ETA ~0m     gauntlet 55/252 (22%)  0.1m elapsed  657.1 games/min  ETA ~0m     gauntlet 56/252 (22%)  0.1m elapsed  669.0 games/min  ETA ~0m     gauntlet 57/252 (23%)  0.1m elapsed  661.7 games/min  ETA ~0m     gauntlet 58/252 (23%)  0.1m elapsed  672.6 games/min  ETA ~0m     gauntlet 59/252 (23%)  0.1m elapsed  681.8 games/min  ETA ~0m     gauntlet 60/252 (24%)  0.1m elapsed  683.9 games/min  ETA ~0m     gauntlet 61/252 (24%)  0.1m elapsed  677.9 games/min  ETA ~0m     gauntlet 62/252 (25%)  0.1m elapsed  682.7 games/min  ETA ~0m     gauntlet 63/252 (25%)  0.1m elapsed  680.9 games/min  ETA ~0m     gauntlet 64/252 (25%)  0.1m elapsed  684.1 games/min  ETA ~0m     gauntlet 65/252 (26%)  0.1m elapsed  691.4 games/min  ETA ~0m     gauntlet 66/252 (26%)  0.1m elapsed  699.7 games/min  ETA ~0m     gauntlet 67/252 (27%)  0.1m elapsed  710.0 games/min  ETA ~0m     gauntlet 68/252 (27%)  0.1m elapsed  715.2 games/min  ETA ~0m     gauntlet 69/252 (27%)  0.1m elapsed  692.8 games/min  ETA ~0m     gauntlet 70/252 (28%)  0.1m elapsed  673.4 games/min  ETA ~0m     gauntlet 71/252 (28%)  0.1m elapsed  677.8 games/min  ETA ~0m     gauntlet 72/252 (29%)  0.1m elapsed  686.4 games/min  ETA ~0m     gauntlet 73/252 (29%)  0.1m elapsed  693.5 games/min  ETA ~0m     gauntlet 74/252 (29%)  0.1m elapsed  697.7 games/min  ETA ~0m     gauntlet 75/252 (30%)  0.1m elapsed  705.3 games/min  ETA ~0m     gauntlet 76/252 (30%)  0.1m elapsed  705.4 games/min  ETA ~0m     gauntlet 77/252 (31%)  0.1m elapsed  697.8 games/min  ETA ~0m     gauntlet 78/252 (31%)  0.1m elapsed  699.0 games/min  ETA ~0m     gauntlet 79/252 (31%)  0.1m elapsed  696.0 games/min  ETA ~0m     gauntlet 80/252 (32%)  0.1m elapsed  675.9 games/min  ETA ~0m     gauntlet 81/252 (32%)  0.1m elapsed  678.0 games/min  ETA ~0m     gauntlet 82/252 (33%)  0.1m elapsed  682.9 games/min  ETA ~0m     gauntlet 83/252 (33%)  0.1m elapsed  683.5 games/min  ETA ~0m     gauntlet 84/252 (33%)  0.1m elapsed  687.3 games/min  ETA ~0m     gauntlet 85/252 (34%)  0.1m elapsed  695.4 games/min  ETA ~0m     gauntlet 86/252 (34%)  0.1m elapsed  688.7 games/min  ETA ~0m     gauntlet 87/252 (35%)  0.1m elapsed  681.3 games/min  ETA ~0m     gauntlet 88/252 (35%)  0.1m elapsed  679.4 games/min  ETA ~0m     gauntlet 89/252 (35%)  0.1m elapsed  676.5 games/min  ETA ~0m     gauntlet 90/252 (36%)  0.1m elapsed  671.8 games/min  ETA ~0m     gauntlet 91/252 (36%)  0.1m elapsed  676.4 games/min  ETA ~0m     gauntlet 92/252 (37%)  0.1m elapsed  679.9 games/min  ETA ~0m     gauntlet 93/252 (37%)  0.1m elapsed  677.3 games/min  ETA ~0m     gauntlet 94/252 (37%)  0.1m elapsed  684.5 games/min  ETA ~0m     gauntlet 95/252 (38%)  0.1m elapsed  689.8 games/min  ETA ~0m     gauntlet 96/252 (38%)  0.1m elapsed  696.2 games/min  ETA ~0m     gauntlet 97/252 (38%)  0.1m elapsed  686.5 games/min  ETA ~0m     gauntlet 98/252 (39%)  0.1m elapsed  687.2 games/min  ETA ~0m     gauntlet 99/252 (39%)  0.1m elapsed  692.4 games/min  ETA ~0m     gauntlet 100/252 (40%)  0.1m elapsed  694.9 games/min  ETA ~0m     gauntlet 101/252 (40%)  0.1m elapsed  701.2 games/min  ETA ~0m     gauntlet 102/252 (40%)  0.1m elapsed  693.4 games/min  ETA ~0m     gauntlet 103/252 (41%)  0.1m elapsed  693.5 games/min  ETA ~0m     gauntlet 104/252 (41%)  0.2m elapsed  693.3 games/min  ETA ~0m     gauntlet 105/252 (42%)  0.2m elapsed  693.6 games/min  ETA ~0m     gauntlet 106/252 (42%)  0.2m elapsed  690.3 games/min  ETA ~0m     gauntlet 107/252 (42%)  0.2m elapsed  687.4 games/min  ETA ~0m     gauntlet 108/252 (43%)  0.2m elapsed  681.8 games/min  ETA ~0m     gauntlet 109/252 (43%)  0.2m elapsed  685.4 games/min  ETA ~0m     gauntlet 110/252 (44%)  0.2m elapsed  691.2 games/min  ETA ~0m     gauntlet 111/252 (44%)  0.2m elapsed  691.0 games/min  ETA ~0m     gauntlet 112/252 (44%)  0.2m elapsed  694.3 games/min  ETA ~0m     gauntlet 113/252 (45%)  0.2m elapsed  693.9 games/min  ETA ~0m     gauntlet 114/252 (45%)  0.2m elapsed  691.1 games/min  ETA ~0m     gauntlet 115/252 (46%)  0.2m elapsed  687.0 games/min  ETA ~0m     gauntlet 116/252 (46%)  0.2m elapsed  691.2 games/min  ETA ~0m     gauntlet 117/252 (46%)  0.2m elapsed  687.6 games/min  ETA ~0m     gauntlet 118/252 (47%)  0.2m elapsed  685.7 games/min  ETA ~0m     gauntlet 119/252 (47%)  0.2m elapsed  680.5 games/min  ETA ~0m     gauntlet 120/252 (48%)  0.2m elapsed  682.9 games/min  ETA ~0m     gauntlet 121/252 (48%)  0.2m elapsed  687.1 games/min  ETA ~0m     gauntlet 122/252 (48%)  0.2m elapsed  684.4 games/min  ETA ~0m     gauntlet 123/252 (49%)  0.2m elapsed  686.5 games/min  ETA ~0m     gauntlet 124/252 (49%)  0.2m elapsed  689.0 games/min  ETA ~0m     gauntlet 125/252 (50%)  0.2m elapsed  689.3 games/min  ETA ~0m     gauntlet 126/252 (50%)  0.2m elapsed  683.0 games/min  ETA ~0m     gauntlet 127/252 (50%)  0.2m elapsed  688.0 games/min  ETA ~0m     gauntlet 128/252 (51%)  0.2m elapsed  684.0 games/min  ETA ~0m     gauntlet 129/252 (51%)  0.2m elapsed  687.5 games/min  ETA ~0m     gauntlet 130/252 (52%)  0.2m elapsed  690.6 games/min  ETA ~0m     gauntlet 131/252 (52%)  0.2m elapsed  695.5 games/min  ETA ~0m     gauntlet 132/252 (52%)  0.2m elapsed  697.7 games/min  ETA ~0m     gauntlet 133/252 (53%)  0.2m elapsed  702.8 games/min  ETA ~0m     gauntlet 134/252 (53%)  0.2m elapsed  686.3 games/min  ETA ~0m     gauntlet 135/252 (54%)  0.2m elapsed  690.1 games/min  ETA ~0m     gauntlet 136/252 (54%)  0.2m elapsed  686.1 games/min  ETA ~0m     gauntlet 137/252 (54%)  0.2m elapsed  681.9 games/min  ETA ~0m     gauntlet 138/252 (55%)  0.2m elapsed  678.7 games/min  ETA ~0m     gauntlet 139/252 (55%)  0.2m elapsed  680.6 games/min  ETA ~0m     gauntlet 140/252 (56%)  0.2m elapsed  677.7 games/min  ETA ~0m     gauntlet 141/252 (56%)  0.2m elapsed  676.1 games/min  ETA ~0m     gauntlet 142/252 (56%)  0.2m elapsed  679.4 games/min  ETA ~0m     gauntlet 143/252 (57%)  0.2m elapsed  680.7 games/min  ETA ~0m     gauntlet 144/252 (57%)  0.2m elapsed  679.7 games/min  ETA ~0m     gauntlet 145/252 (58%)  0.2m elapsed  683.4 games/min  ETA ~0m     gauntlet 146/252 (58%)  0.2m elapsed  686.9 games/min  ETA ~0m     gauntlet 147/252 (58%)  0.2m elapsed  691.0 games/min  ETA ~0m     gauntlet 148/252 (59%)  0.2m elapsed  695.1 games/min  ETA ~0m     gauntlet 149/252 (59%)  0.2m elapsed  684.1 games/min  ETA ~0m     gauntlet 150/252 (60%)  0.2m elapsed  688.2 games/min  ETA ~0m     gauntlet 151/252 (60%)  0.2m elapsed  687.4 games/min  ETA ~0m     gauntlet 152/252 (60%)  0.2m elapsed  686.0 games/min  ETA ~0m     gauntlet 153/252 (61%)  0.2m elapsed  680.1 games/min  ETA ~0m     gauntlet 154/252 (61%)  0.2m elapsed  683.6 games/min  ETA ~0m     gauntlet 155/252 (62%)  0.2m elapsed  687.9 games/min  ETA ~0m     gauntlet 156/252 (62%)  0.2m elapsed  689.7 games/min  ETA ~0m     gauntlet 157/252 (62%)  0.2m elapsed  691.3 games/min  ETA ~0m     gauntlet 158/252 (63%)  0.2m elapsed  694.1 games/min  ETA ~0m     gauntlet 159/252 (63%)  0.2m elapsed  690.7 games/min  ETA ~0m     gauntlet 160/252 (63%)  0.2m elapsed  691.7 games/min  ETA ~0m     gauntlet 161/252 (64%)  0.2m elapsed  682.5 games/min  ETA ~0m     gauntlet 162/252 (64%)  0.2m elapsed  681.4 games/min  ETA ~0m     gauntlet 163/252 (65%)  0.2m elapsed  684.5 games/min  ETA ~0m     gauntlet 164/252 (65%)  0.2m elapsed  688.3 games/min  ETA ~0m     gauntlet 165/252 (65%)  0.2m elapsed  684.0 games/min  ETA ~0m     gauntlet 166/252 (66%)  0.2m elapsed  678.3 games/min  ETA ~0m     gauntlet 167/252 (66%)  0.2m elapsed  680.5 games/min  ETA ~0m     gauntlet 168/252 (67%)  0.2m elapsed  680.8 games/min  ETA ~0m     gauntlet 169/252 (67%)  0.2m elapsed  684.4 games/min  ETA ~0m     gauntlet 170/252 (67%)  0.2m elapsed  681.4 games/min  ETA ~0m     gauntlet 171/252 (68%)  0.2m elapsed  684.0 games/min  ETA ~0m     gauntlet 172/252 (68%)  0.3m elapsed  679.7 games/min  ETA ~0m     gauntlet 173/252 (69%)  0.3m elapsed  680.8 games/min  ETA ~0m     gauntlet 174/252 (69%)  0.3m elapsed  681.3 games/min  ETA ~0m     gauntlet 175/252 (69%)  0.3m elapsed  684.7 games/min  ETA ~0m     gauntlet 176/252 (70%)  0.3m elapsed  687.7 games/min  ETA ~0m     gauntlet 177/252 (70%)  0.3m elapsed  677.3 games/min  ETA ~0m     gauntlet 178/252 (71%)  0.3m elapsed  676.7 games/min  ETA ~0m     gauntlet 179/252 (71%)  0.3m elapsed  678.6 games/min  ETA ~0m     gauntlet 180/252 (71%)  0.3m elapsed  678.4 games/min  ETA ~0m     gauntlet 181/252 (72%)  0.3m elapsed  675.5 games/min  ETA ~0m     gauntlet 182/252 (72%)  0.3m elapsed  678.1 games/min  ETA ~0m     gauntlet 183/252 (73%)  0.3m elapsed  679.1 games/min  ETA ~0m     gauntlet 184/252 (73%)  0.3m elapsed  682.5 games/min  ETA ~0m     gauntlet 185/252 (73%)  0.3m elapsed  675.7 games/min  ETA ~0m     gauntlet 186/252 (74%)  0.3m elapsed  678.6 games/min  ETA ~0m     gauntlet 187/252 (74%)  0.3m elapsed  679.7 games/min  ETA ~0m     gauntlet 188/252 (75%)  0.3m elapsed  682.3 games/min  ETA ~0m     gauntlet 189/252 (75%)  0.3m elapsed  684.8 games/min  ETA ~0m     gauntlet 190/252 (75%)  0.3m elapsed  687.7 games/min  ETA ~0m     gauntlet 191/252 (76%)  0.3m elapsed  688.9 games/min  ETA ~0m     gauntlet 192/252 (76%)  0.3m elapsed  690.4 games/min  ETA ~0m     gauntlet 193/252 (77%)  0.3m elapsed  680.4 games/min  ETA ~0m     gauntlet 194/252 (77%)  0.3m elapsed  681.3 games/min  ETA ~0m     gauntlet 195/252 (77%)  0.3m elapsed  684.7 games/min  ETA ~0m     gauntlet 196/252 (78%)  0.3m elapsed  676.8 games/min  ETA ~0m     gauntlet 197/252 (78%)  0.3m elapsed  678.3 games/min  ETA ~0m     gauntlet 198/252 (79%)  0.3m elapsed  681.2 games/min  ETA ~0m     gauntlet 199/252 (79%)  0.3m elapsed  684.3 games/min  ETA ~0m     gauntlet 200/252 (79%)  0.3m elapsed  686.0 games/min  ETA ~0m     gauntlet 201/252 (80%)  0.3m elapsed  687.5 games/min  ETA ~0m     gauntlet 202/252 (80%)  0.3m elapsed  687.4 games/min  ETA ~0m     gauntlet 203/252 (81%)  0.3m elapsed  681.6 games/min  ETA ~0m     gauntlet 204/252 (81%)  0.3m elapsed  681.9 games/min  ETA ~0m     gauntlet 205/252 (81%)  0.3m elapsed  683.9 games/min  ETA ~0m     gauntlet 206/252 (82%)  0.3m elapsed  683.9 games/min  ETA ~0m     gauntlet 207/252 (82%)  0.3m elapsed  684.6 games/min  ETA ~0m     gauntlet 208/252 (83%)  0.3m elapsed  680.9 games/min  ETA ~0m     gauntlet 209/252 (83%)  0.3m elapsed  675.0 games/min  ETA ~0m     gauntlet 210/252 (83%)  0.3m elapsed  677.6 games/min  ETA ~0m     gauntlet 211/252 (84%)  0.3m elapsed  678.2 games/min  ETA ~0m     gauntlet 212/252 (84%)  0.3m elapsed  680.0 games/min  ETA ~0m     gauntlet 213/252 (85%)  0.3m elapsed  682.1 games/min  ETA ~0m     gauntlet 214/252 (85%)  0.3m elapsed  684.5 games/min  ETA ~0m     gauntlet 215/252 (85%)  0.3m elapsed  685.8 games/min  ETA ~0m     gauntlet 216/252 (86%)  0.3m elapsed  683.8 games/min  ETA ~0m     gauntlet 217/252 (86%)  0.3m elapsed  684.8 games/min  ETA ~0m     gauntlet 218/252 (87%)  0.3m elapsed  680.9 games/min  ETA ~0m     gauntlet 219/252 (87%)  0.3m elapsed  683.1 games/min  ETA ~0m     gauntlet 220/252 (87%)  0.3m elapsed  685.0 games/min  ETA ~0m     gauntlet 221/252 (88%)  0.3m elapsed  687.5 games/min  ETA ~0m     gauntlet 222/252 (88%)  0.3m elapsed  688.2 games/min  ETA ~0m     gauntlet 223/252 (88%)  0.3m elapsed  690.9 games/min  ETA ~0m     gauntlet 224/252 (89%)  0.3m elapsed  688.9 games/min  ETA ~0m     gauntlet 225/252 (89%)  0.3m elapsed  689.3 games/min  ETA ~0m     gauntlet 226/252 (90%)  0.3m elapsed  684.3 games/min  ETA ~0m     gauntlet 227/252 (90%)  0.3m elapsed  687.0 games/min  ETA ~0m     gauntlet 228/252 (90%)  0.3m elapsed  689.3 games/min  ETA ~0m     gauntlet 229/252 (91%)  0.3m elapsed  687.9 games/min  ETA ~0m     gauntlet 230/252 (91%)  0.3m elapsed  688.7 games/min  ETA ~0m     gauntlet 231/252 (92%)  0.3m elapsed  688.8 games/min  ETA ~0m     gauntlet 232/252 (92%)  0.3m elapsed  691.6 games/min  ETA ~0m     gauntlet 233/252 (92%)  0.3m elapsed  685.8 games/min  ETA ~0m     gauntlet 234/252 (93%)  0.3m elapsed  688.0 games/min  ETA ~0m     gauntlet 235/252 (93%)  0.3m elapsed  689.9 games/min  ETA ~0m     gauntlet 236/252 (94%)  0.3m elapsed  688.1 games/min  ETA ~0m     gauntlet 237/252 (94%)  0.3m elapsed  689.2 games/min  ETA ~0m     gauntlet 238/252 (94%)  0.3m elapsed  691.1 games/min  ETA ~0m     gauntlet 239/252 (95%)  0.3m elapsed  692.1 games/min  ETA ~0m     gauntlet 240/252 (95%)  0.4m elapsed  685.1 games/min  ETA ~0m     gauntlet 241/252 (96%)  0.4m elapsed  686.3 games/min  ETA ~0m     gauntlet 242/252 (96%)  0.4m elapsed  684.9 games/min  ETA ~0m     gauntlet 243/252 (96%)  0.4m elapsed  687.5 games/min  ETA ~0m     gauntlet 244/252 (97%)  0.4m elapsed  688.0 games/min  ETA ~0m     gauntlet 245/252 (97%)  0.4m elapsed  688.7 games/min  ETA ~0m     gauntlet 246/252 (98%)  0.4m elapsed  689.0 games/min  ETA ~0m     gauntlet 247/252 (98%)  0.4m elapsed  691.3 games/min  ETA ~0m     gauntlet 248/252 (98%)  0.4m elapsed  692.3 games/min  ETA ~0m     gauntlet 249/252 (99%)  0.4m elapsed  694.5 games/min  ETA ~0m     gauntlet 250/252 (99%)  0.4m elapsed  689.5 games/min  ETA ~0m     gauntlet 251/252 (100%)  0.4m elapsed  687.4 games/min  ETA ~0m     gauntlet 252/252 (100%)  0.4m elapsed  689.7 games/min  ETA ~0m     gauntlet 252/252 (100%)  0.4m elapsed  689.6 games/min  ETA ~0m     gauntlet 252/252 (100%)  0.4m elapsed  688.8 games/min  ETA ~0m   
+==============================================================================
+GAUNTLET: candidate cuts vs. a field of opponent decks
+==============================================================================
+The studied deck is played by a weaker pilot (pilot=mistake:0.1); its opponents are not.
+Early stopping: no look at this game count; every game was played.
+
+Baseline Deck A win rate per opponent (play = Deck A went first, draw = second):
+                                                       all   play   draw
+    vs set14meta_amber-amethyst_merida                  0%     0%     0%   (n=2)
+    vs set14meta_amber-amethyst_midrange                0%     0%     0%   (n=2)
+    vs set14meta_amber-emerald_aggro                   50%     0%   100%   (n=2)
+    vs set14meta_amber-emerald_circle                  50%     0%   100%   (n=2)
+    vs set14meta_amber-ruby_actions                     0%     0%     0%   (n=2)
+    vs set14meta_amber-sapphire_detectives              0%     0%     0%   (n=2)
+    vs set14meta_amber-sapphire_princesses              0%     0%     0%   (n=2)
+    vs set14meta_amber-steel_aggro                      0%     0%     0%   (n=2)
+    vs set14meta_amber-steel_lilo-stitch-song          50%     0%   100%   (n=2)
+    vs set14meta_amethyst-emerald_retro                50%     0%   100%   (n=2)
+    vs set14meta_amethyst-ruby_midrange                50%   100%     0%   (n=2)
+    vs set14meta_amethyst-steel_midrange                0%     0%     0%   (n=2)
+    vs set14meta_amethyst-steel_shere-khan              0%     0%     0%   (n=2)
+    vs set14meta_emerald-ruby_actions                  50%     0%   100%   (n=2)
+    vs set14meta_emerald-sapphire_mickey-and-minnie    50%     0%   100%   (n=2)
+    vs set14meta_emerald-steel_evasive                  0%     0%     0%   (n=2)
+    vs set14meta_emerald-steel_midrange                 0%     0%     0%   (n=2)
+    vs set14meta_ruby-steel_locations                  50%   100%     0%   (n=2)
+    FIELD MEAN                                         22%    11%    33%
+
+CANDIDATE CUTS (delta = win rate WITHOUT the card minus baseline)
+  Positive mean = cutting helps on average. worst = weakest matchup.
+  play / draw = the mean delta when Deck A went first / second.
+  n = games completed for that candidate (per opponent).
+
+  cut this card                        mean  worst   play   draw   per-opponent deltas
+  --------------------------------------------------------------------------
+  Zootopia - Police Headquarters        +0%   -50%    +6%    -6%     +0   +0  -50   +0   +0  +50   +0   +0   +0  +50   +0   +0   +0  +50  -50   +0   +0  -50  n=2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2
+  Fat Cat's Club - Seedy Headquarter    -3%   -50%    +0%    -6%     +0   +0  -50   +0  +50   +0   +0   +0   +0   +0   +0   +0   +0   +0   +0   +0   +0  -50  n=2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2
+  Rivera Family Photo                   -6%   -50%   -11%    +0%     +0   +0  -50   +0  +50   +0   +0   +0   +0  -50  -50   +0  +50   +0  -50   +0   +0   +0  n=2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2
+  Lilo - Bundled Up                     -6%   -50%    -6%    -6%     +0  +50  -50  -50  +50   +0   +0   +0  -50   +0   +0   +0  +50  -50  -50   +0   +0   +0  n=2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2
+  Strength of a Raging Fire            -11%   -50%   -11%   -11%     +0   +0  -50   +0   +0   +0   +0   +0   +0   +0  -50   +0   +0   +0  -50   +0   +0  -50  n=2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2
+  Diablo - Watchful Raven              -14%   -50%   -11%   -17%     +0   +0  -50   +0   +0   +0   +0   +0   +0  -50  -50   +0   +0   +0  -50   +0   +0  -50  n=2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2/2
+
+  Columns after 'draw' are per-opponent, in this order:
+    1:set14meta_amber-amethyst_merida | 2:set14meta_amber-amethyst_midrange | 3:set14meta_amber-emerald_aggro | 4:set14meta_amber-emerald_circle | 5:set14meta_amber-ruby_actions | 6:set14meta_amber-sapphire_detectives | 7:set14meta_amber-sapphire_princesses | 8:set14meta_amber-steel_aggro | 9:set14meta_amber-steel_lilo-stitch-song | 10:set14meta_amethyst-emerald_retro | 11:set14meta_amethyst-ruby_midrange | 12:set14meta_amethyst-steel_midrange | 13:set14meta_amethyst-steel_shere-khan | 14:set14meta_emerald-ruby_actions | 15:set14meta_emerald-sapphire_mickey-and-minnie | 16:set14meta_emerald-steel_evasive | 17:set14meta_emerald-steel_midrange | 18:set14meta_ruby-steel_locations
+
+NOTE: a 'universal cut' helps on average and doesn't badly hurt any single
+matchup. Confirm the top candidates with a larger --games run before
+committing, and remember cuts are tested one at a time (interactions
+between two cuts are not captured).
+
+(report written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/cuts.txt)
+
+(gauntlet took 23s on 13 workers)
+=== DONE. champion: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/champion.txt   report: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/final.md [2026-12-29 22:08:42]
+4 Beast - Snowfield Troublemaker
+4 Castle Wyvern - Above the Clouds
+4 Diablo - Watchful Raven
+4 Inner Strength
+4 Jebidiah Farnsworth - Cookie
+4 Khan Stadium - State of the Art
+4 Lilo - Bundled Up
+4 Raya - Determined Explorer
+4 Remote Inklands - Desert Ruins
+4 Rivera Family Photo
+4 Strength of a Raging Fire
+4 Zootopia - Police Headquarters
+3 Fat Cat's Club - Seedy Headquarters
+3 John Silver - Greedy Treasure Seeker
+3 Randall Boggs - Envious Coworker
+3 The Game's Afoot!

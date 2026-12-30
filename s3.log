@@ -1,0 +1,66 @@
+Evolving a 60-card deck from /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/pool.txt
+  field: /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_merida.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald_circle.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_detectives.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-sapphire_princesses.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-steel_aggro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-steel_lilo-stitch-song.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-emerald_retro.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-ruby_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amethyst-steel_shere-khan.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-ruby_actions.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-sapphire_mickey-and-minnie.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-steel_evasive.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_emerald-steel_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_ruby-steel_locations.txt
+  1 generations x 8 population, 2 games/matchup on 13 workers
+Pool: 35 unique legal cards (capacity 140 >= 60 required)
+CONFIG  t=2026-12-29 22:05:56  pool_cards=35  field_decks=18  field=set14meta_amber-amethyst_merida.txt;set14meta_amber-amethyst_midrange.txt;set14meta_amber-emerald_aggro.txt;set14meta_amber-emerald_circle.txt;set14meta_amber-ruby_actions.txt;set14meta_amber-sapphire_detectives.txt;set14meta_amber-sapphire_princesses.txt;set14meta_amber-steel_aggro.txt;set14meta_amber-steel_lilo-stitch-song.txt;set14meta_amethyst-emerald_retro.txt;set14meta_amethyst-ruby_midrange.txt;set14meta_amethyst-steel_midrange.txt;set14meta_amethyst-steel_shere-khan.txt;set14meta_emerald-ruby_actions.txt;set14meta_emerald-sapphire_mickey-and-minnie.txt;set14meta_emerald-steel_evasive.txt;set14meta_emerald-steel_midrange.txt;set14meta_ruby-steel_locations.txt  inks=Ruby,Steel  pop=8  generations=1  elite=2  games=2  policy=mcts  fit_iters=4  verify_top=4  verify_games=0  verify_iters=100  workers=13  seed=0  min_songs=0  min_one_drops=0  max_uninkable=12  forced=Beast - Snowfield Troublemaker:4  games_per_gen=288  robust=target=0.55;lambda=1.0  pilot=pilot=mistake:0.1  seed_decks=s2_top_1.txt;s2_top_2.txt;s2_top_3.txt;s2_top_best.txt
+seed deck s2_top_1.txt: enters the search unchanged
+seed deck s2_top_2.txt: enters the search unchanged
+seed deck s2_top_3.txt: enters the search unchanged
+seed deck s2_top_best.txt: same as an earlier seed deck, skipped
+PROGRESS  t=2026-12-29 22:05:56  event=gen_start  gen=0  of=1  pop=8  games_this_gen=288
+PROGRESS  t=2026-12-29 22:06:21  event=gen_end  gen=0  of=1  elapsed_s=25  games_per_s=11.60  best=41.7  mean=3.8  best_so_far=41.7  spread=27.4  best_win_rate=58.3%  best_on_play=55.6%  best_on_draw=61.1%  mean_win_rate=33.0%  mean_on_play=36.1%  mean_on_draw=29.9%  distinct_genomes=8  distinct_cards=34  eta_min=0
+  gen  0/1  best score 42, wins 58% (play 56%, draw 61%)  |  average score 4, wins 33%  (pop 8, 2 games/matchup)
+PROGRESS  t=2026-12-29 22:06:21  event=checkpoint  gen_saved=1  path=/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s3.ck
+PROGRESS  t=2026-12-29 22:06:42  event=final_scoring  status=computed_cached
+
+==========================================================================
+DECKBUILD RESULT (not verified)
+==========================================================================
+
+Search fitness: mcts @ 2 games/opponent
+Verification:   none. The numbers below are from the search's own games, so the top
+                decks look better than they are.
+Field:          set14meta_amber-amethyst_merida.txt, set14meta_amber-amethyst_midrange.txt, set14meta_amber-emerald_aggro.txt, set14meta_amber-emerald_circle.txt, set14meta_amber-ruby_actions.txt, set14meta_amber-sapphire_detectives.txt, set14meta_amber-sapphire_princesses.txt, set14meta_amber-steel_aggro.txt, set14meta_amber-steel_lilo-stitch-song.txt, set14meta_amethyst-emerald_retro.txt, set14meta_amethyst-ruby_midrange.txt, set14meta_amethyst-steel_midrange.txt, set14meta_amethyst-steel_shere-khan.txt, set14meta_emerald-ruby_actions.txt, set14meta_emerald-sapphire_mickey-and-minnie.txt, set14meta_emerald-steel_evasive.txt, set14meta_emerald-steel_midrange.txt, set14meta_ruby-steel_locations.txt
+
+Finalists vs. the field (36 games each):
+      score  win rate  on the play  on the draw
+  1.   38.1     52.8%        55.6%        50.0%   (16 unique cards)
+  2.   38.1     52.8%        44.4%        61.1%   (16 unique cards)
+  3.   37.5     50.0%        38.9%        61.1%   (17 unique cards)
+  4.   26.9     47.2%        44.4%        50.0%   (17 unique cards)
+  score = win rate minus 1 x the average shortfall below 55% per matchup.
+  The search ranks decks by it. It is not a win rate.
+
+CHAMPION DECKLIST (60 cards):
+  4 Beast - Snowfield Troublemaker  [Ruby 2]
+  4 Diablo - Watchful Raven  [Ruby 2]
+  4 Fat Cat's Club - Seedy Headquarters  [Steel 3]
+  4 Jebidiah Farnsworth - Cookie  [Ruby 2]
+  4 John Silver - Greedy Treasure Seeker  [Steel 3]
+  4 Khan Stadium - State of the Art  [Ruby 1]
+  4 Lilo - Bundled Up  [Steel 2]
+  4 Randall Boggs - Envious Coworker  [Ruby 2]
+  4 Remote Inklands - Desert Ruins  [Ruby 2]
+  4 Rivera Family Photo  [Ruby 1]
+  4 The Game's Afoot!  [Steel 2]
+  4 Zootopia - Police Headquarters  [Steel 1]
+  3 Dash Parr - Super Fast  [Ruby 5]
+  3 Flash - Efficient Clerk  [Steel 2]
+  3 Inner Strength  [Ruby 1]
+  3 Raya - Determined Explorer  [Steel 1]
+
+  total: 60 cards, inks: ['Ruby', 'Steel']
+  songs: 0 (floor 0)
+  1-cost permanents: 15 (floor 0)
+  uninkable: 11 (max 12)
+  curve: 1:18  2:31  3:8  5:3
+
+CAVEATS
+  * This is a local optimum tuned to THIS field. A deck that beats these
+    opponents may fold to a different one. Re-run with a wider field.
+  * Confirm the champion with `gauntlet` before trusting it, and use
+    `analyze` to check its curve and loss patterns.
+
+Champion decklist written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_smoke/s3_ga.txt
+
+(deckbuild took 47s)
