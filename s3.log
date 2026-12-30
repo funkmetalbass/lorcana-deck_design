@@ -8,3 +8,7 @@ seed deck s2_top_2.txt: enters the search unchanged
 seed deck s2_top_3.txt: enters the search unchanged
 seed deck s2_top_best.txt: enters the search unchanged
 PROGRESS  t=2026-12-30 13:20:42  event=gen_start  gen=0  of=6  pop=24  games_this_gen=3456
+PROGRESS  t=2026-12-30 13:46:05  event=gen_end  gen=0  of=6  elapsed_s=1523  games_per_s=2.27  best=21.4  mean=-4.0  best_so_far=21.4  spread=19.1  best_win_rate=41.0%  best_on_play=52.8%  best_on_draw=29.2%  mean_win_rate=26.9%  mean_on_play=36.2%  mean_on_draw=17.5%  distinct_genomes=23  distinct_cards=35  eta_min=127
+  gen  0/6  best score 21, wins 41% (play 53%, draw 29%)  |  average score -4, wins 27%  (pop 24, 8 games/matchup)
+PROGRESS  t=2026-12-30 13:46:05  event=checkpoint  gen_saved=1  path=/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s3.ck
+PROGRESS  t=2026-12-30 13:46:05  event=gen_start  gen=1  of=6  pop=24  games_this_gen=3456
