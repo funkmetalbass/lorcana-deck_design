@@ -1,6 +1,6 @@
-# rs_locations on Joe-ASUS-Zenbook14: running
+# rs_locations on Joe-ASUS-Zenbook14: STOPPED by hand or shutdown
 
-- Updated: 2026-12-30 03:17:47 EST
+- Updated: 2026-12-30 06:46:44 EST
 - Command: `scripts/run_rs_locations.sh`
 - Code: fdf436f
 
