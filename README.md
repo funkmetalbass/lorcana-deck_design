@@ -1,11 +1,16 @@
-# rs_locations_carlfix on Joe-ASUS-Zenbook14: running
+# rs_locations_carlfix on Joe-ASUS-Zenbook14: STOPPED by hand or shutdown
 
-- Updated: 2026-12-30 08:36:53 EST
+- Updated: 2026-12-30 08:55:35 EST
 - Command: `scripts/run_rs_locations.sh`
 - Code: f17178d
-- Last sign of progress: 43 min ago
-- Load: 1.06 1.04 1.45; free memory: 24.4 GB
-- Processes in the run: 16, 1 of them computing
+- Last sign of progress: 0 min ago
+- Load: 1.66 1.68 1.52; free memory: 22.4 GB
+- Processes in the run: 0, 0 of them computing
+
+## Watchdog
+```
+[run_and_push 2026-12-30 08:55:34] stopping
+```
 
 ## Steps
 ```
@@ -29,4 +34,6 @@ OK   /home/funkmetalbass/git_projects/lorcana-deck_design/seeds/ruby-steel_locat
 the studied decks are played by a weaker pilot: pilot=mistake:0.1
 early stopping: rounds of 10 games per matchup; looks at 20, 30; z = 1.96
   games 0-9: 2 deck(s) active, 360 played (360 this run)  504s elapsed
+/home/funkmetalbass/miniforge3/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown: {'/mp-7yxviur9', '/mp-m2h12w4o', '/mp-frkfc_ms', '/mp-enbowhiw', '/mp-az384vde', '/mp-4e50k07k'}
+  warnings.warn(
 ```
