@@ -50,3 +50,60 @@ PROGRESS  t=2026-12-30 12:50:16  event=gen_end  gen=10  of=12  elapsed_s=923  ga
   gen 10/12  best score 32, wins 47% (play 56%, draw 39%)  |  average score 12, wins 36%  (pop 40, 6 games/matchup)
 PROGRESS  t=2026-12-30 12:50:16  event=checkpoint  gen_saved=11  path=/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s2.ck
 PROGRESS  t=2026-12-30 12:50:16  event=gen_start  gen=11  of=12  pop=40  games_this_gen=4320
+PROGRESS  t=2026-12-30 13:05:34  event=gen_end  gen=11  of=12  elapsed_s=917  games_per_s=4.71  best=27.6  mean=7.7  best_so_far=44.4  spread=10.7  best_win_rate=42.6%  best_on_play=46.3%  best_on_draw=38.9%  mean_win_rate=33.1%  mean_on_play=39.2%  mean_on_draw=27.1%  distinct_genomes=40  distinct_cards=35  eta_min=0
+  gen 11/12  best score 28, wins 43% (play 46%, draw 39%)  |  average score 8, wins 33%  (pop 40, 6 games/matchup)
+PROGRESS  t=2026-12-30 13:05:34  event=checkpoint  gen_saved=12  path=/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s2.ck
+PROGRESS  t=2026-12-30 13:20:42  event=final_scoring  status=computed_cached
+
+==========================================================================
+DECKBUILD RESULT (not verified)
+==========================================================================
+
+Search fitness: mcts @ 6 games/opponent
+Verification:   none. The numbers below are from the search's own games, so the top
+                decks look better than they are.
+Field:          set14meta_amber-amethyst_merida.txt, set14meta_amber-amethyst_midrange.txt, set14meta_amber-emerald_aggro.txt, set14meta_amber-emerald_circle.txt, set14meta_amber-ruby_actions.txt, set14meta_amber-sapphire_detectives.txt, set14meta_amber-sapphire_princesses.txt, set14meta_amber-steel_aggro.txt, set14meta_amber-steel_lilo-stitch-song.txt, set14meta_amethyst-emerald_retro.txt, set14meta_amethyst-ruby_midrange.txt, set14meta_amethyst-steel_midrange.txt, set14meta_amethyst-steel_shere-khan.txt, set14meta_emerald-ruby_actions.txt, set14meta_emerald-sapphire_mickey-and-minnie.txt, set14meta_emerald-steel_evasive.txt, set14meta_emerald-steel_midrange.txt, set14meta_ruby-steel_locations.txt
+
+Finalists vs. the field (108 games each):
+      score  win rate  on the play  on the draw
+  1.   31.2     48.1%        50.0%        46.3%   (18 unique cards)
+  2.   30.6     47.2%        51.9%        42.6%   (15 unique cards)
+  3.   28.4     46.3%        57.4%        35.2%   (15 unique cards)
+  score = win rate minus 1 x the average shortfall below 55% per matchup.
+  The search ranks decks by it. It is not a win rate.
+
+CHAMPION DECKLIST (60 cards):
+  4 Beast - Snowfield Troublemaker  [Ruby 2]
+  4 Beast's Castle - Winter Gardens  [Ruby 1]
+  4 Dash Parr - Dodgeball Dynamo  [Ruby 1]
+  4 Dash Parr - Super Fast  [Ruby 5]
+  4 Flash - Efficient Clerk  [Steel 2]
+  4 Jebidiah Farnsworth - Cookie  [Ruby 2]
+  4 Raya - Determined Explorer  [Steel 1]
+  4 Remote Inklands - Desert Ruins  [Ruby 2]
+  4 Zootopia - Police Headquarters  [Steel 1]
+  3 Castle Wyvern - Above the Clouds  [Steel 2]
+  3 Diablo - Watchful Raven  [Ruby 2]
+  3 John Silver - Greedy Treasure Seeker  [Steel 3]
+  3 Khan Stadium - State of the Art  [Ruby 1]
+  3 Lilo - Bundled Up  [Steel 2]
+  3 Winterspell  [Steel 1]
+  2 Fat Cat's Club - Seedy Headquarters  [Steel 3]
+  2 Illuminary Tunnels - Linked Caverns  [Steel 3]
+  2 You Broke My Smolder  [Steel 1]
+
+  total: 60 cards, inks: ['Ruby', 'Steel']
+  songs: 0 (floor 0)
+  1-cost permanents: 19 (floor 0)
+  uninkable: 12 (max 12)
+  curve: 1:24  2:25  3:7  5:4
+
+CAVEATS
+  * This is a local optimum tuned to THIS field. A deck that beats these
+    opponents may fold to a different one. Re-run with a wider field.
+  * Confirm the champion with `gauntlet` before trusting it, and use
+    `analyze` to check its curve and loss patterns.
+
+Champion decklist written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s2_ga.txt
+
+(deckbuild took 12238s)
