@@ -1,10 +1,10 @@
 # rs_locations_carlfix on Joe-ASUS-Zenbook14: running
 
-- Updated: 2026-12-30 11:23:27 EST
+- Updated: 2026-12-30 11:53:33 EST
 - Command: `scripts/run_rs_locations.sh`
 - Code: b2abe44
 - Last sign of progress: 5 min ago
-- Load: 12.15 12.13 12.05; free memory: 22.6 GB
+- Load: 12.13 12.11 12.09; free memory: 22.6 GB
 - Processes in the run: 19, 12 of them computing
 
 ## Steps
@@ -78,19 +78,6 @@ mean 32.2% (on the play 42.8%, on the draw 21.7%) | worst 7.5% vs amber-emerald_
 
 ## Last output
 ```
-| emerald-steel_evasive | 15.0% ⚠ | 7%–29% | 25.0% | 5.0% | 40 |
-| amber-amethyst_midrange | 20.0% ⚠ | 10%–35% | 35.0% | 5.0% | 40 |
-| amber-sapphire_detectives | 20.0% ⚠ | 10%–35% | 30.0% | 10.0% | 40 |
-| amethyst-steel_shere-khan | 20.0% ⚠ | 10%–35% | 40.0% | 0.0% | 40 |
-| amber-steel_aggro | 25.0% ⚠ | 14%–40% | 40.0% | 10.0% | 40 |
-| amethyst-steel_midrange | 25.0% ⚠ | 14%–40% | 45.0% | 5.0% | 40 |
-| amethyst-ruby_midrange | 27.5% ⚠ | 16%–43% | 35.0% | 20.0% | 40 |
-| ruby-steel_locations | 27.5% ⚠ | 16%–43% | 35.0% | 20.0% | 40 |
-| emerald-sapphire_mickey-and-minnie | 30.0% ⚠ | 18%–45% | 40.0% | 20.0% | 40 |
-| amber-amethyst_merida | 32.5% ⚠ | 20%–48% | 55.0% | 10.0% | 40 |
-| amber-steel_lilo-stitch-song | 35.0% ⚠ | 22%–50% | 45.0% | 25.0% | 40 |
-| amber-sapphire_princesses | 42.5% ⚠ | 29%–58% | 55.0% | 30.0% | 40 |
-| amber-emerald_circle | 45.0% ⚠ | 31%–60% | 45.0% | 45.0% | 40 |
 | amethyst-emerald_retro | 47.5% ⚠ | 33%–63% | 60.0% | 35.0% | 40 |
 | amber-ruby_actions | 70.0% | 55%–82% | 75.0% | 65.0% | 40 |
 | emerald-ruby_actions | 82.5% | 68%–91% | 85.0% | 80.0% | 40 |
@@ -103,4 +90,17 @@ mean 32.2% (on the play 42.8%, on the draw 21.7%) | worst 7.5% vs amber-emerald_
 
 (2014s)
 === STEP 2 discover (MCTS 25, 6 games per matchup) [2026-12-30 09:56:44]
+Evolving a 60-card deck from /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/pool.txt
+  field: /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_merida.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-amethyst_midrange.txt, /home/funkmetalbass/git_projects/lorcana-deck_design/meta_decks/set14meta_amber-emerald
+  12 generations x 40 population, 6 games/matchup on 12 workers
+Pool: 35 unique legal cards (capacity 140 >= 60 required)
+CONFIG  t=2026-12-30 09:56:45  pool_cards=35  field_decks=18  field=set14meta_amber-amethyst_merida.txt;set14meta_amber-amethyst_midrange.txt;set14meta_amber-emerald_aggro.txt;set14meta_amber-emerald_circle.txt;set14meta_amber-ruby_actions.txt;set14meta_amber-sapphire_detectives.txt;set14meta_amber-
+seed deck ruby-steel_locations_plus.txt: enters the search unchanged
+seed deck set14meta_ruby-steel_locations.txt: 4 of its 60 cards replaced to fit the pool and the deck constraints
+  gen  0/12  best score 15, wins 37% (play 48%, draw 26%)  |  average score -18, wins 19%  (pop 40, 6 games/matchup)
+  gen  1/12  best score 17, wins 40% (play 52%, draw 28%)  |  average score -3, wins 28%  (pop 40, 6 games/matchup)
+  gen  2/12  best score 23, wins 42% (play 46%, draw 37%)  |  average score -1, wins 29%  (pop 40, 6 games/matchup)
+  gen  3/12  best score 35, wins 47% (play 65%, draw 30%)  |  average score 0, wins 29%  (pop 40, 6 games/matchup)
+  gen  4/12  best score 44, wins 55% (play 63%, draw 46%)  |  average score 12, wins 36%  (pop 40, 6 games/matchup)
+  gen  5/12  best score 25, wins 44% (play 59%, draw 28%)  |  average score 7, wins 32% 
 ```
