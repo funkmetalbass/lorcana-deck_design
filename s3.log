@@ -12,3 +12,7 @@ PROGRESS  t=2026-12-30 02:26:54  event=gen_end  gen=0  of=6  elapsed_s=1442  gam
   gen  0/6  best score 26, wins 44% (play 61%, draw 26%)  |  average score -5, wins 26%  (pop 24, 8 games/matchup)
 PROGRESS  t=2026-12-30 02:26:54  event=checkpoint  gen_saved=1  path=/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations/s3.ck
 PROGRESS  t=2026-12-30 02:26:54  event=gen_start  gen=1  of=6  pop=24  games_this_gen=3456
+PROGRESS  t=2026-12-30 02:50:42  event=gen_end  gen=1  of=6  elapsed_s=1428  games_per_s=2.42  best=32.6  mean=6.3  best_so_far=32.6  spread=15.5  best_win_rate=47.9%  best_on_play=62.5%  best_on_draw=33.3%  mean_win_rate=32.5%  mean_on_play=39.9%  mean_on_draw=25.1%  distinct_genomes=24  distinct_cards=34  eta_min=95
+  gen  1/6  best score 33, wins 48% (play 62%, draw 33%)  |  average score 6, wins 32%  (pop 24, 8 games/matchup)
+PROGRESS  t=2026-12-30 02:50:42  event=checkpoint  gen_saved=2  path=/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations/s3.ck
+PROGRESS  t=2026-12-30 02:50:42  event=gen_start  gen=2  of=6  pop=24  games_this_gen=3456
