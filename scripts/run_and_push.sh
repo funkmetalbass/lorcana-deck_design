@@ -13,8 +13,13 @@
 # Checkpoints (*.ck) stay on this machine.
 #
 # It pushes once before starting (and stops there if the push fails), every
-# EVERY seconds (default 1800) when something changed, and once at the end,
-# whether the run finished, failed or was stopped with Ctrl-C.
+# EVERY seconds (default 1800) even when nothing changed, and once at the end,
+# whether the run finished, failed or was stopped with Ctrl-C. So no update for
+# over EVERY means the machine is asleep, off or offline.
+#
+# If no file in the run folder changes for STALL seconds (default 5400), the
+# pipeline is taken to be hung: it is stopped and started again, and resumes
+# from its checkpoints. At most RETRIES times (default 3); STALL=0 turns it off.
 #
 # Rerun the same command to resume after a crash or reboot.
 # Settings for the pipeline (WORKERS, FROM, PILOT_MISTAKE, ...) pass through.
@@ -35,6 +40,9 @@ REMOTE=${REMOTE:-origin}
 EVERY=${EVERY:-1800}
 REF=refs/results/$BRANCH
 CONSOLE=$RUN/console.log
+WATCH=$RUN/watch.log          # restarts, sleeps and stalls, with times
+STALL=${STALL:-5400}
+RETRIES=${RETRIES:-3}
 mkdir -p "$RUN"
 
 exec 9> "$RUN/.lock"
@@ -47,6 +55,18 @@ if [ -z "${GIT_SSH_COMMAND:-}" ] && ! git config core.sshCommand > /dev/null; th
 fi
 
 say() { echo "[run_and_push $(date '+%F %T')] $*"; }
+note() { say "$*" | tee -a "$WATCH"; }
+
+# Seconds since the pipeline last wrote anything (checkpoints included)
+quiet_for() {
+  local f t new=${STARTED:-0}
+  for f in "$RUN"/*; do
+    [ "$f" = "$WATCH" ] && continue
+    t=$(stat -c %Y "$f" 2>/dev/null) || continue
+    [ "$t" -gt "$new" ] && new=$t
+  done
+  echo $(( $(date +%s) - new ))
+}
 
 write_readme() {   # write_readme STATUS FILE
   {
@@ -55,6 +75,14 @@ write_readme() {   # write_readme STATUS FILE
     echo "- Updated: $(date '+%F %T %Z')"
     echo "- Command: \`$CMD\`"
     echo "- Code: $(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo ' + uncommitted changes')"
+    if [ -n "${PID:-}" ]; then
+      echo "- Last sign of progress: $(( $(quiet_for) / 60 )) min ago"
+      echo "- Load: $(cut -d' ' -f1-3 /proc/loadavg); free memory: $(awk '/MemAvailable/ {printf "%.1f GB", $2/1048576}' /proc/meminfo)"
+      echo "- Processes in the run: $(ps -e -o pgid= -o stat= | awk -v g="$PID" '$1==g {n++; if ($2 ~ /^R/) r++} END {printf "%d, %d of them computing", n, r}')"
+    fi
+    if [ -s "$WATCH" ]; then
+      printf '\n## Watchdog\n```\n'; tail -n 15 "$WATCH"; echo '```'
+    fi
     if [ -s "$RUN/run.log" ]; then
       printf '\n## Steps\n```\n'; grep '^===' "$RUN/run.log" | tail -n 20; echo '```'
     fi
@@ -96,31 +124,55 @@ publish() {   # publish STATUS
   fi
 }
 
-fingerprint() { cat "$RUN"/*.{txt,md,csv,tsv,log} 2>/dev/null | cksum; }
-
 CMD="$*"
 # Continue the branch if it is already on GitHub
 git fetch -q "$REMOTE" "+refs/heads/$BRANCH:$REF" 2>/dev/null || true
 publish "starting" || { say "Fix git push first; the run was not started."; exit 1; }
 
 say "running: $CMD   (output: $CONSOLE)"
-setsid "$@" >> "$CONSOLE" 2>&1 9>&- &
-PID=$!
+launch() {
+  STARTED=$(date +%s)
+  setsid "$@" >> "$CONSOLE" 2>&1 9>&- &
+  PID=$!
+}
+end_group() {        # stop the pipeline and all its workers
+  kill -TERM -- "-$PID" 2>/dev/null
+  for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 -- "-$PID" 2>/dev/null || break; sleep 1; done
+  kill -KILL -- "-$PID" 2>/dev/null
+  wait "$PID" 2>/dev/null
+}
+launch "$@"
 stop() {
   trap '' INT TERM HUP
-  say "stopping"; kill -TERM -- "-$PID" 2>/dev/null; wait "$PID" 2>/dev/null
+  note "stopping"; end_group
   publish "STOPPED by hand or shutdown"; exit 130
 }
 trap stop INT TERM HUP
 
-last=$(fingerprint); next=$((SECONDS + EVERY))
+next=$((SECONDS + EVERY)); restarts=0; gave_up=0; before=$(date +%s)
 while kill -0 "$PID" 2>/dev/null; do
   sleep 5 9>&- & wait $!
-  if [ "$SECONDS" -ge "$next" ]; then
-    now=$(fingerprint)
-    if [ "$now" != "$last" ] && publish "running"; then last=$now; fi
+  now=$(date +%s)
+  if [ $((now - before)) -gt 180 ]; then
+    note "the machine was asleep or frozen for about $(( (now - before) / 60 )) min"
+    STARTED=$now                          # don't count the sleep as a stall
+  fi
+  if [ "$STALL" -gt 0 ] && [ "$gave_up" = 0 ] && [ "$(quiet_for)" -ge "$STALL" ]; then
+    if [ "$restarts" -lt "$RETRIES" ]; then
+      restarts=$((restarts + 1))
+      note "no progress for $STALL s: restarting from the checkpoints ($restarts of $RETRIES)"
+      end_group; launch "$@"
+      publish "running (restarted after a stall)"
+    else
+      gave_up=1
+      note "stalled again after $RETRIES restarts: leaving it as it is"
+      publish "STALLED"
+    fi
+  elif [ "$SECONDS" -ge "$next" ]; then
+    if [ "$gave_up" = 1 ]; then publish "STALLED"; else publish "running"; fi
     next=$((SECONDS + EVERY))
   fi
+  before=$(date +%s)
 done
 wait "$PID"; code=$?
 
