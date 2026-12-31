@@ -40,3 +40,62 @@ PROGRESS  t=2026-12-30 19:14:08  event=gen_start  gen=7  of=8  pop=16  games_thi
 PROGRESS  t=2026-12-30 19:39:02  event=gen_end  gen=7  of=8  elapsed_s=1494  games_per_s=2.31  best=31.6  mean=15.4  best_so_far=33.0  spread=9.2  best_win_rate=45.8%  best_on_play=61.1%  best_on_draw=30.6%  mean_win_rate=36.6%  mean_on_play=49.1%  mean_on_draw=24.1%  distinct_genomes=16  distinct_cards=34  eta_min=0
   gen  7/8  best score 32, wins 46% (play 61%, draw 31%)  |  average score 15, wins 37%  (pop 16, 12 games/matchup)
 PROGRESS  t=2026-12-30 19:39:02  event=checkpoint  gen_saved=8  path=/home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/s4.ck
+PROGRESS  t=2026-12-30 20:03:29  event=final_scoring  status=computed_cached
+
+Verifying 5 finalist(s) with MCTS (30 games/opponent, 100 iters)... this is the slow part.
+VERIFY  t=2026-12-30 20:03:29  event=start  finalists=5  games_per_opp=30  iters=100  total_games=2700
+PROGRESS  t=2026-12-30 20:03:56  event=games  phase=verify  done=27  of=2700  pct=1.0  games_per_s=1.02  eta_min=44
+PROGRESS  t=2026-12-30 20:04:26  event=games  phase=verify  done=54  of=2700  pct=2.0  games_per_s=0.96  eta_min=46
+PROGRESS  t=2026-12-30 20:04:53  event=games  phase=verify  done=81  of=2700  pct=3.0  games_per_s=0.97  eta_min=45
+PROGRESS  t=2026-12-30 20:05:14  event=games  phase=verify  done=108  of=2700  pct=4.0  games_per_s=1.03  eta_min=42
+PROGRESS  t=2026-12-30 20:05:32  event=games  phase=verify  done=135  of=2700  pct=5.0  games_per_s=1.10  eta_min=39
+PROGRESS  t=2026-12-30 20:05:55  event=games  phase=verify  done=162  of=2700  pct=6.0  games_per_s=1.11  eta_min=38
+PROGRESS  t=2026-12-30 20:06:17  event=games  phase=verify  done=189  of=2700  pct=7.0  games_per_s=1.13  eta_min=37
+PROGRESS  t=2026-12-30 20:06:41  event=games  phase=verify  done=216  of=2700  pct=8.0  games_per_s=1.13  eta_min=37
+PROGRESS  t=2026-12-30 20:07:02  event=games  phase=verify  done=243  of=2700  pct=9.0  games_per_s=1.14  eta_min=36
+PROGRESS  t=2026-12-30 20:07:24  event=games  phase=verify  done=270  of=2700  pct=10.0  games_per_s=1.15  eta_min=35
+PROGRESS  t=2026-12-30 20:07:47  event=games  phase=verify  done=297  of=2700  pct=11.0  games_per_s=1.15  eta_min=35
+PROGRESS  t=2026-12-30 20:08:09  event=games  phase=verify  done=324  of=2700  pct=12.0  games_per_s=1.16  eta_min=34
+PROGRESS  t=2026-12-30 20:08:40  event=games  phase=verify  done=351  of=2700  pct=13.0  games_per_s=1.13  eta_min=35
+PROGRESS  t=2026-12-30 20:09:05  event=games  phase=verify  done=378  of=2700  pct=14.0  games_per_s=1.13  eta_min=34
+PROGRESS  t=2026-12-30 20:09:24  event=games  phase=verify  done=405  of=2700  pct=15.0  games_per_s=1.14  eta_min=33
+PROGRESS  t=2026-12-30 20:09:41  event=games  phase=verify  done=432  of=2700  pct=16.0  games_per_s=1.16  eta_min=33
+PROGRESS  t=2026-12-30 20:10:00  event=games  phase=verify  done=459  of=2700  pct=17.0  games_per_s=1.18  eta_min=32
+PROGRESS  t=2026-12-30 20:10:25  event=games  phase=verify  done=486  of=2700  pct=18.0  games_per_s=1.17  eta_min=32
+PROGRESS  t=2026-12-30 20:10:44  event=games  phase=verify  done=513  of=2700  pct=19.0  games_per_s=1.18  eta_min=31
+PROGRESS  t=2026-12-30 20:11:02  event=games  phase=verify  done=540  of=2700  pct=20.0  games_per_s=1.19  eta_min=30
+PROGRESS  t=2026-12-30 20:11:27  event=games  phase=verify  done=567  of=2700  pct=21.0  games_per_s=1.19  eta_min=30
+PROGRESS  t=2026-12-30 20:11:56  event=games  phase=verify  done=594  of=2700  pct=22.0  games_per_s=1.17  eta_min=30
+PROGRESS  t=2026-12-30 20:12:26  event=games  phase=verify  done=621  of=2700  pct=23.0  games_per_s=1.16  eta_min=30
+PROGRESS  t=2026-12-30 20:12:46  event=games  phase=verify  done=648  of=2700  pct=24.0  games_per_s=1.16  eta_min=29
+PROGRESS  t=2026-12-30 20:13:05  event=games  phase=verify  done=675  of=2700  pct=25.0  games_per_s=1.17  eta_min=29
+PROGRESS  t=2026-12-30 20:13:32  event=games  phase=verify  done=702  of=2700  pct=26.0  games_per_s=1.17  eta_min=29
+PROGRESS  t=2026-12-30 20:13:51  event=games  phase=verify  done=729  of=2700  pct=27.0  games_per_s=1.17  eta_min=28
+PROGRESS  t=2026-12-30 20:14:12  event=games  phase=verify  done=756  of=2700  pct=28.0  games_per_s=1.18  eta_min=28
+PROGRESS  t=2026-12-30 20:14:37  event=games  phase=verify  done=783  of=2700  pct=29.0  games_per_s=1.17  eta_min=27
+PROGRESS  t=2026-12-30 20:15:01  event=games  phase=verify  done=810  of=2700  pct=30.0  games_per_s=1.17  eta_min=27
+PROGRESS  t=2026-12-30 20:15:24  event=games  phase=verify  done=837  of=2700  pct=31.0  games_per_s=1.17  eta_min=27
+PROGRESS  t=2026-12-30 20:15:48  event=games  phase=verify  done=864  of=2700  pct=32.0  games_per_s=1.17  eta_min=26
+PROGRESS  t=2026-12-30 20:16:15  event=games  phase=verify  done=891  of=2700  pct=33.0  games_per_s=1.16  eta_min=26
+PROGRESS  t=2026-12-30 20:16:40  event=games  phase=verify  done=918  of=2700  pct=34.0  games_per_s=1.16  eta_min=26
+PROGRESS  t=2026-12-30 20:16:57  event=games  phase=verify  done=945  of=2700  pct=35.0  games_per_s=1.17  eta_min=25
+PROGRESS  t=2026-12-30 20:17:13  event=games  phase=verify  done=972  of=2700  pct=36.0  games_per_s=1.18  eta_min=24
+PROGRESS  t=2026-12-30 20:17:36  event=games  phase=verify  done=999  of=2700  pct=37.0  games_per_s=1.18  eta_min=24
+PROGRESS  t=2026-12-30 20:17:58  event=games  phase=verify  done=1026  of=2700  pct=38.0  games_per_s=1.18  eta_min=24
+PROGRESS  t=2026-12-30 20:18:21  event=games  phase=verify  done=1053  of=2700  pct=39.0  games_per_s=1.18  eta_min=23
+PROGRESS  t=2026-12-30 20:18:42  event=games  phase=verify  done=1080  of=2700  pct=40.0  games_per_s=1.18  eta_min=23
+PROGRESS  t=2026-12-30 20:19:06  event=games  phase=verify  done=1107  of=2700  pct=41.0  games_per_s=1.18  eta_min=22
+PROGRESS  t=2026-12-30 20:19:36  event=games  phase=verify  done=1134  of=2700  pct=42.0  games_per_s=1.17  eta_min=22
+PROGRESS  t=2026-12-30 20:20:04  event=games  phase=verify  done=1161  of=2700  pct=43.0  games_per_s=1.17  eta_min=22
+PROGRESS  t=2026-12-30 20:20:24  event=games  phase=verify  done=1188  of=2700  pct=44.0  games_per_s=1.17  eta_min=22
+PROGRESS  t=2026-12-30 20:20:45  event=games  phase=verify  done=1215  of=2700  pct=45.0  games_per_s=1.17  eta_min=21
+PROGRESS  t=2026-12-30 20:21:11  event=games  phase=verify  done=1242  of=2700  pct=46.0  games_per_s=1.17  eta_min=21
+PROGRESS  t=2026-12-30 20:21:33  event=games  phase=verify  done=1269  of=2700  pct=47.0  games_per_s=1.17  eta_min=20
+PROGRESS  t=2026-12-30 20:21:53  event=games  phase=verify  done=1296  of=2700  pct=48.0  games_per_s=1.17  eta_min=20
+PROGRESS  t=2026-12-30 20:22:17  event=games  phase=verify  done=1323  of=2700  pct=49.0  games_per_s=1.17  eta_min=20
+PROGRESS  t=2026-12-30 20:22:39  event=games  phase=verify  done=1350  of=2700  pct=50.0  games_per_s=1.17  eta_min=19
+PROGRESS  t=2026-12-30 20:23:05  event=games  phase=verify  done=1377  of=2700  pct=51.0  games_per_s=1.17  eta_min=19
+PROGRESS  t=2026-12-30 20:23:28  event=games  phase=verify  done=1404  of=2700  pct=52.0  games_per_s=1.17  eta_min=18
+PROGRESS  t=2026-12-30 20:23:56  event=games  phase=verify  done=1431  of=2700  pct=53.0  games_per_s=1.17  eta_min=18
+PROGRESS  t=2026-12-30 20:24:21  event=games  phase=verify  done=1458  of=2700  pct=54.0  games_per_s=1.16  eta_min=18
+PROGRESS  t=2026-12-30 20:24:41  event=games  phase=verify  done=1485  of=2700  pct=55.0  games_per_s=1.17  eta_min=17
