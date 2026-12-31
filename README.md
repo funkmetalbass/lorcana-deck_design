@@ -1,10 +1,10 @@
 # rs_locations_carlfix on Joe-ASUS-Zenbook14: running
 
-- Updated: 2026-12-30 21:25:06 EST
+- Updated: 2026-12-30 21:55:13 EST
 - Command: `scripts/run_rs_locations.sh`
 - Code: b2abe44
 - Last sign of progress: 0 min ago
-- Load: 12.14 12.14 12.09; free memory: 22.5 GB
+- Load: 12.11 12.12 12.09; free memory: 22.5 GB
 - Processes in the run: 16, 12 of them computing
 
 ## Steps
@@ -81,8 +81,6 @@ mean 32.2% (on the play 42.8%, on the draw 21.7%) | worst 7.5% vs amber-emerald_
 
 ## Last output
 ```
-
-CAVEATS
   * This is a local optimum tuned to THIS field. A deck that beats these
     opponents may fold to a different one. Re-run with a wider field.
   * Confirm the champion with `gauntlet` before trusting it, and use
@@ -106,4 +104,6 @@ OK   /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carl
 the studied decks are played by a weaker pilot: pilot=mistake:0.1
 early stopping: rounds of 10 games per matchup; looks at 20, 30, 40, 50; z = 2.87
   games 0-9: 7 deck(s) active, 1260 played (1260 this run)  1724s elapsed
+  games 10-19: 7 deck(s) active, 1260 played (2520 this run)  3382s elapsed
+  dropped ruby-steel_locations_plus after 20 games/matchup: R - R_leader = -0.169 ± 0.053 vs s4_champion
 ```
