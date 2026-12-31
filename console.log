@@ -319,3 +319,4 @@ early stopping: rounds of 10 games per matchup; looks at 20, 30, 40, 50; z = 2.8
   games 20-29: 6 deck(s) active, 1080 played (3600 this run)  4836s elapsed
   dropped ruby-steel_locations after 30 games/matchup: R - R_leader = -0.148 ± 0.045 vs s4_champion
   games 30-39: 5 deck(s) active, 900 played (4500 this run)  6023s elapsed
+  games 40-49: 5 deck(s) active, 900 played (5400 this run)  7209s elapsed
