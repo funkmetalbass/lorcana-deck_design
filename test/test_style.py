@@ -64,6 +64,36 @@ g = d.worlds[0]
 check("the rebuilt position puts her at the location",
       next(c for c in g.my_chars(0) if c.card.name.startswith("Lilo")).location in g.locs)
 
+# --- when the moment of inking matters ------------------------------------------
+INK, PLAY, QUEST = ("ink", "P", "a"), ("play", "P", "b", 2), ("quest", "P", "c")
+RANDALL, END = ("quest", "P", "Randall Boggs - Envious Coworker"), ("pass", "P")
+looks = lambda ev: ev == RANDALL                                       # noqa: E731
+
+
+def same(evs, i, news=()):
+    return D.ink_free_order(evs, i, [k in news for k in range(len(evs))], looks)
+
+
+check("ink then play = play then ink",
+      same([INK, PLAY, END], 0) == PLAY and same([PLAY, INK, END], 0) == INK)
+check("inking late: each move before it could have waited",
+      [same([PLAY, QUEST, INK, END], i) for i in range(3)] == [INK, INK, None])
+check("not when the play showed new cards",
+      same([INK, PLAY, END], 0, news={1}) is None and same([PLAY, INK, END], 0, news={0}) is None)
+check("not for a card that looks at the inkwell (Randall Boggs)",
+      same([INK, RANDALL, END], 0) is None and same([RANDALL, INK, END], 0) is None)
+check("no ink this turn, or ink then end: nothing to swap",
+      same([PLAY, QUEST, END], 0) is None and same([INK, END], 0) is None)
+
+# --- going second -----------------------------------------------------------------
+b = LOG.format(22)
+d22, missed, _ = D.decisions(read(22), "Player 1", db, parse_decklist(b + ".deck.txt", db)[0],
+                             parse_decklist(b + ".meta.txt", db)[0], worlds=1)
+check("game 22, going second: Underdog's discount is there on turn 2", not missed, missed)
+check("the rebuilt position knows who went first",
+      d22[0].worlds[0].first == 1 and ds[0].worlds[0].first == 0
+      and d22[0].worlds[0].clone().first == 1)
+
 # --- the style model ----------------------------------------------------------------
 SPEC = {"version": S.VERSION, "name": "t",
         "search": {"iterations": 8, "rollout_cap": 2, "evaluator": "basic"},
@@ -82,6 +112,13 @@ check("chances cover the options and sum to 1", ok)
 fs = [S.features(p, S.groups(p, p.legal_actions())) for p in pos]
 check("every feature is a known term",
       all(k in S.HABITS for f in fs for v in f.values() for k in v))
+
+t6 = next(d for d in d22 if d.turn == 6 and d.event[0] == "ink").worlds[0]   # 2 ink, Angela costs 3
+t6.players[0].hand = [c for c in t6.players[0].hand if c.cost != 3 or c.name.startswith("Angela")]
+f6 = S.features(t6, S.groups(t6, t6.legal_actions()))
+check("ink_unlocks: an ink that pays for a card out of reach, but not for itself",
+      f6[("ink", "Darkwing Duck - Crime Fighter")].get("ink_unlocks") == 1.0
+      and "ink_unlocks" not in f6[("ink", "Angela - Night Warrior")], f6)
 
 p1, p2 = S.style_policy_factory(sty, seed=4), S.style_policy_factory(sty, seed=4)
 a1, a2 = [p1(p.clone()) for p in pos], [p2(p.clone()) for p in pos]

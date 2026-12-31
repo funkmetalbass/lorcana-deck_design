@@ -2723,7 +2723,7 @@
   "discards_this_turn_at_least": "_cond_discards_this_turn_at_least ef9ec49c5611560c",
   "exerted_char_here": "_exerted_char_here 02570c7f726f6c98",
   "exerted_item": "_cond_exerted_item 7a1ebf6c94f83e90",
-  "first_turn_on_the_draw": "_cond_first_turn_on_the_draw 84e3a4607329922f",
+  "first_turn_on_the_draw": "_cond_first_turn_on_the_draw 1a86cdde928c10cf",
   "got_drop_this_turn": "_cond_got_drop_this_turn bbaea5a57dc489a8",
   "guitar_useful": "_cond_guitar_useful 0000936579e9e941",
   "hand_empty": "_cond_hand_empty 5da935ec58766b9a",
@@ -3373,7 +3373,10 @@
    "4d57fcbf4490ae70"
   ],
   "Decision.__init__": [
-   "3d8032325b54f8bb"
+   "d37b9f073bdeb923"
+  ],
+  "Decision.matches": [
+   "36069ba134d43c73"
   ],
   "DeckModel.__init__": [
    "930dab66297b905e"
@@ -3445,7 +3448,7 @@
    "ec32555f85b8b053"
   ],
   "GameCore.__init__": [
-   "353d729b26c56aa6"
+   "7b9edc5b0bebb1b8"
   ],
   "GameCore._check_own": [
    "1abf20fe21d4c68c"
@@ -3487,7 +3490,7 @@
    "287e5b850c59c757"
   ],
   "GameCore.clone": [
-   "1693cf5be55e463d"
+   "d168b4ff124d899f"
   ],
   "GameCore.consume_discounts": [
    "a2f89a098422f485"
@@ -4081,7 +4084,7 @@
    "7a1ebf6c94f83e90"
   ],
   "_cond_first_turn_on_the_draw": [
-   "84e3a4607329922f"
+   "1a86cdde928c10cf"
   ],
   "_cond_got_drop_this_turn": [
    "bbaea5a57dc489a8"
@@ -5329,7 +5332,7 @@
    "4f5fc3a5049b79f2"
   ],
   "_features": [
-   "06a9c4d64f438ba3"
+   "bc5d6d9c296f8840"
   ],
   "_find_a_friend": [
    "9d0f67270ae708d3"
@@ -6404,7 +6407,7 @@
    "6a24f80bc622b2c8"
   ],
   "build_world": [
-   "03e11af74a26b3d4"
+   "b976aa056b3d1172"
   ],
   "build_worlds": [
    "26ca8168cb24abb3"
@@ -6563,7 +6566,7 @@
    "f2e5d1b65b2eba63"
   ],
   "decisions": [
-   "c1fff989f9736fcd"
+   "1a583365470acbc1"
   ],
   "deck_coverage": [
    "94370ac15dfb1131"
@@ -6942,6 +6945,9 @@
   ],
   "heroic_sacrifice": [
    "1aaaba4979cf4981"
+  ],
+  "ink_free_order": [
+   "f47b791fb9457c70"
   ],
   "is_header_line": [
    "530666295916cb30"
@@ -7407,7 +7413,7 @@
    "0f49ab44b33ccf19"
   ],
   "static_discount": [
-   "7de5522df3feb9be"
+   "0578dcc794fa7cc5"
   ],
   "static_enters_damage": [
    "c129f26aa62ab850"

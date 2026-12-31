@@ -36,6 +36,8 @@ class GameCore:
         self.lore_to_win = lore_to_win if lore_to_win is not None else LORE_TO_WIN
         self.active = 0
         self.turn = 0            # global half-turn counter, +1 each player turn
+        self.first = 0           # the seat that took turn 1 (a position rebuilt
+                                 # from a log can have another; see UNDERDOG)
         self.winner = None       # 0, 1, or None
         self.uid_seq = 0
         self._board_v = _BoardVersion()   # bumped by any board change
@@ -76,7 +78,8 @@ class GameCore:
         g.players = [p.clone() for p in self.players]
         g.n = self.n; g.alive = list(self.alive); g.eliminated = list(self.eliminated)
         g.coconuts = self.coconuts; g.lore_to_win = self.lore_to_win
-        g.active = self.active; g.turn = self.turn; g.winner = self.winner
+        g.active = self.active; g.turn = self.turn; g.first = self.first
+        g.winner = self.winner
         g.uid_seq = self.uid_seq
         g._board_v = _BoardVersion()
         g.chars = _BoardDict(((u, c.clone()) for u, c in self.chars.items()),

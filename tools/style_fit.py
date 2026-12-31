@@ -8,6 +8,9 @@ opponent's). It writes styles/NAME.json, and prints how well the model predicts
 games it wasn't fitted on (each game is held out in turn), next to the engine
 alone and the random-mistake pilot. Run it again whenever there are new logs.
 
+When inking before or after a move makes no difference (no new cards seen, no
+card that looks at the inkwell), both orders count as what they did.
+
 --iters is the pilot's own search per decision. The weights belong to that
 search, so the pilot always uses it. Rollouts are 2 half-turns scored by the
 learned evaluator.
@@ -51,7 +54,7 @@ def read_game(job):
         rr = []
         for r, g in enumerate(d.worlds):
             legal = g.legal_actions()
-            chosen = D.matching(g, d.event, legal)
+            chosen = d.matches(g, legal)
             if not chosen:
                 continue
             sigs = S.groups(g, legal)

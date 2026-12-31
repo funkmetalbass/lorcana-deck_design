@@ -28,7 +28,7 @@ VERSION = 1
 
 SEARCH_TERMS = ("value", "visits")
 HABITS = (
-    "ink", "ink_cost", "ink_one_drop", "ink_spare_copy", "ink_late",
+    "ink", "ink_cost", "ink_one_drop", "ink_spare_copy", "ink_late", "ink_unlocks",
     "play_character", "play_action", "play_item", "play_location",
     "play_ink_share", "play_one_drop", "shift", "sing",
     "quest", "quest_early", "quest_extra_lore", "quest_exposed", "quest_ahead",
@@ -130,6 +130,9 @@ def _features(g, s, a, sigs):
                 f["ink_spare_copy"] = 1.0
         if my_turn_number(g) > 6:
             f["ink_late"] = 1.0
+        # one more ink pays for a card in hand that is out of reach now
+        if any(c is not card and g.play_cost(p, c) == pl.ink_ready + 1 for c in pl.hand):
+            f["ink_unlocks"] = 1.0
     elif k == "shift":
         f["shift"] = 1.0
     elif k in ("sing", "cast"):

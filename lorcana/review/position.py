@@ -126,6 +126,7 @@ def build_world(snap, db, my_model, opp_model, seed, warn=lambda m: None):
 
     g.turn = snap.turn
     g.active = 0
+    g.first = 0 if snap.turn % 2 else 1     # you are seat 0, whoever went first
     g.winner = None
 
     # what each side's hidden cards come from
