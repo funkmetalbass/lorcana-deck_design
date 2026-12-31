@@ -199,6 +199,23 @@ PILOT_STYLE=styles/my-style.json RUN=runs/rs_loc_mystyle scripts/run_rs_location
 - **`LORCANA_PILOT_STYLE`** (`PILOT_STYLE` in the two scripts above) makes the deck being built be played that way, in the search, `field_eval.py` and the gauntlet. The opponents keep full strength. It replaces `PILOT_MISTAKE` and `PILOT_ITERS`, and it's part of every checkpoint's signature.
 - **Taken-back moves** stay in the client's logs as if they had happened. `lorcana/review/logclean.py` finds them by contradiction and drops them.
 
+## Recording bot games live
+A browser extension (`extension/duels-recorder/`) reads the Duels.ink page while you play a **bot game** and sends it to `tools/live_recorder.py` on your own computer. Games against people are never recorded.
+
+1. In desktop Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `extension/duels-recorder`.
+2. Run `python3 tools/live_recorder.py` and leave it running. (If you forget, the extension saves up what it saw and sends it later.)
+3. Play. A small label at the bottom left says it's recording.
+
+```bash
+python3 tools/review_game.py recordings/<game>.log --deck my_decks/deck.txt --turns last   # the engine's line right now
+python3 tools/live_recorder.py check recordings/<game>.jsonl                               # does the tracker match the screen?
+```
+
+- **Your opening hand and taken-back moves** come from the page, so the log needs no guessing.
+- **After every move** the position rebuilt from the log is compared with the screen; differences are printed. Each one is a gap in the parser or tracker.
+- **If Duels.ink changes its page,** fix `page_reader.js` (what is on the page) or `lorcana/live/board.py` (what it means). `test/live/browser_check.py` runs the real extension on a mock page (needs Playwright).
+- **English site only.** The tablet layout has no log on the page, so there the recorder keeps boards only.
+
 ## Card lists (`card_lists/`)
 - **`card_lists/downloadcardlist.py`** downloads every set from the Lorcast API into `raw/`, then applies `card_fixes.py` and `card_corrections.json` (the log is `fix_log.txt`). It writes two lists:
   - `master_list-infinity.json`: every set,
@@ -223,6 +240,7 @@ lorcana/abilities_manual.json, abilities_auto.json   ability entries (manual ove
 lorcana/policies.py      mulligan, random and greedy policies (greedy also drives MCTS rollouts)
 lorcana/mcts.py          information-set MCTS with determinization
 lorcana/style.py         a pilot fitted to one person's logged games; lorcana/pilot.py picks the studied deck's pilot
+lorcana/live/            live recordings of bot games: page -> board, log, tracker check
 lorcana/review/          game logs -> positions and decisions, and the turn-by-turn reviewer
 lorcana/analysis/        the analysis commands' logic: analyze.py, gauntlet.py, deckbuild.py, pod.py
                          (lorcana.analyze etc. are aliases of these modules)

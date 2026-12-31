@@ -21,8 +21,12 @@ runs/
 analysis-*/
 *.ck
 *.jsonl
+!test/live/*.jsonl
 
 # pip install . / packaging build output
 build/
 dist/
 *.egg-info/
+
+# Recorded Duels.ink games (tools/live_recorder.py)
+recordings/

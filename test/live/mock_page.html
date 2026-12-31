@@ -1,0 +1,90 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lorcana game · Duels.ink (mock)</title>
+<!-- A stand-in for the Duels.ink game page, for test/live/browser_check.py.
+     Structure, words and positions follow the real desktop page as seen in a
+     bot game on Dec 31, 2026; it holds no code or art from the site. -->
+<style>
+  body { margin: 0; font: 12px sans-serif; width: 1464px; height: 823px; overflow: hidden; }
+  .abs { position: absolute; }
+  img { display: block; width: 100%; height: 100%; }
+  svg { width: 12px; height: 12px; }
+</style>
+<div id="app"></div>
+<script>
+const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const icon = (n) => `<svg role="img" aria-label="${n}"><title>${n}</title><text>${n}</text></svg>`;
+const at = (x, y, w, h, inner, extra = "") =>
+  `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}">${inner}</div>`;
+const chip = (b) => /^-\d/.test(b)
+  ? `<div class="abs" style="left:30%;top:20%"><svg role="img" aria-label="${b}" style="width:28px;height:28px"></svg></div>`
+  : `<div class="abs" style="left:20%;top:50%">${b}</div>`;
+
+// An exerted card is turned with CSS, as on the site: the box keeps its
+// upright size and only looks sideways.
+function card(name, cx, cy, w, h, badges = [], turned = false) {
+  return at(cx - w / 2, cy - h / 2, w, h,
+    `<div style="width:100%;height:100%"><img alt="${name}" src="${PIXEL}"></div>` + badges.map(chip).join(""),
+    turned ? "transform:rotate(90deg)" : "");
+}
+const row = (n, cx, gap) => Array.from({ length: n }, (_, i) => cx + (i - (n - 1) / 2) * gap);
+
+function play(list, y) {
+  const xs = row(list.length, 849, 117);
+  return list.map((c, i) => {
+    if (!c.location) return card(c.name, xs[i], y, 78, 110, c.badges, c.exerted);
+    const here = (c.here || []).map((k) => card(k.name, xs[i], y + 14, 52, 73, k.badges, k.exerted));
+    return `<div>${card(c.name, xs[i], y - 14, 106, 75, c.badges)}${here.join("")}</div>`;
+  }).join("");
+}
+
+function log(entries) {
+  let out = "";
+  entries.forEach((e, i) => {
+    const old = i < entries.length - 1 ? `<span> · 45s</span>` : "";   // the newest has no time yet
+    const html = (e.s || e).replace(/\{(\w+)\}/g, (_, n) => icon(n))
+      .replace(/\[([^\]]+)\]/g, `<span class="link">$1</span>`);
+    const m = html.match(/^(Turn \d+) (.*)$/);
+    if (m) out += `<div><div><hr><span>${m[1]}</span><hr></div><div>${m[2]}${old}</div></div>`;
+    else if (e.undone) out += `<div><div><span title="This action was taken back — it never happened"><del>${html}</del></span>${old}</div></div>`;
+    else out += `<div><div><span>${html}</span>${old}</div></div>`;
+  });
+  return out || "<p>No events yet...</p>";
+}
+
+window.render = function (s) {
+  const side = (p, loreY, inkY) =>
+    at(245, loreY - 48, 73, 98, `<div style="font-size:40px">${p.lore}</div><div>Lore</div>`) +
+    at(324, loreY - 48, 995, 98,
+      (p.ink[1] ? `<div class="abs" style="left:480px;top:35px">${p.ink[0]}/${p.ink[1]}</div>` : "<div>Ink</div>") +
+      Array.from({ length: p.ink[1] }, (_, i) =>
+        card(i === p.ink[1] - 1 && p.newInk ? p.newInk : "Ink card", 38 + i * 65, 49, 62, 84, [], i >= p.ink[0])).join(""));
+  const hand = row(s.me.hand.length, 849, 128);
+  const back = row(s.opp.hand, 849, 128);
+  document.getElementById("app").innerHTML = `
+    <div>
+      ${at(0, 0, 234, 823, `
+        <div><span>Duels.ink</span><button>Settings</button></div>
+        <div><div>Players</div><div>Guest-1 (You)</div><div>${s.opponent || "Bot (Normal)"}</div>
+          ${s.opponent ? "" : "<div>Bot assistance</div><button>End Bot Game</button>"}</div>
+        <div><div>${icon("log")}<span>Game Log</span></div><div>${log(s.log)}</div></div>`, "overflow:hidden")}
+      <div>
+        ${at(245, 11, 73, 89, "<span>Discard</span>")}
+        ${back.map((x) => card("Card back", x, 20, 128, 170)).join("")}
+        ${at(1380, 11, 73, 89, `<div class="abs" style="left:24px;top:30px">${s.opp.deck}</div>`)}
+        ${side(s.opp, 154)}
+        ${play(s.opp.play, 268)}
+        <div>${play(s.me.play, 473)}
+          ${side(s.me, 668)}
+          ${at(1325, 619, 128, 98, `<button>Undo ∞</button><button>${s.questable || 0}</button><button>End Turn</button>`)}
+          ${at(245, 724, 73, 89, "<span>Discard</span>")}
+          ${s.me.hand.map((n, i) => card(n, hand[i], 830, 128, 180, ["+1"], false)).join("")}
+          ${at(1380, 724, 73, 89, `<div class="abs" style="left:24px;top:30px">${s.me.deck}</div>`)}
+        </div>
+      </div>
+    </div>
+    ${s.preview ? at(785, 490, 255, 235, `<b>${s.preview}</b><img alt="${s.preview}" src="${PIXEL}">`) : ""}
+    ${s.mulligan ? `<div role="dialog"><h2>Mulligan Phase</h2><span>Opponent</span><span>Bot (Normal)</span>
+      <div>You go first! Select cards to put back, then draw the same number of new cards.</div></div>` : ""}`;
+};
+</script>

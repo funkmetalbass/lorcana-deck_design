@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Lorcana practice recorder (Duels.ink bot games)",
+  "version": "0.1.0",
+  "description": "Records your Duels.ink games against bots for your own training tools. Sends them only to a program on this computer.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "unlimitedStorage"],
+  "host_permissions": ["http://127.0.0.1:8765/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://duels.ink/*"],
+      "js": ["page_reader.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "Lorcana practice recorder" }
+}

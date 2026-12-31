@@ -3312,6 +3312,30 @@
   "ApplyMixin.apply": [
    "f102230041689a11"
   ],
+  "Board.__eq__": [
+   "?"
+  ],
+  "Board.__init__": [
+   "?"
+  ],
+  "Board.__replace__": [
+   "a5f34d693af554c7"
+  ],
+  "Board.__repr__": [
+   "?"
+  ],
+  "BoardSide.__eq__": [
+   "?"
+  ],
+  "BoardSide.__init__": [
+   "?"
+  ],
+  "BoardSide.__replace__": [
+   "a5f34d693af554c7"
+  ],
+  "BoardSide.__repr__": [
+   "?"
+  ],
   "Card.__init__": [
    "951dc7daf0387a3e"
   ],
@@ -3356,6 +3380,24 @@
   ],
   "CardDB.get": [
    "20d3a145e84b88fe"
+  ],
+  "Cards.__init__": [
+   "ca10cf8828f9e7ad"
+  ],
+  "Cards.board": [
+   "1c212472e075141c"
+  ],
+  "Cards.known": [
+   "edc1e61b99280a3a"
+  ],
+  "Cards.move_cost": [
+   "6083b9f2aa0f90b0"
+  ],
+  "Cards.text": [
+   "b96ca2b3f5c90f65"
+  ],
+  "Cards.type": [
+   "6765f1c09a86e818"
   ],
   "CharInPlay.__init__": [
    "c5d0d5983287bba6"
@@ -3626,6 +3668,18 @@
   ],
   "OpponentModel.__init__": [
    "930dab66297b905e"
+  ],
+  "Permanent.__eq__": [
+   "?"
+  ],
+  "Permanent.__init__": [
+   "?"
+  ],
+  "Permanent.__replace__": [
+   "a5f34d693af554c7"
+  ],
+  "Permanent.__repr__": [
+   "?"
   ],
   "PlayerState.__init__": [
    "89ecf15a3753ad76"
@@ -3989,6 +4043,9 @@
   ],
   "_collect": [
    "de11f6844f2ac9dc"
+  ],
+  "_compare_lists": [
+   "403ae1bb79ce643c"
   ],
   "_cond_actions_played_this_turn": [
    "46249d00f4b7ec70"
@@ -4391,6 +4448,9 @@
   ],
   "_declined": [
    "1e03825d425baabf"
+  ],
+  "_describe": [
+   "f45c7c527760eda4"
   ],
   "_desperate_plan": [
    "3c7492b2b9fa8194"
@@ -5475,6 +5535,9 @@
   "_inked_this_turn_exactly": [
    "8843da1800aa956e"
   ],
+  "_inside": [
+   "123aa3e775a57d0a"
+  ],
   "_is_emerald": [
    "e94ee49de10afae2"
   ],
@@ -5550,6 +5613,9 @@
   "_memo_by_card": [
    "e23da1f4046b09c0"
   ],
+  "_mid": [
+   "d9373949b656c6ab"
+  ],
   "_mim_bounce": [
    "590f228fe0e2d39e"
   ],
@@ -5592,6 +5658,9 @@
   ],
   "_name_and_reveal_ink": [
    "cddd04eb6b5db348"
+  ],
+  "_names": [
+   "85977fd41c2acffb"
   ],
   "_names_static": [
    "c3e3f7e74d24ecbc"
@@ -6466,6 +6535,12 @@
   "check_condition": [
    "aebe520223991c9b"
   ],
+  "check_frame": [
+   "1ab37e923ef14fa4"
+  ],
+  "check_recording": [
+   "79a2427e860c507a"
+  ],
   "classification_shift": [
    "46ae2a03f610ed73"
   ],
@@ -6586,6 +6661,9 @@
   ],
   "determinize": [
    "c246f6f3bde9015a"
+  ],
+  "differences": [
+   "c21efa09529cc6ee"
   ],
   "discard_from_under": [
    "74e9d2f486b49fc4"
@@ -6986,6 +7064,7 @@
    "5a04069f36c95b85"
   ],
   "load": [
+   "61ef9f0405c66015",
    "bb4082a4b0867aef"
   ],
   "load_learned": [
@@ -7029,6 +7108,9 @@
   ],
   "location_willpower": [
    "d4e59566ecedc316"
+  ],
+  "log_lines": [
+   "cfb12dc0048505a1"
   ],
   "looks": [
    "486bf0c079dc4776"
@@ -7091,7 +7173,7 @@
    "a34eb2815d79997e"
   ],
   "normalize_partial": [
-   "9e9a99794942decc"
+   "0a1b9cefd8684b80"
   ],
   "note_card_under": [
    "4840243c32c4e2e9"
@@ -7149,6 +7231,9 @@
   ],
   "on_sing": [
    "a9f81a226458eb5c"
+  ],
+  "opening_hand": [
+   "ba4c83b2d32fe5a2"
   ],
   "opponent_forces_exerted_ink": [
    "3572015c62ad4c69"
@@ -7261,6 +7346,9 @@
   "random_policy": [
    "53a9e55baf52c141"
   ],
+  "read": [
+   "1a9876171b6c3d67"
+  ],
   "read_coconut_block": [
    "48e507090232eba8"
   ],
@@ -7354,6 +7442,9 @@
   ],
   "self_resist_per": [
    "fcaac508b670970e"
+  ],
+  "settled": [
+   "2c266915100fc2a7"
   ],
   "shift_aliases": [
    "e2e46f5c85b15fca"
@@ -7484,6 +7575,9 @@
   "table": [
    "5059be3c48adf068"
   ],
+  "taken_back": [
+   "cb61776648ac44f1"
+  ],
   "takes_no_challenge_damage": [
    "e32e7042f8d4efe9"
   ],
@@ -7521,7 +7615,8 @@
    "d060fdd51fe39526"
   ],
   "track": [
-   "77a272774591be11"
+   "77a272774591be11",
+   "eae1af2fd284bf4b"
   ],
   "truth": [
    "38462f0f1d5bf2c9"

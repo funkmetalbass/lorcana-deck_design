@@ -152,6 +152,14 @@ def normalize_partial(lines):
         ln = re.sub(r"^You ", "Player 1 ", ln)
         ln = re.sub(r"^Opponent's ", "Player 2's ", ln)
         ln = re.sub(r"^Opponent ", "Player 2 ", ln)
+        # "X returned to your hand", "A card was put into your inkwell"
+        ln = re.sub(r"\b(returned to|put into) your (hand|deck|inkwell)\b",
+                    r"\1 Player 1's \2", ln)
+        ln = re.sub(r"\b(returned to|put into) (?:the )?[Oo]pponent's (hand|deck|inkwell)\b",
+                    r"\1 Player 2's \2", ln)
+        # the live page names its icons: "(3/6 Willpower)", "3 Strength"
+        ln = re.sub(r"(?<=\d )(Lore|Strength|Willpower)\b",
+                    lambda m: f"[{m.group(1).upper()}]", ln)
         out.append(ln)
     return out
 
