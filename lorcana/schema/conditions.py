@@ -155,7 +155,7 @@ def _cond_first_turn_on_the_draw(g, p, ctx, cond):
     not flip it), so seat p's first turn is turn p + 1 (turn 2 for the
     second player of a 2-player game).
     """
-    return p != 0 and g.turn == p + 1
+    return p != g.first and g.turn == (p - g.first) % g.n + 1
 
 
 @condition("self_undamaged")

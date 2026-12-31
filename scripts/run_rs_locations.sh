@@ -44,6 +44,7 @@
 #                                             # same command also resumes inside one
 #   PILOT_MISTAKE=0.2 RUN=runs/rs_loc_m20 ... # other settings need a new RUN folder
 #   PILOT_MISTAKE=0 ...                       # both seats at full strength
+#   PILOT_STYLE=styles/my-style.json RUN=runs/rs_loc_mystyle ...   # played like you
 #   MAX_UNINKABLE=12 RUN=runs/rs_loc_u12 ...  # fewer uninkables
 # Your own variant: save it as seeds/ruby-steel_locations_<name>.txt and it is
 # both a seed (step 2) and a candidate (step 5).
@@ -57,8 +58,18 @@ WORKERS=${WORKERS:-12}
 export LORCANA_MCTS_ROLLOUT_CAP=${MCTS_ROLLOUT_CAP:-2}
 export LORCANA_MCTS_EVAL=${MCTS_EVAL:-learned}      # learned | plan | basic
 # the deck being built is played with mistakes (lorcana/pilot.py); 0 = off
-export LORCANA_PILOT_MISTAKE=${PILOT_MISTAKE:-0.1}
-if [ -n "${PILOT_ITERS:-}" ]; then export LORCANA_PILOT_ITERS="$PILOT_ITERS"; fi
+# PILOT_STYLE=styles/x.json: played like the person that file was fitted to
+# instead (tools/style_fit.py); it replaces PILOT_MISTAKE and PILOT_ITERS
+if [ -n "${PILOT_STYLE:-}" ]; then
+  [ -f "$PILOT_STYLE" ] || { echo "PILOT_STYLE not found: $PILOT_STYLE"; exit 1; }
+  export LORCANA_PILOT_STYLE="$PILOT_STYLE"
+  unset LORCANA_PILOT_MISTAKE LORCANA_PILOT_ITERS
+  PILOT_DESC=$("$PY" -c 'from lorcana import pilot; print(pilot.describe())')
+else
+  export LORCANA_PILOT_MISTAKE=${PILOT_MISTAKE:-0.1}
+  if [ -n "${PILOT_ITERS:-}" ]; then export LORCANA_PILOT_ITERS="$PILOT_ITERS"; fi
+  PILOT_DESC=
+fi
 INKS=Ruby,Steel
 POOL=${POOL:-pools/ruby-steel_locations_meta14.txt}
 # Copy floors, "NAME:N"; "A|B:N" = at least N of one of them
@@ -126,7 +137,7 @@ seed_args() {
 }
 
 # ---------------------------------------------------------------- 0 ---------
-log "STEP 0 preflight  workers=$WORKERS field=${#FIELD[@]} decks rollout=$LORCANA_MCTS_ROLLOUT_CAP:$LORCANA_MCTS_EVAL pilot=mistake:$LORCANA_PILOT_MISTAKE${LORCANA_PILOT_ITERS:+,iters:$LORCANA_PILOT_ITERS}"
+log "STEP 0 preflight  workers=$WORKERS field=${#FIELD[@]} decks rollout=$LORCANA_MCTS_ROLLOUT_CAP:$LORCANA_MCTS_EVAL ${PILOT_DESC:-pilot=mistake:${LORCANA_PILOT_MISTAKE:-}${LORCANA_PILOT_ITERS:+,iters:$LORCANA_PILOT_ITERS}}"
 [ -f "$POOL" ] || { echo "POOL not found: $POOL"; exit 1; }
 CARDS="$RUN/pool.txt"
 grep -v '^#' "$POOL" > "$CARDS"
@@ -146,7 +157,7 @@ guard() {   # guard STAMPFILE TEXT CHECKPOINT...
   echo "$text" > "$file"
 }
 sum() { cksum | cut -d' ' -f1; }
-guard "$RUN/play.stamp" "rollout=$LORCANA_MCTS_ROLLOUT_CAP eval=$LORCANA_MCTS_EVAL pilot=$LORCANA_PILOT_MISTAKE:${LORCANA_PILOT_ITERS:-same} db=$(sum < "$DB") field=$(cat "${FIELD[@]}" | sum)" \
+guard "$RUN/play.stamp" "rollout=$LORCANA_MCTS_ROLLOUT_CAP eval=$LORCANA_MCTS_EVAL ${PILOT_DESC:-pilot=${LORCANA_PILOT_MISTAKE:-}:${LORCANA_PILOT_ITERS:-same}} db=$(sum < "$DB") field=$(cat "${FIELD[@]}" | sum)" \
     "$RUN"/*.ck
 if step 4; then
   guard "$RUN/search.stamp" "iters=$S2_ITERS:$S3_ITERS:$S4_ITERS games=$S2_GAMES:$S3_GAMES:$S4_GAMES uninkable=$MAX_UNINKABLE one_drops=$MIN_ONE_DROPS pool=$(sort "$CARDS" | sum) require=${REQUIRE[*]}" \

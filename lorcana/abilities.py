@@ -268,7 +268,8 @@ def static_discount(g, p, card):
     d = schema.static_free_discount(g, p, card)
     # Liquidator UNDERDOG: if this is your first turn and you're not the first
     # player, you pay 1 ink less. (Global turn counter: P1's first turn is 2.)
-    if card.name == "Liquidator - Iced Over" and p != 0 and g.turn <= p + 1:
+    if card.name == "Liquidator - Iced Over" and p != g.first \
+            and g.turn <= (p - g.first) % g.n + 1:
         d += 1
     if card.is_character:
         # Grandmother Willow SMOOTH THE WAY: once per turn (per copy), the

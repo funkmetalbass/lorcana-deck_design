@@ -57,6 +57,7 @@
 #   S2_ITERS=40 scripts/run_powerline_meta14.sh     # stronger play in a GA step (also S3_, S4_)
 #   MCTS_ROLLOUT_CAP=2 MCTS_EVAL=plan scripts/run_powerline_meta14.sh
 #   PILOT_MISTAKE=0.15 scripts/run_powerline_meta14.sh   # decks that forgive misplays
+#   PILOT_STYLE=styles/my-style.json RUN=runs/powerline_mystyle ...   # played like you
 #                                             # short MCTS rollouts, every step
 #   S4_GAMES=16 scripts/run_powerline_meta14.sh     # more games per matchup in a GA step
 #   INKS=Ruby,Steel scripts/run_powerline_meta14.sh # other partner ink
@@ -115,6 +116,15 @@ PILOT_MISTAKE=${PILOT_MISTAKE:-}
 PILOT_ITERS=${PILOT_ITERS:-}
 if [ -n "$PILOT_MISTAKE" ]; then export LORCANA_PILOT_MISTAKE="$PILOT_MISTAKE"; fi
 if [ -n "$PILOT_ITERS" ]; then export LORCANA_PILOT_ITERS="$PILOT_ITERS"; fi
+# PILOT_STYLE=styles/x.json: the Powerline deck is played like the person that
+# file was fitted to (tools/style_fit.py). Not together with the two above.
+PILOT_STYLE=${PILOT_STYLE:-}
+PILOT_DESC=
+if [ -n "$PILOT_STYLE" ]; then
+  [ -f "$PILOT_STYLE" ] || { echo "PILOT_STYLE not found: $PILOT_STYLE"; exit 1; }
+  export LORCANA_PILOT_STYLE="$PILOT_STYLE"
+  PILOT_DESC=$("$PY" -c 'from lorcana import pilot; print(pilot.describe())')
+fi
 INKS=${INKS:-Ruby,Amethyst}
 TARGET=${TARGET:-0.55}
 LAMBDA=${LAMBDA:-1.0}
@@ -186,7 +196,7 @@ step() { [ "$FROM" -le "$1" ]; }
 BUILD_OPTS=( "${FORCE[@]}" --min-songs "$MIN_SONGS" --min-one-drops "$MIN_ONE_DROPS" --max-uninkable "$MAX_UNINKABLE" --robust-target "$TARGET" --robust-lambda "$LAMBDA" )
 
 # ---------------------------------------------------------------- 0 ---------
-log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks rollout=${MCTS_ROLLOUT_CAP:-25}:${MCTS_EVAL:-basic} pilot=${PILOT_MISTAKE:-0}:${PILOT_ITERS:-same}"
+log "STEP 0 preflight  inks=$INKS workers=$WORKERS field=${#FIELD[@]} decks rollout=${MCTS_ROLLOUT_CAP:-25}:${MCTS_EVAL:-basic} ${PILOT_DESC:-pilot=${PILOT_MISTAKE:-0}:${PILOT_ITERS:-same}}"
 CURATED="$RUN/pool_curated.txt"
 FULL="$RUN/pool_full.txt"
 if [ -n "$POOL" ]; then
@@ -216,7 +226,7 @@ fi
 # A GA checkpoint resumes whenever its pool PATH matches, so one left in $RUN by
 # a greedy run, or by a run on another pool or with other floors, would be picked up as if it were
 # this search. Stamp the folder and refuse a mismatch.
-STAMP="fitness=mcts:$S2_ITERS:$S3_ITERS:$S4_ITERS games=$S2_GAMES:$S3_GAMES:$S4_GAMES floors=$MIN_SONGS:$MIN_ONE_DROPS:$MAX_UNINKABLE pool=$(sort "$FULL" | cksum | cut -d' ' -f1) require=$(printf '%s\n' "${REQUIRE[@]}" | cksum | cut -d' ' -f1)${MCTS_ROLLOUT_CAP:+ rollout=$MCTS_ROLLOUT_CAP}${MCTS_EVAL:+ eval=$MCTS_EVAL}${PILOT_MISTAKE:+ pilot_mistake=$PILOT_MISTAKE}${PILOT_ITERS:+ pilot_iters=$PILOT_ITERS}"
+STAMP="fitness=mcts:$S2_ITERS:$S3_ITERS:$S4_ITERS games=$S2_GAMES:$S3_GAMES:$S4_GAMES floors=$MIN_SONGS:$MIN_ONE_DROPS:$MAX_UNINKABLE pool=$(sort "$FULL" | cksum | cut -d' ' -f1) require=$(printf '%s\n' "${REQUIRE[@]}" | cksum | cut -d' ' -f1)${MCTS_ROLLOUT_CAP:+ rollout=$MCTS_ROLLOUT_CAP}${MCTS_EVAL:+ eval=$MCTS_EVAL}${PILOT_MISTAKE:+ pilot_mistake=$PILOT_MISTAKE}${PILOT_ITERS:+ pilot_iters=$PILOT_ITERS}${PILOT_DESC:+ $PILOT_DESC}"
 if [ "$FROM" -le 4 ] && ls "$RUN"/s[234].ck >/dev/null 2>&1 \
     && [ "$(cat "$RUN/search.stamp" 2>/dev/null)" != "$STAMP" ]; then
   echo "ERROR: $RUN holds GA checkpoints from a different search (greedy, another"
