@@ -1,0 +1,52 @@
+
+==============================================================================
+GAUNTLET: candidate cuts vs. a field of opponent decks
+*** PARTIAL RESULTS -- 1442/7560 games (19%) complete ***
+*** Numbers will shift as remaining games finish. ***
+==============================================================================
+The studied deck is played by a weaker pilot (pilot=mistake:0.1); its opponents are not.
+Early stopping: 0 cut(s) dropped
+
+Baseline Deck A win rate per opponent (play = Deck A went first, draw = second):
+                                                       all   play   draw
+    vs set14meta_amber-amethyst_merida                 50%    70%    30%   (n=20)
+    vs set14meta_amber-amethyst_midrange               15%    20%    10%   (n=20)
+    vs set14meta_amber-emerald_aggro                   35%    70%     0%   (n=20)
+    vs set14meta_amber-emerald_circle                  60%    70%    50%   (n=20)
+    vs set14meta_amber-ruby_actions                    50%    60%    40%   (n=20)
+    vs set14meta_amber-sapphire_detectives             20%    20%    20%   (n=20)
+    vs set14meta_amber-sapphire_princesses             55%    60%    50%   (n=20)
+    vs set14meta_amber-steel_aggro                     40%    70%    10%   (n=20)
+    vs set14meta_amber-steel_lilo-stitch-song          25%    30%    20%   (n=20)
+    vs set14meta_amethyst-emerald_retro                60%    60%    60%   (n=20)
+    vs set14meta_amethyst-ruby_midrange                10%    10%    10%   (n=20)
+    vs set14meta_amethyst-steel_midrange               35%    40%    30%   (n=20)
+    vs set14meta_amethyst-steel_shere-khan             30%    50%    10%   (n=20)
+    vs set14meta_emerald-ruby_actions                  90%    90%    90%   (n=20)
+    vs set14meta_emerald-sapphire_mickey-and-minnie    40%    60%    20%   (n=20)
+    vs set14meta_emerald-steel_evasive                 20%    20%    20%   (n=20)
+    vs set14meta_emerald-steel_midrange                15%    30%     0%   (n=20)
+    vs set14meta_ruby-steel_locations                  40%    40%    40%   (n=20)
+    FIELD MEAN                                         38%    48%    28%
+
+CANDIDATE CUTS (delta = win rate WITHOUT the card minus baseline)
+  Positive mean = cutting helps on average. worst = weakest matchup.
+  play / draw = the mean delta when Deck A went first / second.
+  n = games completed for that candidate (per opponent).
+
+  cut this card                        mean  worst   play   draw   per-opponent deltas
+  --------------------------------------------------------------------------
+  Toulouse - Rough and Tumble           -3%   -25%    -2%    -5%    -25   -5   -5  -10  -10  -10   -5   +0  +15   +0   +0   -5   +0  -10  +20   +0   -5   +0  n=12/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10
+  Raya - Determined Explorer            -4%   -20%    +4%   -12%    -20   +5   -5  -10   +0   +0  -15  -10  +15  -20  -10  -15   +0   +0  +20   +0   +5  -10  n=10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10
+  Remote Inklands - Desert Ruins        -4%   -30%    -1%    -8%    -30   -5   -5  -10  +10  -10  -15  -10   -5  -20  +10   -5  -10  -20  +20  +10  +15   +0  n=10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10
+  Khan Stadium - State of the Art       -7%   -30%    -2%   -12%    -20   -5   -5  -10   +0  +10  -15  -10   +5  -20  +10  -15  -30   +0  +10  -10   -5  -10  n=10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10
+  John Silver - Greedy Treasure Seek    -8%   -40%    -6%    -9%    -40   -5  -15   +0  +20   +0   -5  -10   -5  -10  -10  -15  -10  -10  +20  -20   -5  -20  n=10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10
+  Dash Parr - Super Fast               -11%   -40%   -13%    -9%    -40   -5  -25  -20   +0   +0  -15  -20   +5  -10  -10  -15  -20  -10  -10  +10   -5  -10  n=10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10/10
+
+  Columns after 'draw' are per-opponent, in this order:
+    1:set14meta_amber-amethyst_merida | 2:set14meta_amber-amethyst_midrange | 3:set14meta_amber-emerald_aggro | 4:set14meta_amber-emerald_circle | 5:set14meta_amber-ruby_actions | 6:set14meta_amber-sapphire_detectives | 7:set14meta_amber-sapphire_princesses | 8:set14meta_amber-steel_aggro | 9:set14meta_amber-steel_lilo-stitch-song | 10:set14meta_amethyst-emerald_retro | 11:set14meta_amethyst-ruby_midrange | 12:set14meta_amethyst-steel_midrange | 13:set14meta_amethyst-steel_shere-khan | 14:set14meta_emerald-ruby_actions | 15:set14meta_emerald-sapphire_mickey-and-minnie | 16:set14meta_emerald-steel_evasive | 17:set14meta_emerald-steel_midrange | 18:set14meta_ruby-steel_locations
+
+NOTE: a 'universal cut' helps on average and doesn't badly hurt any single
+matchup. Confirm the top candidates with a larger --games run before
+committing, and remember cuts are tested one at a time (interactions
+between two cuts are not captured).
