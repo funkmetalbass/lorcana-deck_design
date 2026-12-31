@@ -17261,6 +17261,16 @@
       "Lore Value"
     ]
   },
+  "Feeding Frenzy": {
+    "Rarity": "Rare",
+    "Description": "Banish all opposing characters with 2 Strength or less.",
+    "Cost Ink": "5",
+    "InkwellIcononCard": "No",
+    "InkType": "Ruby",
+    "CardType": "Action",
+    "Set": "15",
+    "Collector Number": "131"
+  },
   "Moana - Versatile Voyager": {
     "Rarity": "Legendary",
     "Description": "<strong>[UNPREDICTABLE WATERS]</strong> When you play this character, you may swap your hand with your inkwell. If you do, put the top card of your deck into your inkwell facedown and exert all cards in your inkwell.",
@@ -17326,12 +17336,7 @@
     "Willpower": "5",
     "Lore Value": "2",
     "Set": "15",
-    "Collector Number": "188",
-    "_PLACEHOLDER": true,
-    "_Guessed": [
-      "Cost Ink",
-      "InkwellIcononCard"
-    ]
+    "Collector Number": "188"
   },
   "Chernabog - Emerging Evil": {
     "Rarity": "Super Rare",
@@ -17416,6 +17421,21 @@
     "Lore Value": "2",
     "Set": "15",
     "Collector Number": "226"
+  },
+  "Jack-Jack Parr - Giant Baby": {
+    "Rarity": "Enchanted",
+    "Description": "<strong>Shift</strong> 5 Ink<br>\n<strong>[ENORMOUS POTENTIAL]</strong> Put a card from under this character into your discard — Look at the top 3 cards of your deck. You may reveal an action card and play it for free. Put the rest on the bottom of your deck in any order.",
+    "Cost Ink": "6",
+    "Character Version": "Giant Baby",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Emerald",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Super;Hero;Giant",
+    "Strength": "6",
+    "Willpower": "5",
+    "Lore Value": "2",
+    "Set": "15",
+    "Collector Number": "230"
   },
   "Gaston - Ruthless Hunter": {
     "Rarity": "Enchanted",

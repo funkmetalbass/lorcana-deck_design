@@ -529,8 +529,8 @@
   {
     "name": "Rex",
     "version": "Ultimate Dinosaur",
-    "cost": 7,
-    "inkwell": false,
+    "cost": 5,
+    "inkwell": true,
     "ink": "Steel",
     "inks": [
       "Steel"
@@ -552,11 +552,7 @@
     "collector_number": "188",
     "set": {
       "code": "15"
-    },
-    "guessed": [
-      "cost",
-      "inkwell"
-    ]
+    }
   },
   {
     "name": "Chernabog",
@@ -811,6 +807,54 @@
     "lore": 1,
     "rarity": "Iconic",
     "collector_number": "242",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Feeding Frenzy",
+    "version": null,
+    "cost": 5,
+    "inkwell": false,
+    "ink": "Ruby",
+    "inks": [
+      "Ruby"
+    ],
+    "type": [
+      "Action"
+    ],
+    "classifications": [],
+    "text": "Banish all opposing characters with 2 {S} or less.",
+    "rarity": "Rare",
+    "collector_number": "131",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Jack-Jack Parr",
+    "version": "Giant Baby",
+    "cost": 6,
+    "inkwell": true,
+    "ink": "Emerald",
+    "inks": [
+      "Emerald"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Super",
+      "Hero",
+      "Giant"
+    ],
+    "text": "Shift 5 {I}\nENORMOUS POTENTIAL Put a card from under this character into your discard — Look at the top 3 cards of your deck. You may reveal an action card and play it for free. Put the rest on the bottom of your deck in any order.",
+    "strength": 6,
+    "willpower": 5,
+    "lore": 2,
+    "rarity": "Enchanted",
+    "collector_number": "230",
     "set": {
       "code": "15"
     }
