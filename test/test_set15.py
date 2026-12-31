@@ -402,15 +402,12 @@ for seed in range(60):
                     n = len(pl.deck) + len(pl.hand) + len(pl.discard) + len(pl.ink_cards)
                     n += sum(1 + schema.cards_under(x) for x in
                              g.my_chars(q) + g.my_locs(q) + list(g.items[q]))
-                    # KNOWN GAP: some return-to-hand effects drop the cards under
-                    # the character, so a count can fall. By rule the whole
-                    # stack goes to hand. Make this != once that is fixed.
-                    if n > total[q] or len(pl.ink_cards) != pl.ink_total or pl.ink_well > pl.ink_total:
+                    if n != total[q] or len(pl.ink_cards) != pl.ink_total or pl.ink_well > pl.ink_total:
                         raise AssertionError(f"cards: P{q} {n}/{total[q]}, ink {len(pl.ink_cards)}/{pl.ink_total}")
         else:
             bad.append((seed, "no winner"))
     except Exception as e:                       # noqa: BLE001
         bad.append((seed, repr(e)))
-check("60 random games finish and no card is duplicated", not bad, bad[:3])
+check("60 random games finish and no card is lost or duplicated", not bad, bad[:3])
 
 done()

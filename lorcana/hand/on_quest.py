@@ -98,8 +98,7 @@ def _on_quest_pocahontas_meeko_adventurous_friends(g, ch, sh_banish, choice, g_p
         if in_play_c1:
             victim = min(in_play_c1,
                          key=lambda c: (g.eff_lore(c), g.eff_strength(c)))
-            g.chars.pop(victim.uid, None)
-            g.players[p].hand.append(victim.card)
+            g.leave_play(victim, "hand")
             g.emit(f"WELCOME RETURN returns {victim.card.base_name} to hand")
             _free_play_cost1_from_hand(g, p, "WELCOME RETURN")
 

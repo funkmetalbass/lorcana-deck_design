@@ -850,13 +850,7 @@ def replace_banish(g, ch):
         return True
     # Adventuring Duo THINKING OF YOU: inkwell facedown & exerted instead.
     if ch.card.name == "Mickey Mouse & Minnie Mouse - Adventuring Duo":
-        p = ch.owner
-        del g.chars[ch.uid]
-        g.players[p].ink_cards.append(ch.card)
-        g.players[p].ink_total += 1   # enters exerted -> not ink_ready
-        g.card_inked(p)
-        g.players[p].discard.extend(ch.under)
-        g.players[p].discard.extend(ch.boosted)
+        g.leave_play(ch, "inkwell")
         g.emit("THINKING OF YOU: Adventuring Duo goes to the inkwell instead")
         return True
     return False
@@ -875,12 +869,7 @@ def defender_returns_when_challenged(g, attacker, defender):
     Returns True if the defender was returned (challenge deals no damage)."""
     if defender.card.name != "Scrooge McDuck - S.H.U.S.H. Agent":
         return False
-    if defender.uid in g.chars:
-        del g.chars[defender.uid]
-    # shift/boost cards under it go to discard, as on any leave-play
-    g.players[defender.owner].discard.extend(getattr(defender, "under", []))
-    g.players[defender.owner].discard.extend(getattr(defender, "boosted", []))
-    g.players[defender.owner].hand.append(defender.card)
+    g.leave_play(defender, "hand")
     g.emit("ON THE MOVE: Scrooge McDuck returns to hand")
     return True
 

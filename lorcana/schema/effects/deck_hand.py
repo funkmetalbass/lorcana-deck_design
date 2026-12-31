@@ -332,17 +332,12 @@ def _eff_each_player_draw(g, p, ctx, eff):
 @effect("self_to_deck_top")
 def _eff_self_to_deck_top(g, p, ctx, eff):
     """Put this character from play onto the top of its owner's deck
-    (Kevin - Flightless Bird). Cards underneath it go to the discard, the
-    same as any other way of leaving play."""
+    (Kevin - Flightless Bird)."""
     ch = ctx.get("char")
     if ch is None or ch.uid not in g.chars:
         return
     owner = ch.owner
-    pl = g.players[owner]
-    pl.discard.extend(ch.under)
-    pl.discard.extend(ch.boosted)
-    g.chars.pop(ch.uid, None)
-    pl.deck.append(ch.card)              # top of deck is the end of the list
+    g.leave_play(ch, "top")
     g.emit(f"schema: {ch.card.base_name}(P{owner}) returns to the top of the deck")
 
 
@@ -457,10 +452,7 @@ def _eff_bottom_chosen(g, p, ctx, eff):
         g, p, cond=lambda gg, c: _char_matches(gg, c, eff.get("filter")))
     if tgt is None:
         return
-    g.chars.pop(tgt.uid, None)
-    g.players[tgt.owner].deck.insert(0, tgt.card)
-    for u in list(tgt.under) + list(tgt.boosted):
-        g.players[tgt.owner].discard.append(u)
+    g.leave_play(tgt, "bottom")
     g.emit(f"schema: puts {tgt.card.base_name}(P{tgt.owner}) on the bottom")
 
 
@@ -991,11 +983,8 @@ def _eff_shuffle_self_draw(g, p, ctx, eff):
     me = ctx.get("char")
     if me is None or me.uid not in g.chars:
         return
-    g.chars.pop(me.uid, None)
-    pl = g.players[p]
-    pl.deck.append(me.card)
-    pl.discard.extend(list(me.under) + list(me.boosted))
-    g.rng.shuffle(pl.deck)
+    g.leave_play(me, "deck")
+    g.rng.shuffle(g.players[p].deck)
     g.draw(p, eff.get("amount", 3))
 
 
@@ -1004,8 +993,7 @@ def _eff_item_to_hand(g, p, ctx, eff):
     """Return this item to your hand (The Magic Feather GROUNDED)."""
     src = ctx.get("source")
     if src is not None and src in g.items[p]:
-        g.items[p].remove(src)
-        g.players[p].hand.append(src.card)
+        g.leave_play(src, "hand")
 
 
 @effect("reorder_top")
@@ -1087,11 +1075,8 @@ def _shuffle_char_draw(g, p, ctx, eff):
     if tgt is None:
         return
     q = tgt.owner
-    g.chars.pop(tgt.uid, None)
-    pl = g.players[q]
-    pl.deck.append(tgt.card)
-    pl.discard.extend(list(tgt.under) + list(tgt.boosted))
-    g.rng.shuffle(pl.deck)
+    g.leave_play(tgt, "deck")
+    g.rng.shuffle(g.players[q].deck)
     g.emit(f"schema: shuffles {tgt.card.base_name} into P{q}'s deck")
     g.draw(q, eff.get("amount", 2))
 
@@ -1524,9 +1509,7 @@ def _opp_bottom_own_then_draw(g, p, ctx, eff):
         pool = list(g.my_chars(q))
         if pool:
             c = min(pool, key=lambda c: (g.eff_lore(c), c.card.cost))
-            g.chars.pop(c.uid, None)
-            g.players[q].deck.insert(0, c.card)
-            g.players[q].discard.extend(list(c.under) + list(c.boosted))
+            g.leave_play(c, "bottom")
         g.draw(q, 1)
 
 

@@ -427,7 +427,7 @@ class ApplyMixin:
                     other = self.chars.pop(other_uid)
                     base.under.append(other.card)
                     base.under.extend(other.under)
-                    self.players[other.owner].discard.extend(other.boosted)
+                    base.boosted.extend(other.boosted)
                     self.emit(f"Duo Shift absorbs {other.card.base_name}")
                 base.under.append(base.card)
                 self.set_card(base, card)  # same character: keeps damage/exert/dry/location

@@ -50,9 +50,7 @@ def _under_pile(obj):
 
 
 def _return_own(g, p, ch):
-    g.chars.pop(ch.uid, None)
-    g.players[p].hand.append(ch.card)
-    g.players[p].discard.extend(list(ch.under) + list(ch.boosted))
+    g.leave_play(ch, "hand")
     g.emit(f"schema: returns own {ch.card.base_name} to hand")
     note_returned(g, ch)
 
