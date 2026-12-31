@@ -1,11 +1,11 @@
-# rs_locations_carlfix on Joe-ASUS-Zenbook14: running
+# rs_locations_carlfix on Joe-ASUS-Zenbook14: FINISHED
 
-- Updated: 2026-12-31 00:25:36 EST
+- Updated: 2026-12-31 00:49:00 EST
 - Command: `scripts/run_rs_locations.sh`
 - Code: b2abe44
 - Last sign of progress: 0 min ago
-- Load: 12.13 12.10 12.06; free memory: 22.5 GB
-- Processes in the run: 16, 12 of them computing
+- Load: 10.42 11.82 12.00; free memory: 22.7 GB
+- Processes in the run: 0, 0 of them computing
 
 ## Steps
 ```
@@ -16,6 +16,7 @@
 === STEP 4 finish (MCTS 50, 12 games per matchup) [2026-12-30 16:16:52]
 === STEP 5 final (MCTS 150, up to 60 games per matchup) [2026-12-30 20:42:23]
 === STEP 6 cut test on the champion (MCTS 100) [2026-12-30 23:02:32]
+=== DONE. champion: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/champion.txt   report: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/final.md [2026-12-31 00:48:57]
 ```
 
 ## Champion
@@ -293,29 +294,29 @@ mean 32.2% (on the play 42.8%, on the draw 21.7%) | worst 7.5% vs amber-emerald_
 
 ## Last output
 ```
-| amethyst-emerald_retro | 50.0% ⚠ | 33%–67% | 66.7% | 33.3% | 30 |
-| amber-ruby_actions | 73.3% | 56%–86% | 66.7% | 80.0% | 30 |
-| emerald-ruby_actions | 83.3% | 66%–93% | 86.7% | 80.0% | 30 |
+NOTE: a 'universal cut' helps on average and doesn't badly hurt any single
+matchup. Confirm the top candidates with a larger --games run before
+committing, and remember cuts are tested one at a time (interactions
+between two cuts are not captured).
 
-## Summary (paired seeds; robust = mean - 1 x mean shortfall below 55%)
-| deck | robust | mean | on the play | on the draw | worst | below target |
-|---|---|---|---|---|---|---|
-| s4_champion | 0.226 | 40.9% | 53.0% | 28.9% | 8.3% | 13 |
-| s4_top_1 | 0.189 | 38.2% | 47.8% | 28.7% | 18.3% | 15 |
-| s4_top_2 | 0.175 | 37.9% | 46.7% | 29.1% | 11.7% | 14 |
-| s4_top_best | 0.169 | 36.7% | 46.5% | 26.9% | 8.3% | 16 |
-| s3_top_1 | 0.148 | 36.1% | 47.6% | 24.6% | 11.7% | 15 |
-| ruby-steel_locations (dropped at n=30) | 0.072 | 32.4% | 42.2% | 22.6% | 6.7% | 16 |
-| ruby-steel_locations_plus (dropped at n=20) | 0.025 | 29.4% | 42.2% | 16.7% | 0.0% | 16 |
+(report written to /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/cuts.txt)
 
-Best (robust score): s4_champion -> /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/champion.txt
-
-(8409s)
-OK   /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/champion.txt: 60 cards, 12 uninkable, Ruby/Steel
-=== STEP 6 cut test on the champion (MCTS 100) [2026-12-30 23:02:32]
-Selecting candidates via a quick analysis pass (auto mode)...
-Auto-selected 6 candidate cuts: ['Toulouse - Rough and Tumble', 'Remote Inklands - Desert Ruins', 'Dash Parr - Super Fast', 'Khan Stadium - State of the Art', 'John Silver - Greedy Treasure Seeker', 'Raya - Determined Explorer']
-
-Running gauntlet: 6 candidate(s) + baseline x 18 opponent(s) x 60 games = 7560 games on 12 workers.
-  gauntlet 1/7560 (0%)  0.0m elapsed  60000000000.0 games/min  ETA ~0m     gauntlet 2/7560 (0%)  0.0m elapsed  6405.6 games/min  ETA ~1m     gauntlet 3/7560 (0%)  0.0m elapsed  1082.9 games/min  ETA ~7m     gauntlet 4/7560 (0%)  0.0m elapsed  945.7 games/min  ETA ~8m     gauntlet 5/7560 (0%)  0
+(gauntlet took 6226s on 12 workers)
+=== DONE. champion: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/champion.txt   report: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/final.md [2026-12-31 00:48:57]
+4 Beast - Snowfield Troublemaker
+4 Dash Parr - Super Fast
+4 Diablo - Watchful Raven
+4 Flash - Efficient Clerk
+4 Get to Safety!
+4 Jebidiah Farnsworth - Cookie
+4 John Silver - Greedy Treasure Seeker
+4 Khan Stadium - State of the Art
+4 Lilo - Bundled Up
+4 Raya - Determined Explorer
+4 Remote Inklands - Desert Ruins
+4 Sleepy Hollow - The Bridge
+4 Winterspell
+3 Fat Cat's Club - Seedy Headquarters
+3 Zootopia - Police Headquarters
+2 Toulouse - Rough and Tumble
 ```

@@ -7,3 +7,4 @@ finish pool: 35 cards
 === STEP 4 finish (MCTS 50, 12 games per matchup) [2026-12-30 16:16:52]
 === STEP 5 final (MCTS 150, up to 60 games per matchup) [2026-12-30 20:42:23]
 === STEP 6 cut test on the champion (MCTS 100) [2026-12-30 23:02:32]
+=== DONE. champion: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/champion.txt   report: /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carlfix/final.md [2026-12-31 00:48:57]

@@ -1,32 +1,30 @@
 
 ==============================================================================
 GAUNTLET: candidate cuts vs. a field of opponent decks
-*** PARTIAL RESULTS -- 5735/7560 games (76%) complete ***
-*** Numbers will shift as remaining games finish. ***
 ==============================================================================
 The studied deck is played by a weaker pilot (pilot=mistake:0.1); its opponents are not.
-Early stopping: 0 cut(s) dropped
+Early stopping: 1 cut(s) dropped (looks at 20, 30, 40, 50 games, z = 2.87, alpha 0.05, margin +0)
 
 Baseline Deck A win rate per opponent (play = Deck A went first, draw = second):
                                                        all   play   draw
-    vs set14meta_amber-amethyst_merida                 48%    72%    24%   (n=50)
-    vs set14meta_amber-amethyst_midrange               14%    24%     4%   (n=50)
-    vs set14meta_amber-emerald_aggro                   26%    48%     4%   (n=50)
-    vs set14meta_amber-emerald_circle                  68%    72%    64%   (n=50)
-    vs set14meta_amber-ruby_actions                    58%    68%    48%   (n=50)
-    vs set14meta_amber-sapphire_detectives             20%    24%    16%   (n=50)
-    vs set14meta_amber-sapphire_princesses             56%    60%    52%   (n=50)
-    vs set14meta_amber-steel_aggro                     30%    44%    16%   (n=50)
-    vs set14meta_amber-steel_lilo-stitch-song          36%    40%    32%   (n=50)
-    vs set14meta_amethyst-emerald_retro                66%    80%    52%   (n=50)
-    vs set14meta_amethyst-ruby_midrange                14%    24%     4%   (n=50)
-    vs set14meta_amethyst-steel_midrange               38%    44%    32%   (n=50)
-    vs set14meta_amethyst-steel_shere-khan             34%    56%    12%   (n=50)
-    vs set14meta_emerald-ruby_actions                  86%    92%    80%   (n=50)
-    vs set14meta_emerald-sapphire_mickey-and-minnie    50%    64%    36%   (n=50)
-    vs set14meta_emerald-steel_evasive                 22%    28%    16%   (n=50)
-    vs set14meta_emerald-steel_midrange                20%    32%     8%   (n=50)
-    vs set14meta_ruby-steel_locations                  46%    64%    28%   (n=50)
+    vs set14meta_amber-amethyst_merida                 47%    70%    23%   (n=60)
+    vs set14meta_amber-amethyst_midrange               15%    23%     7%   (n=60)
+    vs set14meta_amber-emerald_aggro                   25%    47%     3%   (n=60)
+    vs set14meta_amber-emerald_circle                  67%    67%    67%   (n=60)
+    vs set14meta_amber-ruby_actions                    58%    70%    47%   (n=60)
+    vs set14meta_amber-sapphire_detectives             22%    27%    17%   (n=60)
+    vs set14meta_amber-sapphire_princesses             53%    60%    47%   (n=60)
+    vs set14meta_amber-steel_aggro                     30%    47%    13%   (n=60)
+    vs set14meta_amber-steel_lilo-stitch-song          40%    50%    30%   (n=60)
+    vs set14meta_amethyst-emerald_retro                63%    77%    50%   (n=60)
+    vs set14meta_amethyst-ruby_midrange                17%    20%    13%   (n=60)
+    vs set14meta_amethyst-steel_midrange               37%    43%    30%   (n=60)
+    vs set14meta_amethyst-steel_shere-khan             35%    57%    13%   (n=60)
+    vs set14meta_emerald-ruby_actions                  88%    93%    83%   (n=60)
+    vs set14meta_emerald-sapphire_mickey-and-minnie    48%    67%    30%   (n=60)
+    vs set14meta_emerald-steel_evasive                 20%    27%    13%   (n=60)
+    vs set14meta_emerald-steel_midrange                23%    33%    13%   (n=60)
+    vs set14meta_ruby-steel_locations                  47%    63%    30%   (n=60)
     FIELD MEAN                                         41%    52%    29%
 
 CANDIDATE CUTS (delta = win rate WITHOUT the card minus baseline)
@@ -36,12 +34,12 @@ CANDIDATE CUTS (delta = win rate WITHOUT the card minus baseline)
 
   cut this card                        mean  worst   play   draw   per-opponent deltas
   --------------------------------------------------------------------------
-  Khan Stadium - State of the Art       -0%   -11%    -2%    +2%     -3   +1   +2  -11   +7   +0   -4   +8   -1   -4  +11   -1   -4   +2   +0   -2   -5   +1  n=40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40
-  Raya - Determined Explorer            -1%   -11%    +1%    -2%     -5   +1   +4  -11  +10   +5   +4   -2  +12   -1   -2   -5   -4   -4   -3   +3   -3   -9  n=40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40
-  Remote Inklands - Desert Ruins        -1%   -14%    -3%    -0%     -6   +2   -2   -2  +14   -4   -4   +0   -4   -2   +8   -8  -14   -4   +2   +2   +0   -2  n=50/50/50/50/50/50/50/50/50/50/50/50/50/50/50/50/50/50
-  John Silver - Greedy Treasure Seek    -1%   -13%    -2%    -1%    -13   -2   +2   -8   +7   +0   +1   +5   -3   +6   +6   -5  -12   -1   +0   -7   -3   +1  n=40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40/40
-  Toulouse - Rough and Tumble           -2%   -10%    -1%    -3%     -4  +12   +4   -8   +0   +0   -2   +0   +6   -4   -4   -2   -6  -10   +8   -2  -10   -8  n=50/50/50/50/50/50/50/50/50/50/50/50/50/50/50/50/50/50
-  Dash Parr - Super Fast                -5%   -16%    -9%    -1%    -14   -4   -6  -16  +12   -6   -6  -14   +0   -2   +6   -2  -10   +0  -14   +2  -10   -1  n=50/50/50/50/50/50/50/50/50/50/50/50/50/50/50/45/40/40
+  Remote Inklands - Desert Ruins        -1%   -13%    -2%    +1%     -5   +3   -2   +2  +13   -5   +0   +0   +0   +2   +5  -10  -13   -3   +3   +0   -2   +0  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+  Khan Stadium - State of the Art       -1%    -8%    -2%    -0%     +5   +7   -3   -8   +8   -2   +0   +5   -5   -8   +5   -2   -7   -3   +0   -2   -7   -2  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+  Toulouse - Rough and Tumble           -2%   -12%    -1%    -2%     +0   +8   +2   -2   +0   -2   -2   +2   +7   -2   -3   -3  -12   -8   +5   -3  -12   -7  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+  John Silver - Greedy Treasure Seek    -2%   -15%    -3%    -2%     -3   -7   +2   -2   +7   -5   +0   +5   -3   +0   +2   -7  -15   -3   +0   -5   -5   +2  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+  Raya - Determined Explorer            -2%   -10%    -2%    -3%     -7   +2   +2   -5   +8   +3   +3   +0   +2   -2   -3   -8   -8   -3   -5   -3   -7  -10  n=60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60/60
+  Dash Parr - Super Fast                -5%   -16%    -9%    -1%    -14   -4   -6  -16  +12   -6   -6  -14   +0   -2   +6   -2  -10   +0  -14   +0  -12   -4  n=50/50/50/50/50/50/50/50/50/50/50/50/50/50/50/50/50/50  dropped at n=50, cutting clearly hurts (-5% ± 2%)
 
   Columns after 'draw' are per-opponent, in this order:
     1:set14meta_amber-amethyst_merida | 2:set14meta_amber-amethyst_midrange | 3:set14meta_amber-emerald_aggro | 4:set14meta_amber-emerald_circle | 5:set14meta_amber-ruby_actions | 6:set14meta_amber-sapphire_detectives | 7:set14meta_amber-sapphire_princesses | 8:set14meta_amber-steel_aggro | 9:set14meta_amber-steel_lilo-stitch-song | 10:set14meta_amethyst-emerald_retro | 11:set14meta_amethyst-ruby_midrange | 12:set14meta_amethyst-steel_midrange | 13:set14meta_amethyst-steel_shere-khan | 14:set14meta_emerald-ruby_actions | 15:set14meta_emerald-sapphire_mickey-and-minnie | 16:set14meta_emerald-steel_evasive | 17:set14meta_emerald-steel_midrange | 18:set14meta_ruby-steel_locations
