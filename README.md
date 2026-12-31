@@ -1,10 +1,10 @@
 # rs_locations_carlfix on Joe-ASUS-Zenbook14: running
 
-- Updated: 2026-12-30 20:54:59 EST
+- Updated: 2026-12-30 21:25:06 EST
 - Command: `scripts/run_rs_locations.sh`
 - Code: b2abe44
 - Last sign of progress: 0 min ago
-- Load: 12.31 12.17 12.07; free memory: 22.6 GB
+- Load: 12.14 12.14 12.09; free memory: 22.5 GB
 - Processes in the run: 16, 12 of them computing
 
 ## Steps
@@ -81,7 +81,6 @@ mean 32.2% (on the play 42.8%, on the draw 21.7%) | worst 7.5% vs amber-emerald_
 
 ## Last output
 ```
-  curve: 1:19  2:26  3:11  5:4
 
 CAVEATS
   * This is a local optimum tuned to THIS field. A deck that beats these
@@ -106,4 +105,5 @@ OK   /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carl
 7 deck(s) x 18 opponents x 60 games = 7560 games (7560 to play), policy=mcts/150, workers=12
 the studied decks are played by a weaker pilot: pilot=mistake:0.1
 early stopping: rounds of 10 games per matchup; looks at 20, 30, 40, 50; z = 2.87
+  games 0-9: 7 deck(s) active, 1260 played (1260 this run)  1724s elapsed
 ```

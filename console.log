@@ -313,3 +313,4 @@ OK   /home/funkmetalbass/git_projects/lorcana-deck_design/runs/rs_locations_carl
 7 deck(s) x 18 opponents x 60 games = 7560 games (7560 to play), policy=mcts/150, workers=12
 the studied decks are played by a weaker pilot: pilot=mistake:0.1
 early stopping: rounds of 10 games per matchup; looks at 20, 30, 40, 50; z = 2.87
+  games 0-9: 7 deck(s) active, 1260 played (1260 this run)  1724s elapsed
