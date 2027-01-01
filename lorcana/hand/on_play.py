@@ -108,7 +108,7 @@ def _on_play_chernabog_unnatural_force(g, p, card, obj, params, name, opp, opps)
                 g.players[tgt.owner].discard.remove(pick)
                 g.emit(f"DARK DANCE: P{tgt.owner} free-plays {pick.name} from discard")
                 on_discard_leave(g, tgt.owner, 1)
-                g._play_card(tgt.owner, pick, {}, free=True)
+                g._play_card(tgt.owner, pick, {}, free=True, from_hand=False)
 
 
 @hand('on_play', 1, 'Kristoff - Icy Explorer')

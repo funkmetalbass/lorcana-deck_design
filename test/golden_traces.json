@@ -2,14 +2,14 @@
  "format": 1,
  "games": {
   "mcts|amber-emerald_circle|amethyst-ruby_midrange": {
-   "decisions": 86,
-   "digest": "2d977a02ccb6f802addb1f64d73d91639383785ab3b393271cfc0cde0b698846",
-   "summary": "winner=1 turn=22 lore=3 lore=20"
+   "decisions": 75,
+   "digest": "a722eae95ec426b7af442554ace3920586c9840aea76a83c7a75e8db8f450698",
+   "summary": "winner=1 turn=18 lore=9 lore=20"
   },
   "mcts|amber-ruby_actions|amethyst-steel_shere-khan": {
-   "decisions": 101,
-   "digest": "aea58e52542cf3aca335598d1d96f3a951d6a6613b3d4a6f2212fe9dcf7ec6f4",
-   "summary": "winner=1 turn=20 lore=8 lore=20"
+   "decisions": 131,
+   "digest": "def3dac16493dab7f22c17e7d17d0afb4df088dba156271d14f2a1dce1627296",
+   "summary": "winner=1 turn=26 lore=17 lore=21"
   },
   "mcts|amber-sapphire_detectives|emerald-sapphire_mickey-and-minnie": {
    "decisions": 52,
@@ -32,14 +32,14 @@
    "summary": "winner=1 turn=16 lore=2 lore=20"
   },
   "mcts|emerald-ruby_actions|amethyst-emerald_retro": {
-   "decisions": 132,
-   "digest": "4562a22d242797f374973fbd4201b142886a368d0985ed9ebe3f0d2a083be50b",
-   "summary": "winner=0 turn=27 lore=21 lore=17"
+   "decisions": 129,
+   "digest": "41eb175e5448b13c9b56f701e3baa8d12eb5ea39ffc95c2c608049d3ac46cdd6",
+   "summary": "winner=0 turn=31 lore=20 lore=13"
   },
   "mcts|project_deck-B_ruby_steel_infinity_locations|project_deck-C_amethyst_sapphire_steel_tink_pingers_eternal": {
-   "decisions": 107,
-   "digest": "c6b1580da1d344ff0d6b1cf4176fb7ef3435ca820b38a590cc59fd4dbff0aca2",
-   "summary": "winner=0 turn=31 lore=21 lore=10"
+   "decisions": 104,
+   "digest": "7c40d5b5b727d50c38a7b3ea9ee1ef9bb689c581c0ff1fc32f0d983498e72fe6",
+   "summary": "winner=0 turn=29 lore=21 lore=9"
   },
   "mcts|sets1-8|0": {
    "decisions": 65,
@@ -2897,9 +2897,9 @@
    "summary": "winner=1 turn=40 lore=15 lore=21"
   },
   "sweep|1-8|d2|22": {
-   "decisions": 72,
-   "digest": "1d0f1ccc5a3c446f25eee67097f3e67e0b7599ccb6d095adad983960161c4789",
-   "summary": "winner=1 turn=20 lore=2 lore=20"
+   "decisions": 85,
+   "digest": "041c8bf187ca01ddc8bbc9b5d0fe8887be1970f1b489ba0485f0dc0ec6626e4e",
+   "summary": "winner=1 turn=26 lore=6 lore=20"
   },
   "sweep|1-8|d2|23": {
    "decisions": 62,
@@ -3337,9 +3337,9 @@
    "summary": "winner=1 turn=24 lore=8 lore=20"
   },
   "sweep|1-8|d4|24": {
-   "decisions": 84,
-   "digest": "fbf2f00655e58bef033b67f85eb61d6ebe5fce4f4b35020aba7b9d593dd5dd6c",
-   "summary": "winner=1 turn=20 lore=5 lore=21"
+   "decisions": 94,
+   "digest": "fd9ca56fd7aa060cc0d0cbaa5dd1f431078e0d65d504d631749f67e80e9b5e9f",
+   "summary": "winner=1 turn=20 lore=11 lore=20"
   },
   "sweep|1-8|d4|25": {
    "decisions": 88,
@@ -3597,9 +3597,9 @@
    "summary": "winner=1 turn=12 lore=3 lore=20"
   },
   "sweep|all|d1|32": {
-   "decisions": 90,
-   "digest": "fec5671f75711b4982ad808de5afc274d620105eaa62833b6b295c6c3735f15f",
-   "summary": "winner=0 turn=25 lore=21 lore=9"
+   "decisions": 93,
+   "digest": "6794c5b4ed3714f7b7dd0b1ba37c46f16221fa86b6bcb40808f7ba5996878990",
+   "summary": "winner=0 turn=25 lore=20 lore=9"
   },
   "sweep|all|d1|33": {
    "decisions": 99,
@@ -3677,9 +3677,9 @@
    "summary": "winner=1 turn=24 lore=10 lore=20"
   },
   "sweep|all|d1|47": {
-   "decisions": 99,
-   "digest": "7e73b8650dc07cd7f295be51c5293252222ff724657b8be4d47606e606a61a37",
-   "summary": "winner=1 turn=24 lore=7 lore=21"
+   "decisions": 106,
+   "digest": "0e5b554a9f218b6e9b7be18dac0dc3f45268cefd24a9b5e1c0f4ee9a5bc018ba",
+   "summary": "winner=0 turn=25 lore=21 lore=6"
   },
   "sweep|all|d1|48": {
    "decisions": 70,
@@ -3808,7 +3808,7 @@
   },
   "sweep|all|d1|70": {
    "decisions": 87,
-   "digest": "3fb1c07021a957b44e15484d8cb6536c1b0dcad5c494ca6af875dc2d800d46a5",
+   "digest": "736a3a6112e88f62d4ffacc04f9541f27729119d6c86017559ec6da3beb04f9a",
    "summary": "winner=1 turn=20 lore=5 lore=25"
   },
   "sweep|all|d1|71": {
@@ -4272,9 +4272,9 @@
    "summary": "winner=1 turn=22 lore=8 lore=20"
   },
   "sweep|all|d2|8": {
-   "decisions": 116,
-   "digest": "8103d173f6cdf597e138330b149c253eb590df5d899fad43a736b5e8145f5adf",
-   "summary": "winner=0 turn=23 lore=20 lore=19"
+   "decisions": 79,
+   "digest": "007cd791c63be7e97a0277c9a3b36e026965fbf2230b2c1e27746ad3011ef021",
+   "summary": "winner=0 turn=17 lore=20 lore=4"
   },
   "sweep|all|d2|80": {
    "decisions": 94,
@@ -4297,6 +4297,6 @@
    "summary": "winner=0 turn=27 lore=20 lore=15"
   }
  },
- "overall": "9cf985354cc61ebe6bf11e00fc508d42f1659b932fbbce8e8419479928294dbe",
+ "overall": "0ef3ab2e9b229a475e76d4bef00a151328a2a4605dbd69dde02a60cbefcae4f2",
  "spec_digest": "21499bc37e01a1bc2c43b71521e87b32e73d7db56dbdb7894f70dd8b747aaa55"
 }

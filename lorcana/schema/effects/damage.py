@@ -663,7 +663,7 @@ def _eff_banish_then_opp_reveal(g, p, ctx, eff):
     if pl.deck:
         c = pl.deck.pop()
         if c.is_character or c.is_item:
-            g._play_card(q, c, {}, free=True)
+            g._play_card(q, c, {}, free=True, from_hand=False)
         else:
             pl.deck.insert(0, c)
 

@@ -212,15 +212,16 @@ def _eff_closet_door(g, p, ctx, eff):
     looked = [pl.deck.pop() for _ in range(n)]
     hits = [c for c in looked if not c.is_action and c.cost <= eff.get("max_cost", 6)]
     pick = max(hits, key=lambda c: c.cost) if hits else None
+    if pick is not None:
+        looked.remove(pick)                   # only this copy
     for c in looked:
-        if c is not pick:
-            pl.deck.insert(0, c)
+        pl.deck.insert(0, c)
     src = ctx.get("source")
     if src is not None and src in g.items[p]:
         g.leave_play(src, "inkwell")
     if pick is not None:
         g.emit(f"schema: plays {pick.name} free (Closet Door Portal)")
-        g._play_card(p, pick, {}, free=True)
+        g._play_card(p, pick, {}, free=True, from_hand=False)
 
 
 @effect("staff_next")
@@ -350,7 +351,7 @@ def _eff_darkwing_gadgeteer(g, p, ctx, eff):
     if rest:
         c = max(rest, key=lambda c: c.cost)
         pl.discard.remove(c)
-        g._play_card(p, c, {}, free=True)
+        g._play_card(p, c, {}, free=True, from_hand=False)
 
 
 @effect("wipe_out")
@@ -390,7 +391,7 @@ def _eff_lets_get_dangerous(g, p, ctx, eff):
             continue
         c = pl.deck.pop()
         if c.is_character:
-            g._play_card(q, c, {}, free=True)
+            g._play_card(q, c, {}, free=True, from_hand=False)
         else:
             pl.deck.insert(0, c)
 
@@ -550,9 +551,9 @@ def _we_know_the_way(g, p, ctx, eff):
     g.rng.shuffle(pl.deck)
     top = pl.deck.pop()
     if top.name == c.name and not top.is_action:
-        g._play_card(p, top, {}, free=True)
+        g._play_card(p, top, {}, free=True, from_hand=False)
     elif top.name == c.name:
-        g._play_card(p, top, {}, free=True)
+        g._play_card(p, top, {}, free=True, from_hand=False)
     else:
         pl.hand.append(top)
 

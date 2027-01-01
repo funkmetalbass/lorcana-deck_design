@@ -2,6 +2,9 @@
 deck, every card under it (Shift, Boost, abilities) goes to the same zone
 (Comprehensive Rules 5.1.1.7 and 8.10.7). See Game.leave_play.
 
+Also: every copy of a card is the same Card object, so an effect that plays or
+picks one copy must not touch the others. See from_hand in Game._play_card.
+
 Run:  python3 test/test_stacks.py
 """
 import os as _os, sys as _sys
@@ -9,7 +12,6 @@ _ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _ROOT)   # import lorcana from the repo root
 _os.chdir(_ROOT)             # card_lists/, meta_decks/, run.py are root-relative
 from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
-import copy
 import random
 
 from lorcana import schema
@@ -36,6 +38,13 @@ def names(pile):
 def zones(g, q):
     pl = g.players[q]
     return {"hand": pl.hand, "deck": pl.deck, "discard": pl.discard, "inkwell": pl.ink_cards}
+
+
+def count(g, q):
+    pl = g.players[q]
+    return (len(pl.deck) + len(pl.hand) + len(pl.discard) + len(pl.ink_cards)
+            + sum(1 + schema.cards_under(x)
+                  for x in g.my_chars(q) + g.my_locs(q) + list(g.items[q])))
 
 
 def blank():
@@ -134,31 +143,75 @@ check("Duo Shift: Boost cards of both characters stay under the new one",
       names(a.under) == sorted(bases) and names(a.boosted) == sorted([B1, B2])
       and not g.players[0].discard, (names(a.under), names(a.boosted)))
 
+# --- a free play from deck, discard or inkwell leaves the copy in hand alone --
+CH, IT, LC = "Stitch - New Dog", "Dinglehopper", "Zootopia - Police Headquarters"
+CHAR = {"card_type": "character"}
+
+
+FREE = [   # effect, the card, where it is
+    ({"type": "reveal_top_play_or_discard"}, CH, "deck"),
+    ({"type": "shuffle_reveal_play", "filter": CHAR}, CH, "deck"),
+    ({"type": "reveal_and_play"}, CH, "deck"),
+    ({"type": "reveal_play_exerted"}, CH, "deck"),
+    ({"type": "reveal_top_play_free", "filter": CHAR}, CH, "deck"),
+    ({"type": "look_take_item_maybe_play"}, IT, "deck"),
+    ({"type": "look_play_rest_discard", "filter": CHAR, "count": 1}, CH, "deck"),
+    ({"type": "closet_door"}, LC, "deck"),
+    ({"type": "lets_get_dangerous"}, CH, "deck"),
+    ({"type": "play_from_discard"}, CH, "discard"),
+    ({"type": "play_location_free"}, LC, "discard"),
+    ({"type": "play_self_from_discard", "free": True}, CH, "discard"),
+    ({"type": "play_self_from_discard_exerted"}, CH, "discard"),
+    ({"type": "on_milled_play_self"}, IT, "discard"),
+    ({"type": "play_from_inkwell", "filter": CHAR}, CH, "inkwell"),
+]
+
+
+def in_play(g, q):
+    return names(x for x in [o.card for o in g.my_chars(q) + g.my_locs(q) + list(g.items[q])])
+
+
+for eff, name, zone in FREE:
+    g = blank(); pl = g.players[0]; register(g, name); ink(g, 0, 9)
+    pl.hand = [C(name)]
+    if zone == "deck":
+        pl.deck = [C(name)] * 3             # every card on top is a copy
+    elif zone == "discard":
+        pl.discard = [C(name)]
+    else:
+        pl.ink_cards = [C(name)] * 9
+    schema.apply_effect(g, 0, {"card": C(name)}, eff)
+    check(f"effect {eff['type']}: played from {zone}, the copy in hand stays",
+          in_play(g, 0) == [C(name).name] and C(name) in pl.hand
+          and count(g, 0) == {"deck": 4, "discard": 2, "inkwell": 10}[zone],
+          (in_play(g, 0), names(pl.hand), count(g, 0)))
+g = blank(); g.players[0].hand = [C(CH)] * 2; register(g, CH)
+g._play_card(0, C(CH), {}, free=True)
+check("a play from hand takes exactly one copy", len(g.players[0].hand) == 1)
+
+# --- picking one of several copies keeps the others ---------------------------
+for eff in ({"type": "look4_one_top"}, {"type": "closet_door"},
+            {"type": "look_play_rest_discard", "filter": CHAR, "rest": "bottom"}):
+    g = blank(); g.players[0].deck = [C(CH)] * 4; register(g, CH)
+    schema.apply_effect(g, 0, {}, eff)
+    check(f"effect {eff['type']}: four copies looked at, none lost", count(g, 0) == 4, count(g, 0))
+
 # --- no card is lost or duplicated, over random games -------------------------
 raw = raw_cards()
 INKS = ["Amber", "Amethyst", "Emerald", "Ruby", "Sapphire", "Steel"]
 
 
-def count(g, q):
-    pl = g.players[q]
-    return (len(pl.deck) + len(pl.hand) + len(pl.discard) + len(pl.ink_cards)
-            + sum(1 + schema.cards_under(x)
-                  for x in g.my_chars(q) + g.my_locs(q) + list(g.items[q])))
-
-
 def rand_deck(rng):
-    """60 cards of two inks; half of them Shift, Boost or leave-play cards."""
+    """60 cards of two inks; half of them Shift, Boost, leave-play or
+    free-play cards."""
     inks = set(rng.sample(INKS, 2))
     pool = [n for n, r in raw.items() if set(r["InkType"].split(";")) <= inks and C(n)]
     text = {n: str(raw[n].get("Description", "")) for n in pool}
     keen = [n for n in pool if any(w in text[n] for w in (
         "Shift", "Boost", "to their player's hand", "to your hand", "inkwell",
-        "bottom of their", "into their deck"))]
+        "bottom of their", "into their deck", "for free"))]
     pick = rng.sample(keen, 8) + rng.sample(pool, 7)
-    # Each copy is its own object. Decks normally share one Card object between
-    # copies, and then a free play from the deck or discard also removes a copy
-    # of the same card from hand (Game._play_card), a separate known gap.
-    return [copy.copy(C(n)) for n in pick for _ in range(4)]
+    return [C(n) for n in pick for _ in range(4)]
 
 
 def play_out(seeds):

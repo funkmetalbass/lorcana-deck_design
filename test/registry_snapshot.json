@@ -2863,7 +2863,7 @@
   "banish_source_loc_then": "_banish_source_loc_then e6cfff83b237d538",
   "banish_source_then": "_banish_source_then d940255bc8fcab11",
   "banish_target": "_eff_banish_target e4485e47c2179adb",
-  "banish_then_opp_reveal": "_eff_banish_then_opp_reveal 28f9bc1a8e2811c7",
+  "banish_then_opp_reveal": "_eff_banish_then_opp_reveal 3512d03f3c05ffc6",
   "banish_up_to_source_strength": "_eff_banish_up_to_source_strength 449d8666f0ad178c",
   "banish_up_to_total_strength": "_eff_banish_up_to_total_strength 32b7adb1e62e8894",
   "banished_card_to_inkwell": "_eff_banished_card_to_inkwell c5cb5e73b3f5c22a",
@@ -2878,7 +2878,7 @@
   "bottom_items_lore": "_bottom_items_lore 9a4406974eff8dd5",
   "bottom_opp_discard_lore": "_bottom_opp_discard_lore bda079df2a82a63b",
   "bounce_discard_random": "_bounce_discard_random bae4e0f5cc2ad4f2",
-  "bounce_play_cheaper": "_bounce_play_cheaper 81a8fb8952d6785d",
+  "bounce_play_cheaper": "_bounce_play_cheaper 56710f1c87509961",
   "bounce_self": "_bounce_self b6eaa69edbabb2a0",
   "buff_all_yours": "_eff_buff_all_yours ce1968404612d912",
   "buff_banish_eot": "_buff_banish_eot 15c14ff0791d945c",
@@ -2901,7 +2901,7 @@
   "char_from_discard_to_top": "_eff_char_from_discard_to_top 9aff3dc4e6be68e0",
   "chem_ball": "_eff_chem_ball cb4b4eb14c3c7789",
   "choose_one": "_eff_choose_one fb418e38729c2ae5",
-  "closet_door": "_eff_closet_door 046dee10e8b60fd5",
+  "closet_door": "_eff_closet_door 358a1e16d72e6109",
   "colors_of_the_wind": "_eff_colors_of_the_wind e34e5cff2a9803e8",
   "compass": "_eff_compass 9bc2c980580277f8",
   "conditional": "_eff_conditional 1722089db7172347",
@@ -2924,7 +2924,7 @@
   "damage_each_own_other": "_eff_damage_each_own_other 0eac4c37fd5a18bc",
   "damage_more_if_damaged": "_eff_damage_more_if_damaged f2ac94c7d49f2800",
   "damage_ready_other": "_damage_ready_other ca11939dc6c083c6",
-  "darkwing_gadgeteer": "_eff_darkwing_gadgeteer 46f25f58af755682",
+  "darkwing_gadgeteer": "_eff_darkwing_gadgeteer 0a70a758a3c02c2d",
   "deal_damage": "_eff_deal_damage f1e48959ff8311c6",
   "deal_damage_ctx_amount": "_deal_damage_ctx_amount cccf5de094c105cf",
   "deal_damage_multi": "_eff_deal_damage_multi c9ac19bbe06969fe",
@@ -2961,10 +2961,10 @@
   "drain_if_ahead": "_drain_if_ahead 37c557fe0dfb4cfe",
   "drain_then_draw_per_lore": "_eff_drain_then_draw_per_lore a8115730043c2b00",
   "draw": "_eff_draw ec67a23db86f0b4b",
-  "draw2_discard_play_location": "_eff_draw2_discard_play_location 296f0eb0babb84de",
+  "draw2_discard_play_location": "_eff_draw2_discard_play_location e194b2ae7f9d8860",
   "draw_count": "_draw_count 1e52b9e517eeed7a",
   "draw_discard_per_other": "_draw_discard_per_other c68c9b46bac9adff",
-  "draw_discard_play_class": "_draw_discard_play_class 938efca32cb7ff8c",
+  "draw_discard_play_class": "_draw_discard_play_class b6ad0a310e96babd",
   "draw_if_name_match": "_eff_draw_if_name_match e4e3746a1f00f838",
   "draw_per_card_under": "_eff_draw_per_card_under f0411f8e28b63cdf",
   "draw_per_damage_then_banish": "_eff_draw_per_damage_then_banish 0d541fb222f0f235",
@@ -3065,19 +3065,19 @@
   "kakamora_chief": "_kakamora_chief 9ca0d57e62bfae3e",
   "kit_choice": "_eff_kit_choice 6a3d8347fbb72fe1",
   "laugh_canister": "_eff_laugh_canister f525879d9ee96bfe",
-  "lets_get_dangerous": "_eff_lets_get_dangerous 36284aa8fb07e9d0",
+  "lets_get_dangerous": "_eff_lets_get_dangerous 8563c322427e30cf",
   "lilo_alien": "_eff_lilo_alien 7c803798cf55549f",
   "loc_challenge_buff": "_loc_challenge_buff bc2ea396fd457210",
   "lock_ready_while_source": "_lock_ready_while_source 37622b71ea10a138",
   "look2_ink_one_top": "_look2_ink_one_top 38a4cee4e6bd214c",
   "look2_top_bottom": "_eff_look2_top_bottom c5d88382692b74cb",
   "look3_ink_top_bottom": "_eff_look3_ink_top_bottom 0d0cd68806d91192",
-  "look4_one_top": "_eff_look4_one_top 630a2a660488f601",
+  "look4_one_top": "_eff_look4_one_top a34fe97a021883d9",
   "look_at_top": "_eff_look_at_top e5952429dbb2c95b",
   "look_n_one_top": "_look_n_one_top 9564efcbd5c7006b",
-  "look_play_rest_discard": "_look_play_rest_discard 8afb7c03ee7d7a33",
+  "look_play_rest_discard": "_look_play_rest_discard dc7a0db59993c9cc",
   "look_take_each": "_eff_look_take_each f9d3b4f6190ca606",
-  "look_take_item_maybe_play": "_look_take_item_maybe_play 145e120527c81787",
+  "look_take_item_maybe_play": "_look_take_item_maybe_play 66c2e9ae67f25955",
   "look_top_hand_ink": "_eff_look_top_hand_ink e86151fded654566",
   "look_top_ink_and_place": "_eff_look_top_ink_and_place 159af7b5dcf307aa",
   "look_top_named_under": "_eff_look_top_named_under 5c00ef58c86e942c",
@@ -3122,7 +3122,7 @@
   "no_ready_multi": "_no_ready_multi 09a82d3d578a2394",
   "no_sing_all": "_no_sing_all 1126e7aa507ad82d",
   "noop": "_noop a65bea4c4492cdf9",
-  "on_milled_play_self": "_eff_on_milled_play_self b909b5c8663b3a5a",
+  "on_milled_play_self": "_eff_on_milled_play_self 4b3106a963672a7d",
   "one_and_only": "_eff_one_and_only 75cea1af57f06fc0",
   "opp_bottom_own_then_draw": "_opp_bottom_own_then_draw 50c781d457b6baf5",
   "opp_damage_own": "_opp_damage_own fd1cc92b1e5d99ff",
@@ -3149,17 +3149,17 @@
   "per_singer": "_per_singer bfb616d718de2559",
   "permanent_to_inkwell": "_eff_permanent_to_inkwell 958c7214c69aa45d",
   "play_char_free": "_eff_play_char_free ecd5b02a0d5b953c",
-  "play_from_discard": "_eff_play_from_discard 4c8e42f0bccf6844",
-  "play_from_discard_then_bottom": "_eff_play_from_discard_then_bottom 75b6c0e9ecb80a45",
+  "play_from_discard": "_eff_play_from_discard b8b33fa88bd85991",
+  "play_from_discard_then_bottom": "_eff_play_from_discard_then_bottom 735f46dd6246e193",
   "play_from_hand_free": "_eff_play_from_hand_free 8912072ac6c91350",
-  "play_from_inkwell": "_play_from_inkwell 63560bb4d745902c",
-  "play_item_free_hand_or_discard": "_play_item_free_hand_or_discard fb3140894cb49385",
-  "play_location_free": "_eff_play_location_free a50880548b5b92bb",
+  "play_from_inkwell": "_play_from_inkwell d248691bf7c2f8d7",
+  "play_item_free_hand_or_discard": "_play_item_free_hand_or_discard 9f43358c2cc1efb5",
+  "play_location_free": "_eff_play_location_free 33b7966d7c05d40e",
   "play_or_shift_free": "_eff_play_or_shift_free ad263f2579c745a6",
   "play_same_name_as_self": "_play_same_name_as_self 206569c9bbd9fbdb",
   "play_same_name_free": "_eff_play_same_name_free 744fb51f1f052d54",
-  "play_self_from_discard": "_eff_play_self_from_discard eb3b750a74068d9f",
-  "play_self_from_discard_exerted": "_play_self_from_discard_exerted 2bb36f33f5dd2ee3",
+  "play_self_from_discard": "_eff_play_self_from_discard fca0b9c9030e4013",
+  "play_self_from_discard_exerted": "_play_self_from_discard_exerted 87ce679a2631c4ee",
   "protect_all_own": "_protect_all_own 03af9c848731b62a",
   "protect_chosen": "_eff_protect_chosen e3238e62592c943c",
   "protect_chosen_own": "_protect_chosen_own aebe730a60175e38",
@@ -3200,7 +3200,7 @@
   "ready_yours_filtered": "_ready_yours_filtered bcee71a2fb381e4e",
   "reorder_top": "_eff_reorder_top dcfd2bad1e715a8c",
   "repeat": "_repeat c69e01ec7d31b22e",
-  "replay_sung_song": "_replay_sung_song 246290e6dd0e76a7",
+  "replay_sung_song": "_replay_sung_song 9c731248459bc079",
   "return_all_exerted": "_return_all_exerted 6947bd8e52f0014e",
   "return_all_named": "_return_all_named 983eb5598a4d7d4d",
   "return_all_opposing": "_return_all_opposing 6c383b34b82d139f",
@@ -3222,14 +3222,14 @@
   "return_to_hand": "_eff_return_to_hand 4a51492bc2d0eae8",
   "return_to_hand_multi": "_eff_return_to_hand_multi f0397913907c6f37",
   "return_two_if_cheap": "_eff_return_two_if_cheap 6edbef75fa68bd6f",
-  "reveal_and_play": "_eff_reveal_and_play e86541f820cf5fd6",
+  "reveal_and_play": "_eff_reveal_and_play dadadd363d59bc11",
   "reveal_chain": "_reveal_chain b92994ec9a96270d",
   "reveal_hand": "_eff_reveal_hand 45bd4cfa3a622f60",
   "reveal_hand_discard_type": "_eff_reveal_hand_discard_type 6029760c07fe2a59",
-  "reveal_play_exerted": "_eff_reveal_play_exerted 11ea8e4d0f15d478",
+  "reveal_play_exerted": "_eff_reveal_play_exerted b08132667cda5d52",
   "reveal_top_maybe_hand": "_eff_reveal_top_maybe_hand 0e8ecfc162551ca0",
-  "reveal_top_play_free": "_reveal_top_play_free 65665659def3194a",
-  "reveal_top_play_or_discard": "_eff_reveal_top_play_or_discard 1d5381a75f7d7991",
+  "reveal_top_play_free": "_reveal_top_play_free 24743839ee07dd40",
+  "reveal_top_play_or_discard": "_eff_reveal_top_play_or_discard 847c6fece48a91dc",
   "reveal_top_take_type": "_eff_reveal_top_take_type 8b7ee625611aa67e",
   "rfd_then_if": "_rfd_then_if edab7c82e6a00cd9",
   "roo_hop": "_eff_roo_hop 6ef86453f0043f6a",
@@ -3246,11 +3246,11 @@
   "sequence": "_eff_sequence 7dfe4d7f3aa52398",
   "set_turn_flag": "_set_turn_flag d8b0eb3bb3da9828",
   "shift_discount": "_eff_shift_discount 7e437ebda2f9822f",
-  "shift_from_discard": "_eff_shift_from_discard 77728500757ab5d1",
+  "shift_from_discard": "_eff_shift_from_discard b6bff9e38bd1dcfb",
   "shuffle_char_draw": "_shuffle_char_draw a09e99eb624bd796",
   "shuffle_discard_into_deck": "_shuffle_discard_into_deck a9a2a05fa8271760",
   "shuffle_from_discard": "_eff_shuffle_from_discard 1b9012da73f8924b",
-  "shuffle_reveal_play": "_eff_shuffle_reveal_play be77a3763062cc1e",
+  "shuffle_reveal_play": "_eff_shuffle_reveal_play 294bc595b9bdaf08",
   "shuffle_self_draw": "_eff_shuffle_self_draw 8f5fe8bae0d7badf",
   "shuffle_self_into_deck": "_shuffle_self_into_deck 36f5ff32ffa1e2bc",
   "siphon": "_eff_siphon 2dda24658a366e12",
@@ -3260,7 +3260,7 @@
   "stat_all": "_stat_all 4a704160cf33f8f5",
   "stat_mod": "_eff_stat_mod d65be835820ca928",
   "stat_mod_multi": "_eff_stat_mod_multi 045391a7a4ec574c",
-  "stealth_mode": "_stealth_mode 752617d58710849b",
+  "stealth_mode": "_stealth_mode 9f392aef4f52c83c",
   "sudden_scare": "_eff_sudden_scare b1992d5e690b4412",
   "support_with_willpower": "_eff_support_with_willpower 2dd158a2669b68f4",
   "swap_hand_inkwell": "_eff_swap_hand_inkwell 6f0d1e9dfa01bd1b",
@@ -3275,7 +3275,7 @@
   "tutor_to_top": "_tutor_to_top 6ac53d5a43bfef98",
   "under_to_inkwell": "_eff_under_to_inkwell 04bae557a3e01f09",
   "voice_stealer": "_eff_voice_stealer 433f65825523deda",
-  "we_know_the_way": "_we_know_the_way ce6b684b2f6a005c",
+  "we_know_the_way": "_we_know_the_way 3e519abfb507b183",
   "wipe_out": "_eff_wipe_out 2c21262ca75fe144"
  },
  "format": 1,
@@ -3293,7 +3293,7 @@
    "f20483bf890f5f9a"
   ],
   "ApplyMixin._apply": [
-   "0d8519f4c2628e49"
+   "5e7e9abd61d8c5e7"
   ],
   "ApplyMixin._challenge": [
    "7fc38b87f5dc924d"
@@ -3308,7 +3308,7 @@
    "9d7e5fc18cbd6382"
   ],
   "ApplyMixin._play_card": [
-   "5e1864e609eff946"
+   "808caa664d3a7fb6"
   ],
   "ApplyMixin.apply": [
    "f102230041689a11"
@@ -3917,7 +3917,7 @@
    "bae4e0f5cc2ad4f2"
   ],
   "_bounce_play_cheaper": [
-   "81a8fb8952d6785d"
+   "56710f1c87509961"
   ],
   "_bounce_self": [
    "b6eaa69edbabb2a0"
@@ -4460,7 +4460,7 @@
    "c68c9b46bac9adff"
   ],
   "_draw_discard_play_class": [
-   "938efca32cb7ff8c"
+   "b6ad0a310e96babd"
   ],
   "_draw_per_here": [
    "8392f37d1c14a433"
@@ -4547,7 +4547,7 @@
    "e4485e47c2179adb"
   ],
   "_eff_banish_then_opp_reveal": [
-   "28f9bc1a8e2811c7"
+   "3512d03f3c05ffc6"
   ],
   "_eff_banish_up_to_source_strength": [
    "449d8666f0ad178c"
@@ -4613,7 +4613,7 @@
    "fb418e38729c2ae5"
   ],
   "_eff_closet_door": [
-   "046dee10e8b60fd5"
+   "358a1e16d72e6109"
   ],
   "_eff_colors_of_the_wind": [
    "e34e5cff2a9803e8"
@@ -4655,7 +4655,7 @@
    "f2ac94c7d49f2800"
   ],
   "_eff_darkwing_gadgeteer": [
-   "46f25f58af755682"
+   "0a70a758a3c02c2d"
   ],
   "_eff_deal_damage": [
    "f1e48959ff8311c6"
@@ -4709,7 +4709,7 @@
    "ec67a23db86f0b4b"
   ],
   "_eff_draw2_discard_play_location": [
-   "296f0eb0babb84de"
+   "e194b2ae7f9d8860"
   ],
   "_eff_draw_if_name_match": [
    "e4e3746a1f00f838"
@@ -4886,7 +4886,7 @@
    "f525879d9ee96bfe"
   ],
   "_eff_lets_get_dangerous": [
-   "36284aa8fb07e9d0"
+   "8563c322427e30cf"
   ],
   "_eff_lilo_alien": [
    "7c803798cf55549f"
@@ -4898,7 +4898,7 @@
    "0d0cd68806d91192"
   ],
   "_eff_look4_one_top": [
-   "630a2a660488f601"
+   "a34fe97a021883d9"
   ],
   "_eff_look_at_top": [
    "e5952429dbb2c95b"
@@ -4991,7 +4991,7 @@
    "b1ed71ea99c19f7d"
   ],
   "_eff_on_milled_play_self": [
-   "b909b5c8663b3a5a"
+   "4b3106a963672a7d"
   ],
   "_eff_one_and_only": [
    "75cea1af57f06fc0"
@@ -5036,16 +5036,16 @@
    "ecd5b02a0d5b953c"
   ],
   "_eff_play_from_discard": [
-   "4c8e42f0bccf6844"
+   "b8b33fa88bd85991"
   ],
   "_eff_play_from_discard_then_bottom": [
-   "75b6c0e9ecb80a45"
+   "735f46dd6246e193"
   ],
   "_eff_play_from_hand_free": [
    "8912072ac6c91350"
   ],
   "_eff_play_location_free": [
-   "a50880548b5b92bb"
+   "33b7966d7c05d40e"
   ],
   "_eff_play_or_shift_free": [
    "ad263f2579c745a6"
@@ -5054,7 +5054,7 @@
    "744fb51f1f052d54"
   ],
   "_eff_play_self_from_discard": [
-   "eb3b750a74068d9f"
+   "fca0b9c9030e4013"
   ],
   "_eff_protect_chosen": [
    "e3238e62592c943c"
@@ -5171,7 +5171,7 @@
    "6edbef75fa68bd6f"
   ],
   "_eff_reveal_and_play": [
-   "e86541f820cf5fd6"
+   "dadadd363d59bc11"
   ],
   "_eff_reveal_hand": [
    "45bd4cfa3a622f60"
@@ -5180,13 +5180,13 @@
    "6029760c07fe2a59"
   ],
   "_eff_reveal_play_exerted": [
-   "11ea8e4d0f15d478"
+   "b08132667cda5d52"
   ],
   "_eff_reveal_top_maybe_hand": [
    "0e8ecfc162551ca0"
   ],
   "_eff_reveal_top_play_or_discard": [
-   "1d5381a75f7d7991"
+   "847c6fece48a91dc"
   ],
   "_eff_reveal_top_take_type": [
    "8b7ee625611aa67e"
@@ -5222,13 +5222,13 @@
    "7e437ebda2f9822f"
   ],
   "_eff_shift_from_discard": [
-   "77728500757ab5d1"
+   "b6bff9e38bd1dcfb"
   ],
   "_eff_shuffle_from_discard": [
    "1b9012da73f8924b"
   ],
   "_eff_shuffle_reveal_play": [
-   "be77a3763062cc1e"
+   "294bc595b9bdaf08"
   ],
   "_eff_shuffle_self_draw": [
    "8f5fe8bae0d7badf"
@@ -5531,10 +5531,10 @@
    "9564efcbd5c7006b"
   ],
   "_look_play_rest_discard": [
-   "8afb7c03ee7d7a33"
+   "dc7a0db59993c9cc"
   ],
   "_look_take_item_maybe_play": [
-   "145e120527c81787"
+   "66c2e9ae67f25955"
   ],
   "_lore_from_other_then_return": [
    "a7301f965628c224"
@@ -5652,7 +5652,7 @@
    "073a8fe873a1be88"
   ],
   "_on_play_chernabog_unnatural_force": [
-   "04fb72b3d15064e9"
+   "12fa6ea4dd50d01c"
   ],
   "_on_play_chomp": [
    "c45d2602ddb7355f"
@@ -6039,16 +6039,16 @@
    "5b80c8b4761a0770"
   ],
   "_play_from_inkwell": [
-   "63560bb4d745902c"
+   "d248691bf7c2f8d7"
   ],
   "_play_item_free_hand_or_discard": [
-   "fb3140894cb49385"
+   "9f43358c2cc1efb5"
   ],
   "_play_same_name_as_self": [
    "206569c9bbd9fbdb"
   ],
   "_play_self_from_discard_exerted": [
-   "2bb36f33f5dd2ee3"
+   "87ce679a2631c4ee"
   ],
   "_playable_now": [
    "dc7fae354992eb86"
@@ -6123,7 +6123,7 @@
    "c69e01ec7d31b22e"
   ],
   "_replay_sung_song": [
-   "246290e6dd0e76a7"
+   "9c731248459bc079"
   ],
   "_resolve_evaluator": [
    "b6c0492d74ecf518"
@@ -6162,7 +6162,7 @@
    "b92994ec9a96270d"
   ],
   "_reveal_top_play_free": [
-   "65665659def3194a"
+   "24743839ee07dd40"
   ],
   "_rfd_then_if": [
    "edab7c82e6a00cd9"
@@ -6258,7 +6258,7 @@
    "0530b0be31360035"
   ],
   "_stealth_mode": [
-   "752617d58710849b"
+   "9f392aef4f52c83c"
   ],
   "_strip_labels": [
    "cc4da02df93a3a6f"
@@ -6315,7 +6315,7 @@
    "725af746dd107593"
   ],
   "_we_know_the_way": [
-   "ce6b684b2f6a005c"
+   "3e519abfb507b183"
   ],
   "_worst_hand_card": [
    "ddcb574712c8e8ea"
@@ -7155,7 +7155,7 @@
    "36b4ea275daa614d"
   ],
   "on_sing": [
-   "a9f81a226458eb5c"
+   "9acd8a6780bf1fa9"
   ],
   "opponent_forces_exerted_ink": [
    "3572015c62ad4c69"

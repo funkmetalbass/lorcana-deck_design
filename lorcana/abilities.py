@@ -1498,9 +1498,10 @@ def on_sing(g, p, singer, song):
         # the most expensive eligible song, not the first one found
         pick = max((c for c in top if c.is_song and c.cost <= 9),
                    key=lambda c: c.cost, default=None)
+        if pick:
+            top.remove(pick)              # only this copy
         for c in top:
-            if c is not pick:
-                pl.deck.insert(0, c)
+            pl.deck.insert(0, c)
         if pick:
             pl.hand.append(pick)
             g.emit(f"MASH-UP plays {pick.name} for free")

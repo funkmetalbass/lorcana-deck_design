@@ -568,7 +568,7 @@ def _bounce_play_cheaper(g, p, ctx, eff):
     _return_own(g, p, c)
     hand.remove(h)
     g.emit(f"schema: plays {h.name} for free")
-    g._play_card(p, h, {}, free=True)
+    g._play_card(p, h, {}, free=True, from_hand=False)
 
 
 @effect("return_item_by_strength")
