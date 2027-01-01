@@ -636,11 +636,7 @@
     "collector_number": "208",
     "set": {
       "code": "15"
-    },
-    "guessed": [
-      "willpower",
-      "lore"
-    ]
+    }
   },
   {
     "name": "Scar",
@@ -902,7 +898,91 @@
     ],
     "classifications": [],
     "text": "(A character with cost 3 or more can {E} to sing this song for free.)\nDeal 2 damage to chosen character. Get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
-    "rarity": "Uncommon",
+    "rarity": "Epic",
+    "collector_number": "",
+    "set": {
+      "code": "15"
+    },
+    "note": "The collector number can't be read; everything else can."
+  },
+  {
+    "name": "Stitch",
+    "version": "Giant Troublemaker",
+    "cost": 8,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Hero",
+      "Alien",
+      "Giant"
+    ],
+    "text": "Shift 5 {I}\nSHAKE THE GROUND Put a card from under this character into your discard — Exert chosen opposing character. They can't ready at the start of their next turn.",
+    "strength": 8,
+    "willpower": 8,
+    "lore": 3,
+    "rarity": "Enchanted",
+    "collector_number": "228",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Stitch",
+    "version": "Little Troublemaker",
+    "cost": 2,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Hero",
+      "Alien"
+    ],
+    "text": "BALL OF CHAOS When you play this character, exert chosen opposing character.",
+    "strength": 1,
+    "willpower": 1,
+    "lore": 1,
+    "rarity": "Epic",
+    "collector_number": "",
+    "set": {
+      "code": "15"
+    },
+    "note": "The collector number can't be read; everything else can."
+  },
+  {
+    "name": "Ian Lightfoot",
+    "version": "Regular-Sized Wizard",
+    "cost": 3,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Hero",
+      "Sorcerer"
+    ],
+    "text": "MYSTICAL EXPLORATION When you play this character, look at the top 4 cards of your deck. You may reveal a spell card and put it into your hand. Put the rest on the bottom of your deck in any order.\nMAGICAL PREPARATION Once during your turn, whenever you play a spell, you may put the top card of your deck under this character facedown.",
+    "strength": 3,
+    "willpower": 2,
+    "lore": 1,
+    "rarity": "Rare",
     "collector_number": "",
     "set": {
       "code": "15"

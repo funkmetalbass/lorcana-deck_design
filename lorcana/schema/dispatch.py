@@ -482,6 +482,9 @@ def dispatch_play_type(g, p, card, obj=None):
         for e in entries_for(src.card.name, trig):
             if e.get("played_has_boost") and abilities.boost_cost(card) is None:
                 continue
+            want = e.get("played_classification")
+            if want and want not in card.classifications:
+                continue
             _run(g, p, {"card": src.card,
                         "char": src if _obj_is_char(src) else None,
                         "source": src, "played_obj": obj,

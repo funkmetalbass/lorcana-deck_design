@@ -17385,12 +17385,7 @@
     "Willpower": "4",
     "Lore Value": "2",
     "Set": "15",
-    "Collector Number": "208",
-    "_PLACEHOLDER": true,
-    "_Guessed": [
-      "Willpower",
-      "Lore Value"
-    ]
+    "Collector Number": "208"
   },
   "Scar - Prowling the Inkdark": {
     "Rarity": "Epic",
@@ -17436,6 +17431,21 @@
     "Lore Value": "2",
     "Set": "15",
     "Collector Number": "227"
+  },
+  "Stitch - Giant Troublemaker": {
+    "Rarity": "Enchanted",
+    "Description": "<strong>Shift</strong> 5 Ink<br>\n<strong>[SHAKE THE GROUND]</strong> Put a card from under this character into your discard — Exert chosen opposing character. They can't ready at the start of their next turn.",
+    "Cost Ink": "8",
+    "Character Version": "Giant Troublemaker",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Amethyst",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Hero;Alien;Giant",
+    "Strength": "8",
+    "Willpower": "8",
+    "Lore Value": "3",
+    "Set": "15",
+    "Collector Number": "228"
   },
   "Jack-Jack Parr - Giant Baby": {
     "Rarity": "Enchanted",
@@ -17565,13 +17575,43 @@
     ]
   },
   "Mean As He Was Ruthless": {
-    "Rarity": "Uncommon",
+    "Rarity": "Epic",
     "Description": "<em>(A character with cost 3 or more can [Exert] to sing this song for free.)</em><br>\nDeal 2 damage to chosen character. Get 1 ink drop. <em>(You may remove an ink drop to pay 1 Ink.)</em>",
     "Cost Ink": "3",
     "InkwellIcononCard": "No",
     "InkType": "Steel",
     "CardType": "Action",
     "Classification": "Song",
+    "Set": "15",
+    "Collector Number": ""
+  },
+  "Stitch - Little Troublemaker": {
+    "Rarity": "Epic",
+    "Description": "<strong>[BALL OF CHAOS]</strong> When you play this character, exert chosen opposing character.",
+    "Cost Ink": "2",
+    "Character Version": "Little Troublemaker",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Amethyst",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Hero;Alien",
+    "Strength": "1",
+    "Willpower": "1",
+    "Lore Value": "1",
+    "Set": "15",
+    "Collector Number": ""
+  },
+  "Ian Lightfoot - Regular-Sized Wizard": {
+    "Rarity": "Rare",
+    "Description": "<strong>[MYSTICAL EXPLORATION]</strong> When you play this character, look at the top 4 cards of your deck. You may reveal a spell card and put it into your hand. Put the rest on the bottom of your deck in any order.<br>\n<strong>[MAGICAL PREPARATION]</strong> Once during your turn, whenever you play a spell, you may put the top card of your deck under this character facedown.",
+    "Cost Ink": "3",
+    "Character Version": "Regular-Sized Wizard",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Amethyst",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Hero;Sorcerer",
+    "Strength": "3",
+    "Willpower": "2",
+    "Lore Value": "1",
     "Set": "15",
     "Collector Number": ""
   }

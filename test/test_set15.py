@@ -22,7 +22,7 @@ from list_unimplemented import is_covered  # noqa: E402
 
 raw = raw_cards()
 s15 = [n for n, r in raw.items() if r.get("Set") == "15"]
-check("32 leaked cards, all load", len(s15) == 32 and all(db.get(n) for n in s15))
+check("35 leaked cards, all load", len(s15) == 35 and all(db.get(n) for n in s15))
 missing = [n for n in s15 if not is_covered(db.get(n))]
 check("all Set 15 cards implemented", not missing, missing)
 core = raw_cards("core")
@@ -248,6 +248,48 @@ check("Ian: no ready character to exert, not offered", not flair(g, i, 0) and fl
 g = fresh(); ink(g, 0, 5); base = put(g, "Morph - Little Imitator", 0); hold(g, IAN)
 g.apply(next(a for a in plays(g, IAN) if dict(a[2]).get("shift") == base.uid))
 check("Ian: Shift 5 (on Morph) gives one use", flair(g, base, 1) and not flair(g, base, 0))
+
+REG = "Ian Lightfoot - Regular-Sized Wizard"
+g = fresh(); ink(g, 0, 3)
+g.players[0].deck = [C(BIG), C(TOD), C(SPELL), C("Under the Sea"), C(TOD)]   # top is last
+play(g, REG)
+check("Regular Ian: takes the spell, the rest go to the bottom",
+      [c.name for c in g.players[0].hand] == [SPELL] and len(g.players[0].deck) == 4
+      and g.players[0].deck[-1].name == BIG)
+g = fresh(); ink(g, 0, 3); g.players[0].deck = [C(TOD)] * 6; play(g, REG)
+check("Regular Ian: no spell, no card", not g.players[0].hand and len(g.players[0].deck) == 6)
+g = fresh(); ink(g, 0, 20); i = put(g, REG, 0); g.players[0].deck = [C(BIG)] * 20
+play(g, "Under the Sea")
+check("Regular Ian: an action that isn't a spell does nothing", not i.boosted)
+play(g, SPELL)
+check("Regular Ian: a spell puts the top card under him", [c.name for c in i.boosted] == [BIG])
+play(g, SPELL)
+check("Regular Ian: once a turn", len(i.boosted) == 1)
+g = fresh(); ink(g, 0, 5); i = put(g, REG, 0); i.boosted = [C(BIG)]; hold(g, IAN)
+g.players[0].discard = [C(SPELL)]
+g.apply(next(a for a in plays(g, IAN) if dict(a[2]).get("shift") == i.uid))
+check("Ian: Shift onto Regular Ian keeps the cards under him", i.card.name == IAN
+      and schema.cards_under(i) == 3)
+
+LITTLE, GIANT = "Stitch - Little Troublemaker", "Stitch - Giant Troublemaker"
+g = fresh(); ink(g, 0, 2); o = put(g, BIG, 1); play(g, LITTLE)
+check("Little Stitch: exerts an opposing character", o.exerted)
+g = fresh(); ink(g, 0, 2); play(g, LITTLE)
+check("Little Stitch: playable with no target", len(mine(g, "Stitch")) == 1)
+g = fresh(); ink(g, 0, 5); base = put(g, LITTLE, 0); o = put(g, BIG, 1); hold(g, GIANT)
+g.apply(next(a for a in plays(g, GIANT) if dict(a[2]).get("shift") == base.uid))
+check("Giant Stitch: Shift 5 gives one use", activate(g, base) and o.exerted
+      and not base.exerted and not activate(g, base))
+g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Giant Stitch: they stay exerted", g.active == 1 and o.exerted)
+g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Giant Stitch: for one turn only", g.active == 1 and not o.exerted)
+g = fresh(); s = put(g, GIANT, 0); s.boosted = [C(TOD)] * 3
+o1, o2 = put(g, BIG, 1), put(g, TOD, 1, exerted=True)
+check("Giant Stitch: a second use takes another character", activate(g, s) and activate(g, s)
+      and o1.exerted and {e["target"] for e in g.effects if e["kind"] == "no_ready"} == {o1.uid, o2.uid})
+check("Giant Stitch: nobody left to freeze, not offered", not activate(g, s) and len(s.boosted) == 1)
 
 # --- Emerald --------------------------------------------------------------
 HEI = "Heihei - Giant Rooster"

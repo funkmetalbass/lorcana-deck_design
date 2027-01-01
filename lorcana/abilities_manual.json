@@ -23985,5 +23985,63 @@
    },
    "source": "(A character with cost 3 or more can [Exert] to sing this song for free.) Deal 2 damage to chosen character. Get 1 ink drop."
   }
+ ],
+ "Stitch - Giant Troublemaker": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "exert_no_ready",
+    "filter": {
+     "not_frozen": true
+    }
+   },
+   "cost": {
+    "under": 1
+   },
+   "condition": {
+    "type": "opposing_matching_present",
+    "filter": {
+     "not_frozen": true
+    }
+   },
+   "source": "Shift 5 Ink. [SHAKE THE GROUND] Put a card from under this character into your discard — Exert chosen opposing character. They can't ready at the start of their next turn."
+  }
+ ],
+ "Stitch - Little Troublemaker": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "source": "[BALL OF CHAOS] When you play this character, exert chosen opposing character."
+  }
+ ],
+ "Ian Lightfoot - Regular-Sized Wizard": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "look_take_each",
+    "count": 4,
+    "filters": [
+     {
+      "classification": "Spell"
+     }
+    ]
+   },
+   "source": "[MYSTICAL EXPLORATION] When you play this character, look at the top 4 cards of your deck. You may reveal a spell card and put it into your hand. Put the rest on the bottom of your deck in any order. [MAGICAL PREPARATION] Once during your turn, whenever you play a spell, you may put the top card of your deck under this character facedown."
+  },
+  {
+   "trigger": "on_play_action",
+   "effect": {
+    "type": "top_under_self"
+   },
+   "played_classification": "Spell",
+   "optional": true,
+   "once_per_turn": true,
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "(same card: MAGICAL PREPARATION)"
+  }
  ]
 }
