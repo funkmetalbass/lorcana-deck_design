@@ -2912,9 +2912,9 @@
    "summary": "winner=0 turn=17 lore=20 lore=7"
   },
   "sweep|1-8|d2|25": {
-   "decisions": 83,
-   "digest": "9c9d1eb689b2a2b0873934da4d9ffdf452f0d9d822cb2baa16ee5bfe04eb21b9",
-   "summary": "winner=1 turn=22 lore=10 lore=20"
+   "decisions": 85,
+   "digest": "d9940ac456e40fa52bad4318218a2330f13444e6b65933dd0264fe6c0111569a",
+   "summary": "winner=1 turn=22 lore=13 lore=20"
   },
   "sweep|1-8|d2|26": {
    "decisions": 74,
@@ -4297,6 +4297,6 @@
    "summary": "winner=0 turn=27 lore=20 lore=15"
   }
  },
- "overall": "0ef3ab2e9b229a475e76d4bef00a151328a2a4605dbd69dde02a60cbefcae4f2",
+ "overall": "6a5bd1d591245581c34fbd1a650aaa73b19c5c67509f9b94391695bd18578a32",
  "spec_digest": "21499bc37e01a1bc2c43b71521e87b32e73d7db56dbdb7894f70dd8b747aaa55"
 }

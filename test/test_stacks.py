@@ -189,6 +189,51 @@ g = blank(); g.players[0].hand = [C(CH)] * 2; register(g, CH)
 g._play_card(0, C(CH), {}, free=True)
 check("a play from hand takes exactly one copy", len(g.players[0].hand) == 1)
 
+# --- "and it ..." after a play means the new copy, not one already in play -----
+FRESH = [   # effect, the card, the zone it is played from
+    ({"type": "play_item_free_hand_or_discard"}, IT, "hand"),
+    ({"type": "look_take_item_maybe_play"}, IT, "deck"),
+    ({"type": "reveal_top_play_free", "filter": CHAR, "exerted": True}, CH, "deck"),
+]
+for eff, name, zone in FRESH:
+    g = blank(); register(g, name)
+    getattr(g.players[0], zone).append(C(name))
+    place = put_item if C(name).is_item else put
+    old = place(g, name, 0)
+    schema.apply_effect(g, 0, {}, eff)
+    both = g.my_chars(0) + list(g.items[0])
+    new = [o for o in both if o is not old]
+    check(f"effect {eff['type']}: the new copy is exerted, the old one isn't",
+          len(new) == 1 and new[0].exerted and not old.exerted)
+g = blank(); old = put(g, CH, 0); register(g, CH); g.players[0].hand = [C(CH)]
+schema.apply_effect(g, 0, {}, {"type": "mystical_summon"})
+new = next(c for c in g.my_chars(0) if c is not old)
+check("Mystical Inkcaster: Rush and the banish go to the new copy",
+      {(e["kind"], e["target"]) for e in g.effects}
+      == {("rush", new.uid), ("banish_at_eot", new.uid)}, g.effects)
+g = blank(); old = put_loc(g, LC, 0); register(g, LC); g.players[0].hand = [C(LC)]
+ch = put(g, CH, 0); g.singers = [ch.uid]
+schema.apply_effect(g, 0, {}, {"type": "play_location_free"})
+check("People Gonna Come Here: the singer moves to the new copy",
+      ch.location is not None and ch.location != old.uid)
+
+# --- Buzz Lightyear - On the Way sees another copy of himself played ----------
+BUZZ = "Buzz Lightyear - On the Way"
+
+
+def buzz_damage(others):
+    """Play a Buzz for free with `others` in play; the damage they deal."""
+    g = blank(); o = put(g, "Headless Manhorse - Manny", 1); o.damage = 1
+    for _ in range(others):
+        put(g, BUZZ, 0)
+    register(g, BUZZ); g.players[0].hand = [C(BUZZ)]
+    g._play_card(0, C(BUZZ), {}, free=True)
+    return o.damage - 1
+
+
+got = [buzz_damage(n) for n in (0, 1, 2)]
+check("Buzz: each copy already in play triggers, the new one doesn't", got == [0, 1, 2], got)
+
 # --- picking one of several copies keeps the others ---------------------------
 for eff in ({"type": "look4_one_top"}, {"type": "closet_door"},
             {"type": "look_play_rest_discard", "filter": CHAR, "rest": "bottom"}):

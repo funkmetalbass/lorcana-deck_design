@@ -1508,7 +1508,8 @@ def on_sing(g, p, singer, song):
             g._play_card(p, pick, {}, free=True, sung=True)
 
 
-def on_pay_to_play(g, p, card, paid):
+def on_pay_to_play(g, p, card, paid, played=None):
+    """`played`: the character, item or location that `card` became."""
     # Jessie YODEL-AY-HEE-HOO!: pay 2 ink or less to play a card
     if paid <= 2:
         for j in g.my_chars(p):
@@ -1524,7 +1525,7 @@ def on_pay_to_play(g, p, card, paid):
     if paid <= 2:
         buzzes = [c for c in g.my_chars(p)
                   if c.card.name == "Buzz Lightyear - On the Way"
-                  and c.card is not card]
+                  and c is not played]
         for _ in buzzes:
             if card.is_character:
                 # WORLD'S GREATEST TOY: deal 1 damage to a chosen opposing

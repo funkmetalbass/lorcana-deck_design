@@ -152,8 +152,7 @@ def _eff_play_location_free(g, p, ctx, eff):
     c, zone = max(pool, key=lambda t: (t[0].cost, t[1] == "discard"))
     if zone == "discard":
         pl.discard.remove(c)
-    g._play_card(p, c, {}, free=True, from_hand=zone == "hand")
-    loc = next((l for l in g.my_locs(p) if l.card is c), None)
+    loc = g._play_card(p, c, {}, free=True, from_hand=zone == "hand")
     if loc is None:
         return
     for uid in list(getattr(g, "singers", []) or []):
@@ -244,8 +243,7 @@ def _play_item_free_hand_or_discard(g, p, ctx, eff):
     c, zone = max(pool, key=lambda t: t[0].cost)
     if zone == "discard":
         pl.discard.remove(c)
-    g._play_card(p, c, {}, free=True, from_hand=zone == "hand")
-    obj = next((i for i in g.items[p] if i.card is c), None)
+    obj = g._play_card(p, c, {}, free=True, from_hand=zone == "hand")
     if obj is not None:
         obj.exerted = True
 

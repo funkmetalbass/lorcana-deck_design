@@ -307,8 +307,7 @@ def _eff_mystical_summon(g, p, ctx, eff):
     if not pool:
         return
     c = max(pool, key=lambda c: c.cost)
-    g._play_card(p, c, {}, free=True)
-    obj = next((x for x in g.my_chars(p) if x.card is c), None)
+    obj = g._play_card(p, c, {}, free=True)
     if obj is not None:
         g.effects.append({"kind": "rush", "target": obj.uid, "amount": 0, "until": "eot"})
         g.effects.append({"kind": "banish_at_eot", "target": obj.uid,

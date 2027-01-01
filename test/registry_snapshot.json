@@ -3077,7 +3077,7 @@
   "look_n_one_top": "_look_n_one_top 9564efcbd5c7006b",
   "look_play_rest_discard": "_look_play_rest_discard dc7a0db59993c9cc",
   "look_take_each": "_eff_look_take_each f9d3b4f6190ca606",
-  "look_take_item_maybe_play": "_look_take_item_maybe_play 66c2e9ae67f25955",
+  "look_take_item_maybe_play": "_look_take_item_maybe_play 17e95b12710668f4",
   "look_top_hand_ink": "_eff_look_top_hand_ink e86151fded654566",
   "look_top_ink_and_place": "_eff_look_top_ink_and_place 159af7b5dcf307aa",
   "look_top_named_under": "_eff_look_top_named_under 5c00ef58c86e942c",
@@ -3112,7 +3112,7 @@
   "move_two_to_location": "_eff_move_two_to_location 67cc844e72c76602",
   "mufasa_ink": "_mufasa_ink a0509109abb723de",
   "muntz_quest": "_eff_muntz_quest 7020f65065a6652f",
-  "mystical_summon": "_eff_mystical_summon 2c1d63d760b4fcb2",
+  "mystical_summon": "_eff_mystical_summon 1ee367bdb8c494a2",
   "name_and_reveal": "_eff_name_and_reveal 9e55b905e238805e",
   "name_and_reveal_ink": "_name_and_reveal_ink cddd04eb6b5db348",
   "no_challenge_chosen": "_eff_no_challenge_chosen 9fd25982722a5cfe",
@@ -3153,8 +3153,8 @@
   "play_from_discard_then_bottom": "_eff_play_from_discard_then_bottom 735f46dd6246e193",
   "play_from_hand_free": "_eff_play_from_hand_free 8912072ac6c91350",
   "play_from_inkwell": "_play_from_inkwell d248691bf7c2f8d7",
-  "play_item_free_hand_or_discard": "_play_item_free_hand_or_discard 9f43358c2cc1efb5",
-  "play_location_free": "_eff_play_location_free 33b7966d7c05d40e",
+  "play_item_free_hand_or_discard": "_play_item_free_hand_or_discard 2bf1d9c35d4b132c",
+  "play_location_free": "_eff_play_location_free a6361b647c3202cd",
   "play_or_shift_free": "_eff_play_or_shift_free ad263f2579c745a6",
   "play_same_name_as_self": "_play_same_name_as_self 206569c9bbd9fbdb",
   "play_same_name_free": "_eff_play_same_name_free 744fb51f1f052d54",
@@ -3228,7 +3228,7 @@
   "reveal_hand_discard_type": "_eff_reveal_hand_discard_type 6029760c07fe2a59",
   "reveal_play_exerted": "_eff_reveal_play_exerted b08132667cda5d52",
   "reveal_top_maybe_hand": "_eff_reveal_top_maybe_hand 0e8ecfc162551ca0",
-  "reveal_top_play_free": "_reveal_top_play_free 24743839ee07dd40",
+  "reveal_top_play_free": "_reveal_top_play_free 1f10c83b861bc349",
   "reveal_top_play_or_discard": "_eff_reveal_top_play_or_discard 847c6fece48a91dc",
   "reveal_top_take_type": "_eff_reveal_top_take_type 8b7ee625611aa67e",
   "rfd_then_if": "_rfd_then_if edab7c82e6a00cd9",
@@ -3308,7 +3308,7 @@
    "9d7e5fc18cbd6382"
   ],
   "ApplyMixin._play_card": [
-   "808caa664d3a7fb6"
+   "882af22e2aeac3d2"
   ],
   "ApplyMixin.apply": [
    "f102230041689a11"
@@ -4973,7 +4973,7 @@
    "7020f65065a6652f"
   ],
   "_eff_mystical_summon": [
-   "2c1d63d760b4fcb2"
+   "1ee367bdb8c494a2"
   ],
   "_eff_name_and_reveal": [
    "9e55b905e238805e"
@@ -5045,7 +5045,7 @@
    "8912072ac6c91350"
   ],
   "_eff_play_location_free": [
-   "33b7966d7c05d40e"
+   "a6361b647c3202cd"
   ],
   "_eff_play_or_shift_free": [
    "ad263f2579c745a6"
@@ -5534,7 +5534,7 @@
    "dc7a0db59993c9cc"
   ],
   "_look_take_item_maybe_play": [
-   "66c2e9ae67f25955"
+   "17e95b12710668f4"
   ],
   "_lore_from_other_then_return": [
    "a7301f965628c224"
@@ -6042,7 +6042,7 @@
    "d248691bf7c2f8d7"
   ],
   "_play_item_free_hand_or_discard": [
-   "9f43358c2cc1efb5"
+   "2bf1d9c35d4b132c"
   ],
   "_play_same_name_as_self": [
    "206569c9bbd9fbdb"
@@ -6162,7 +6162,7 @@
    "b92994ec9a96270d"
   ],
   "_reveal_top_play_free": [
-   "24743839ee07dd40"
+   "1f10c83b861bc349"
   ],
   "_rfd_then_if": [
    "edab7c82e6a00cd9"
@@ -7143,7 +7143,7 @@
    "8909808a16270d6a"
   ],
   "on_pay_to_play": [
-   "1304ac3914ec3966"
+   "464a908ef876b399"
   ],
   "on_play": [
    "191c534f1b369132"

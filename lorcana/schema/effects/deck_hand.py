@@ -1056,12 +1056,9 @@ def _reveal_top_play_free(g, p, ctx, eff):
         return
     pl.deck.pop()
     g.emit(f"schema: reveals and plays {top.name} for free")
-    g._play_card(p, top, {}, free=True, from_hand=False)
-    if eff.get("exerted"):
-        obj = next((c for c in list(g.my_chars(p)) + list(g.items[p])
-                    if c.card is top), None)
-        if obj is not None:
-            obj.exerted = True
+    obj = g._play_card(p, top, {}, free=True, from_hand=False)
+    if eff.get("exerted") and obj is not None and not top.is_location:
+        obj.exerted = True
 
 
 @effect("shuffle_char_draw")
@@ -1236,8 +1233,7 @@ def _look_take_item_maybe_play(g, p, ctx, eff):
         c = max(items, key=lambda c: c.cost)
         looked.remove(c)
         if c.cost <= eff.get("play_max", 3):
-            g._play_card(p, c, {}, free=True, from_hand=False)
-            obj = next((i for i in g.items[p] if i.card is c), None)
+            obj = g._play_card(p, c, {}, free=True, from_hand=False)
             if obj is not None:
                 obj.exerted = True
         else:

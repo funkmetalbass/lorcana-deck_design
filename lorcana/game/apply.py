@@ -356,7 +356,11 @@ class ApplyMixin:
         """Player p plays `card`. from_hand: take it out of their hand; pass
         False when the caller took it from the deck, discard or inkwell. All
         copies of a card are one Card object, so otherwise another copy in
-        hand would be removed and lost."""
+        hand would be removed and lost.
+
+        Returns what it put into play, for "and it ..." follow-ups, or None
+        for an action or if it has already left play. Use this instead of
+        looking the card up: that can find an older copy."""
         pl = self.players[p]
         paid = 0
         shift_uid = params.get("shift")
@@ -496,5 +500,9 @@ class ApplyMixin:
         elif card.is_location:
             self.turn_flags.add(("played_loc", p))
         # "whenever you pay N ink or less to play a card" triggers (free counts as 0)
-        abilities.on_pay_to_play(self, p, card, paid if not free else 0)
+        abilities.on_pay_to_play(self, p, card, paid if not free else 0, obj)
         schema.dispatch_card_played(self, p, card, obj)   # Genie - WT
+        if obj is None or obj.uid in self.chars or obj.uid in self.locs \
+                or any(i is obj for i in self.items[p]):
+            return obj
+        return None
