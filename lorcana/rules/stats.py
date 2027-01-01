@@ -415,8 +415,11 @@ def has_adventurous(g, ch):
     (Mickey Mouse - Best in Town) or granted through g.effects."""
     if ch.card.kw("Adventurous"):
         return True
-    return (any(e["kind"] == "adventurous" and e["target"] == ch.uid
-               for e in g.effects) if g.effects else False)
+    if (any(e["kind"] == "adventurous" and e["target"] == ch.uid
+           for e in g.effects) if g.effects else False):
+        return True
+    # Queen of Hearts - Entitled Ruler: opposing characters with 0 Strength
+    return schema.opposing_aura_keyword(g, ch, "adventurous")
 
 
 @memoized

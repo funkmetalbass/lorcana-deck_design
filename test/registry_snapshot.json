@@ -2694,6 +2694,7 @@
   "being_challenged": "_cond_being_challenged 3e0692217fccfb38",
   "can_kill_with_damage": "_cond_can_kill_with_damage a9de0e2006b91a48",
   "can_move_damage_here": "_cond_can_move_damage_here 484dea720289d205",
+  "card_in_discard": "_cond_card_in_discard f068ea61aa79ef46",
   "cards_played_this_turn": "_cond_cards_played_this_turn 3af68fde45986c37",
   "cast_by": "_cond_cast_by a1e03e0a92621fa8",
   "challenge_target_damaged": "_challenge_target_damaged 23d13b5854d0df8f",
@@ -2713,6 +2714,7 @@
   "classification_in_play": "_cond_classification_in_play 2267735ac46a1402",
   "classification_lacks_keyword": "_cond_classification_lacks_keyword a8cee7c0e923e1cb",
   "ctx_banished_in_challenge": "_cond_ctx_banished_in_challenge c3e098afc58535c8",
+  "ctx_strength_at_least": "_cond_ctx_strength_at_least 5b27da78fc191473",
   "damage_to_move": "_cond_damage_to_move 2c950ca29d8f0f19",
   "damage_would_banish": "_cond_damage_would_banish eef6b491c03e0b8a",
   "damaged_char_here": "_damaged_char_here 7967cd1da9a8bbda",
@@ -2741,6 +2743,7 @@
   "inked_this_turn": "_inked_this_turn 3534a42190c5d46c",
   "inked_this_turn_exactly": "_inked_this_turn_exactly 8843da1800aa956e",
   "inkwell_all_exerted": "_cond_inkwell_all_exerted fdf59d7e7217b901",
+  "inkwell_names_at_least": "_cond_inkwell_names_at_least b2cb6dc177b06a6e",
   "item_in_discard": "_cond_item_in_discard 052ec3aff94aa3db",
   "items_in_play_at_least": "_cond_items_in_play_at_least c9080a91fb280d93",
   "keyword_character_here": "_cond_keyword_character_here 8d85a0b80e47bd2d",
@@ -2923,6 +2926,7 @@
   "damage_each": "_eff_damage_each c5c85c31d52f4c9a",
   "damage_each_own_other": "_eff_damage_each_own_other 0eac4c37fd5a18bc",
   "damage_more_if_damaged": "_eff_damage_more_if_damaged f2ac94c7d49f2800",
+  "damage_own_chosen": "_eff_damage_own_chosen 1009c9894ea2e456",
   "damage_ready_other": "_damage_ready_other ca11939dc6c083c6",
   "darkwing_gadgeteer": "_eff_darkwing_gadgeteer 0a70a758a3c02c2d",
   "deal_damage": "_eff_deal_damage f1e48959ff8311c6",
@@ -2955,7 +2959,7 @@
   "discard_two_or_action": "_discard_two_or_action 9b842e25def23f1b",
   "discard_type_then": "_eff_discard_type_then addf02b5e82947ee",
   "discard_type_then_draw": "_eff_discard_type_then_draw 88278c0e8de3a99f",
-  "discard_under_then": "_eff_discard_under_then c82d18b0712804db",
+  "discard_under_then": "_eff_discard_under_then 4a39b32dbd5d1be0",
   "divebomb": "_divebomb 3d196cefd7681242",
   "drain_gain": "_drain_gain 34fd3d25dab52d25",
   "drain_if_ahead": "_drain_if_ahead 37c557fe0dfb4cfe",
@@ -3268,6 +3272,7 @@
   "then_if_moved": "_eff_then_if_moved 8e9d8e0a5b313e87",
   "this_is_business": "_eff_this_is_business ba6232036f7f09b1",
   "top_to_hand_or_bottom": "_top_to_hand_or_bottom ad210af43d26e5eb",
+  "top_under_chosen": "_eff_top_under_chosen c3f3f159e934ae63",
   "top_under_played": "_eff_top_under_played 1241c4ad829fb086",
   "top_under_self": "_eff_top_under_self 27461b87ac84f0ed",
   "tutor_then": "_eff_tutor_then b62f2268447f369d",
@@ -3276,6 +3281,7 @@
   "under_to_inkwell": "_eff_under_to_inkwell 04bae557a3e01f09",
   "voice_stealer": "_eff_voice_stealer 433f65825523deda",
   "we_know_the_way": "_we_know_the_way 3e519abfb507b183",
+  "win_game": "_eff_win_game e20dafc43c95df2f",
   "wipe_out": "_eff_wipe_out 2c21262ca75fe144"
  },
  "format": 1,
@@ -4024,6 +4030,9 @@
   "_cond_can_move_damage_here": [
    "484dea720289d205"
   ],
+  "_cond_card_in_discard": [
+   "f068ea61aa79ef46"
+  ],
   "_cond_cards_played_this_turn": [
    "3af68fde45986c37"
   ],
@@ -4065,6 +4074,9 @@
   ],
   "_cond_ctx_banished_in_challenge": [
    "c3e098afc58535c8"
+  ],
+  "_cond_ctx_strength_at_least": [
+   "5b27da78fc191473"
   ],
   "_cond_damage_to_move": [
    "2c950ca29d8f0f19"
@@ -4131,6 +4143,9 @@
   ],
   "_cond_inkwell_all_exerted": [
    "fdf59d7e7217b901"
+  ],
+  "_cond_inkwell_names_at_least": [
+   "b2cb6dc177b06a6e"
   ],
   "_cond_item_in_discard": [
    "052ec3aff94aa3db"
@@ -4654,6 +4669,9 @@
   "_eff_damage_more_if_damaged": [
    "f2ac94c7d49f2800"
   ],
+  "_eff_damage_own_chosen": [
+   "1009c9894ea2e456"
+  ],
   "_eff_darkwing_gadgeteer": [
    "0a70a758a3c02c2d"
   ],
@@ -4700,7 +4718,7 @@
    "88278c0e8de3a99f"
   ],
   "_eff_discard_under_then": [
-   "c82d18b0712804db"
+   "4a39b32dbd5d1be0"
   ],
   "_eff_drain_then_draw_per_lore": [
    "a8115730043c2b00"
@@ -5266,6 +5284,9 @@
   "_eff_this_is_business": [
    "ba6232036f7f09b1"
   ],
+  "_eff_top_under_chosen": [
+   "c3f3f159e934ae63"
+  ],
   "_eff_top_under_played": [
    "1241c4ad829fb086"
   ],
@@ -5280,6 +5301,9 @@
   ],
   "_eff_voice_stealer": [
    "433f65825523deda"
+  ],
+  "_eff_win_game": [
+   "e20dafc43c95df2f"
   ],
   "_eff_wipe_out": [
    "2c21262ca75fe144"
@@ -6616,7 +6640,7 @@
    "fab2685cd76eb739"
   ],
   "dispatch_activated": [
-   "f19d3f60dd2bd524"
+   "0ca693964c9bcb8a"
   ],
   "dispatch_ally_banished": [
    "2058c29ad7e3b341"
@@ -6798,6 +6822,9 @@
   "dispatch_turn_start": [
    "e2f7469995af89c4"
   ],
+  "dispatch_under_to_discard": [
+   "bff29b6da6b05450"
+  ],
   "drop_bonus_card": [
    "931d9af7f3b0d5f6"
   ],
@@ -6908,7 +6935,7 @@
    "8b3df3ecc751463e"
   ],
   "has_adventurous": [
-   "7f31b88ff64ffc1d"
+   "86c49274f407176a"
   ],
   "has_alert": [
    "8e14b70af0b5b1b1"

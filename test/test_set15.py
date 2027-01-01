@@ -15,6 +15,7 @@ from helpers import *  # noqa: F401,F403  (shared harness: test/helpers.py)
 import random
 
 from lorcana import abilities, schema
+from lorcana.cards import CardDB
 from lorcana.policies import greedy_policy
 
 db, C, FILLER = cards("card_lists/master_list-core-future.json")
@@ -22,7 +23,7 @@ from list_unimplemented import is_covered  # noqa: E402
 
 raw = raw_cards()
 s15 = [n for n, r in raw.items() if r.get("Set") == "15"]
-check("35 leaked cards, all load", len(s15) == 35 and all(db.get(n) for n in s15))
+check("45 leaked cards, all load", len(s15) == 45 and all(db.get(n) for n in s15))
 missing = [n for n in s15 if not is_covered(db.get(n))]
 check("all Set 15 cards implemented", not missing, missing)
 core = raw_cards("core")
@@ -465,6 +466,114 @@ g = fresh(); s, o = put(g, TOD, 0), put(g, TOD, 1); hold(g, MEAN)
 g.apply(acts(g, "sing", MEAN)[0])
 check("Mean As He Was Ruthless: a song, sung by cost 3", C(MEAN).is_song and not C(MEAN).inkable
       and s.exerted and not alive(g, o) and g.players[0].ink_drops == 1)
+
+# --- the January 1 leaks ---------------------------------------------------
+TRIX = "Trixie - Fully Armored Dinosaur"
+g = fresh(); t = put(g, TRIX, 0); weak = put(g, TOD, 1, exerted=True)
+challenge(g, t, weak)
+check("Trixie: 2 lore for a small one", not alive(g, weak) and g.players[0].lore == 2)
+g = fresh(); t = put(g, TRIX, 0); o = put(g, BIG, 1, exerted=True, damage=6)
+challenge(g, t, o)
+check("Trixie: 5 lore for 5 Strength, Resist 1", not alive(g, o) and g.players[0].lore == 5
+      and t.damage == 4)
+g = fresh(); t = put(g, TRIX, 0); o = put(g, TOD, 1, exerted=True)
+g.effects.append({"kind": "str", "target": o.uid, "amount": 4, "until": 1})
+challenge(g, t, o)
+check("Trixie: counts the Strength it had, buffs included", g.players[0].lore == 5)
+g = fresh(active=1); t = put(g, TRIX, 0, exerted=True); o = put(g, TOD, 1)
+challenge(g, o, t)
+check("Trixie: only on your turn", not alive(g, o) and g.players[0].lore == 0)
+
+GEM = "Phoenix Gem"
+
+
+def gem(g, it, mode):
+    a = [x for x in g.legal_actions() if x[0] == "activate" and x[2:] == (it.uid, mode)]
+    if a:
+        g.apply(a[0])
+    return bool(a)
+
+
+g = fresh(); ink(g, 0, 2); it = put_item(g, GEM, 0); b = put(g, BIG, 0, damage=7)
+check("Phoenix Gem: removes all damage", gem(g, it, 0) and b.damage == 0 and it.exerted)
+g = fresh(); ink(g, 0, 5); it = put_item(g, GEM, 0); g.players[0].discard = [C(TRIX), C(TOD), C(IAN)]
+check("Phoenix Gem: best character with cost 6 or less, then gone", gem(g, it, 1)
+      and len(mine(g, "Trixie")) == 1 and not g.items[0]
+      and sorted(c.name for c in g.players[0].discard) == sorted([TOD, IAN, GEM]))
+g = fresh(); ink(g, 0, 9); it = put_item(g, GEM, 0); g.players[0].discard = [C(IAN), C(SPELL)]
+check("Phoenix Gem: nothing to heal or play, not offered", not gem(g, it, 0) and not gem(g, it, 1))
+
+INSP = "Barley Lightfoot - Inspiring Paladin"
+g = fresh(); ink(g, 0, 3); pas = put(g, PASCAL, 0); n = len(g.players[0].deck); play(g, INSP)
+check("Inspiring Barley: the top card goes under one that uses it", len(pas.boosted) == 1
+      and len(g.players[0].deck) == n - 1)
+pas.boosted.append(C(TOD)); h = len(g.players[0].hand)
+check("Inspiring Barley: draws when a card leaves from under", activate(g, pas)
+      and len(g.players[0].hand) == h + 1)
+check("Inspiring Barley: once per turn", activate(g, pas) and len(g.players[0].hand) == h + 1)
+g = fresh(); ink(g, 0, 3); hold(g, INSP); n = len(g.players[0].deck); g.apply(declined(g, INSP)[0])
+check("Inspiring Barley: may decline", len(g.players[0].deck) == n)
+g = fresh(); put(g, INSP, 0); tk = put(g, "Tinker Bell - Return of the Giant Fairy", 0)
+put(g, BIG, 1); tk.boosted = [C(TOD)]; h = len(g.players[0].hand); quest(g, tk)
+check("Inspiring Barley: GIANT SWIPE counts too", not tk.boosted and len(g.players[0].hand) == h + 1)
+g = fresh(); put(g, INSP, 0); pas = put(g, PASCAL, 0); pas.boosted = [C(TOD)]
+h = len(g.players[0].hand); g.banish_char(pas)
+check("Inspiring Barley: not when a whole stack is banished", len(g.players[0].hand) == h)
+
+QUEEN = "Queen of Hearts - Entitled Ruler"
+g = fresh(); ink(g, 0, 4); o = put(g, BIG, 1); own = put(g, "Kuzco - Adorable Emperor", 0); play(g, QUEEN)
+q = mine(g, "Queen of Hearts")[0]
+check("Queen of Hearts: -10 Strength, and 0 Strength is Adventurous", g.eff_strength(o) == 0
+      and abilities.has_adventurous(g, o))
+check("Queen of Hearts: not herself or your own", not abilities.has_adventurous(g, q)
+      and g.eff_strength(own) == 0 and not abilities.has_adventurous(g, own))
+mark = put(g, TOD, 0, exerted=True)
+g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Queen of Hearts: it can't challenge and must quest", not can_challenge(g, o, mark)
+      and can_quest(g, o) and ("pass",) not in g.legal_actions())
+quest(g, o); g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Queen of Hearts: until your next turn", g.active == 0 and g.eff_strength(o) == 5
+      and not abilities.has_adventurous(g, o))
+quest(g, q)
+check("Queen of Hearts: again when she quests", g.eff_strength(o) == 0)
+
+WITCH = "Ursula - Giant Sea Witch"
+g = fresh(); w = put(g, WITCH, 0); g.discard_card(1, C(TOD)); g.discard_card(1, C(TOD))
+check("Giant Ursula: a card under her per card they discard", len(w.boosted) == 2
+      and g.eff_strength(w) == 5 and g.eff_willpower(w) == 5)
+g.discard_card(0, C(TOD))
+check("Giant Ursula: not for your own discards", len(w.boosted) == 2)
+g = fresh(active=1); w = put(g, WITCH, 0); g.discard_card(1, C(TOD))
+check("Giant Ursula: only on your turn", not w.boosted)
+
+HAD = "Hades - Dark Usurper"
+INF = CardDB("card_lists/master_list-infinity.json")
+TITANS = [INF.get(n) for n in ("Hydros - Ice Titan", "Stratos - Tornado Titan", "Lythos - Rock Titan",
+                               "Pyros - Lava Titan", "Arges - The Cyclops")]
+g = fresh(); ink(g, 0, 8); h = put(g, HAD, 0); g.players[0].ink_cards = TITANS[:4] * 2
+quest(g, h)
+check("Dark Usurper: 4 names don't win, and it isn't revealed", g.winner is None
+      and g.players[0].lore == 2 and g.players[0].ink_ready == 8)
+g = fresh(); ink(g, 0, 8); h = put(g, HAD, 0); g.players[0].ink_cards = TITANS + [C(TOD)] * 3
+quest(g, h)
+check("Dark Usurper: 5 different Titans win the game", g.winner == 0)
+
+PLOT = "Hades - Underworld Plotter"
+g = fresh(); ink(g, 0, 8); play(g, PLOT)
+check("Underworld Plotter: alone, no card", not g.players[0].hand)
+play(g, PLOT)
+check("Underworld Plotter: draws with another Villain", len(g.players[0].hand) == 1)
+CRU = "Cruella De Vil - Furious Shopper"
+g = fresh(); c = put(g, CRU, 0); b = put(g, BIG, 0); quest(g, c)
+check("Cruella: the damage goes where it hurts least", b.damage == 1 and c.damage == 0)
+for n in ("Feral Unicorns - Dangerous Pests", "The Dark Illuminary - Hades's Stronghold"):
+    check(f"{n}: unknown text is flagged", "Description" in raw[n]["_Guessed"] and C(n).placeholder)
+JAF, VAN, KHAN, RIV = (C(n) for n in ("Jafar - Seeker of Knowledge", URS, "Shere Khan - Ruthless Tycoon",
+                                      "Phantasmal River - Eerie Waterfall"))
+check("real numbers replaced the guesses", not any(c.placeholder for c in (JAF, VAN, KHAN, RIV))
+      and (JAF.cost, JAF.inkable, JAF.lore) == (5, False, 2)
+      and (VAN.cost, VAN.inkable, VAN.strength, VAN.willpower) == (5, True, 5, 5)
+      and (RIV.inkable, RIV.willpower, RIV.lore) == (True, 7, 1))
 
 # --- whole games ------------------------------------------------------------
 def deck(inks):

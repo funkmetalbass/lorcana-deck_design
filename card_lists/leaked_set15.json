@@ -122,7 +122,7 @@
     "name": "Phantasmal River",
     "version": "Eerie Waterfall",
     "cost": 3,
-    "inkwell": false,
+    "inkwell": true,
     "ink": "Amber",
     "inks": [
       "Amber"
@@ -132,20 +132,14 @@
     ],
     "classifications": [],
     "text": "JOURNEY'S END Once per turn, whenever one of your characters is banished, you may put that card from your discard under this location facedown.\nTEEMING DEPTHS This location gets +1 {L} for each card under it.",
-    "willpower": 6,
-    "lore": 0,
+    "willpower": 7,
+    "lore": 1,
     "move_cost": 1,
     "rarity": "Rare",
     "collector_number": "34",
     "set": {
       "code": "15"
-    },
-    "guessed": [
-      "cost",
-      "inkwell",
-      "willpower",
-      "lore"
-    ]
+    }
   },
   {
     "name": "Kuzco",
@@ -333,17 +327,11 @@
     "strength": 6,
     "willpower": 5,
     "lore": 2,
-    "rarity": "Unknown",
-    "collector_number": "",
+    "rarity": "Rare",
+    "collector_number": "91",
     "set": {
       "code": "15"
     },
-    "guessed": [
-      "name",
-      "cost",
-      "rarity",
-      "collector_number"
-    ],
     "note": "Only 'ss Tycoon' of the subtitle is visible."
   },
   {
@@ -469,7 +457,7 @@
   {
     "name": "Jafar",
     "version": "Seeker of Knowledge",
-    "cost": 4,
+    "cost": 5,
     "inkwell": false,
     "ink": "Sapphire",
     "inks": [
@@ -486,18 +474,12 @@
     "text": "DEVIOUS PLOT When you play this character, look at the top 5 cards of your deck. Put one into your hand and the rest on the bottom of your deck in any order.",
     "strength": 3,
     "willpower": 3,
-    "lore": 1,
+    "lore": 2,
     "rarity": "Rare",
     "collector_number": "138",
     "set": {
       "code": "15"
-    },
-    "guessed": [
-      "cost",
-      "inkwell",
-      "willpower",
-      "lore"
-    ]
+    }
   },
   {
     "name": "Pete",
@@ -720,8 +702,8 @@
   {
     "name": "Ursula",
     "version": "Becoming Vanessa",
-    "cost": 7,
-    "inkwell": false,
+    "cost": 5,
+    "inkwell": true,
     "ink": "Sapphire",
     "inks": [
       "Sapphire"
@@ -735,22 +717,14 @@
       "Sorcerer"
     ],
     "text": "Villain Shift 5 {I}\nULTIMATE DESIGN When you play this character, if you used Shift to play her, you may put chosen character into their player's inkwell facedown and exerted.",
-    "strength": 4,
+    "strength": 5,
     "willpower": 5,
     "lore": 2,
     "rarity": "Enchanted",
-    "collector_number": "",
+    "collector_number": "237",
     "set": {
       "code": "15"
     },
-    "guessed": [
-      "name",
-      "cost",
-      "inkwell",
-      "strength",
-      "willpower",
-      "collector_number"
-    ],
     "note": "Only 'ng Vanessa' of the subtitle is visible; strength and willpower are lost to glare."
   },
   {
@@ -801,11 +775,12 @@
     "strength": 8,
     "willpower": 5,
     "lore": 1,
-    "rarity": "Iconic",
-    "collector_number": "242",
+    "rarity": "Legendary",
+    "collector_number": "127",
     "set": {
       "code": "15"
-    }
+    },
+    "note": "Also printed as Iconic 242."
   },
   {
     "name": "Feeding Frenzy",
@@ -983,10 +958,299 @@
     "willpower": 2,
     "lore": 1,
     "rarity": "Rare",
+    "collector_number": "56",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Trixie",
+    "version": "Fully Armored Dinosaur",
+    "cost": 6,
+    "inkwell": true,
+    "ink": "Steel",
+    "inks": [
+      "Steel"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Hero",
+      "Dinosaur",
+      "Toy"
+    ],
+    "text": "Shift 4 {I} (You may pay 4 {I} to play this on top of one of your characters named Trixie.)\nResist +1\nTRIUMPHANT VICTORY During your turn, whenever this character banishes another character in a challenge, gain 2 lore. If the banished character had 5 {S} or more, gain 5 lore instead.",
+    "strength": 5,
+    "willpower": 6,
+    "lore": 2,
+    "rarity": "Legendary",
+    "collector_number": "192",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Phoenix Gem",
+    "version": null,
+    "cost": 1,
+    "inkwell": false,
+    "ink": "Amber",
+    "inks": [
+      "Amber"
+    ],
+    "type": [
+      "Item"
+    ],
+    "classifications": [
+      "Gem"
+    ],
+    "text": "COMPLETE RECOVERY {E}, 2 {I} — Remove all damage from chosen character.\nWE STILL NEED YOU {E}, 5 {I}, Banish this item — Play a character with cost 6 or less from your discard for free.",
+    "rarity": "Super_rare",
+    "collector_number": "32",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Barley Lightfoot",
+    "version": "Inspiring Paladin",
+    "cost": 3,
+    "inkwell": false,
+    "ink": "Amber",
+    "inks": [
+      "Amber"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Hero",
+      "Knight"
+    ],
+    "text": "ADVENTURE'S CALL When you play this character, you may put the top card of your deck under chosen character of yours facedown.\nEQUIPPED FOR ADVENTURE Once per turn, whenever you put a card from under one of your characters into your discard, draw a card.",
+    "strength": 1,
+    "willpower": 3,
+    "lore": 2,
+    "rarity": "Enchanted",
+    "collector_number": "224",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Queen of Hearts",
+    "version": "Entitled Ruler",
+    "cost": 4,
+    "inkwell": true,
+    "ink": "Amber",
+    "inks": [
+      "Amber"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Villain",
+      "Queen"
+    ],
+    "text": "MY RULES, MY WAY When you play this character and whenever she quests, you may give chosen character -10 {S} until the start of your next turn.\nROYAL DECREE Opposing characters with 0 {S} gain Adventurous.",
+    "strength": 2,
+    "willpower": 3,
+    "lore": 2,
+    "rarity": "Enchanted",
+    "collector_number": "225",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Ursula",
+    "version": "Giant Sea Witch",
+    "cost": 2,
+    "inkwell": false,
+    "ink": "Emerald",
+    "inks": [
+      "Emerald"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Villain",
+      "Giant",
+      "Sorcerer"
+    ],
+    "text": "RISING TIDE During your turn, whenever an opponent discards a card, put the top card of your deck under this character facedown.\nTIDAL SURGE This character gets +1 {S} and +1 {W} for each card under her.",
+    "strength": 3,
+    "willpower": 3,
+    "lore": 1,
+    "rarity": "Promo",
     "collector_number": "",
     "set": {
       "code": "15"
     },
-    "note": "The collector number can't be read; everything else can."
+    "note": "Promo; the collector number can't be read."
+  },
+  {
+    "name": "Hades",
+    "version": "Dark Usurper",
+    "cost": 8,
+    "inkwell": true,
+    "ink": "Sapphire",
+    "inks": [
+      "Sapphire"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Villain",
+      "King",
+      "Deity"
+    ],
+    "text": "ABOVE THE RULES Whenever this character quests, you may reveal your inkwell. If you reveal 5 or more Titan character cards with different names, you win the game. Otherwise, exert all cards in your inkwell.",
+    "strength": 10,
+    "willpower": 10,
+    "lore": 2,
+    "rarity": "Enchanted",
+    "collector_number": "236",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Hades",
+    "version": "Underworld Plotter",
+    "cost": 4,
+    "inkwell": true,
+    "ink": "Sapphire",
+    "inks": [
+      "Sapphire"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Villain",
+      "Deity"
+    ],
+    "text": "EVIL SCHEME When you play this character, if you have another Villain character in play, draw a card.",
+    "strength": 3,
+    "willpower": 3,
+    "lore": 1,
+    "rarity": "Unknown",
+    "collector_number": "",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "name",
+      "strength",
+      "willpower",
+      "lore",
+      "rarity",
+      "collector_number"
+    ],
+    "note": "Smeared photo: the cost and the effect are readable. The subtitle and ability name are best readings; the stats are cut off."
+  },
+  {
+    "name": "Cruella De Vil",
+    "version": "Furious Shopper",
+    "cost": 1,
+    "inkwell": false,
+    "ink": "Ruby",
+    "inks": [
+      "Ruby"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn",
+      "Villain"
+    ],
+    "text": "HIGHWAY ROBBERY Whenever this character quests, deal 1 damage to chosen character of yours.",
+    "strength": 1,
+    "willpower": 2,
+    "lore": 2,
+    "rarity": "Rare",
+    "collector_number": "",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "name",
+      "cost",
+      "text",
+      "strength",
+      "willpower",
+      "lore",
+      "collector_number"
+    ],
+    "note": "Smeared photo: uninkable and Rare are clear. The cost is most likely 1. The text is a best reading, its right edge and the stats are cut off."
+  },
+  {
+    "name": "Feral Unicorns",
+    "version": "Dangerous Pests",
+    "cost": 2,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Storyborn"
+    ],
+    "text": null,
+    "strength": 1,
+    "willpower": 4,
+    "lore": 1,
+    "rarity": "Common",
+    "collector_number": "49",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "text"
+    ],
+    "note": "Two abilities, blurred out in the picture. Plays as a vanilla character until they are known."
+  },
+  {
+    "name": "The Dark Illuminary",
+    "version": "Hades's Stronghold",
+    "cost": 3,
+    "inkwell": true,
+    "ink": "Sapphire",
+    "inks": [
+      "Sapphire"
+    ],
+    "type": [
+      "Location"
+    ],
+    "classifications": [],
+    "text": null,
+    "willpower": 7,
+    "lore": 1,
+    "move_cost": 1,
+    "rarity": "Rare",
+    "collector_number": "169",
+    "set": {
+      "code": "15"
+    },
+    "guessed": [
+      "lore",
+      "text"
+    ],
+    "note": "One ability, blurred out in the picture. The lore looks like one diamond."
   }
 ]

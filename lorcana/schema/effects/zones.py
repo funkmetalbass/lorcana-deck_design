@@ -809,6 +809,24 @@ def _eff_put_under_from_ally(g, p, ctx, eff):
     g.check_banish(donor)              # Hydra shrinks when it loses a card
 
 
+@effect("top_under_chosen")
+def _eff_top_under_chosen(g, p, ctx, eff):
+    """Put the top card of your deck facedown under chosen character of yours
+    (Barley Lightfoot - Inspiring Paladin ADVENTURE'S CALL). Heuristic: one
+    that uses the cards under it, then the highest Lore."""
+    pl = g.players[p]
+    mine = list(g.my_chars(p))
+    if not pl.deck or not mine:
+        return
+    tgt = max(mine, key=lambda c: (
+        bool(_UNDER_PAYOFF.search(re.sub(r"\([^)]*\)", "", c.card.text))),
+        g.eff_lore(c), g.eff_strength(c)))
+    _under_pile(tgt).append(pl.deck.pop())
+    g.emit(f"schema: puts a card under {tgt.card.base_name}")
+    note_card_under(g, p, tgt)
+    dispatch_card_under(g, p, tgt, False)
+
+
 @effect("put_under_from_discard")
 def _eff_put_under_from_discard(g, p, ctx, eff):
     """Put a matching card from your discard facedown under this character

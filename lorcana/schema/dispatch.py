@@ -61,6 +61,7 @@ _TARGETED = {
     "cycle_hand": lambda g, p, eff: bool(g.players[p].hand),
     "put_under_from_ally": lambda g, p, eff: any(
         c.under or c.boosted for c in g.my_chars(p)),
+    "top_under_chosen": lambda g, p, eff: bool(g.players[p].deck),
     "put_under_from_discard": lambda g, p, eff: any(
         _card_matches(c, eff.get("filter")) for c in g.players[p].discard),
     # the card itself is still in hand here: hand - 1 + the top card
@@ -448,6 +449,19 @@ def dispatch_activated(g, p, obj, index):
         used[key] = used.get(key, 0) + 1
     if check_condition(g, p, ctx, entry.get("condition")):
         apply_effect(g, p, ctx, entry["effect"])
+    for _ in range((entry.get("cost") or {}).get("under", 0)):
+        if g.winner is None and _obj_is_char(obj):
+            dispatch_under_to_discard(g, p)
+
+
+def dispatch_under_to_discard(g, p):
+    """'Whenever you put a card from under one of your characters into your
+    discard' (Barley Lightfoot - Inspiring Paladin), once per card and after
+    the ability that moved it. A stack that leaves play together isn't this."""
+    for src in list(g.my_chars(p)):
+        ents = entries_for(src.card.name, "on_under_to_discard")
+        if ents:
+            _run(g, p, {"card": src.card, "char": src, "source": src}, ents)
 
 
 def dispatch_shift(g, p, card, obj, params):

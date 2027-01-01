@@ -24043,5 +24043,199 @@
    },
    "source": "(same card: MAGICAL PREPARATION)"
   }
+ ],
+ "Trixie - Fully Armored Dinosaur": [
+  {
+   "trigger": "on_banishes_in_challenge",
+   "effect": {
+    "type": "if",
+    "condition": {
+     "type": "ctx_strength_at_least",
+     "strength": 5
+    },
+    "then": {
+     "type": "gain_lore",
+     "amount": 5
+    },
+    "else": {
+     "type": "gain_lore",
+     "amount": 2
+    }
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "Shift 4 Ink. Resist +1. [TRIUMPHANT VICTORY] During your turn, whenever this character banishes another character in a challenge, gain 2 lore. If the banished character had 5 Strength or more, gain 5 lore instead."
+  }
+ ],
+ "Phoenix Gem": [
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "heal_chosen",
+    "amount": 99
+   },
+   "cost": {
+    "exert": true,
+    "ink": 2
+   },
+   "condition": {
+    "type": "you_have_damaged_character"
+   },
+   "source": "[COMPLETE RECOVERY] [Exert], 2 Ink — Remove all damage from chosen character. [WE STILL NEED YOU] [Exert], 5 Ink, Banish this item — Play a character with cost 6 or less from your discard for free."
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "play_from_discard",
+    "filter": {
+     "card_type": "character",
+     "max_cost": 6
+    }
+   },
+   "cost": {
+    "exert": true,
+    "ink": 5,
+    "banish_self": true
+   },
+   "condition": {
+    "type": "card_in_discard",
+    "filter": {
+     "card_type": "character",
+     "max_cost": 6
+    }
+   },
+   "source": "(same card: WE STILL NEED YOU)"
+  }
+ ],
+ "Barley Lightfoot - Inspiring Paladin": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "top_under_chosen"
+   },
+   "optional": true,
+   "source": "[ADVENTURE'S CALL] When you play this character, you may put the top card of your deck under chosen character of yours facedown. [EQUIPPED FOR ADVENTURE] Once per turn, whenever you put a card from under one of your characters into your discard, draw a card."
+  },
+  {
+   "trigger": "on_under_to_discard",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "once_per_turn": true,
+   "source": "(same card: EQUIPPED FOR ADVENTURE)"
+  }
+ ],
+ "Queen of Hearts - Entitled Ruler": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "stat_mod",
+    "target": "strongest_opposing",
+    "stat": "str",
+    "amount": -10,
+    "duration": "until_your_next"
+   },
+   "optional": true,
+   "source": "[MY RULES, MY WAY] When you play this character and whenever she quests, you may give chosen character -10 Strength until the start of your next turn. [ROYAL DECREE] Opposing characters with 0 Strength gain Adventurous."
+  },
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "stat_mod",
+    "target": "strongest_opposing",
+    "stat": "str",
+    "amount": -10,
+    "duration": "until_your_next"
+   },
+   "optional": true,
+   "source": "(same card)"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "opposing_aura_keyword",
+    "keyword": "adventurous",
+    "filter": {
+     "max_strength": 0
+    }
+   },
+   "source": "(same card: ROYAL DECREE)"
+  }
+ ],
+ "Ursula - Giant Sea Witch": [
+  {
+   "trigger": "on_opponent_discard",
+   "effect": {
+    "type": "top_under_self"
+   },
+   "condition": {
+    "type": "your_turn"
+   },
+   "source": "[RISING TIDE] During your turn, whenever an opponent discards a card, put the top card of your deck under this character facedown. [TIDAL SURGE] This character gets +1 Strength and +1 Willpower for each card under her."
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "str",
+    "amount": 1,
+    "per": "cards_under"
+   },
+   "source": "(same card)"
+  },
+  {
+   "trigger": "static",
+   "effect": {
+    "type": "static_self_stat",
+    "stat": "will",
+    "amount": 1,
+    "per": "cards_under"
+   },
+   "source": "(same card)"
+  }
+ ],
+ "Hades - Dark Usurper": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "win_game"
+   },
+   "condition": {
+    "type": "inkwell_names_at_least",
+    "filter": {
+     "card_type": "character",
+     "classification": "Titan"
+    },
+    "count": 5
+   },
+   "source": "[ABOVE THE RULES] Whenever this character quests, you may reveal your inkwell. If you reveal 5 or more Titan character cards with different names, you win the game. Otherwise, exert all cards in your inkwell. (You know your own inkwell, so it is revealed only when it wins.)"
+  }
+ ],
+ "Hades - Underworld Plotter": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "condition": {
+    "type": "your_other_classification_count",
+    "classification": "Villain",
+    "min": 1
+   },
+   "source": "[EVIL SCHEME] When you play this character, if you have another Villain character in play, draw a card. (smeared photo)"
+  }
+ ],
+ "Cruella De Vil - Furious Shopper": [
+  {
+   "trigger": "on_quest",
+   "effect": {
+    "type": "damage_own_chosen",
+    "amount": 1
+   },
+   "source": "[HIGHWAY ROBBERY] Whenever this character quests, deal 1 damage to chosen character of yours. (best reading of a smeared photo)"
+  }
  ]
 }

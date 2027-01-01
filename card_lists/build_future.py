@@ -22,7 +22,8 @@ LEAKS = os.path.join(HERE, "leaked_set15.json")
 OUT = os.path.join(HERE, "master_list-core-future.json")
 FIELD = {"name": "Character Version", "cost": "Cost Ink", "inkwell": "InkwellIcononCard",
          "strength": "Strength", "willpower": "Willpower", "lore": "Lore Value",
-         "rarity": "Rarity", "collector_number": "Collector Number"}
+         "rarity": "Rarity", "collector_number": "Collector Number",
+         "text": "Description"}
 
 
 def main():
