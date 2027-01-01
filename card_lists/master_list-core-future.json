@@ -17422,6 +17422,21 @@
     "Set": "15",
     "Collector Number": "226"
   },
+  "Ian Lightfoot - Giant Wizard": {
+    "Rarity": "Enchanted",
+    "Description": "<strong>Shift</strong> 5 Ink<br>\n<strong>[LEARNING CURVE]</strong> When you play this character, you may put a spell card from your discard under him facedown.<br>\n<strong>[MAGICAL FLAIR]</strong> Put a card from under this character into your discard — Choose one you haven't chosen this turn:<br>\n• Exert chosen opposing character.<br>\n• Draw a card.",
+    "Cost Ink": "7",
+    "Character Version": "Giant Wizard",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Amethyst",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Hero;Giant;Sorcerer",
+    "Strength": "6",
+    "Willpower": "6",
+    "Lore Value": "2",
+    "Set": "15",
+    "Collector Number": "227"
+  },
   "Jack-Jack Parr - Giant Baby": {
     "Rarity": "Enchanted",
     "Description": "<strong>Shift</strong> 5 Ink<br>\n<strong>[ENORMOUS POTENTIAL]</strong> Put a card from under this character into your discard — Look at the top 3 cards of your deck. You may reveal an action card and play it for free. Put the rest on the bottom of your deck in any order.",
@@ -17548,5 +17563,16 @@
       "Willpower",
       "Collector Number"
     ]
+  },
+  "Mean As He Was Ruthless": {
+    "Rarity": "Uncommon",
+    "Description": "<em>(A character with cost 3 or more can [Exert] to sing this song for free.)</em><br>\nDeal 2 damage to chosen character. Get 1 ink drop. <em>(You may remove an ink drop to pay 1 Ink.)</em>",
+    "Cost Ink": "3",
+    "InkwellIcononCard": "No",
+    "InkType": "Steel",
+    "CardType": "Action",
+    "Classification": "Song",
+    "Set": "15",
+    "Collector Number": ""
   }
 }

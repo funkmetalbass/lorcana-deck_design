@@ -858,5 +858,55 @@
     "set": {
       "code": "15"
     }
+  },
+  {
+    "name": "Ian Lightfoot",
+    "version": "Giant Wizard",
+    "cost": 7,
+    "inkwell": true,
+    "ink": "Amethyst",
+    "inks": [
+      "Amethyst"
+    ],
+    "type": [
+      "Character"
+    ],
+    "classifications": [
+      "Dreamborn",
+      "Hero",
+      "Giant",
+      "Sorcerer"
+    ],
+    "text": "Shift 5 {I}\nLEARNING CURVE When you play this character, you may put a spell card from your discard under him facedown.\nMAGICAL FLAIR Put a card from under this character into your discard — Choose one you haven't chosen this turn:\n• Exert chosen opposing character.\n• Draw a card.",
+    "strength": 6,
+    "willpower": 6,
+    "lore": 2,
+    "rarity": "Enchanted",
+    "collector_number": "227",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "Mean As He Was Ruthless",
+    "version": null,
+    "cost": 3,
+    "inkwell": false,
+    "ink": "Steel",
+    "inks": [
+      "Steel"
+    ],
+    "type": [
+      "Action",
+      "Song"
+    ],
+    "classifications": [],
+    "text": "(A character with cost 3 or more can {E} to sing this song for free.)\nDeal 2 damage to chosen character. Get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
+    "rarity": "Uncommon",
+    "collector_number": "",
+    "set": {
+      "code": "15"
+    },
+    "note": "The collector number can't be read; everything else can."
   }
 ]

@@ -23923,5 +23923,67 @@
    },
    "source": "Shift 5 Ink. [ENORMOUS POTENTIAL] Put a card from under this character into your discard — Look at the top 3 cards of your deck. You may reveal an action card and play it for free. Put the rest on the bottom of your deck in any order. (Plays the most expensive action.)"
   }
+ ],
+ "Ian Lightfoot - Giant Wizard": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "put_under_from_discard",
+    "filter": {
+     "classification": "Spell"
+    }
+   },
+   "optional": true,
+   "source": "Shift 5 Ink. [LEARNING CURVE] When you play this character, you may put a spell card from your discard under him facedown. [MAGICAL FLAIR] Put a card from under this character into your discard — Choose one you haven't chosen this turn: Exert chosen opposing character; or Draw a card. (Each mode is its own activated ability, once per turn.)"
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "exert_chosen"
+   },
+   "cost": {
+    "under": 1
+   },
+   "once_per_turn": true,
+   "condition": {
+    "type": "opposing_matching_present",
+    "filter": {
+     "ready": true
+    }
+   },
+   "source": "(same card: MAGICAL FLAIR, exert)"
+  },
+  {
+   "trigger": "activated",
+   "effect": {
+    "type": "draw",
+    "amount": 1
+   },
+   "cost": {
+    "under": 1
+   },
+   "once_per_turn": true,
+   "source": "(same card: MAGICAL FLAIR, draw)"
+  }
+ ],
+ "Mean As He Was Ruthless": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "deal_damage",
+      "amount": 2
+     },
+     {
+      "type": "gain_ink_drop",
+      "amount": 1,
+      "who": "you"
+     }
+    ]
+   },
+   "source": "(A character with cost 3 or more can [Exert] to sing this song for free.) Deal 2 damage to chosen character. Get 1 ink drop."
+  }
  ]
 }

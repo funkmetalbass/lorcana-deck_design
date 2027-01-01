@@ -3175,6 +3175,7 @@
   "put_top_under_self": "_eff_put_top_under_self 76c524fad3ce0bac",
   "put_top_under_source": "_eff_put_top_under_source 5bae3720d89f13ed",
   "put_under_from_ally": "_eff_put_under_from_ally 811106d27d459d5c",
+  "put_under_from_discard": "_eff_put_under_from_discard 8f49973525e3f28a",
   "quackerjack": "_eff_quackerjack 3b487ad718f9c6d5",
   "quest_lock": "_eff_quest_lock a56dc21fc9e4cda7",
   "ready_all_damage": "_ready_all_damage 4dd811ce0ab2d94f",
@@ -5081,6 +5082,9 @@
   ],
   "_eff_put_under_from_ally": [
    "811106d27d459d5c"
+  ],
+  "_eff_put_under_from_discard": [
+   "8f49973525e3f28a"
   ],
   "_eff_quackerjack": [
    "3b487ad718f9c6d5"

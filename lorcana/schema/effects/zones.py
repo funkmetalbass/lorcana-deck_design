@@ -809,6 +809,24 @@ def _eff_put_under_from_ally(g, p, ctx, eff):
     g.check_banish(donor)              # Hydra shrinks when it loses a card
 
 
+@effect("put_under_from_discard")
+def _eff_put_under_from_discard(g, p, ctx, eff):
+    """Put a matching card from your discard facedown under this character
+    (Ian Lightfoot - Giant Wizard LEARNING CURVE). The cheapest match, so the
+    better ones stay in the discard for cards that get them back."""
+    me = ctx.get("source")
+    pl = g.players[p]
+    pool = [c for c in pl.discard if _card_matches(c, eff.get("filter"))]
+    if me is None or not pool:
+        return
+    card = min(pool, key=lambda c: c.cost)
+    pl.discard.remove(card)
+    _under_pile(me).append(card)
+    g.emit(f"schema: puts {card.name} from discard under {me.card.base_name}")
+    note_card_under(g, p, me)
+    dispatch_card_under(g, p, me, False)
+
+
 @effect("put_banished_under_source")
 def _eff_put_banished_under_source(g, p, ctx, eff):
     """Put the character card that was just banished from your discard

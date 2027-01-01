@@ -61,6 +61,8 @@ _TARGETED = {
     "cycle_hand": lambda g, p, eff: bool(g.players[p].hand),
     "put_under_from_ally": lambda g, p, eff: any(
         c.under or c.boosted for c in g.my_chars(p)),
+    "put_under_from_discard": lambda g, p, eff: any(
+        _card_matches(c, eff.get("filter")) for c in g.players[p].discard),
     # the card itself is still in hand here: hand - 1 + the top card
     "swap_hand_inkwell": lambda g, p, eff:
         len(g.players[p].hand) >= eff.get("min_ink", 3),

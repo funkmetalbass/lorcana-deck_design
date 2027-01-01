@@ -22,7 +22,7 @@ from list_unimplemented import is_covered  # noqa: E402
 
 raw = raw_cards()
 s15 = [n for n, r in raw.items() if r.get("Set") == "15"]
-check("30 leaked cards, all load", len(s15) == 30 and all(db.get(n) for n in s15))
+check("32 leaked cards, all load", len(s15) == 32 and all(db.get(n) for n in s15))
 missing = [n for n in s15 if not is_covered(db.get(n))]
 check("all Set 15 cards implemented", not missing, missing)
 core = raw_cards("core")
@@ -208,6 +208,47 @@ atk2 = put(g, "Megara - Double Agent", 1)               # Evasive attacker
 challenge(g, atk2, meg)
 check("Megara: once she's gone, 22 lore wins", not alive(g, meg) and g.winner == 1)
 
+IAN = "Ian Lightfoot - Giant Wizard"
+
+
+def flair(g, ian, mode):
+    """Use MAGICAL FLAIR's `mode` (0 exert, 1 draw) if it is offered."""
+    a = [x for x in g.legal_actions() if x[0] == "activate" and x[2:] == (ian.uid, mode)]
+    if a:
+        g.apply(a[0])
+    return bool(a)
+
+
+g = fresh(); ink(g, 0, 7); big = put(g, BIG, 1)
+g.players[0].discard = [C(TOD), C(SPELL), C("Under the Sea")]
+play(g, IAN); i = mine(g, "Ian Lightfoot")[0]
+check("Ian: a spell goes from discard under him", [c.name for c in i.boosted] == [SPELL]
+      and [c.name for c in g.players[0].discard] == [TOD, "Under the Sea"])
+check("Ian: exert mode, without exerting or needing to dry", flair(g, i, 0) and big.exerted
+      and not i.exerted and not i.boosted and g.players[0].discard[-1].name == SPELL)
+check("Ian: nothing left under him", not flair(g, i, 1))
+g = fresh(); ink(g, 0, 7); g.players[0].discard = [C(SPELL)]; hold(g, IAN)
+g.apply(declined(g, IAN)[0])
+check("Ian: may decline", not mine(g, "Ian Lightfoot")[0].boosted and len(g.players[0].discard) == 1)
+g = fresh(); ink(g, 0, 7); g.players[0].discard = [C("Under the Sea")]; hold(g, IAN)
+check("Ian: no spell in discard, nothing to choose", not declined(g, IAN))
+g.apply(plays(g, IAN)[0])
+check("Ian: an action that isn't a spell stays", not mine(g, "Ian Lightfoot")[0].boosted)
+g = fresh(); i = put(g, IAN, 0); i.boosted = [C(TOD)] * 4
+b1, b2 = put(g, BIG, 1), put(g, BIG, 1); n = len(g.players[0].hand)
+check("Ian: each mode once a turn", flair(g, i, 1) and flair(g, i, 0) and not flair(g, i, 1)
+      and not flair(g, i, 0) and len(i.boosted) == 2 and len(g.players[0].hand) == n + 1
+      and b1.exerted + b2.exerted == 1)
+i2 = put(g, IAN, 0); i2.boosted = [C(TOD)]
+check("Ian: a second Ian chooses for himself", flair(g, i2, 1))
+g.apply(("pass",)); g.apply(("pass",))
+check("Ian: both modes again next turn", flair(g, i, 1) and flair(g, i, 0) and not i.boosted)
+g = fresh(); i = put(g, IAN, 0); i.boosted = [C(TOD)]; put(g, BIG, 1, exerted=True)
+check("Ian: no ready character to exert, not offered", not flair(g, i, 0) and flair(g, i, 1))
+g = fresh(); ink(g, 0, 5); base = put(g, "Morph - Little Imitator", 0); hold(g, IAN)
+g.apply(next(a for a in plays(g, IAN) if dict(a[2]).get("shift") == base.uid))
+check("Ian: Shift 5 (on Morph) gives one use", flair(g, base, 1) and not flair(g, base, 0))
+
 # --- Emerald --------------------------------------------------------------
 HEI = "Heihei - Giant Rooster"
 g = fresh(); ink(g, 0, 6)
@@ -373,6 +414,15 @@ challenge(g, t, o1)
 check("Tinker Bell: challenging deals it before damage", not alive(g, o1) and o2.damage == 1 and t.damage == 0)
 g = fresh(); t = put(g, TINK, 0); o = put(g, BIG, 1); quest(g, t)
 check("Tinker Bell: nothing under her, no damage", o.damage == 0)
+
+MEAN = "Mean As He Was Ruthless"
+g = fresh(); ink(g, 0, 3); big = put(g, BIG, 1); play(g, MEAN)
+check("Mean As He Was Ruthless: 2 damage and an ink drop", big.damage == 2
+      and g.players[0].ink_drops == 1 and g.players[0].ink_well == 0)
+g = fresh(); s, o = put(g, TOD, 0), put(g, TOD, 1); hold(g, MEAN)
+g.apply(acts(g, "sing", MEAN)[0])
+check("Mean As He Was Ruthless: a song, sung by cost 3", C(MEAN).is_song and not C(MEAN).inkable
+      and s.exerted and not alive(g, o) and g.players[0].ink_drops == 1)
 
 # --- whole games ------------------------------------------------------------
 def deck(inks):
