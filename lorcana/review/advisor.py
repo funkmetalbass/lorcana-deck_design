@@ -214,10 +214,13 @@ def _world_for(action, ref, worlds, legal_sets):
     return [ref] if any(w is ref for w in ok) else ok[:1]
 
 
-def recommend_line(worlds, iterations, rng, max_steps=30, search_kw=None):
+def recommend_line(worlds, iterations, rng, max_steps=30, search_kw=None,
+                   note=None, on_step=None):
     """Play the aggregated best action until the turn ends.
     Returns (steps, worlds_after) where steps are dicts with the action text,
-    its value, and the top alternatives at that point."""
+    its value, and the top alternatives at that point. note(world, action) ->
+    dict is added to each step, from a world just before the action; on_step
+    is called with each step as soon as it is found."""
     steps = []
     worlds = [w.clone() for w in worlds]
     for _ in range(max_steps):
@@ -244,6 +247,8 @@ def recommend_line(worlds, iterations, rng, max_steps=30, search_kw=None):
             "alternatives": [(fmt_action(w, a), n, v) for a, n, v in ranked[:5]
                              for w in _world_for(a, ref, live, legal_sets)],
         })
+        if note:
+            steps[-1].update(note(ref, best))
         nxt = []
         for w, s in zip(live, legal_sets):
             if best in s:
@@ -258,6 +263,8 @@ def recommend_line(worlds, iterations, rng, max_steps=30, search_kw=None):
                 else:
                     w.apply(best)
                 nxt.append(w)
+        if on_step:
+            on_step(steps[-1])
         worlds = nxt + [w for w in worlds if w not in live]
         if best == ("pass",) or not nxt:
             break

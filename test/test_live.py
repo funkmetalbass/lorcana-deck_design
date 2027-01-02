@@ -157,6 +157,70 @@ check("a granted draw is added",
 check("but not when the log has it", logparse.name_granted_draws(
     granted + ["Player 2 drew a card"]) == granted + ["Player 2 drew a card"])
 
+# -- advice --------------------------------------------------------------
+import time  # noqa: E402
+
+from lorcana.live import advice  # noqa: E402
+from lorcana.review.position import DeckModel, build_world  # noqa: E402
+
+RAYA_, ZOO, GTS = ("Raya - Determined Explorer", "Zootopia - Police Headquarters",
+                   "Get to Safety!")
+FAT, KHAN = "Fat Cat's Club - Seedy Headquarters", "Khan Stadium - State of the Art"
+hand2 = recording.opening_hand(GAME2, K.board)
+
+
+def at_line(frames, text):
+    """The first settled frame whose log ends with a line holding `text`."""
+    return next(f for f in recording.settled(frames) if text in f["log"][-1]["s"])
+
+
+def refused(fr):
+    try:
+        advice.position(fr, K, hand2)
+    except advice.NoAdvice as e:
+        return str(e)
+
+
+check("no advice during the mulligan", "Mulligan" in (refused(GAME2[0]) or ""))
+check("nor on the bot's turn", "own turn" in (refused(at_line(GAME2, "Opponent drew")) or ""))
+check("nor after the game", "over" in (refused(GAME2[-1]) or ""))
+
+snap, lines = advice.position(at_line(GAME2, "You drew The Headless"), K, hand2)
+check("start of a turn", snap.when == "start" and snap.turn == 6)
+snap, lines = advice.position(at_line(GAME2, "NEW INFORMATION Discarded"), K, hand2)
+mine = DeckModel([c.name for c in parse_decklist("test/logs/game027.deck.txt", db)[0]])
+g = build_world(snap, db, mine, mine, 1)
+check("middle of a turn: Raya is at Zootopia, whose draw is used up",
+      snap.when == "mid" and any(f[0] == "zoo" for f in g.turn_flags if isinstance(f, tuple)),
+      g.turn_flags)
+say = {advice.note(g, a)["say"] for a in g.legal_actions()}
+check("moves in words", {"End your turn", f"Ink {KHAN}", f"Quest with {RAYA_} (+2 lore)"} <= say, say)
+
+before = advice.my_moves(lines, K)
+later = advice.my_moves(recording.log_lines(at_line(GAME2, "You quested with Raya"), hand2), K)
+check("what you did, in order; the location Get to Safety! played isn't yours",
+      later[len(before):] == [("play", GTS), ("ink", BEAST), ("play", KHAN), ("quest", RAYA_)],
+      later[len(before):])
+steps = lambda *keys: [{"key": list(k)} for k in keys]
+plan = steps(("play", GTS), ("quest", RAYA_), ("ink", BEAST), ("play", KHAN), ("pass",))
+check("steps are ticked off in any order",
+      advice.follow(plan, before, later) == ([True, True, True, True, False], None))
+check("another move makes it old",
+      "something else" in advice.follow(steps(("play", GTS), ("pass",)), before, later)[1])
+check("so does a card drawn on the way",
+      "drew" in advice.follow(plan, before, before + [("draw", "X - Y")])[1])
+check("unless only ending the turn is left",
+      advice.follow(steps(("play", GTS), ("pass",)), [], [("play", GTS), ("draw", "X")])
+      == ([True, False], None))
+check("and taking a move back", "back" in advice.follow(plan, later, before)[1])
+
+R = live_recorder.Recorder(tempfile.mkdtemp(), K, say=lambda s: None)
+d = R.decks(recording.log_lines(REAL[2]))
+check("no opponent card seen: three whole decks, not an empty one",
+      len(d["opps"]) == 3 and all(len(o) >= 60 for o in d["opps"]), d["say"])
+d = R.decks(lines)
+check("your deck is recognised", d["mine"] and len(d["mine"]) == 60, d["say"])
+
 # -- tablet layout: no log; positions from a real screenshot (1210 x 587) --
 RAYA = "Raya - Determined Explorer"
 HAND = [RAYA, "Diablo - Watchful Raven", "Zootopia - Police Headquarters",
@@ -177,6 +241,30 @@ check("tablet: boards", [p.name for p in b.me.play] == [RAYA] and len(b.opp.play
 check("tablet: ink and decks", (b.me.ink_ready, b.me.ink_total, b.opp.ink_ready,
                                 b.opp.ink_total, b.me.deck, b.opp.deck)
       == (1, 1, 0, 1, 52, 52), b)
+
+# -- a real (short) search, in its own processes ------------------------
+# A new process would run this script again from the top; without a file name
+# for it, it starts clean.
+del __file__
+A = advice.Adviser(K, live_recorder.DEFAULT_CARDS, iters=60)
+R.adviser = A
+fr = at_line(GAME2, "You drew The Headless")
+for f in GAME2[:3]:
+    R.add({"game": "gamegame", "frame": f})
+a = R.ask({"game": "gamegame", "frame": fr})["advice"]
+check("thinking at once", a["status"] == "thinking" and a["turn"] == 6, a)
+a = R.ask({"game": "gamegame", "frame": fr})["advice"]     # asked twice
+for _ in range(600):
+    if a["status"] != "thinking":
+        break
+    time.sleep(0.1)
+    a = R.advice("gamegame")
+check("a plan that ends the turn", a["status"] == "ready"
+      and a["steps"][-1]["say"] == "End your turn" and 0 <= a["value"] <= 1, a)
+R.lines["gamegame"] = recording.log_lines(at_line(GAME2, "You drew Flash"), hand2)
+check("old by the next turn", R.advice("gamegame")["status"] == "old")
+check("another game has none", R.advice("othergame") is None)
+A.close()
 
 # -- the helper ---------------------------------------------------------
 GAME = "01a2cd3a-9929-767f-b3be-68bb2d4659a5"

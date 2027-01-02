@@ -1,11 +1,11 @@
 // Passes frames to tools/live_recorder.py on this computer. While that isn't
 // running they wait in the extension's own storage and go out, in order, later.
 "use strict";
-const URL_ = "http://127.0.0.1:8765/frame";
+const HELPER = "http://127.0.0.1:8765/";
 const MAX_WAITING = 5000;
 
-async function post(message) {
-  const r = await fetch(URL_, {
+async function post(what, message) {
+  const r = await fetch(HELPER + what, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(message),
@@ -19,7 +19,7 @@ async function deliver(message) {
   waiting.push(message);
   let reply = null, sent = 0, error = null;
   try {
-    for (const m of waiting) { reply = await post(m); sent += 1; }
+    for (const m of waiting) { reply = await post("frame", m); sent += 1; }
   } catch (e) { error = String(e.message || e); }
   waiting = waiting.slice(sent).slice(-MAX_WAITING);
   const status = { at: Date.now(), waiting: waiting.length, reply, error };
@@ -29,8 +29,13 @@ async function deliver(message) {
 
 let chain = Promise.resolve();   // one at a time, in order
 chrome.runtime.onMessage.addListener((m, _sender, answer) => {
-  if (m.kind !== "frame") return false;
   const { kind, ...message } = m;
-  chain = chain.then(() => deliver(message)).then(answer, () => answer(null));
+  const todo = {
+    frame: () => deliver(message),
+    ask: () => post("ask", message),         // starts the search, answers at once
+    advice: () => post("advice", message),   // how far it is
+  }[kind];
+  if (!todo) return false;
+  chain = chain.then(todo).then(answer, () => answer(null));
   return true;
 });

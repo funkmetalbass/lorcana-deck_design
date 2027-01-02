@@ -74,26 +74,38 @@ def seen_cards(events, label):
     return Counter({n: min(4, max(entered[n], used[n])) for n in names})
 
 
-def pick_deck(seen, db, dirs):
-    """(path, cards, coverage) of the deck file that best explains `seen`."""
-    best = None
+_DECKS = {}   # path -> cards, for deck files that are whole decks
+
+
+def rank_decks(seen, db, dirs):
+    """[(score, path, cards, coverage)] of the deck files, best fit to `seen`
+    first."""
+    out = []
     for d in dirs:
         for path in sorted(glob.glob(os.path.join(ROOT, d, "*.txt"))):
-            try:
-                cards, errors, _ = parse_decklist(path, db)
-            except Exception:
+            key = (path, os.path.getmtime(path), id(db))
+            if key not in _DECKS:
+                try:
+                    cards, errors, _ = parse_decklist(path, db)
+                except Exception:
+                    cards, errors = [], True
+                # pools and partial lists aren't decks
+                _DECKS[key] = None if errors or not 40 <= len(cards) <= 70 else cards
+            cards = _DECKS[key]
+            if cards is None:
                 continue
-            if errors or not 40 <= len(cards) <= 70:
-                continue            # pools and partial lists aren't decks
             have = Counter(c.name.lower() for c in cards)
             hit = sum(min(k, have[n.lower()]) for n, k in seen.items())
             miss = sum(k for n, k in seen.items() if have[n.lower()] == 0)
-            score = hit - 2 * miss
-            if best is None or score > best[0]:
-                best = (score, path, cards, hit / max(1, sum(seen.values())))
-    if best is None:
-        return None, None, 0.0
-    return best[1], best[2], best[3]
+            out.append((hit - 2 * miss, path, cards, hit / max(1, sum(seen.values()))))
+    out.sort(key=lambda t: -t[0])          # stable: the first file wins a tie
+    return out
+
+
+def pick_deck(seen, db, dirs):
+    """(path, cards, coverage) of the deck file that best explains `seen`."""
+    ranked = rank_decks(seen, db, dirs)
+    return ranked[0][1:] if ranked else (None, None, 0.0)
 
 
 def deck_model(given, seen, db, dirs, who):

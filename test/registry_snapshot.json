@@ -3298,6 +3298,24 @@
   "ActionsMixin.legal_actions": [
    "f20483bf890f5f9a"
   ],
+  "Adviser.__init__": [
+   "2bd1ce24fcec6cbc"
+  ],
+  "Adviser._collect": [
+   "d5b42e77ff0ebc77"
+  ],
+  "Adviser._start": [
+   "2f3a662cc95397f8"
+  ],
+  "Adviser.ask": [
+   "b95130df34af7269"
+  ],
+  "Adviser.close": [
+   "cb1a0072a94fa2b3"
+  ],
+  "Adviser.state": [
+   "390705b63c59a161"
+  ],
   "ApplyMixin._apply": [
    "5e7e9abd61d8c5e7"
   ],
@@ -3413,13 +3431,13 @@
    "a6eb6bf66a35c10f"
   ],
   "Copy.__init__": [
-   "154ef27bd565d391"
+   "3fd1aa41d28cd2b4"
   ],
   "Copy.__repr__": [
    "b577ef72379735e8"
   ],
   "Copy.clone": [
-   "4d57fcbf4490ae70"
+   "7f255455ef68b7b4"
   ],
   "Decision.__init__": [
    "d37b9f073bdeb923"
@@ -3779,7 +3797,7 @@
    "4016a902c394e963"
   ],
   "Tracker.feed": [
-   "06768b3211e6fa27"
+   "e657d106f1d985d0"
   ],
   "Tracker.finish": [
    "0576cd8ae85ecc4e"
@@ -5688,7 +5706,8 @@
   ],
   "_name": [
    "35a08ad129c819f3",
-   "7b7bd16b28b4c504"
+   "7b7bd16b28b4c504",
+   "ea3ad86e88e6d45b"
   ],
   "_name_and_reveal_ink": [
    "cddd04eb6b5db348"
@@ -6326,6 +6345,9 @@
   "_shifted_card_matches": [
    "2b62fe16f41e775a"
   ],
+  "_short": [
+   "e894e69099499e0a"
+  ],
   "_shuffle_char_draw": [
    "a09e99eb624bd796"
   ],
@@ -6412,6 +6434,9 @@
   ],
   "_we_know_the_way": [
    "3e519abfb507b183"
+  ],
+  "_work": [
+   "9cd8378978fd9936"
   ],
   "_world_for": [
    "b35a2d2eea23660d"
@@ -6516,7 +6541,7 @@
    "6a24f80bc622b2c8"
   ],
   "build_world": [
-   "b976aa056b3d1172"
+   "41967182f67309a7"
   ],
   "build_worlds": [
    "26ca8168cb24abb3"
@@ -6960,6 +6985,9 @@
   "fmt_action": [
    "3e2dd038a973eaa3"
   ],
+  "follow": [
+   "577a7f6bc3db792c"
+  ],
   "forced_enter_exerted": [
    "d81dffd73fb153d4"
   ],
@@ -7212,6 +7240,9 @@
   "mutate": [
    "d2b19718e4fabe11"
   ],
+  "my_moves": [
+   "5497dfe6c48efad0"
+  ],
   "my_turn_number": [
    "69f046e3d40b212c"
   ],
@@ -7223,6 +7254,9 @@
   ],
   "normalize_partial": [
    "f8de6b756a821849"
+  ],
+  "note": [
+   "f22cc677ad12dc7c"
   ],
   "note_card_under": [
    "4840243c32c4e2e9"
@@ -7375,6 +7409,7 @@
    "a1f81b36ff313b96"
   ],
   "position": [
+   "3c8883eb3edb85d7",
    "b17059345c841f39"
   ],
   "position_value": [
@@ -7408,7 +7443,7 @@
    "63b843c4218b10bb"
   ],
   "recommend_line": [
-   "7808dfbcd5134199"
+   "f69f4e3124c37b1e"
   ],
   "redirect_damage": [
    "149c1dee19007462"
@@ -7481,6 +7516,7 @@
    "c047dc0ca64739fc"
   ],
   "search": [
+   "253c0dcc5933a7f4",
    "fcc9e9e587b00816"
   ],
   "search_terms": [

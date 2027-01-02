@@ -23,6 +23,7 @@ _MOVE_ABILITY = re.compile(r"\((?:MOVING DAY|MAGICAL TRAVEL)\)")
 _ENTERS_EXERTED = re.compile(r"^Player \d+ chose: Enter Exerted \((.+)\)$")
 _EXERTS_CHOSEN = re.compile(r"^Player \d+ chose (.+?) \((?:FRAGILE AS A FLOWER|CHILL OUT)\)$")
 _COST_END = re.compile(r"\s[-\u2013\u2014]\s")      # "cost \u2014 effect" in rules text
+_ZOOTOPIA = re.compile(r"^(Zootopia - Police Headquarters)'s NEW INFORMATION draws")
 _PLAYED_FREE = re.compile(r"^(.+?)'s [A-Z][A-Z0-9 ,.'&!?-]* Played (.+) for free$")
 UNKNOWN = "?"   # a face-down card whose name the log never gives
 
@@ -68,7 +69,7 @@ class Slot:
 class Copy:
     """One permanent in play."""
     __slots__ = ("name", "damage", "exerted", "turn_played", "under", "kind",
-                 "cid", "at")
+                 "cid", "at", "drew")
     _next = 0
 
     def __init__(self, name, turn_played, kind="Character"):
@@ -81,10 +82,11 @@ class Copy:
         Copy._next += 1
         self.cid = Copy._next   # names this copy across snapshots
         self.at = None          # cid of the location this character is at
+        self.drew = 0           # the turn its once-a-turn draw was last used
 
     def clone(self):
         c = Copy(self.name, self.turn_played, self.kind)
-        c.cid, c.at = self.cid, self.at
+        c.cid, c.at, c.drew = self.cid, self.at, self.drew
         c.damage, c.exerted, c.under = self.damage, self.exerted, list(self.under)
         return c
 
@@ -383,6 +385,11 @@ class Tracker:
             self._cur.start = self._snap("start", lineno)
             self._pending_start = False
         if kind == "effect":
+            m = _ZOOTOPIA.match(text)
+            if m:
+                for loc in self.side(self.active).locs if self.active else []:
+                    if loc.name == m.group(1):
+                        loc.drew = self.turn
             m = _PLAYED_FREE.match(text)
             if m and "from your discard" in (self.card_text(m.group(1)) or ""
                                              if self.card_text else ""):

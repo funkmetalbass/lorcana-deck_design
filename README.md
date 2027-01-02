@@ -199,12 +199,15 @@ PILOT_STYLE=styles/my-style.json RUN=runs/rs_loc_mystyle scripts/run_rs_location
 - **`LORCANA_PILOT_STYLE`** (`PILOT_STYLE` in the two scripts above) makes the deck being built be played that way, in the search, `field_eval.py` and the gauntlet. The opponents keep full strength. It replaces `PILOT_MISTAKE` and `PILOT_ITERS`, and it's part of every checkpoint's signature.
 - **Taken-back moves** stay in the client's logs as if they had happened. `lorcana/review/logclean.py` finds them by contradiction and drops them.
 
-## Recording bot games live
+## Recording bot games live, and asking for advice
 A browser extension (`extension/duels-recorder/`) reads the Duels.ink page while you play a **bot game** and sends it to `tools/live_recorder.py` on your own computer. Games against people are never recorded.
 
 1. In desktop Chrome, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `extension/duels-recorder`.
 2. Run `python3 tools/live_recorder.py` and leave it running. (If you forget, the extension saves up what it saw and sends it later.)
 3. Play. A small label at the bottom left says it's recording.
+4. On your turn, press **Advise me** next to it. The engine's first move shows within seconds and the whole plan in about half a minute. Steps are ticked off as you make them, in any order; if you draw a card or do something else, the panel says so and offers **Ask again**.
+
+After pulling a new version, press the reload arrow on the extension's card in `chrome://extensions`, reload the game page and restart the helper.
 
 ```bash
 python3 tools/review_game.py recordings/<game>.log --deck my_decks/deck.txt --turns last   # the engine's line right now
@@ -214,6 +217,7 @@ python3 tools/live_recorder.py check recordings/<game>.jsonl                    
 - **Your opening hand and taken-back moves** come from the page, so the log needs no guessing.
 - **After every move** the position rebuilt from the log is compared with the screen; differences are printed. Each one is a gap in the parser or tracker.
 - **If Duels.ink changes its page,** fix `page_reader.js` (what is on the page) or `lorcana/live/board.py` (what it means). `test/live/browser_check.py` runs the real extension on a mock page (needs Playwright).
+- **Advice** (`lorcana/live/advice.py`): two searches with different hidden cards, 2,400 iterations per decision (`--iters`). The better-scoring plan is shown, and whether the other agreed. Your deck comes from `my_decks/` or `--deck`; the opponent's is the best-fitting meta deck, or a mix of three until 6 of their cards are known. It doesn't know about effects that last a turn or more, doesn't compare targets for abilities, and doesn't advise on mulligans.
 - **English site only.** The tablet layout has no log on the page, so there the recorder keeps boards only.
 
 ## Card lists (`card_lists/`)
@@ -240,7 +244,7 @@ lorcana/abilities_manual.json, abilities_auto.json   ability entries (manual ove
 lorcana/policies.py      mulligan, random and greedy policies (greedy also drives MCTS rollouts)
 lorcana/mcts.py          information-set MCTS with determinization
 lorcana/style.py         a pilot fitted to one person's logged games; lorcana/pilot.py picks the studied deck's pilot
-lorcana/live/            live recordings of bot games: page -> board, log, tracker check
+lorcana/live/            live bot games: page -> board, log, tracker check, advice
 lorcana/review/          game logs -> positions and decisions, and the turn-by-turn reviewer
 lorcana/analysis/        the analysis commands' logic: analyze.py, gauntlet.py, deckbuild.py, pod.py
                          (lorcana.analyze etc. are aliases of these modules)

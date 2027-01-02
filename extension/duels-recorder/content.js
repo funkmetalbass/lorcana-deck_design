@@ -1,33 +1,22 @@
-// Watches the game page and hands each new, settled frame to background.js.
-// Bot games only: for any other game nothing is kept or sent.
+// Watches the game page, hands each new, settled frame to background.js, and
+// passes "Advise me" on to the engine. Bot games only: for any other game
+// nothing is kept or sent, and there is no button.
 (function () {
   "use strict";
   const EVERY = 500;           // ms between looks
+  const POLL = 1000;           // ms between "how far are you?"
+  const GOOD = "#4c8", WARN = "#eb4", BAD = "#e55";
   let enabled = true;
   let gameId = null, bot = false;
   let previous = "", sent = "";
-  let pill = null;
+  let polling = null;
 
   chrome.storage.local.get({ enabled: true }, (v) => { enabled = v.enabled; });
   chrome.storage.onChanged.addListener((c) => {
     if (c.enabled) { enabled = c.enabled.newValue; sent = ""; }
   });
 
-  function show(text, color) {
-    if (!text) { if (pill) pill.host.remove(); pill = null; return; }
-    if (!pill) {
-      const host = document.createElement("div");
-      const el = document.createElement("div");
-      el.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483647;" +
-        "font:12px system-ui;color:#fff;background:#111c;padding:3px 9px;" +
-        "border-radius:99px;pointer-events:none";
-      host.attachShadow({ mode: "closed" }).append(el);   // unseen by page_reader
-      document.documentElement.append(host);
-      pill = { host, el };
-    }
-    pill.el.textContent = text;
-    pill.el.style.border = `1px solid ${color}`;
-  }
+  const panel = window.lorcanaPanel(ask);
 
   // The tablet layout names the opponent only during the mulligan, so a game
   // seen to be a bot game stays one, across reloads of this tab too.
@@ -38,15 +27,20 @@
     try { sessionStorage.setItem("lorcana-recorder-bot", id); } catch { /* private mode */ }
   }
 
+  function tell(message, answer) {
+    chrome.runtime.sendMessage(message, (r) => answer(chrome.runtime.lastError ? null : r));
+  }
+
   function look() {
     const m = location.pathname.match(/^\/game\/([0-9a-f-]{8,64})/i);
-    if (!m || !enabled) { gameId = null; show(null); return; }
+    if (!m || !enabled) { gameId = null; stopPolling(); panel.clear(); panel.label(null); return; }
     if (m[1] !== gameId) {
       gameId = m[1]; bot = knownBot(gameId); previous = sent = "";
+      stopPolling(); panel.clear();
     }
     const frame = window.duelsReadPage(document);
     if (frame.bot_game && !bot) { bot = true; rememberBot(gameId); }
-    if (!bot) { show(null); return; }
+    if (!bot) { panel.label(null); return; }
     frame.bot_game = true;
     // Two identical looks in a row: animations are over.
     const now = JSON.stringify(frame);
@@ -54,18 +48,48 @@
     previous = now;
     if (!settled || now === sent) return;
     sent = now;
-    chrome.runtime.sendMessage({ kind: "frame", game: gameId, t: Date.now(), frame }, (r) => {
-      if (chrome.runtime.lastError || !r) return show("● recorder: reload this page", "#e55");
-      if (r.queued) return show(`● recording (helper off, ${r.queued} saved up)`, "#eb4");
-      const off = r.reply && r.reply.differences;
-      show(off && off.length ? `● recording · tracker differs: ${off[0]}` : "● recording",
-        off && off.length ? "#eb4" : "#4c8");
+    const game = gameId;
+    tell({ kind: "frame", game, t: Date.now(), frame }, (r) => {
+      if (game !== gameId) return;
+      if (!r) return panel.label("Reload this page", BAD);
+      if (r.queued) return panel.label(`Helper off, ${r.queued} saved up`, WARN);
+      const off = (r.reply && r.reply.differences) || [];
+      panel.label(off.length ? `Tracker differs: ${off[0]}` : "Recording", off.length ? WARN : GOOD);
+      panel.advice(r.reply && r.reply.advice, false);
     });
+  }
+
+  function ask() {
+    if (!gameId || !bot) return;
+    const game = gameId;
+    const frame = window.duelsReadPage(document);
+    frame.bot_game = true;
+    panel.advice({ status: "thinking", seconds: 0, steps: [] }, true);
+    tell({ kind: "ask", game, t: Date.now(), frame }, (r) => {
+      if (game !== gameId) return;
+      if (!r || !r.advice) {
+        panel.advice({ status: "no", why: "The helper isn't running. Start tools/live_recorder.py " +
+          "on this computer, then ask again." }, true);
+        return;
+      }
+      panel.advice(r.advice, true);
+      if (r.advice.status === "thinking") poll(game);
+    });
+  }
+
+  function stopPolling() { clearTimeout(polling); polling = null; }
+  function poll(game) {
+    stopPolling();
+    polling = setTimeout(() => tell({ kind: "advice", game }, (r) => {
+      if (game !== gameId || !r || !r.advice) return;
+      panel.advice(r.advice, false);
+      if (r.advice.status === "thinking") poll(game);
+    }), POLL);
   }
 
   setInterval(() => {
     try { look(); } catch (e) {
-      show("● recorder error (see console)", "#e55");
+      panel.label("Recorder error (see console)", BAD);
       console.warn("[lorcana recorder]", e);
     }
   }, EVERY);

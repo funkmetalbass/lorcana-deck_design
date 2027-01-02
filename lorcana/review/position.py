@@ -172,6 +172,8 @@ def build_world(snap, db, my_model, opp_model, seed, warn=lambda m: None):
                 loc.damage = perm.damage
                 loc_uid[perm.cid] = loc.uid
                 g.locs[loc.uid] = loc
+                if getattr(perm, "drew", 0) == snap.turn:    # Zootopia, once a turn
+                    g.turn_flags.add(("zoo", loc.uid))
             else:
                 ch = CharInPlay(g.next_uid(), card, seat, perm.turn_played, perm.exerted)
                 ch.damage = perm.damage
