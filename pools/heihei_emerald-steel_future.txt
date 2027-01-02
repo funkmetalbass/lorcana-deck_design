@@ -1,4 +1,4 @@
-# Emerald/Steel pool for Heihei - Giant Rooster, future Core (Dec 27, 2026)
+# Emerald/Steel pool for Heihei - Giant Rooster, future Core (Dec 27, 2026; 6 later leaks added Jan 1, 2027)
 # Hand-picked from card_lists/master_list-core-future.json (Core + leaked Set 15).
 #
 # Plan: get cards under your characters early, let Giant Rooster take one
@@ -19,6 +19,7 @@
 1 Goofy - Ghost of Jacob Marley
 1 Fairy Godmother - Magical Benefactor
 1 Little John - Impermanent Outlaw
+1 Ursula - Giant Sea Witch
 #
 # --- Puts a card under a Boost character, or rewards it ---
 1 Emily Quackfaster - Level-Headed Librarian
@@ -55,6 +56,8 @@
 1 Don Karnage - Debonair Pirate
 1 Prince Phillip - Vanquisher of Foes
 1 Pete - Intimidating Guard
+1 Jack-Jack Parr - Giant Baby
+1 Trixie - Fully Armored Dinosaur
 #
 # --- Punishes a full hand after a bounce ---
 1 Shere Khan - Ruthless Tycoon
@@ -89,6 +92,7 @@
 1 To Wither a Flower
 1 Windstorm
 1 Under the Sea
+1 Mean As He Was Ruthless
 #
 # --- Early bodies and card flow ---
 1 Darkwing Duck - Crime Fighter
@@ -104,6 +108,8 @@
 1 Ursula - Deceiver
 1 Toulouse - Rough and Tumble
 1 Strike a Good Match
+1 Aloft Elevar
+1 Rex - Ultimate Dinosaur
 #
 # --- Rest of the Emerald/Steel Evasive meta list, and solid top end ---
 1 Angela - Night Warrior
