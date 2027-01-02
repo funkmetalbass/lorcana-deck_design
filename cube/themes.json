@@ -1,0 +1,498 @@
+{
+ "_comment": "8 themes per ink, and 1 per ink pair. payoff = regex on rules text (reminder text and ability names removed). enabler: a card matches if ANY key matches: class, text, type, song, min_lore, min_willpower, min_cost, max_cost. A pack wants 3+ payoffs and 9+ cards that are payoff or enabler.",
+ "Amber": {
+  "Songs": {
+   "payoff": "\\bsongs?\\b|\\bsings?\\b|Singer",
+   "enabler": {
+    "song": true
+   }
+  },
+  "Royal Court": {
+   "payoff": "\\b(Prince|Princess|Princesses|Queen|King)\\b",
+   "enabler": {
+    "class": [
+     "Princess",
+     "Prince",
+     "Queen",
+     "King"
+    ]
+   }
+  },
+  "Madrigals": {
+   "payoff": "Madrigal",
+   "enabler": {
+    "class": [
+     "Madrigal"
+    ]
+   }
+  },
+  "Healing": {
+   "payoff": "remove .{0,25}damage|no damage|damage.{0,20}removed",
+   "enabler": {
+    "min_willpower": 5
+   }
+  },
+  "Bodyguards": {
+   "payoff": "Bodyguard|Resist",
+   "enabler": {
+    "min_lore": 2
+   }
+  },
+  "Detectives": {
+   "payoff": "Detective",
+   "enabler": {
+    "class": [
+     "Detective"
+    ]
+   }
+  },
+  "Toys": {
+   "payoff": "\\bToys?\\b",
+   "enabler": {
+    "class": [
+     "Toy"
+    ]
+   }
+  },
+  "Seven Dwarfs": {
+   "payoff": "Seven Dwarfs",
+   "enabler": {
+    "class": [
+     "Seven Dwarfs"
+    ]
+   }
+  }
+ },
+ "Amethyst": {
+  "Bounce": {
+   "payoff": "return .{0,60}hand",
+   "enabler": {
+    "text": "when(ever)? you play this"
+   }
+  },
+  "Evasive": {
+   "payoff": "Evasive",
+   "enabler": {
+    "min_lore": 2
+   }
+  },
+  "Card Draw": {
+   "payoff": "\\bdraws?\\b.{0,15}cards?|cards in (your|their) hand",
+   "enabler": {
+    "text": "\\bdraws?\\b|top (card|\\d)"
+   }
+  },
+  "Seven Dwarfs": {
+   "payoff": "Seven Dwarfs",
+   "enabler": {
+    "class": [
+     "Seven Dwarfs"
+    ]
+   }
+  },
+  "Madrigals": {
+   "payoff": "Madrigal",
+   "enabler": {
+    "class": [
+     "Madrigal"
+    ]
+   }
+  },
+  "Brooms and Sorcerers": {
+   "payoff": "Broom|Sorcerer",
+   "enabler": {
+    "class": [
+     "Broom",
+     "Sorcerer"
+    ]
+   }
+  },
+  "Challengers": {
+   "payoff": "Challenger|Rush|challenges",
+   "enabler": {
+    "text": "challeng|banished"
+   }
+  },
+  "Freeze": {
+   "payoff": "exert chosen|can.t ready|enters? play exerted|exert all",
+   "enabler": {
+    "text": "exert|challeng"
+   }
+  }
+ },
+ "Emerald": {
+  "Discard": {
+   "payoff": "discards?\\b|cards in (their|your) hand",
+   "enabler": {
+    "text": "discard|in (their|your) hand"
+   }
+  },
+  "Ward": {
+   "payoff": "Ward",
+   "enabler": {
+    "min_lore": 2
+   }
+  },
+  "Evasive": {
+   "payoff": "Evasive",
+   "enabler": {
+    "min_lore": 2
+   }
+  },
+  "Actions": {
+   "payoff": "\\bactions?\\b",
+   "enabler": {
+    "type": [
+     "Action"
+    ]
+   }
+  },
+  "Pirates": {
+   "payoff": "\\bPirates?\\b",
+   "enabler": {
+    "class": [
+     "Pirate"
+    ]
+   }
+  },
+  "Items": {
+   "payoff": "\\bitems?\\b",
+   "enabler": {
+    "type": [
+     "Item"
+    ]
+   }
+  },
+  "Bounce": {
+   "payoff": "return .{0,60}hand",
+   "enabler": {
+    "text": "when(ever)? you play this"
+   }
+  },
+  "Wounds": {
+   "payoff": "damaged|(deal|put) .{0,12}damage",
+   "enabler": {
+    "text": "damage|banish"
+   }
+  }
+ },
+ "Ruby": {
+  "Pirates": {
+   "payoff": "\\bPirates?\\b",
+   "enabler": {
+    "class": [
+     "Pirate"
+    ]
+   }
+  },
+  "Rush": {
+   "payoff": "Rush|Challenger|Reckless",
+   "enabler": {
+    "text": "challeng|banish"
+   }
+  },
+  "Evasive": {
+   "payoff": "Evasive",
+   "enabler": {
+    "min_lore": 2
+   }
+  },
+  "Locations": {
+   "payoff": "\\blocations?\\b",
+   "enabler": {
+    "type": [
+     "Location"
+    ]
+   }
+  },
+  "Lore Theft": {
+   "payoff": "loses? .{0,12}lore",
+   "enabler": {
+    "text": "\\blore\\b"
+   }
+  },
+  "Toys": {
+   "payoff": "\\bToys?\\b",
+   "enabler": {
+    "class": [
+     "Toy"
+    ]
+   }
+  },
+  "Songs": {
+   "payoff": "\\bsongs?\\b|\\bsings?\\b|Singer",
+   "enabler": {
+    "song": true
+   }
+  },
+  "Boost": {
+   "payoff": "card.{0,25}under|Boost",
+   "enabler": {
+    "text": "under|Boost|Strength"
+   }
+  }
+ },
+ "Sapphire": {
+  "Ramp": {
+   "payoff": "into (your|their|its player.s) inkwell|inkwell",
+   "enabler": {
+    "min_cost": 5
+   }
+  },
+  "Items": {
+   "payoff": "\\bitems?\\b",
+   "enabler": {
+    "type": [
+     "Item"
+    ]
+   }
+  },
+  "Inventors": {
+   "payoff": "Inventor",
+   "enabler": {
+    "class": [
+     "Inventor"
+    ]
+   }
+  },
+  "Detectives": {
+   "payoff": "Detective",
+   "enabler": {
+    "class": [
+     "Detective"
+    ]
+   }
+  },
+  "Royal Court": {
+   "payoff": "\\b(Princess|Princesses|Queens?|King)\\b",
+   "enabler": {
+    "class": [
+     "Princess",
+     "Queen",
+     "King",
+     "Prince"
+    ]
+   }
+  },
+  "Support": {
+   "payoff": "Support",
+   "enabler": {
+    "text": "Strength"
+   }
+  },
+  "Ward": {
+   "payoff": "Ward",
+   "enabler": {
+    "min_lore": 2
+   }
+  },
+  "Foresight": {
+   "payoff": "top (card|\\d)",
+   "enabler": {
+    "text": "\\bdraws?\\b|top of"
+   }
+  }
+ },
+ "Steel": {
+  "Pingers": {
+   "payoff": "(deal|put) .{0,12}damage",
+   "enabler": {
+    "text": "damage"
+   }
+  },
+  "Shield Wall": {
+   "payoff": "Resist|Bodyguard",
+   "enabler": {
+    "min_willpower": 5
+   }
+  },
+  "Pirates": {
+   "payoff": "\\bPirates?\\b|\\bCaptain\\b",
+   "enabler": {
+    "class": [
+     "Pirate",
+     "Captain"
+    ]
+   }
+  },
+  "Aliens": {
+   "payoff": "\\bAliens?\\b",
+   "enabler": {
+    "class": [
+     "Alien"
+    ]
+   }
+  },
+  "Knights": {
+   "payoff": "\\bKnights?\\b",
+   "enabler": {
+    "class": [
+     "Knight"
+    ]
+   }
+  },
+  "Ghost Hunters": {
+   "payoff": "Detective",
+   "enabler": {
+    "class": [
+     "Detective"
+    ]
+   }
+  },
+  "Locations": {
+   "payoff": "\\blocations?\\b",
+   "enabler": {
+    "type": [
+     "Location"
+    ]
+   }
+  },
+  "Draw and Discard": {
+   "payoff": "draw.{0,40}discard|discard.{0,40}draw|discards?\\b",
+   "enabler": {
+    "text": "\\bdraws?\\b|discard"
+   }
+  }
+ },
+ "Amber + Amethyst": {
+  "Madrigal Music": {
+   "payoff": "\\bsongs?\\b|\\bsings?\\b|Singer|Madrigal",
+   "enabler": {
+    "song": true,
+    "class": [
+     "Madrigal"
+    ]
+   }
+  }
+ },
+ "Amber + Emerald": {
+  "Scrappy Crowd": {
+   "payoff": "play a character|other characters? you have|characters? in play|cost [123] or less|from your discard",
+   "enabler": {
+    "max_cost": 2
+   }
+  }
+ },
+ "Amber + Ruby": {
+  "Racers": {
+   "payoff": "\\bRacers?\\b",
+   "enabler": {
+    "class": [
+     "Racer"
+    ]
+   }
+  }
+ },
+ "Amber + Sapphire": {
+  "Puppies": {
+   "payoff": "\\bPupp(y|ies)\\b",
+   "enabler": {
+    "class": [
+     "Puppy"
+    ]
+   }
+  }
+ },
+ "Amber + Steel": {
+  "Unbreakable": {
+   "payoff": "Resist|Bodyguard|no damage|undamaged|remove .{0,25}damage",
+   "enabler": {
+    "min_willpower": 5
+   }
+  }
+ },
+ "Amethyst + Emerald": {
+  "Hand Games": {
+   "payoff": "discards?\\b|cards in (their|your) hand|return .{0,60}hand",
+   "enabler": {
+    "text": "\\bdraws?\\b|when(ever)? you play this"
+   }
+  }
+ },
+ "Amethyst + Ruby": {
+  "Villainous Bargains": {
+   "payoff": "another chosen character of yours|damage counter|when(ever)? .{0,40}is banished|banish (one|chosen character) of your",
+   "enabler": {
+    "class": [
+     "Villain"
+    ]
+   }
+  }
+ },
+ "Amethyst + Sapphire": {
+  "Deep Freeze": {
+   "payoff": "\\bexert (all|up to|chosen)|can.t ready|enters? play exerted|into their player.s inkwell",
+   "enabler": {
+    "text": "exerted|-\\d+ Strength|Support"
+   }
+  }
+ },
+ "Amethyst + Steel": {
+  "Phantom Court": {
+   "payoff": "\\bIllusions?\\b|Vanish|choose and discard",
+   "enabler": {
+    "class": [
+     "Illusion",
+     "Sorcerer"
+    ]
+   }
+  }
+ },
+ "Emerald + Ruby": {
+  "Wonderland": {
+   "payoff": "damaged|damage counter|with damage|(deal|put) .{0,12}damage",
+   "enabler": {
+    "text": "damage|challeng"
+   }
+  }
+ },
+ "Emerald + Sapphire": {
+  "Floodborn Inventors": {
+   "payoff": "Floodborn|Inventor|\\bShift\\b",
+   "enabler": {
+    "class": [
+     "Floodborn",
+     "Inventor"
+    ]
+   }
+  }
+ },
+ "Emerald + Steel": {
+  "Pirates": {
+   "payoff": "\\bPirates?\\b|action that isn.t a song",
+   "enabler": {
+    "class": [
+     "Pirate"
+    ]
+   }
+  }
+ },
+ "Ruby + Sapphire": {
+  "Scrapyard": {
+   "payoff": "\\bitems?\\b",
+   "enabler": {
+    "type": [
+     "Item"
+    ]
+   }
+  }
+ },
+ "Ruby + Steel": {
+  "Battle Charge": {
+   "payoff": "Rush|Reckless|Challenger|challenges|can challenge",
+   "enabler": {
+    "text": "challeng|exerted|deal \\d+ damage"
+   }
+  }
+ },
+ "Sapphire + Steel": {
+  "Loyal Allies": {
+   "payoff": "\\bAll(y|ies)\\b",
+   "enabler": {
+    "class": [
+     "Ally"
+    ]
+   }
+  }
+ }
+}

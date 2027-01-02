@@ -2,7 +2,7 @@
 
 **Format:** 945 different cards in 63 packs of 15: 48 single-ink packs (8 per ink) and 15 dual-ink packs, one per ink pair. Each player takes 3 packs fully at random (same ink allowed) and plays the 45 cards.
 
-**Status:** all 63 packs built and balanced with the greedy AI on `main` fbf056d. Files were sent as a zip and are not pushed. Next: the MCTS run on the user's 12-core computer.
+**Status:** all 63 packs built and balanced with the greedy AI on `main` fbf056d. The files are on the `cube-design` branch. Next: the MCTS run on the user's 12-core computer.
 
 ## Rules
 - **User's decisions:** packs are fully random; a shift card needs 2+ shift targets in its own pack; a dual-ink pack has 5 cards of each ink plus 5 dual-ink cards, and follows every other rule too.
@@ -20,7 +20,7 @@ Amber + Amethyst Madrigal Music, Amber + Emerald Scrappy Crowd, Amber + Ruby Rac
 - Weakest: Madrigal Music (-4.5), Scrappy Crowd (-4.1). Strongest: Amethyst Card Draw (+3.5).
 - Thin themes: Ruby Toys and Amber Toys (5 of 15 on theme), Emerald + Steel Pirates (6), Racers (7).
 
-## Engine bug found and fixed (in the zip, not pushed)
+## Engine bug found and fixed (on `cube-design`)
 Heihei - Expanded Consciousness crashed the game when an inkwell watcher took a card from hand while it was inking the hand (`_ink_hand` in `lorcana/schema/effects/inkwell.py`). All 931 golden games are unchanged; the registry snapshot was re-recorded.
 
 ## Files

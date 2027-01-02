@@ -3058,7 +3058,7 @@
   "ink_chosen": "_eff_ink_chosen 274bbaff6f409ae5",
   "ink_from_hand": "_eff_ink_from_hand 7616217b7bbc2d48",
   "ink_geyser": "_ink_geyser 86af607ba9ee0881",
-  "ink_hand": "_ink_hand 03abff7a5e78a22c",
+  "ink_hand": "_ink_hand bd84a3363ddcf242",
   "ink_own_chosen": "_eff_ink_own_chosen 0c644e483b4a92f0",
   "item_from_discard_by_detective": "_eff_item_from_discard_by_detective df59312fe25ce6d8",
   "item_to_hand": "_eff_item_to_hand 3e71b582c62b7fa7",
@@ -5527,7 +5527,7 @@
    "86af607ba9ee0881"
   ],
   "_ink_hand": [
-   "03abff7a5e78a22c"
+   "bd84a3363ddcf242"
   ],
   "_inked_this_turn": [
    "3534a42190c5d46c"

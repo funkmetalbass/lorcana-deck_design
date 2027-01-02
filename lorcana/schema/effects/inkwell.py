@@ -320,6 +320,8 @@ def _ink_hand(g, p, ctx, eff):
     (Heihei - Expanded Consciousness)."""
     pl = g.players[p]
     for c in list(pl.hand):
+        if c not in pl.hand:    # an inkwell watcher already took it from hand
+            continue
         pl.hand.remove(c)
         _ink_facedown(g, p, c)
 
