@@ -627,6 +627,42 @@ class GameCore:
         self.check_banish(dst)
         return n
 
+    def leave_play(self, obj, zone):
+        """Move a character, item or location from play to its owner's hand,
+        inkwell or deck. Every card under it goes to the same zone (CR
+        5.1.1.7 and 8.10.7). Banishing has its own methods.
+
+        zone: "hand"; "inkwell" (facedown and exerted, one at a time);
+        "top" (the permanent's own card ends on top) or "bottom" of the deck;
+        "deck" (the caller shuffles)."""
+        if obj.uid in self.chars:
+            del self.chars[obj.uid]
+        elif obj.uid in self.locs:
+            del self.locs[obj.uid]
+            for ch in self.chars.values():
+                if ch.location == obj.uid:
+                    ch.location = None
+        elif obj in self.items[obj.owner]:
+            self.items[obj.owner].remove(obj)
+        cards = [obj.card] + list(obj.under) + list(getattr(obj, "boosted", ()))
+        pl = self.players[obj.owner]
+        if zone == "hand":
+            pl.hand.extend(cards)
+        elif zone == "top":
+            pl.deck.extend(reversed(cards))      # top of deck == end
+        elif zone == "bottom":
+            for c in cards:
+                pl.deck.insert(0, c)
+        elif zone == "deck":
+            pl.deck.extend(cards)
+        elif zone == "inkwell":
+            for c in cards:
+                pl.ink_cards.append(c)
+                pl.ink_total += 1                # exerted -> not ink_ready
+                self.card_inked(obj.owner)
+        else:
+            raise ValueError(zone)
+
     def banish_char(self, ch, cause="damage"):
         if ch.uid not in self.chars:
             return

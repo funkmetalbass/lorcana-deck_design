@@ -6,6 +6,7 @@ from ..core import (
     _card_matches, _char_matches, _src, apply_effect, check_condition,
     discard_from_under,
 )
+from ..dispatch import dispatch_under_to_discard
 
 
 @effect("sequence")
@@ -196,6 +197,14 @@ def _eff_discard_under_then(g, p, ctx, eff):
     me = _src(ctx)
     if me is not None and discard_from_under(g, me) is not None:
         apply_effect(g, p, ctx, eff["then"])
+        dispatch_under_to_discard(g, p)
+
+
+@effect("win_game")
+def _eff_win_game(g, p, ctx, eff):
+    """You win the game (Hades - Dark Usurper)."""
+    g.emit(f"{ctx['card'].base_name}: P{p} wins the game")
+    g.winner = p
 
 
 # Bound at the bottom: these modules import schema themselves.

@@ -17107,26 +17107,30 @@
       "InkwellIcononCard"
     ]
   },
+  "Phoenix Gem": {
+    "Rarity": "Super Rare",
+    "Description": "<strong>[COMPLETE RECOVERY]</strong> [Exert], 2 Ink — Remove all damage from chosen character.<br>\n<strong>[WE STILL NEED YOU]</strong> [Exert], 5 Ink, Banish this item — Play a character with cost 6 or less from your discard for free.",
+    "Cost Ink": "1",
+    "InkwellIcononCard": "No",
+    "InkType": "Amber",
+    "CardType": "Item",
+    "Classification": "Gem",
+    "Set": "15",
+    "Collector Number": "32"
+  },
   "Phantasmal River - Eerie Waterfall": {
     "Rarity": "Rare",
     "Description": "<strong>[JOURNEY'S END]</strong> Once per turn, whenever one of your characters is banished, you may put that card from your discard under this location facedown.<br>\n<strong>[TEEMING DEPTHS]</strong> This location gets +1 Lore for each card under it.",
     "Cost Ink": "3",
     "Character Version": "Eerie Waterfall",
-    "InkwellIcononCard": "No",
+    "InkwellIcononCard": "Yes",
     "InkType": "Amber",
     "CardType": "Location",
-    "Willpower": "6",
-    "Lore Value": "0",
+    "Willpower": "7",
+    "Lore Value": "1",
     "Move Cost": "1",
     "Set": "15",
-    "Collector Number": "34",
-    "_PLACEHOLDER": true,
-    "_Guessed": [
-      "Cost Ink",
-      "InkwellIcononCard",
-      "Willpower",
-      "Lore Value"
-    ]
+    "Collector Number": "34"
   },
   "Kuzco - Adorable Emperor": {
     "Rarity": "Common",
@@ -17177,6 +17181,39 @@
     "Set": "15",
     "Collector Number": "42"
   },
+  "Feral Unicorns - Dangerous Pests": {
+    "Rarity": "Common",
+    "Cost Ink": "2",
+    "Character Version": "Dangerous Pests",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Amethyst",
+    "CardType": "Character",
+    "Classification": "Storyborn",
+    "Strength": "1",
+    "Willpower": "4",
+    "Lore Value": "1",
+    "Set": "15",
+    "Collector Number": "49",
+    "_PLACEHOLDER": true,
+    "_Guessed": [
+      "Description"
+    ]
+  },
+  "Ian Lightfoot - Regular-Sized Wizard": {
+    "Rarity": "Rare",
+    "Description": "<strong>[MYSTICAL EXPLORATION]</strong> When you play this character, look at the top 4 cards of your deck. You may reveal a spell card and put it into your hand. Put the rest on the bottom of your deck in any order.<br>\n<strong>[MAGICAL PREPARATION]</strong> Once during your turn, whenever you play a spell, you may put the top card of your deck under this character facedown.",
+    "Cost Ink": "3",
+    "Character Version": "Regular-Sized Wizard",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Amethyst",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Hero;Sorcerer",
+    "Strength": "3",
+    "Willpower": "2",
+    "Lore Value": "1",
+    "Set": "15",
+    "Collector Number": "56"
+  },
   "Reveal to Me": {
     "Rarity": "Rare",
     "Description": "<em>(A character with cost 4 or more can [Exert] to cast this spell for free.)</em><br>\nDraw 2 cards. If a Sorcerer or Fairy character cast this spell, all opponents reveal their hands and you gain 1 lore.",
@@ -17202,6 +17239,21 @@
     "Lore Value": "2",
     "Set": "15",
     "Collector Number": "69"
+  },
+  "Shere Khan - Ruthless Tycoon": {
+    "Rarity": "Rare",
+    "Description": "<strong>[ARTIFICIAL SCARCITY]</strong> At the end of your turn, each player with more than 3 cards in their hand chooses and discards cards until they have 3.",
+    "Cost Ink": "6",
+    "Character Version": "Ruthless Tycoon",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Emerald",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Villain",
+    "Strength": "6",
+    "Willpower": "5",
+    "Lore Value": "2",
+    "Set": "15",
+    "Collector Number": "91"
   },
   "Tigger - Eager Barbarian": {
     "Rarity": "Rare",
@@ -17261,6 +17313,31 @@
       "Lore Value"
     ]
   },
+  "Scar - Undisputed Ruler": {
+    "Rarity": "Legendary",
+    "Description": "<strong>Shift</strong> 4 Ink<br>\n<strong>[DEMAND RESPECT]</strong> During your turn, whenever this character banishes another character in a challenge, you may play or shift a Villain character for free.",
+    "Cost Ink": "6",
+    "Character Version": "Undisputed Ruler",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Ruby",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Villain;King",
+    "Strength": "8",
+    "Willpower": "5",
+    "Lore Value": "1",
+    "Set": "15",
+    "Collector Number": "127"
+  },
+  "Feeding Frenzy": {
+    "Rarity": "Rare",
+    "Description": "Banish all opposing characters with 2 Strength or less.",
+    "Cost Ink": "5",
+    "InkwellIcononCard": "No",
+    "InkType": "Ruby",
+    "CardType": "Action",
+    "Set": "15",
+    "Collector Number": "131"
+  },
   "Moana - Versatile Voyager": {
     "Rarity": "Legendary",
     "Description": "<strong>[UNPREDICTABLE WATERS]</strong> When you play this character, you may swap your hand with your inkwell. If you do, put the top card of your deck into your inkwell facedown and exert all cards in your inkwell.",
@@ -17279,7 +17356,7 @@
   "Jafar - Seeker of Knowledge": {
     "Rarity": "Rare",
     "Description": "<strong>[DEVIOUS PLOT]</strong> When you play this character, look at the top 5 cards of your deck. Put one into your hand and the rest on the bottom of your deck in any order.",
-    "Cost Ink": "4",
+    "Cost Ink": "5",
     "Character Version": "Seeker of Knowledge",
     "InkwellIcononCard": "No",
     "InkType": "Sapphire",
@@ -17287,15 +17364,26 @@
     "Classification": "Storyborn;Villain;Sorcerer",
     "Strength": "3",
     "Willpower": "3",
-    "Lore Value": "1",
+    "Lore Value": "2",
     "Set": "15",
-    "Collector Number": "138",
+    "Collector Number": "138"
+  },
+  "The Dark Illuminary - Hades's Stronghold": {
+    "Rarity": "Rare",
+    "Cost Ink": "3",
+    "Character Version": "Hades's Stronghold",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Sapphire",
+    "CardType": "Location",
+    "Willpower": "7",
+    "Lore Value": "1",
+    "Move Cost": "1",
+    "Set": "15",
+    "Collector Number": "169",
     "_PLACEHOLDER": true,
     "_Guessed": [
-      "Cost Ink",
-      "InkwellIcononCard",
-      "Willpower",
-      "Lore Value"
+      "Lore Value",
+      "Description"
     ]
   },
   "Pete - Intimidating Guard": {
@@ -17326,12 +17414,22 @@
     "Willpower": "5",
     "Lore Value": "2",
     "Set": "15",
-    "Collector Number": "188",
-    "_PLACEHOLDER": true,
-    "_Guessed": [
-      "Cost Ink",
-      "InkwellIcononCard"
-    ]
+    "Collector Number": "188"
+  },
+  "Trixie - Fully Armored Dinosaur": {
+    "Rarity": "Legendary",
+    "Description": "<strong>Shift</strong> 4 Ink <em>(You may pay 4 Ink to play this on top of one of your characters named Trixie.)</em><br>\n<strong>Resist</strong> +1<br>\n<strong>[TRIUMPHANT VICTORY]</strong> During your turn, whenever this character banishes another character in a challenge, gain 2 lore. If the banished character had 5 Strength or more, gain 5 lore instead.",
+    "Cost Ink": "6",
+    "Character Version": "Fully Armored Dinosaur",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Steel",
+    "CardType": "Character",
+    "Classification": "Storyborn;Hero;Dinosaur;Toy",
+    "Strength": "5",
+    "Willpower": "6",
+    "Lore Value": "2",
+    "Set": "15",
+    "Collector Number": "192"
   },
   "Chernabog - Emerging Evil": {
     "Rarity": "Super Rare",
@@ -17380,12 +17478,7 @@
     "Willpower": "4",
     "Lore Value": "2",
     "Set": "15",
-    "Collector Number": "208",
-    "_PLACEHOLDER": true,
-    "_Guessed": [
-      "Willpower",
-      "Lore Value"
-    ]
+    "Collector Number": "208"
   },
   "Scar - Prowling the Inkdark": {
     "Rarity": "Epic",
@@ -17402,6 +17495,36 @@
     "Set": "15",
     "Collector Number": "214"
   },
+  "Barley Lightfoot - Inspiring Paladin": {
+    "Rarity": "Enchanted",
+    "Description": "<strong>[ADVENTURE'S CALL]</strong> When you play this character, you may put the top card of your deck under chosen character of yours facedown.<br>\n<strong>[EQUIPPED FOR ADVENTURE]</strong> Once per turn, whenever you put a card from under one of your characters into your discard, draw a card.",
+    "Cost Ink": "3",
+    "Character Version": "Inspiring Paladin",
+    "InkwellIcononCard": "No",
+    "InkType": "Amber",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Hero;Knight",
+    "Strength": "1",
+    "Willpower": "3",
+    "Lore Value": "2",
+    "Set": "15",
+    "Collector Number": "224"
+  },
+  "Queen of Hearts - Entitled Ruler": {
+    "Rarity": "Enchanted",
+    "Description": "<strong>[MY RULES, MY WAY]</strong> When you play this character and whenever she quests, you may give chosen character -10 Strength until the start of your next turn.<br>\n<strong>[ROYAL DECREE]</strong> Opposing characters with 0 Strength gain <strong>Adventurous</strong>.",
+    "Cost Ink": "4",
+    "Character Version": "Entitled Ruler",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Amber",
+    "CardType": "Character",
+    "Classification": "Storyborn;Villain;Queen",
+    "Strength": "2",
+    "Willpower": "3",
+    "Lore Value": "2",
+    "Set": "15",
+    "Collector Number": "225"
+  },
   "Pascal - Giant Chameleon": {
     "Rarity": "Enchanted",
     "Description": "<strong>Shift</strong> 3 Ink<br>\n<strong>Evasive</strong><br>\n<strong>[NEW PERSPECTIVE]</strong> Put a card from under this character into your discard — Another chosen character of yours gets +1 Lore and gains <strong>Evasive</strong> until the start of your next turn.",
@@ -17416,6 +17539,51 @@
     "Lore Value": "2",
     "Set": "15",
     "Collector Number": "226"
+  },
+  "Ian Lightfoot - Giant Wizard": {
+    "Rarity": "Enchanted",
+    "Description": "<strong>Shift</strong> 5 Ink<br>\n<strong>[LEARNING CURVE]</strong> When you play this character, you may put a spell card from your discard under him facedown.<br>\n<strong>[MAGICAL FLAIR]</strong> Put a card from under this character into your discard — Choose one you haven't chosen this turn:<br>\n• Exert chosen opposing character.<br>\n• Draw a card.",
+    "Cost Ink": "7",
+    "Character Version": "Giant Wizard",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Amethyst",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Hero;Giant;Sorcerer",
+    "Strength": "6",
+    "Willpower": "6",
+    "Lore Value": "2",
+    "Set": "15",
+    "Collector Number": "227"
+  },
+  "Stitch - Giant Troublemaker": {
+    "Rarity": "Enchanted",
+    "Description": "<strong>Shift</strong> 5 Ink<br>\n<strong>[SHAKE THE GROUND]</strong> Put a card from under this character into your discard — Exert chosen opposing character. They can't ready at the start of their next turn.",
+    "Cost Ink": "8",
+    "Character Version": "Giant Troublemaker",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Amethyst",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Hero;Alien;Giant",
+    "Strength": "8",
+    "Willpower": "8",
+    "Lore Value": "3",
+    "Set": "15",
+    "Collector Number": "228"
+  },
+  "Jack-Jack Parr - Giant Baby": {
+    "Rarity": "Enchanted",
+    "Description": "<strong>Shift</strong> 5 Ink<br>\n<strong>[ENORMOUS POTENTIAL]</strong> Put a card from under this character into your discard — Look at the top 3 cards of your deck. You may reveal an action card and play it for free. Put the rest on the bottom of your deck in any order.",
+    "Cost Ink": "6",
+    "Character Version": "Giant Baby",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Emerald",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Super;Hero;Giant",
+    "Strength": "6",
+    "Willpower": "5",
+    "Lore Value": "2",
+    "Set": "15",
+    "Collector Number": "230"
   },
   "Gaston - Ruthless Hunter": {
     "Rarity": "Enchanted",
@@ -17432,6 +17600,36 @@
     "Set": "15",
     "Collector Number": "233"
   },
+  "Hades - Dark Usurper": {
+    "Rarity": "Enchanted",
+    "Description": "<strong>[ABOVE THE RULES]</strong> Whenever this character quests, you may reveal your inkwell. If you reveal 5 or more Titan character cards with different names, you win the game. Otherwise, exert all cards in your inkwell.",
+    "Cost Ink": "8",
+    "Character Version": "Dark Usurper",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Sapphire",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Villain;King;Deity",
+    "Strength": "10",
+    "Willpower": "10",
+    "Lore Value": "2",
+    "Set": "15",
+    "Collector Number": "236"
+  },
+  "Ursula - Becoming Vanessa": {
+    "Rarity": "Enchanted",
+    "Description": "Villain <strong>Shift</strong> 5 Ink<br>\n<strong>[ULTIMATE DESIGN]</strong> When you play this character, if you used <strong>Shift</strong> to play her, you may put chosen character into their player's inkwell facedown and exerted.",
+    "Cost Ink": "5",
+    "Character Version": "Becoming Vanessa",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Sapphire",
+    "CardType": "Character",
+    "Classification": "Storyborn;Villain;Sorcerer",
+    "Strength": "5",
+    "Willpower": "5",
+    "Lore Value": "2",
+    "Set": "15",
+    "Collector Number": "237"
+  },
   "Megara - Double Agent": {
     "Rarity": "Iconic",
     "Description": "<strong>Evasive</strong><br>\n<strong>[MEG'S GAMBIT]</strong> Each opponent needs an additional 5 lore to win the game.",
@@ -17446,21 +17644,6 @@
     "Lore Value": "1",
     "Set": "15",
     "Collector Number": "241"
-  },
-  "Scar - Undisputed Ruler": {
-    "Rarity": "Iconic",
-    "Description": "<strong>Shift</strong> 4 Ink<br>\n<strong>[DEMAND RESPECT]</strong> During your turn, whenever this character banishes another character in a challenge, you may play or shift a Villain character for free.",
-    "Cost Ink": "6",
-    "Character Version": "Undisputed Ruler",
-    "InkwellIcononCard": "Yes",
-    "InkType": "Ruby",
-    "CardType": "Character",
-    "Classification": "Dreamborn;Villain;King",
-    "Strength": "8",
-    "Willpower": "5",
-    "Lore Value": "1",
-    "Set": "15",
-    "Collector Number": "242"
   },
   "Cheshire Cat - Giant Mischief-Maker": {
     "Rarity": "Unknown",
@@ -17483,39 +17666,82 @@
       "Collector Number"
     ]
   },
-  "Shere Khan - Ruthless Tycoon": {
-    "Rarity": "Unknown",
-    "Description": "<strong>[ARTIFICIAL SCARCITY]</strong> At the end of your turn, each player with more than 3 cards in their hand chooses and discards cards until they have 3.",
-    "Cost Ink": "6",
-    "Character Version": "Ruthless Tycoon",
+  "Mean As He Was Ruthless": {
+    "Rarity": "Epic",
+    "Description": "<em>(A character with cost 3 or more can [Exert] to sing this song for free.)</em><br>\nDeal 2 damage to chosen character. Get 1 ink drop. <em>(You may remove an ink drop to pay 1 Ink.)</em>",
+    "Cost Ink": "3",
+    "InkwellIcononCard": "No",
+    "InkType": "Steel",
+    "CardType": "Action",
+    "Classification": "Song",
+    "Set": "15",
+    "Collector Number": ""
+  },
+  "Stitch - Little Troublemaker": {
+    "Rarity": "Epic",
+    "Description": "<strong>[BALL OF CHAOS]</strong> When you play this character, exert chosen opposing character.",
+    "Cost Ink": "2",
+    "Character Version": "Little Troublemaker",
     "InkwellIcononCard": "Yes",
+    "InkType": "Amethyst",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Hero;Alien",
+    "Strength": "1",
+    "Willpower": "1",
+    "Lore Value": "1",
+    "Set": "15",
+    "Collector Number": ""
+  },
+  "Ursula - Giant Sea Witch": {
+    "Rarity": "Promo",
+    "Description": "<strong>[RISING TIDE]</strong> During your turn, whenever an opponent discards a card, put the top card of your deck under this character facedown.<br>\n<strong>[TIDAL SURGE]</strong> This character gets +1 Strength and +1 Willpower for each card under her.",
+    "Cost Ink": "2",
+    "Character Version": "Giant Sea Witch",
+    "InkwellIcononCard": "No",
     "InkType": "Emerald",
     "CardType": "Character",
-    "Classification": "Dreamborn;Villain",
-    "Strength": "6",
-    "Willpower": "5",
-    "Lore Value": "2",
+    "Classification": "Storyborn;Villain;Giant;Sorcerer",
+    "Strength": "3",
+    "Willpower": "3",
+    "Lore Value": "1",
+    "Set": "15",
+    "Collector Number": ""
+  },
+  "Hades - Underworld Plotter": {
+    "Rarity": "Unknown",
+    "Description": "<strong>[EVIL SCHEME]</strong> When you play this character, if you have another Villain character in play, draw a card.",
+    "Cost Ink": "4",
+    "Character Version": "Underworld Plotter",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Sapphire",
+    "CardType": "Character",
+    "Classification": "Dreamborn;Villain;Deity",
+    "Strength": "3",
+    "Willpower": "3",
+    "Lore Value": "1",
     "Set": "15",
     "Collector Number": "",
     "_PLACEHOLDER": true,
     "_Guessed": [
       "Character Version",
-      "Cost Ink",
+      "Strength",
+      "Willpower",
+      "Lore Value",
       "Rarity",
       "Collector Number"
     ]
   },
-  "Ursula - Becoming Vanessa": {
-    "Rarity": "Enchanted",
-    "Description": "Villain <strong>Shift</strong> 5 Ink<br>\n<strong>[ULTIMATE DESIGN]</strong> When you play this character, if you used <strong>Shift</strong> to play her, you may put chosen character into their player's inkwell facedown and exerted.",
-    "Cost Ink": "7",
-    "Character Version": "Becoming Vanessa",
+  "Cruella De Vil - Furious Shopper": {
+    "Rarity": "Rare",
+    "Description": "<strong>[HIGHWAY ROBBERY]</strong> Whenever this character quests, deal 1 damage to chosen character of yours.",
+    "Cost Ink": "1",
+    "Character Version": "Furious Shopper",
     "InkwellIcononCard": "No",
-    "InkType": "Sapphire",
+    "InkType": "Ruby",
     "CardType": "Character",
-    "Classification": "Storyborn;Villain;Sorcerer",
-    "Strength": "4",
-    "Willpower": "5",
+    "Classification": "Storyborn;Villain",
+    "Strength": "1",
+    "Willpower": "2",
     "Lore Value": "2",
     "Set": "15",
     "Collector Number": "",
@@ -17523,9 +17749,10 @@
     "_Guessed": [
       "Character Version",
       "Cost Ink",
-      "InkwellIcononCard",
+      "Description",
       "Strength",
       "Willpower",
+      "Lore Value",
       "Collector Number"
     ]
   }

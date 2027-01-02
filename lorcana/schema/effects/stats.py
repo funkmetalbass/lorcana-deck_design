@@ -913,7 +913,7 @@ def _stealth_mode(g, p, ctx, eff):
     pl.hand.remove(d)
     g.discard_card(p, d)
     pl.discard.remove(card)
-    g._play_card(p, card, {"exerted": True}, free=True)
+    g._play_card(p, card, {"exerted": True}, free=True, from_hand=False)
 
 
 @effect("buff_other_until")

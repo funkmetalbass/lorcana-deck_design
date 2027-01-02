@@ -155,17 +155,17 @@
  ],
  "test/decks/meta/set14meta_amber-emerald_circle.txt|test/decks/meta/set14meta_amethyst-emerald_retro.txt|177": [
   1,
-  68,
-  12,
-  20,
-  "afb2e7e64ca0dadac57c712000901896b2155d10"
+  26,
+  9,
+  21,
+  "db5d4e4856ed4dd7fdcec1a14d2e841dfdbabc6b"
  ],
  "test/decks/meta/set14meta_amber-emerald_circle.txt|test/decks/meta/set14meta_amethyst-emerald_retro.txt|178": [
-  1,
-  34,
-  6,
+  0,
+  29,
   20,
-  "0e1bd875523149b1e53fb28a4ca8a34a351a1df0"
+  2,
+  "a9879317671d3827cc5908ca547f0030ef617d22"
  ],
  "test/decks/meta/set14meta_amber-ruby_actions.txt|test/decks/meta/set14meta_amber-sapphire_detectives.txt|184": [
   1,
@@ -200,7 +200,7 @@
   22,
   10,
   20,
-  "66601665738c43bd6015bf0a6b465871879e2889"
+  "67cdcce554b0a1b5df7a87ecfe4877b81db6e031"
  ],
  "test/decks/meta/set14meta_amber-sapphire_detectives.txt|test/decks/meta/set14meta_amber-sapphire_princesses.txt|199": [
   1,
@@ -249,7 +249,7 @@
   30,
   0,
   20,
-  "7a60ac87296953e8ff8a3fabff9f3c90d97f9a8b"
+  "93e2bb830e31579fe24597f5d4ce53059e9e0f27"
  ],
  "test/decks/meta/set14meta_amber-steel_aggro.txt|test/decks/meta/set14meta_amethyst-emerald_retro.txt|226": [
   0,
@@ -288,17 +288,17 @@
  ],
  "test/decks/meta/set14meta_amethyst-emerald_retro.txt|test/decks/meta/set14meta_amethyst-ruby_midrange.txt|241": [
   0,
-  25,
-  20,
-  3,
-  "5f1777e24b46aee8c0214f4176c45ea1bee3369f"
+  33,
+  21,
+  4,
+  "cf3890c99bd38c0b69df5cd1996ba84c5ac380e8"
  ],
  "test/decks/meta/set14meta_amethyst-emerald_retro.txt|test/decks/meta/set14meta_emerald-sapphire_mickey-and-minnie.txt|247": [
   1,
   18,
   2,
   21,
-  "9795fe7b837cce6884b20b8ca62248bf688f272c"
+  "77f50be3d7e971c249c64d48cf225370f7cad606"
  ],
  "test/decks/meta/set14meta_amethyst-emerald_retro.txt|test/decks/meta/set14meta_emerald-sapphire_mickey-and-minnie.txt|248": [
   0,
@@ -427,18 +427,18 @@
   "d21fecf9af693be94f1b8628812bb4de7a1ab058"
  ],
  "test/decks/meta/set14meta_emerald-sapphire_mickey-and-minnie.txt|test/decks/meta/set14meta_emerald-steel_evasive.txt|311": [
-  1,
-  26,
-  7,
-  20,
-  "8e544ab8cb13d348b4660e667ccfccdf07883407"
+  0,
+  25,
+  21,
+  13,
+  "49146f3538176327c37fbde9a5f67d4d68d65612"
  ],
  "test/decks/meta/set14meta_emerald-sapphire_mickey-and-minnie.txt|test/decks/meta/set14meta_amber-amethyst_midrange.txt|317": [
   1,
   24,
   17,
   20,
-  "528edfe3a61a9cd37aa238bf6db1a0cd2ad6f995"
+  "71c4077ce3a8a086b42b5f63ac117796f96c34e0"
  ],
  "test/decks/meta/set14meta_emerald-sapphire_mickey-and-minnie.txt|test/decks/meta/set14meta_amber-amethyst_midrange.txt|318": [
   1,
@@ -483,11 +483,11 @@
   "994c8b2ca3d4e37361cbfc9ca25480dba7cd49c7"
  ],
  "mcts|sample:A|test/decks/meta/set14meta_amber-emerald_circle.txt|901": [
-  1,
-  22,
-  3,
-  21,
-  "68cd68698b5453a9d335b3ae3a4f22affd1fc740"
+  0,
+  17,
+  20,
+  17,
+  "026cfbb8b39e32a2d6457642b168766b592593bc"
  ],
  "mcts|sample:B|test/decks/meta/set14meta_amber-amethyst_merida.txt|902": [
   0,
@@ -498,9 +498,9 @@
  ],
  "mcts|sample:B|test/decks/meta/set14meta_amber-ruby_actions.txt|903": [
   0,
-  13,
+  15,
   20,
-  18,
-  "0acd0d710bc1963b0d7a57bd83303e190b975ff5"
+  14,
+  "49e18467437058865b10b45bed3dcdbdf098c3c1"
  ]
 }

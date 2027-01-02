@@ -91,7 +91,7 @@ from .statics import (  # noqa: F401
 from .dispatch import (  # noqa: F401
     _dispatch_damaged, _dispatch_discard_inner, _ink_count, _ink_facedown,
     _optional_live, _TARGETED, after_action, dispatch_action_damage,
-    dispatch_activated, dispatch_ally_banished,
+    dispatch_activated, dispatch_ally_banished, dispatch_under_to_discard,
     dispatch_ally_banishes_in_challenge, dispatch_ally_challenges,
     dispatch_ally_quest, dispatch_ally_sing, dispatch_any_item_banished,
     dispatch_any_turn_end, dispatch_banish, dispatch_banished_here,

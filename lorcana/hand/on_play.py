@@ -62,13 +62,7 @@ def _on_play_hades_infernal_schemer(g, p, card, obj, params, name, opp, opps):
     if name == "Hades - Infernal Schemer":
         tgt = _best_opp_char(g, p)
         if tgt is not None:
-            owner = tgt.owner
-            del g.chars[tgt.uid]
-            g.players[owner].ink_cards.append(tgt.card)
-            g.players[owner].ink_total += 1   # enters facedown -> not ink_ready
-            g.card_inked(owner)
-            for u in tgt.under + tgt.boosted:
-                g.players[owner].discard.append(u)
+            g.leave_play(tgt, "inkwell")
             g.emit(f"IS THERE A DOWNSIDE TO THIS? inkwells {tgt.card.name}")
             g.count("Hades IS THERE A DOWNSIDE", p)
 
@@ -104,10 +98,7 @@ def _on_play_chernabog_unnatural_force(g, p, card, obj, params, name, opp, opps)
     if name == "Chernabog - Unnatural Force":
         tgt = _best_opp_char(g, p)
         if tgt is not None:
-            del g.chars[tgt.uid]
-            g.players[tgt.owner].discard.extend(getattr(tgt, "under", []))
-            g.players[tgt.owner].discard.extend(getattr(tgt, "boosted", []))
-            g.players[tgt.owner].deck.append(tgt.card)
+            g.leave_play(tgt, "deck")
             g.rng.shuffle(g.players[tgt.owner].deck)
             g.emit(f"DARK DANCE: shuffles {tgt.card.base_name} into P{tgt.owner}'s deck")
             # opponent MAY replay a character from discard for free
@@ -117,7 +108,7 @@ def _on_play_chernabog_unnatural_force(g, p, card, obj, params, name, opp, opps)
                 g.players[tgt.owner].discard.remove(pick)
                 g.emit(f"DARK DANCE: P{tgt.owner} free-plays {pick.name} from discard")
                 on_discard_leave(g, tgt.owner, 1)
-                g._play_card(tgt.owner, pick, {}, free=True)
+                g._play_card(tgt.owner, pick, {}, free=True, from_hand=False)
 
 
 @hand('on_play', 1, 'Kristoff - Icy Explorer')
@@ -164,10 +155,7 @@ def _on_play_rapunzel_tower_defender(g, p, card, obj, params, name, opp, opps):
         if disc is not None and ret is not None and not has_ward(g, ret):
             g.players[p].hand.remove(disc)
             g.discard_card(p, disc)
-            del g.chars[ret.uid]
-            g.players[ret.owner].discard.extend(getattr(ret, "under", []))
-            g.players[ret.owner].discard.extend(getattr(ret, "boosted", []))
-            g.players[ret.owner].hand.append(ret.card)
+            g.leave_play(ret, "hand")
             g.emit(f"THE FATE'S DESIGN: discard {disc.name}, return "
                    f"{ret.card.base_name} to hand")
 
@@ -321,13 +309,7 @@ def _on_play_let_it_go(g, p, card, obj, params, name):
         # Put chosen character into their player's inkwell facedown & exerted.
         tgt = _best_opp_char(g, p)
         if tgt:
-            owner = tgt.owner
-            del g.chars[tgt.uid]
-            g.players[owner].ink_cards.append(tgt.card)
-            g.players[owner].ink_total += 1   # enters exerted -> not ink_ready
-            g.card_inked(owner)
-            for u in tgt.under + tgt.boosted:
-                g.players[owner].discard.append(u)
+            g.leave_play(tgt, "inkwell")
             g.emit(f"LET IT GO inkwells {tgt.card.name}")
         return STOP
 
@@ -404,10 +386,7 @@ def _on_play_hades_looking_for_a_deal(g, p, card, obj, params, name, opp):
                 g.draw(p, 2)
                 g.emit(f"WHAT D'YA SAY?: P{opp} keeps {tgt.card.base_name}; draw 2")
             else:
-                del g.chars[tgt.uid]
-                g.players[opp].deck.insert(0, tgt.card)
-                g.players[opp].discard.extend(tgt.under)
-                g.players[opp].discard.extend(tgt.boosted)
+                g.leave_play(tgt, "bottom")
                 g.emit(f"WHAT D'YA SAY?: {tgt.card.base_name} goes to the bottom")
         return STOP
 
@@ -450,11 +429,7 @@ def _on_play_judy_hopps_on_the_case(g, p, card, obj, params, name, opp):
                   and (obj is None or c.uid != obj.uid)]
         if others and g.opp_items(p):
             it = max(g.opp_items(p), key=lambda i: i.card.cost)
-            opp = it.owner
-            g.items[opp].remove(it)
-            g.players[opp].ink_cards.append(it.card)
-            g.players[opp].ink_total += 1
-            g.card_inked(opp)
+            g.leave_play(it, "inkwell")
             g.emit(f"HIDDEN CLUES inks {it.card.name}")
         return STOP
 
@@ -678,11 +653,7 @@ def _on_play_milo_thatch_getting_his_hands_dirty(g, p, card, obj, params, name, 
             d = _worst_hand_card(g, p)
             pl.hand.remove(d)
             g.discard_card(p, d)
-            owner = tgt.owner
-            del g.chars[tgt.uid]
-            g.players[owner].hand.append(tgt.card)
-            g.players[owner].discard.extend(tgt.under)
-            g.players[owner].discard.extend(tgt.boosted)
+            g.leave_play(tgt, "hand")
             g.emit(f"SCHOLAR'S GAMBIT returns {tgt.card.base_name} to hand")
         return STOP
 
@@ -707,9 +678,7 @@ def _on_play_tigger_bouncing_all_the_way(g, p, card, obj, params, name, opp, opp
     if name == "Tigger - Bouncing All the Way":
         tgt = _best_opp_char(g, p, cond=lambda g, c: c.card.cost <= 3)
         if tgt:
-            owner = tgt.owner
-            del g.chars[tgt.uid]
-            g.players[owner].hand.append(tgt.card)
+            g.leave_play(tgt, "hand")
             g.emit(f"bounces {tgt.card.base_name} to hand")
         return STOP
 
@@ -841,11 +810,7 @@ def _on_play_put_that_thing_back(g, p, card, obj, params, name, opp, opps):
     if name == "Put That Thing Back":
         tgt = _best_opp_char(g, p)
         if tgt:
-            owner = tgt.owner
-            del g.chars[tgt.uid]
-            g.players[owner].hand.append(tgt.card)
-            g.players[owner].discard.extend(tgt.under)
-            g.players[owner].discard.extend(tgt.boosted)
+            g.leave_play(tgt, "hand")
             g.emit(f"PUT THAT THING BACK returns {tgt.card.base_name}")
         return STOP
 
@@ -855,9 +820,7 @@ def _on_play_mother_knows_best(g, p, card, obj, params, name, opp, opps):
     if name == "Mother Knows Best":
         tgt = _best_opp_char(g, p)
         if tgt:
-            owner = tgt.owner
-            del g.chars[tgt.uid]
-            g.players[owner].hand.append(tgt.card)
+            g.leave_play(tgt, "hand")
             g.emit(f"MOTHER KNOWS BEST returns {tgt.card.base_name}")
         return STOP
 
@@ -1092,10 +1055,7 @@ def _on_play_under_the_sea(g, p, card, obj, params, name, opp, opps):
     if name == "Under the Sea":
         for ch in list(g.opp_chars(p)):
             if g.eff_strength(ch) <= 2:
-                del g.chars[ch.uid]
-                g.players[ch.owner].deck.insert(0, ch.card)
-                for u in ch.under:
-                    g.players[ch.owner].deck.insert(0, u)
+                g.leave_play(ch, "bottom")
                 g.emit(f"Under the Sea bottoms {ch.card.name}")
 
 
