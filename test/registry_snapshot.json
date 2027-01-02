@@ -3174,7 +3174,7 @@
   "punisher": "_punisher e0c78d73837f310a",
   "put_banished_under_source": "_eff_put_banished_under_source 0c0aa560ac8154c8",
   "put_damage_triggering": "_put_damage_triggering a32e284df861a8e0",
-  "put_top_into_inkwell": "_eff_put_top_into_inkwell 8e1486762ed5fce3",
+  "put_top_into_inkwell": "_eff_put_top_into_inkwell dd915934376953dc",
   "put_top_under_boosted": "_eff_put_top_under_boosted d9f32548bbbe7332",
   "put_top_under_self": "_eff_put_top_under_self 76c524fad3ce0bac",
   "put_top_under_source": "_eff_put_top_under_source 5bae3720d89f13ed",
@@ -5087,7 +5087,7 @@
    "0c0aa560ac8154c8"
   ],
   "_eff_put_top_into_inkwell": [
-   "8e1486762ed5fce3"
+   "dd915934376953dc"
   ],
   "_eff_put_top_under_boosted": [
    "d9f32548bbbe7332"

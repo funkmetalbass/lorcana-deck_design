@@ -17368,6 +17368,16 @@
     "Set": "15",
     "Collector Number": "138"
   },
+  "The Illuminary Ascends": {
+    "Rarity": "Super Rare",
+    "Description": "Put the top 10 cards of your deck into your inkwell facedown and exerted.",
+    "Cost Ink": "9",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Sapphire",
+    "CardType": "Action",
+    "Set": "15",
+    "Collector Number": "166"
+  },
   "The Dark Illuminary - Hades's Stronghold": {
     "Rarity": "Rare",
     "Cost Ink": "3",
@@ -17479,6 +17489,17 @@
     "Lore Value": "2",
     "Set": "15",
     "Collector Number": "208"
+  },
+  "Aloft Elevar": {
+    "Rarity": "Epic",
+    "Description": "<em>(A character with cost 2 or more can [Exert] to cast this spell for free.)</em><br>\nDraw a card. If a Sorcerer or Fairy character cast this spell, chosen character of yours gains <strong>Evasive</strong> until the start of your next turn. <em>(Only characters with <strong>Evasive</strong> can challenge them.)</em>",
+    "Cost Ink": "2",
+    "InkwellIcononCard": "Yes",
+    "InkType": "Emerald",
+    "CardType": "Action",
+    "Classification": "Spell",
+    "Set": "15",
+    "Collector Number": "213"
   },
   "Scar - Prowling the Inkdark": {
     "Rarity": "Epic",

@@ -1252,5 +1252,47 @@
       "text"
     ],
     "note": "One ability, blurred out in the picture. The lore looks like one diamond."
+  },
+  {
+    "name": "Aloft Elevar",
+    "version": null,
+    "cost": 2,
+    "inkwell": true,
+    "ink": "Emerald",
+    "inks": [
+      "Emerald"
+    ],
+    "type": [
+      "Action"
+    ],
+    "classifications": [
+      "Spell"
+    ],
+    "text": "(A character with cost 2 or more can {E} to cast this spell for free.)\nDraw a card. If a Sorcerer or Fairy character cast this spell, chosen character of yours gains Evasive until the start of your next turn. (Only characters with Evasive can challenge them.)",
+    "rarity": "Epic",
+    "collector_number": "213",
+    "set": {
+      "code": "15"
+    }
+  },
+  {
+    "name": "The Illuminary Ascends",
+    "version": null,
+    "cost": 9,
+    "inkwell": true,
+    "ink": "Sapphire",
+    "inks": [
+      "Sapphire"
+    ],
+    "type": [
+      "Action"
+    ],
+    "classifications": [],
+    "text": "Put the top 10 cards of your deck into your inkwell facedown and exerted.",
+    "rarity": "Super_rare",
+    "collector_number": "166",
+    "set": {
+      "code": "15"
+    }
   }
 ]

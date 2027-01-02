@@ -24237,5 +24237,46 @@
    },
    "source": "[HIGHWAY ROBBERY] Whenever this character quests, deal 1 damage to chosen character of yours. (best reading of a smeared photo)"
   }
+ ],
+ "Aloft Elevar": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "sequence",
+    "effects": [
+     {
+      "type": "draw",
+      "amount": 1
+     },
+     {
+      "type": "conditional",
+      "if": {
+       "type": "cast_by",
+       "classification_any": [
+        "Sorcerer",
+        "Fairy"
+       ]
+      },
+      "then": {
+       "type": "grant_keyword",
+       "keyword": "evasive",
+       "target": "best_quester",
+       "duration": "until_your_next"
+      }
+     }
+    ]
+   },
+   "source": "(A character with cost 2 or more can [Exert] to cast this spell for free.) Draw a card. If a Sorcerer or Fairy character cast this spell, chosen character of yours gains Evasive until the start of your next turn."
+  }
+ ],
+ "The Illuminary Ascends": [
+  {
+   "trigger": "on_play",
+   "effect": {
+    "type": "put_top_into_inkwell",
+    "amount": 10
+   },
+   "source": "Put the top 10 cards of your deck into your inkwell facedown and exerted."
+  }
  ]
 }

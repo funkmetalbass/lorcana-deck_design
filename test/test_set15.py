@@ -23,7 +23,7 @@ from list_unimplemented import is_covered  # noqa: E402
 
 raw = raw_cards()
 s15 = [n for n, r in raw.items() if r.get("Set") == "15"]
-check("45 leaked cards, all load", len(s15) == 45 and all(db.get(n) for n in s15))
+check("47 leaked cards, all load", len(s15) == 47 and all(db.get(n) for n in s15))
 missing = [n for n in s15 if not is_covered(db.get(n))]
 check("all Set 15 cards implemented", not missing, missing)
 core = raw_cards("core")
@@ -568,6 +568,28 @@ g = fresh(); c = put(g, CRU, 0); b = put(g, BIG, 0); quest(g, c)
 check("Cruella: the damage goes where it hurts least", b.damage == 1 and c.damage == 0)
 for n in ("Feral Unicorns - Dangerous Pests", "The Dark Illuminary - Hades's Stronghold"):
     check(f"{n}: unknown text is flagged", "Description" in raw[n]["_Guessed"] and C(n).placeholder)
+ALOFT = "Aloft Elevar"
+g = fresh(); ink(g, 0, 2); own = put(g, BIG, 0); play(g, ALOFT)
+check("Aloft Elevar: paid for, only draws", len(g.players[0].hand) == 1 and not abilities.has_evasive(g, own))
+g = fresh(); own, mim = put(g, BIG, 0), put(g, "Ian Lightfoot - Regular-Sized Wizard", 0); hold(g, ALOFT)
+g.apply(next(a for a in cast(g, ALOFT) if a[2] == own.uid))
+check("Aloft Elevar: cast by neither, only draws", own.exerted and len(g.players[0].hand) == 1
+      and not any(abilities.has_evasive(g, c) for c in (own, mim)))
+g = fresh(); own, ian = put(g, BIG, 0), put(g, "Ian Lightfoot - Regular-Sized Wizard", 0); hold(g, ALOFT)
+g.apply(next(a for a in cast(g, ALOFT) if a[2] == ian.uid))
+ev = [c for c in (own, ian) if abilities.has_evasive(g, c)]
+check("Aloft Elevar: a Sorcerer also gives Evasive to one of yours", len(ev) == 1
+      and len(g.players[0].hand) == 1 and len(ian.boosted) == 1)
+g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Aloft Elevar: through the opponent's turn", g.active == 1 and abilities.has_evasive(g, ev[0]))
+g.apply(next(a for a in g.legal_actions() if a[0] == "pass"))
+check("Aloft Elevar: until your next turn", g.active == 0 and not abilities.has_evasive(g, ev[0]))
+ASC = "The Illuminary Ascends"
+for n, got in ((25, 10), (4, 4)):
+    g = fresh(); ink(g, 0, 9); pl = g.players[0]; pl.deck = [C(TOD)] * n
+    k = len(pl.ink_cards); play(g, ASC)
+    check(f"The Illuminary Ascends: {got} exerted ink from a {n}-card deck", pl.ink_total == 9 + got
+          and pl.ink_ready == 0 and len(pl.ink_cards) == k + got and len(pl.deck) == n - got)
 JAF, VAN, KHAN, RIV = (C(n) for n in ("Jafar - Seeker of Knowledge", URS, "Shere Khan - Ruthless Tycoon",
                                       "Phantasmal River - Eerie Waterfall"))
 check("real numbers replaced the guesses", not any(c.placeholder for c in (JAF, VAN, KHAN, RIV))

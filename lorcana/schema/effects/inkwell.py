@@ -11,16 +11,18 @@ from .common import _card_value, _under_pile
 
 @effect("put_top_into_inkwell")
 def _eff_put_top_into_inkwell(g, p, ctx, eff):
-    """Put the top card of your deck into your inkwell facedown and exerted.
-    The inkwell is modelled as two counters, so an exerted card raises the
-    total without raising what is ready this turn."""
+    """Put the top card ("amount": top N, The Illuminary Ascends) of your
+    deck into your inkwell facedown and exerted. The inkwell is modelled as
+    two counters, so an exerted card raises the total without raising what
+    is ready this turn."""
     pl = g.players[p]
-    if not pl.deck:
-        return
-    pl.ink_cards.append(pl.deck.pop())
-    pl.ink_total += 1
-    g.card_inked(p)
-    g.emit("schema: puts the top card into the inkwell (exerted)")
+    for _ in range(eff.get("amount", 1)):
+        if not pl.deck:
+            return
+        pl.ink_cards.append(pl.deck.pop())
+        pl.ink_total += 1
+        g.card_inked(p)
+        g.emit("schema: puts the top card into the inkwell (exerted)")
 
 
 @effect("gain_ink_drop")
