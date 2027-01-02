@@ -5,13 +5,14 @@ The live page gives two things a copied log doesn't:
     exactly (lorcana/review/logclean.py has to infer them)
   - your opening hand, read off the mulligan screen
 """
+import gzip
 import json
 import re
 
 
 def load(path):
     out = []
-    with open(path, encoding="utf-8") as f:
+    with (gzip.open if str(path).endswith(".gz") else open)(path, "rt", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:

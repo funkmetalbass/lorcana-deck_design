@@ -10,9 +10,11 @@ page_reader.js). The layout gives it meaning:
   - "-3" on a card is its damage, "Drying" means it was played this turn
   - a character drawn over a location is at that location
 
-Checked by eye against real games in the desktop layout. The tablet layout
-(no log on the page) is read too, but is less tested. Not seen yet, so not
-handled: cards under a Boost or shifted character, ink drops.
+  - the hand card you have picked up stands higher than the rest
+
+Checked against a recorded 22-turn game in the desktop layout. The tablet
+layout (no log on the page) is read too, but is less tested. Not handled:
+cards under a character (a bare number on the card), ink drops.
 """
 import re
 from dataclasses import dataclass, field
@@ -38,6 +40,7 @@ class BoardSide:
     hand_size: int = 0
     hand: list = field(default_factory=list)      # names; yours only
     deck: int = None
+    discard: int = None     # cards in the discard pile, when its count shows
     play: list = field(default_factory=list)      # Permanents
 
 
@@ -92,6 +95,10 @@ def read(frame, card_type):
                 decks[id(s)] = y
                 s.deck = int(t["s"])
 
+        elif re.fullmatch(r"\d+", t["s"]) and desktop and abs(x - lore_x) <= 65 \
+                and abs(y - middle) > abs(y_bottom - middle) + 35:
+            side(y).discard = int(t["s"])
+
     in_play = []
     for c in frame.get("cards", []):
         x, y = _mid(c)
@@ -101,6 +108,9 @@ def read(frame, card_type):
         if desktop:
             half = max(35, 0.09 * (y_bottom - y_top))
             zone = "ink" if abs(out) <= half else "edge" if out > 0 else "play"
+            # a hand card you pick up rises into the ink row; it is twice the size
+            if zone == "ink" and max(c["w"], c["h"]) > 0.28 * (y_bottom - y_top):
+                zone = "edge"
         else:
             edge = abs(ink_y.get(id(s), row) - middle)
             zone = "edge" if abs(y - middle) > 0.68 * edge else "play"

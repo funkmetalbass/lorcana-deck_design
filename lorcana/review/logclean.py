@@ -54,20 +54,14 @@ def tidy(lines):
                 continue
         out.append(ln)
         i += 1
-    lines, out = out, []
-    who = None
+    lines, out = logparse.name_granted_draws(out), []
     for i, ln in enumerate(lines):
-        m = re.match(r"^(Player \d+)'s turn begins", ln)
-        who = m.group(1) if m else who
         nxt = lines[i + 1] if i + 1 < len(lines) else ""
         prev = lines[i - 1] if i else ""
         if re.match(r"^Player \d+ played .+ \(cost \d+ → 0\)\s*$", ln) \
                 and "(MASH-UP)" in prev + nxt:
             continue
         out.append(ln)
-        if re.search(r"\(Granted\) draws a card", ln) \
-                and not re.match(r"^Player \d+ drew ", nxt) and who:
-            out.append(f"{who} drew a card")
     return out
 
 

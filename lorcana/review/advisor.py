@@ -206,6 +206,14 @@ def picked_by_rule(action, effects):
     return any("opponent's" in e or e.startswith("Your ") for e in effects)
 
 
+def _world_for(action, ref, worlds, legal_sets):
+    """[a world `action` is legal in], `ref` if it can be; [] if none. Sampled
+    worlds drift apart once unknown cards are drawn, so a move may refer to a
+    character that only some of them have."""
+    ok = [w for w, s in zip(worlds, legal_sets) if action in s]
+    return [ref] if any(w is ref for w in ok) else ok[:1]
+
+
 def recommend_line(worlds, iterations, rng, max_steps=30, search_kw=None):
     """Play the aggregated best action until the turn ends.
     Returns (steps, worlds_after) where steps are dicts with the action text,
@@ -233,8 +241,8 @@ def recommend_line(worlds, iterations, rng, max_steps=30, search_kw=None):
             "text": text,
             "value": ranked[0][2] if ranked[0][0] == best else
             next((v for a, _, v in ranked if a == best), None),
-            "alternatives": [(fmt_action(ref, a), n, v) for a, n, v in ranked[:5]
-                             if any(a in s for s in legal_sets)],
+            "alternatives": [(fmt_action(w, a), n, v) for a, n, v in ranked[:5]
+                             for w in _world_for(a, ref, live, legal_sets)],
         })
         nxt = []
         for w, s in zip(live, legal_sets):

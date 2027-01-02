@@ -220,7 +220,7 @@ def render(results, meta):
     out.append("## What the rebuild leaves out")
     out.append("")
     out.append("Effects that last a turn or more (\"this turn\", \"until your next turn\") "
-               "and characters at locations aren't rebuilt. Targets and choices inside "
+               "aren't rebuilt. Targets and choices inside "
                "abilities (who Hades - Looking for a Deal names, where damage goes) are "
                "picked by each card's built-in rule in the engine, not searched; the line "
                "shows what the rule picked, so check it against the board yourself. Cards you never "

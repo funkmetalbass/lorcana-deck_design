@@ -100,6 +100,63 @@ for e in redo["log"]:
     e.pop("undone", None)
 check("an undo the log hid would be noticed", live.check_frame(redo, K, hand)[2])
 
+# -- a real 22-turn game against Bot (Hard), Jan 1 ------------------------
+REAL = recording.load("test/live/real_game_jan1.jsonl.gz")
+rows = live.check_recording(REAL, K)
+check("real game: every position matches the screen", len(rows) == 62
+      and not any(r[2] for r in rows), [r for r in rows if r[2]])
+check("with only a few waiting for the animations", sum(bool(r[3]) for r in rows) <= 7,
+      [r for r in rows if r[3]])
+holding = K.board(REAL[17]).me
+check("a card picked up is still in hand", len(holding.hand) == 5 and "Windstorm" in holding.hand,
+      holding.hand)
+
+
+def without(text):
+    """The real game with every log line containing `text` lost."""
+    fr = copy.deepcopy(REAL)
+    for f in fr:
+        f["log"] = [e for e in f["log"] or [] if text not in e["s"]]
+    return [d for r in live.check_recording(fr, K) for d in r[2]]
+
+
+check("a lost line is a lasting difference, not put down to lag",
+      any("opponent: ink" in d for d in without("activated BREAKING RECORDS"))
+      and any("Dumbo" in d for d in without("activated BREAKING RECORDS")))
+check("so is a missed draw", any("opponent: hand" in d for d in without("MAKING HISTORY")))
+
+# -- a second one: going second, location lore, songs, boosts, an undo -----
+GAME2 = recording.load("test/live/real_game_jan1b.jsonl.gz")
+rows = live.check_recording(GAME2, K)
+check("second game: every position matches", len(rows) == 38 and not any(r[2] for r in rows),
+      [r for r in rows if r[2]])
+last = live.track(recording.log_lines([f for f in GAME2 if f["log"]][-1]), K)
+check("Get to Safety! plays from the discard, not the hand",
+      not last.warnings and len(last.side("Player 1").discard) == K.board(GAME2[-1]).me.discard,
+      last.warnings)
+check("its undone Khan Stadium is dropped",
+      recording.taken_back([f for f in GAME2 if f["log"]][-1])
+      == ["You played Khan Stadium - State of the Art (cost 1)"])
+
+from lorcana.review.tracker import activation_cost  # noqa: E402
+
+for name, ability, want in [
+        ("Luisa Madrigal - Confident Climber", "I CAN TAKE IT", (1, False, False)),
+        ("Dumbo - Ninth Wonder of the Universe", "BREAKING RECORDS", (1, True, False)),
+        ("Dumbo - Ninth Wonder of the Universe", "MAKING HISTORY", (1, True, False)),
+        ("Junior Woodchuck Guidebook", "THE BOOK KNOWS EVERYTHING", (1, True, True)),
+        ("Hamm - Piggy Bank", "LOOSE CHANGE", (0, True, False)),
+        ("Angel - Experiment 624", "GOOD AIM", (0, False, False)),
+        ("Angel - Experiment 624", "NO SUCH ABILITY", None)]:
+    got = activation_cost(K.text(name), ability)
+    check(f"cost of {ability}", got == want, got)
+granted = ["Player 2's turn begins", "S - T's MAKING HISTORY (Granted) draws a card",
+           "S - T's MAKING HISTORY (Granted) gains 1 [LORE] (1 -> 2)"]
+check("a granted draw is added",
+      logparse.name_granted_draws(granted) == [granted[0], granted[1], "Player 2 drew a card", granted[2]])
+check("but not when the log has it", logparse.name_granted_draws(
+    granted + ["Player 2 drew a card"]) == granted + ["Player 2 drew a card"])
+
 # -- tablet layout: no log; positions from a real screenshot (1210 x 587) --
 RAYA = "Raya - Determined Explorer"
 HAND = [RAYA, "Diablo - Watchful Raven", "Zootopia - Police Headquarters",

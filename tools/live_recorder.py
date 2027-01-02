@@ -44,6 +44,7 @@ class Recorder:
         self.folder, self.cards, self.say = folder, cards, say
         self.frames = {}        # game -> frames kept for the opening hand
         self.last = {}          # game -> (log, differences) last reported
+        self.before = {}        # game -> (log, its differences, the move before's)
         os.makedirs(folder, exist_ok=True)
 
     def path(self, game, ext):
@@ -74,7 +75,13 @@ class Recorder:
         r = check.check_frame(frame, self.cards, hand)
         if r is None:
             return {"ok": True}
-        tracker, _, diffs = r
+        tracker, _, found = r
+        # said only when it outlasts a move: the screen lags behind the log
+        old_lines, old, earlier = self.before.get(game, (None, [], []))
+        if old_lines != lines:
+            earlier = old
+        self.before[game] = (lines, found, earlier)
+        diffs = check.lasting(earlier, found)
         if self.last.get(game) != (lines, diffs):
             self.last[game] = (lines, diffs)
             self.say(f"turn {tracker.turn}: {lines[-1]}")
@@ -146,11 +153,13 @@ def main():
     if args.command == "check":
         rows = check.check_recording(recording.load(args.recording), cards)
         bad = [r for r in rows if r[2]]
-        for turn, line, diffs in bad:
+        for turn, line, diffs, _ in bad:
             print(f"turn {turn}, after \"{line}\"")
             for d in diffs:
                 print(f"    {d}")
-        print(f"{len(rows) - len(bad)} of {len(rows)} positions match the screen")
+        lag = sum(1 for r in rows if r[3] and not r[2])
+        print(f"{len(rows) - len(bad)} of {len(rows)} positions match the screen"
+              + (f" ({lag} after the animations caught up)" if lag else ""))
         return
 
     server = HTTPServer(("127.0.0.1", PORT),

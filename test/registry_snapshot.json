@@ -3746,7 +3746,10 @@
    "357e7bd5a5d3f63e"
   ],
   "Tracker.__init__": [
-   "3e1a9119a10155cf"
+   "1c5d55a9e27aa1be"
+  ],
+  "Tracker._activate": [
+   "834d201955b193ee"
   ],
   "Tracker._boost_cost": [
    "246a041fa0af2fa8"
@@ -3776,7 +3779,7 @@
    "4016a902c394e963"
   ],
   "Tracker.feed": [
-   "275191f36aa42107"
+   "06768b3211e6fa27"
   ],
   "Tracker.finish": [
    "0576cd8ae85ecc4e"
@@ -6410,6 +6413,9 @@
   "_we_know_the_way": [
    "3e519abfb507b183"
   ],
+  "_world_for": [
+   "b35a2d2eea23660d"
+  ],
   "_worst_hand_card": [
    "ddcb574712c8e8ea"
   ],
@@ -6430,6 +6436,9 @@
   ],
   "activated_entries": [
    "c3f0cdb12f244adc"
+  ],
+  "activation_cost": [
+   "c1ac8c52dd8038d7"
   ],
   "active": [
    "13d9c4e5424ad265"
@@ -6570,7 +6579,7 @@
    "1ab37e923ef14fa4"
   ],
   "check_recording": [
-   "79a2427e860c507a"
+   "1b1837b1246d0275"
   ],
   "classification_shift": [
    "46ae2a03f610ed73"
@@ -6694,7 +6703,7 @@
    "c246f6f3bde9015a"
   ],
   "differences": [
-   "c21efa09529cc6ee"
+   "478b7bdd15831537"
   ],
   "discard_from_under": [
    "74e9d2f486b49fc4"
@@ -7094,11 +7103,14 @@
   "kid_tastrophe": [
    "38a2b3b370409d1f"
   ],
+  "lasting": [
+   "7a34387012fbfb74"
+  ],
   "live_shift_bases": [
    "5a04069f36c95b85"
   ],
   "load": [
-   "61ef9f0405c66015",
+   "9f0495902b3821a0",
    "bb4082a4b0867aef"
   ],
   "load_learned": [
@@ -7203,11 +7215,14 @@
   "my_turn_number": [
    "69f046e3d40b212c"
   ],
+  "name_granted_draws": [
+   "151108b13eaf3234"
+  ],
   "name_hand": [
    "a34eb2815d79997e"
   ],
   "normalize_partial": [
-   "0a1b9cefd8684b80"
+   "f8de6b756a821849"
   ],
   "note_card_under": [
    "4840243c32c4e2e9"
@@ -7381,7 +7396,7 @@
    "53a9e55baf52c141"
   ],
   "read": [
-   "1a9876171b6c3d67"
+   "2b90838e3afa9ae6"
   ],
   "read_coconut_block": [
    "48e507090232eba8"
@@ -7393,7 +7408,7 @@
    "63b843c4218b10bb"
   ],
   "recommend_line": [
-   "518e5ddcd5add494"
+   "7808dfbcd5134199"
   ],
   "redirect_damage": [
    "149c1dee19007462"
@@ -7603,6 +7618,9 @@
   "style_policy_factory": [
    "4ccd2c5c98acfbe9"
   ],
+  "subject": [
+   "83c3487c0686b758"
+  ],
   "suggest_swaps": [
    "90acd0abb802d58a"
   ],
@@ -7640,7 +7658,7 @@
    "e9783b5d51ecfc34"
   ],
   "tidy": [
-   "349d8817adcf9370"
+   "f9937fd0143c4004"
   ],
   "top_card_faceup": [
    "83c27529661214c7"

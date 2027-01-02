@@ -74,7 +74,8 @@ def main():
     frames = recording.load(path)
     if len(frames) != len(game.STATES):
         problems.append(f"{len(frames)} frames for {len(game.STATES)} moments")
-    for turn, line, diffs in check.check_recording(frames, cards):
+    for turn, line, *found in check.check_recording(frames, cards):
+        diffs = sum(found, [])
         print(f"turn {turn}: {line}: {diffs or 'matches'}")
         problems += diffs
     if "--save" in sys.argv:

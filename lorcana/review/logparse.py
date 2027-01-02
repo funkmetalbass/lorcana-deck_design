@@ -139,6 +139,29 @@ def is_partial(lines):
     return False
 
 
+RE_GRANTED_DRAW = re.compile(r"^(.+'s .+ \(Granted\)) draws (a card|\d+ cards)")
+
+
+def name_granted_draws(lines):
+    """Add the missing draw after "X's ABILITY (Granted) draws a card": for an
+    ability another card gave, the client logs no "drew" line. The draw may
+    come after more lines of the same ability ("... gains 1 Lore")."""
+    out, who = [], None
+    for i, ln in enumerate(lines):
+        m = re.match(rf"^{PLAYER}'s turn begins", ln)
+        who = m.group(1) if m else who
+        out.append(ln)
+        m = RE_GRANTED_DRAW.match(ln)
+        if not m or not who:
+            continue
+        j = i + 1
+        while j < len(lines) and lines[j].startswith(m.group(1)):
+            j += 1
+        if j >= len(lines) or not re.match(rf"^{PLAYER} drew ", lines[j]):
+            out.append(f"{who} drew {m.group(2)}")
+    return out
+
+
 def normalize_partial(lines):
     """In-progress log -> finished grammar. lorcana_boardstate_partial does
     most of it; the lines it leaves with "You"/"Opponent" (starting hand,
@@ -157,11 +180,14 @@ def normalize_partial(lines):
                     r"\1 Player 1's \2", ln)
         ln = re.sub(r"\b(returned to|put into) (?:the )?[Oo]pponent's (hand|deck|inkwell)\b",
                     r"\1 Player 2's \2", ln)
+        # lore from locations at the start of a turn
+        ln = re.sub(r"\bgrants (You|Opponent) (?=\+)",
+                    lambda m: f"grants Player {1 if m.group(1) == 'You' else 2} ", ln)
         # the live page names its icons: "(3/6 Willpower)", "3 Strength"
         ln = re.sub(r"(?<=\d )(Lore|Strength|Willpower)\b",
                     lambda m: f"[{m.group(1).upper()}]", ln)
         out.append(ln)
-    return out
+    return name_granted_draws(out)
 
 
 def parse_line(ln):

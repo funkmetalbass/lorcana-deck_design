@@ -1,5 +1,6 @@
 """Feed a recording's log to the reviewer's tracker and compare the position
 it arrives at with the board that was on screen."""
+import re
 from collections import Counter
 
 from ..review import logparse, tracker
@@ -69,6 +70,9 @@ def differences(t, b):
         if (ready, len(s.ink)) != (v.ink_ready, v.ink_total):
             out.append(f"{who}: ink {ready}/{len(s.ink)} in the tracker, "
                        f"{v.ink_ready}/{v.ink_total} on screen")
+        if v.discard is not None and len(s.discard) != v.discard:
+            out.append(f"{who}: discard of {len(s.discard)} in the tracker, "
+                       f"{v.discard} on screen")
         if len(s.hand) != v.hand_size:
             out.append(f"{who}: hand of {len(s.hand)} in the tracker, "
                        f"{v.hand_size} on screen")
@@ -100,12 +104,34 @@ def check_frame(frame, cards, hand=None):
     return t, b, differences(t, b)
 
 
+def subject(difference):
+    """What a difference is about: ("opponent", "ink"), without the numbers."""
+    who, what = difference.split(": ", 1)
+    return who, re.match(r"in play|in the tracked hand|\w+", what).group(0)
+
+
+def lasting(before, now):
+    """The differences in `now` about something that already differed in
+    `before`. The log runs ahead of the animations on the bot's turn, so a
+    difference seen once and gone at the next move is only the screen lagging."""
+    old = {subject(d) for d in before}
+    return [d for d in now if subject(d) in old]
+
+
 def check_recording(frames, cards):
-    """[(turn, last log line, differences)] over the settled frames."""
+    """[(turn, last log line, differences, lagging)] over the settled frames.
+    `lagging` are differences that were gone one move later."""
     hand = recording.opening_hand(frames, cards.board)
-    out = []
+    rows = []
     for fr in recording.settled(frames):
         r = check_frame(fr, cards, hand)
         if r:
-            out.append((r[0].turn, recording.log_lines(fr)[-1], r[2]))
+            rows.append((r[0].turn, recording.log_lines(fr)[-1], r[2]))
+    out = []
+    for i, (turn, line, diffs) in enumerate(rows):
+        near = [r[2] for r in rows[max(0, i - 1):i] + rows[i + 1:i + 2]]
+        # the last position has nothing after it to clear it up
+        real = diffs if i == len(rows) - 1 else \
+            [d for d in diffs if any(lasting(n, [d]) for n in near)]
+        out.append((turn, line, real, [d for d in diffs if d not in real]))
     return out

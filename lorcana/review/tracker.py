@@ -22,7 +22,36 @@ _CHOSE = re.compile(r"^Player \d+ chose (.+?) \([A-Z]")
 _MOVE_ABILITY = re.compile(r"\((?:MOVING DAY|MAGICAL TRAVEL)\)")
 _ENTERS_EXERTED = re.compile(r"^Player \d+ chose: Enter Exerted \((.+)\)$")
 _EXERTS_CHOSEN = re.compile(r"^Player \d+ chose (.+?) \((?:FRAGILE AS A FLOWER|CHILL OUT)\)$")
+_COST_END = re.compile(r"\s[-\u2013\u2014]\s")      # "cost \u2014 effect" in rules text
+_PLAYED_FREE = re.compile(r"^(.+?)'s [A-Z][A-Z0-9 ,.'&!?-]* Played (.+) for free$")
 UNKNOWN = "?"   # a face-down card whose name the log never gives
+
+
+def activation_cost(text, ability):
+    """(ink, exerts itself?, banishes itself?) to use `ability`, read from the
+    rules text `text` of the card that has (or grants) it; None if it isn't
+    there. The client logs "activated X on Y" but never what was paid."""
+    for line in (text or "").splitlines():
+        m = re.match(rf"\s*\[{re.escape(ability)}(?: (\d+))?\]\s*(.*)", line)
+        if not m:
+            continue
+        printed, rest = m.groups()
+        q = re.search(r'gains? (?:[^"]* and )?"(.*)', rest)      # a granted ability
+        if q:
+            rest = q.group(1)
+        end = _COST_END.search(rest)
+        if not end:
+            return (0, False, False)
+        cost = rest[:end.start()]
+        ink = re.search(r"(\d+) Ink\b", cost)
+        if ink:
+            n = int(ink.group(1))
+        else:       # "[I CAN TAKE IT 1] Ink - ...": the 1 slipped into the name
+            n = int(printed) if printed and re.match(r"Ink\b", cost) else 0
+        exert = re.search(r"(?:^|, )\s*(?:\[Exert\]|\{E\}|Exert)\s*(?=,|$|\d)", cost)
+        return (n, bool(exert),
+                bool(re.search(r"Banish this (?:item|character|location)", cost)))
+    return None
 
 
 class Slot:
@@ -160,6 +189,8 @@ class Tracker:
         self._pending_start = False
         self.unparsed = []
         self._burst = []           # copies hit by the current run of damage lines
+        self._from_discard = None  # an ability is about to play this from there
+        self._sacrificed = None    # banished as an ability's cost just now
         self._discarded_now = []   # (side label, name) discarded this turn
         self.move_cost = MOVE_COST[0]   # name -> a location's move cost
 
@@ -260,6 +291,35 @@ class Tracker:
         m = re.search(r"Boost (\d+)", text or "")
         return int(m.group(1)) if m else 0
 
+    def _activate(self, s, name, ability):
+        """Pay for an ability: ink, exerting, banishing itself."""
+        text = self.card_text or (lambda n: "")
+        granted = ability.endswith("(Granted)")
+        bare = re.sub(r"\s*\(Granted\)$", "", ability)
+        sources = [name]
+        if granted:                # the cost is printed on the card granting it
+            sources = [n for c in s.permanents() for n in [c.name] + c.under] + s.discard
+        cost = next((k for n in sources if n != UNKNOWN
+                     for k in [activation_cost(text(n), bare)] if k), None)
+        if cost is None:
+            return
+        ink, exerts, banishes = cost
+        if ink:
+            self._spend(s, ink)
+        zone = next((z for z in (s.chars, s.items, s.locs)
+                     if any(c.name == name for c in z)), None)
+        if zone is None:
+            return
+        same = [c for c in zone if c.name == name]
+        c = next((c for c in same if not c.exerted), same[0])
+        if exerts:
+            c.exerted = True
+        if banishes:
+            zone.remove(c)
+            s.discard.extend(n for n in c.under if n != UNKNOWN)
+            s.discard.append(c.name)
+            self._sacrificed = c.name
+
     def _snap(self, when, lineno):
         me = self.side(self.me_label).snapshot()
         opp = self.other(self.me_label).snapshot()
@@ -314,6 +374,8 @@ class Tracker:
 
         if kind != "damage":
             self._burst = []
+        if kind in self.DECISION_KINDS:
+            self._sacrificed = None
         actor = ev[1] if len(ev) > 1 and isinstance(ev[1], str) \
             and ev[1].startswith("Player") else None
         mine = self._cur is not None and actor == self.me_label
@@ -321,6 +383,10 @@ class Tracker:
             self._cur.start = self._snap("start", lineno)
             self._pending_start = False
         if kind == "effect":
+            m = _PLAYED_FREE.match(text)
+            if m and "from your discard" in (self.card_text(m.group(1)) or ""
+                                             if self.card_text else ""):
+                self._from_discard = m.group(2)
             m = _MOVES_CHAR.match(text)
             if m:                  # an ability moved a character
                 s, c, _ = self._find_any(self._chosen or m.group(1), self.active)
@@ -441,12 +507,7 @@ class Tracker:
                 self._spend(s, card_cost)
             return
         if kind == "activate":
-            # "[LOOSE CHANGE] Exert - ..." exerts its character
-            c = self._find(self.side(ev[1]), ev[2], prefer_ready=True)
-            text_ = (self.card_text(ev[2]) or "") if self.card_text else ""
-            if c is not None and re.search(
-                    re.escape(f"[{ev[3]}]") + r"\s*(?:\(.*?\)\s*)?\[?(?:Exert|\{E\})", text_):
-                c.exerted = True
+            self._activate(self.side(ev[1]), ev[2], ev[3])
             return
         if kind == "draw":
             self._draw(self.side(ev[1]), ev[2], len(ev[2]))
@@ -471,7 +532,11 @@ class Tracker:
         if kind == "play":
             s = self.side(ev[1])
             _, _, name, cost = ev
-            self._leave_hand(s, name, lineno)
+            if name == self._from_discard and name in s.discard:
+                s.discard.remove(name)
+            else:
+                self._leave_hand(s, name, lineno)
+            self._from_discard = None
             self._spend(s, cost)
             s.played_this_turn += 1
             ct = self.card_type(name)
@@ -561,6 +626,9 @@ class Tracker:
             return
         if kind == "banished":
             name = ev[1]
+            if name == self._sacrificed:      # already gone: it was the cost
+                self._sacrificed = None
+                return
             # prefer a copy whose damage has reached its willpower; else the
             # player who isn't acting (most banishes hit the defender)
             prefer = None
