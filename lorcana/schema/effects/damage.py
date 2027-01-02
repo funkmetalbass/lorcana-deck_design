@@ -399,6 +399,21 @@ def _eff_move_damage(g, p, ctx, eff):
         # Moving damage off a character never banishes it, so no check here.
 
 
+@effect("damage_own_chosen")
+def _eff_damage_own_chosen(g, p, ctx, eff):
+    """Deal N damage to chosen character of yours, as a drawback (Cruella De
+    Vil - Furious Shopper). Heuristic: one that survives it with the most
+    Willpower to spare; if none does, the one worth least."""
+    mine = list(g.my_chars(p))
+    if not mine:
+        return
+    n = eff.get("amount", 1)
+    left = {c.uid: g.eff_willpower(c) - c.damage - n for c in mine}
+    tgt = max(mine, key=lambda c: (left[c.uid] > 0, left[c.uid])
+              if left[c.uid] > 0 else (False, -g.eff_lore(c) * 10 - c.card.cost))
+    g.deal_damage(tgt, n)
+
+
 @effect("move_own_damage_to_opposing")
 def _eff_move_own_damage_to_opposing(g, p, ctx, eff):
     """Move up to N damage from this character to chosen opposing character
@@ -663,7 +678,7 @@ def _eff_banish_then_opp_reveal(g, p, ctx, eff):
     if pl.deck:
         c = pl.deck.pop()
         if c.is_character or c.is_item:
-            g._play_card(q, c, {}, free=True)
+            g._play_card(q, c, {}, free=True, from_hand=False)
         else:
             pl.deck.insert(0, c)
 

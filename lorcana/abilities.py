@@ -850,13 +850,7 @@ def replace_banish(g, ch):
         return True
     # Adventuring Duo THINKING OF YOU: inkwell facedown & exerted instead.
     if ch.card.name == "Mickey Mouse & Minnie Mouse - Adventuring Duo":
-        p = ch.owner
-        del g.chars[ch.uid]
-        g.players[p].ink_cards.append(ch.card)
-        g.players[p].ink_total += 1   # enters exerted -> not ink_ready
-        g.card_inked(p)
-        g.players[p].discard.extend(ch.under)
-        g.players[p].discard.extend(ch.boosted)
+        g.leave_play(ch, "inkwell")
         g.emit("THINKING OF YOU: Adventuring Duo goes to the inkwell instead")
         return True
     return False
@@ -875,12 +869,7 @@ def defender_returns_when_challenged(g, attacker, defender):
     Returns True if the defender was returned (challenge deals no damage)."""
     if defender.card.name != "Scrooge McDuck - S.H.U.S.H. Agent":
         return False
-    if defender.uid in g.chars:
-        del g.chars[defender.uid]
-    # shift/boost cards under it go to discard, as on any leave-play
-    g.players[defender.owner].discard.extend(getattr(defender, "under", []))
-    g.players[defender.owner].discard.extend(getattr(defender, "boosted", []))
-    g.players[defender.owner].hand.append(defender.card)
+    g.leave_play(defender, "hand")
     g.emit("ON THE MOVE: Scrooge McDuck returns to hand")
     return True
 
@@ -1509,16 +1498,18 @@ def on_sing(g, p, singer, song):
         # the most expensive eligible song, not the first one found
         pick = max((c for c in top if c.is_song and c.cost <= 9),
                    key=lambda c: c.cost, default=None)
+        if pick:
+            top.remove(pick)              # only this copy
         for c in top:
-            if c is not pick:
-                pl.deck.insert(0, c)
+            pl.deck.insert(0, c)
         if pick:
             pl.hand.append(pick)
             g.emit(f"MASH-UP plays {pick.name} for free")
             g._play_card(p, pick, {}, free=True, sung=True)
 
 
-def on_pay_to_play(g, p, card, paid):
+def on_pay_to_play(g, p, card, paid, played=None):
+    """`played`: the character, item or location that `card` became."""
     # Jessie YODEL-AY-HEE-HOO!: pay 2 ink or less to play a card
     if paid <= 2:
         for j in g.my_chars(p):
@@ -1534,7 +1525,7 @@ def on_pay_to_play(g, p, card, paid):
     if paid <= 2:
         buzzes = [c for c in g.my_chars(p)
                   if c.card.name == "Buzz Lightyear - On the Way"
-                  and c.card is not card]
+                  and c is not played]
         for _ in buzzes:
             if card.is_character:
                 # WORLD'S GREATEST TOY: deal 1 damage to a chosen opposing

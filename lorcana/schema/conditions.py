@@ -1140,6 +1140,29 @@ def _cond_banished_own_class(g, p, ctx, cond):
     return card is not None and cond["classification"] in card.classifications
 
 
+@condition("ctx_strength_at_least")
+def _cond_ctx_strength_at_least(g, p, ctx, cond):
+    """The character this trigger is about has N or more Strength (Trixie -
+    Fully Armored Dinosaur). "Banishes in a challenge" triggers run just
+    before the loser leaves play, so its buffs still count."""
+    ch = ctx.get("char")
+    return ch is not None and g.eff_strength(ch) >= cond.get("strength", 1)
+
+
+@condition("card_in_discard")
+def _cond_card_in_discard(g, p, ctx, cond):
+    """A matching card is in your discard (Phoenix Gem)."""
+    return any(_card_matches(c, cond.get("filter")) for c in g.players[p].discard)
+
+
+@condition("inkwell_names_at_least")
+def _cond_inkwell_names_at_least(g, p, ctx, cond):
+    """N or more matching cards with different names in your inkwell (Hades -
+    Dark Usurper)."""
+    return len({c.base_name for c in g.players[p].ink_cards
+                if _card_matches(c, cond.get("filter"))}) >= cond.get("count", 1)
+
+
 # Bound at the bottom: these modules import schema themselves.
 from .. import abilities  # noqa: E402
 from .. import abilities as A  # noqa: E402

@@ -86,7 +86,7 @@ class ApplyMixin:
                     and not _sch3_any_discard_play(self, p):
                 self.turn_flags.add(("remembered", p, card.base_name))
             self.emit(f"P{p} plays {card.name} from discard")
-            self._play_card(p, card, {"exerted": True})
+            self._play_card(p, card, {"exerted": True}, from_hand=False)
             return
 
         if kind == "sing":
@@ -352,7 +352,15 @@ class ApplyMixin:
                 return c
         raise ValueError(f"{name} not in hand of P{p}")
 
-    def _play_card(self, p, card, params, free=False, sung=False):
+    def _play_card(self, p, card, params, free=False, sung=False, from_hand=True):
+        """Player p plays `card`. from_hand: take it out of their hand; pass
+        False when the caller took it from the deck, discard or inkwell. All
+        copies of a card are one Card object, so otherwise another copy in
+        hand would be removed and lost.
+
+        Returns what it put into play, for "and it ..." follow-ups, or None
+        for an action or if it has already left play. Use this instead of
+        looking the card up: that can find an older copy."""
         pl = self.players[p]
         paid = 0
         shift_uid = params.get("shift")
@@ -386,7 +394,7 @@ class ApplyMixin:
                 self.pay_ink(p, paid)
         # "if you removed an ink drop to play this" reads this
         params["_drop_used"] = pl.ink_drops < drops_before
-        if card in pl.hand:
+        if from_hand and card in pl.hand:
             pl.hand.remove(card)
         _alt = schema.alt_cost_available(self, p, card)
         if _alt is not None:
@@ -427,7 +435,7 @@ class ApplyMixin:
                     other = self.chars.pop(other_uid)
                     base.under.append(other.card)
                     base.under.extend(other.under)
-                    self.players[other.owner].discard.extend(other.boosted)
+                    base.boosted.extend(other.boosted)
                     self.emit(f"Duo Shift absorbs {other.card.base_name}")
                 base.under.append(base.card)
                 self.set_card(base, card)  # same character: keeps damage/exert/dry/location
@@ -492,5 +500,9 @@ class ApplyMixin:
         elif card.is_location:
             self.turn_flags.add(("played_loc", p))
         # "whenever you pay N ink or less to play a card" triggers (free counts as 0)
-        abilities.on_pay_to_play(self, p, card, paid if not free else 0)
+        abilities.on_pay_to_play(self, p, card, paid if not free else 0, obj)
         schema.dispatch_card_played(self, p, card, obj)   # Genie - WT
+        if obj is None or obj.uid in self.chars or obj.uid in self.locs \
+                or any(i is obj for i in self.items[p]):
+            return obj
+        return None

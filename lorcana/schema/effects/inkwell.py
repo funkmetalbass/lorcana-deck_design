@@ -48,10 +48,7 @@ def _eff_ink_all_cheap(g, p, ctx, eff):
     cap = eff.get("max_cost", 3)
     victims = [c for c in list(g.chars.values()) if c.card.cost <= cap]
     for c in victims:
-        g.chars.pop(c.uid, None)
-        _ink_facedown(g, c.owner, c.card)
-        for u in list(c.under) + list(c.boosted):
-            g.players[c.owner].discard.append(u)
+        g.leave_play(c, "inkwell")
     if victims:
         g.emit(f"schema: inks {len(victims)} character(s) with cost <= {cap}")
 
@@ -78,9 +75,7 @@ def _eff_ink_chosen(g, p, ctx, eff):
         g, p, cond=lambda gg, c: _char_matches(gg, c, eff.get("filter")))
     if tgt is None:
         return
-    g.chars.pop(tgt.uid, None)
-    _ink_facedown(g, tgt.owner, tgt.card)
-    g.players[tgt.owner].discard.extend(list(tgt.under) + list(tgt.boosted))
+    g.leave_play(tgt, "inkwell")
     g.emit(f"schema: puts {tgt.card.base_name}(P{tgt.owner}) into their inkwell")
 
 
@@ -124,9 +119,7 @@ def _eff_ink_own_chosen(g, p, ctx, eff):
     if not mine:
         return
     tgt = min(mine, key=lambda c: (g.eff_lore(c), c.card.cost, -c.damage))
-    g.chars.pop(tgt.uid, None)
-    _ink_facedown(g, p, tgt.card)
-    g.players[p].discard.extend(list(tgt.under) + list(tgt.boosted))
+    g.leave_play(tgt, "inkwell")
     g.emit(f"schema: puts own {tgt.card.base_name} into the inkwell")
 
 
@@ -148,15 +141,8 @@ def _eff_permanent_to_inkwell(g, p, ctx, eff):
             ([] if eff.get("items_only") else [(l, "loc") for l in g.opp_locs(p)])
     if not cands:
         return
-    obj, kind = max(cands, key=lambda t: t[0].card.cost)
-    if kind == "item":
-        g.items[obj.owner].remove(obj)
-    else:
-        g.locs.pop(obj.uid, None)
-        for c in g.chars.values():
-            if c.location == obj.uid:
-                c.location = None
-    _ink_facedown(g, obj.owner, obj.card)
+    obj, _ = max(cands, key=lambda t: t[0].card.cost)
+    g.leave_play(obj, "inkwell")
     g.emit(f"schema: puts {obj.card.base_name} into P{obj.owner}'s inkwell")
 
 
@@ -168,9 +154,7 @@ def _eff_each_ink_two_chars(g, p, ctx, eff):
     for q in g.seat_order(p):
         mine = sorted(g.my_chars(q), key=lambda c: (g.eff_lore(c), c.card.cost))
         for c in mine[:eff.get("count", 2)]:
-            g.chars.pop(c.uid, None)
-            _ink_facedown(g, q, c.card)
-            g.players[q].discard.extend(list(c.under) + list(c.boosted))
+            g.leave_play(c, "inkwell")
 
 
 @effect("discard_to_inkwell")
@@ -226,9 +210,7 @@ def _each_ink_char(g, p, ctx, eff):
         if not pool:
             continue
         c = min(pool, key=lambda c: (g.eff_lore(c), g.eff_strength(c), c.card.cost))
-        g.chars.pop(c.uid, None)
-        g.players[q].discard.extend(list(c.under) + list(c.boosted))
-        _ink_facedown(g, q, c.card)
+        g.leave_play(c, "inkwell")
         g.emit(f"schema: P{q} inks {c.card.base_name}")
 
 

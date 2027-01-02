@@ -387,7 +387,8 @@ def _matches(g, c, filt):
 
 _EXTRA_SET = frozenset(("exerted", "ready", "keyword", "classification_any",
                         "shifted", "challenged_this_turn", "undamaged",
-                        "at_location", "no_keyword", "has_under", "challenging"))
+                        "at_location", "no_keyword", "has_under", "challenging",
+                        "not_frozen"))
 
 
 EXTRA_KEYS = ("exerted", "ready", "keyword", "classification_any", "shifted",
@@ -419,6 +420,10 @@ def extra_matches(g, c, filt):
     if filt.get("no_keyword") and _has_kw(g, c, filt["no_keyword"]):
         return False
     if filt.get("has_under") and not (c.under or c.boosted):
+        return False
+    # Already exerted and unable to ready: freezing it again does nothing
+    if filt.get("not_frozen") and c.exerted and any(
+            e["kind"] == "no_ready" and e["target"] == c.uid for e in g.effects):
         return False
     if filt.get("challenging"):
         cc = getattr(g, "challenge_ctx", None)

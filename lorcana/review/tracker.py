@@ -376,7 +376,9 @@ class Tracker:
                 self.warn(lineno, f"returned '{name}' not found in play")
             else:
                 zone.remove(c)
-                side.discard.extend(n for n in c.under if n != UNKNOWN)
+                # the cards under it go to the same zone (CR 5.1.1.7)
+                side.hand.extend(Slot(n if n != UNKNOWN else None, self.turn)
+                                 for n in c.under)
             self.side(owner).hand.append(Slot(name, self.turn))
             return
         if kind == "todeck":
@@ -384,8 +386,7 @@ class Tracker:
             if c is None:
                 self.warn(lineno, f"to deck '{ev[1]}' not found in play")
             else:
-                zone.remove(c)
-                side.discard.extend(n for n in c.under if n != UNKNOWN)
+                zone.remove(c)           # with every card under it
             return
         if kind == "from_discard":
             s = self.side(self.active)

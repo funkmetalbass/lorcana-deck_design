@@ -36,13 +36,7 @@ def _eff_opponent_scatter(g, p, ctx, eff):
     picks = ranked[:3]
     dests = ["top", "hand", "bottom"][:len(picks)]
     for c, dest in zip(picks, dests):
-        g.chars.pop(c.uid, None)
-        if dest == "hand":
-            g.players[opp].hand.append(c.card)
-        elif dest == "top":
-            g.players[opp].deck.append(c.card)      # top of deck == end
-        else:
-            g.players[opp].deck.insert(0, c.card)
+        g.leave_play(c, dest)
         g.emit(f"schema: {c.card.base_name}(P{opp}) -> {dest}")
 
 
@@ -218,16 +212,16 @@ def _eff_closet_door(g, p, ctx, eff):
     looked = [pl.deck.pop() for _ in range(n)]
     hits = [c for c in looked if not c.is_action and c.cost <= eff.get("max_cost", 6)]
     pick = max(hits, key=lambda c: c.cost) if hits else None
+    if pick is not None:
+        looked.remove(pick)                   # only this copy
     for c in looked:
-        if c is not pick:
-            pl.deck.insert(0, c)
+        pl.deck.insert(0, c)
     src = ctx.get("source")
     if src is not None and src in g.items[p]:
-        g.items[p].remove(src)
-        _ink_facedown(g, p, src.card)
+        g.leave_play(src, "inkwell")
     if pick is not None:
         g.emit(f"schema: plays {pick.name} free (Closet Door Portal)")
-        g._play_card(p, pick, {}, free=True)
+        g._play_card(p, pick, {}, free=True, from_hand=False)
 
 
 @effect("staff_next")
@@ -286,9 +280,7 @@ def _eff_snowman(g, p, ctx, eff):
     lethal = g.players[p].lore + 3 >= g.lore_to_win
     if worst is not None and (lethal or (g.eff_lore(worst) <= 1
                                          and worst.card.cost <= 3)):
-        g.chars.pop(worst.uid, None)
-        g.players[opp].deck.insert(0, worst.card)
-        g.players[opp].discard.extend(list(worst.under) + list(worst.boosted))
+        g.leave_play(worst, "bottom")
         g.emit(f"schema: P{opp} says NO! and bottoms {worst.card.base_name}")
     else:
         g.gain_lore(p, 3, "Build A Snowman: YES!")
@@ -315,8 +307,7 @@ def _eff_mystical_summon(g, p, ctx, eff):
     if not pool:
         return
     c = max(pool, key=lambda c: c.cost)
-    g._play_card(p, c, {}, free=True)
-    obj = next((x for x in g.my_chars(p) if x.card is c), None)
+    obj = g._play_card(p, c, {}, free=True)
     if obj is not None:
         g.effects.append({"kind": "rush", "target": obj.uid, "amount": 0, "until": "eot"})
         g.effects.append({"kind": "banish_at_eot", "target": obj.uid,
@@ -337,7 +328,7 @@ def _eff_roo_hop(g, p, ctx, eff):
         return
     tgt = max(cands, key=lambda o: (_cards_under(o), o.card.cost))
     g.chars.pop(me.uid, None)
-    _under_pile(tgt).append(me.card)
+    _under_pile(tgt).extend([me.card] + list(me.under) + list(me.boosted))
     g.emit(f"schema: {me.card.base_name} hops under {tgt.card.base_name}")
     dispatch_card_under(g, p, tgt, False)
 
@@ -359,7 +350,7 @@ def _eff_darkwing_gadgeteer(g, p, ctx, eff):
     if rest:
         c = max(rest, key=lambda c: c.cost)
         pl.discard.remove(c)
-        g._play_card(p, c, {}, free=True)
+        g._play_card(p, c, {}, free=True, from_hand=False)
 
 
 @effect("wipe_out")
@@ -371,13 +362,8 @@ def _eff_wipe_out(g, p, ctx, eff):
             [(i, "item") for i in g.opp_items(p) if not item_has_ward(g, i)]
     if not cands:
         return
-    obj, kind = max(cands, key=lambda t: t[0].card.cost)
-    if kind == "char":
-        g.chars.pop(obj.uid, None)
-        g.players[obj.owner].discard.extend(list(obj.under) + list(obj.boosted))
-    else:
-        g.items[obj.owner].remove(obj)
-    _ink_facedown(g, obj.owner, obj.card)
+    obj, _ = max(cands, key=lambda t: t[0].card.cost)
+    g.leave_play(obj, "inkwell")
 
 
 @effect("contain")
@@ -404,7 +390,7 @@ def _eff_lets_get_dangerous(g, p, ctx, eff):
             continue
         c = pl.deck.pop()
         if c.is_character:
-            g._play_card(q, c, {}, free=True)
+            g._play_card(q, c, {}, free=True, from_hand=False)
         else:
             pl.deck.insert(0, c)
 
@@ -429,9 +415,7 @@ def _eff_sudden_scare(g, p, ctx, eff):
     if tgt is None:
         return
     q = tgt.owner
-    g.chars.pop(tgt.uid, None)
-    g.players[q].discard.extend(list(tgt.under) + list(tgt.boosted))
-    _ink_facedown(g, q, tgt.card)
+    g.leave_play(tgt, "inkwell")
     if g.players[q].deck:
         _ink_facedown(g, q, g.players[q].deck.pop())
 
@@ -566,9 +550,9 @@ def _we_know_the_way(g, p, ctx, eff):
     g.rng.shuffle(pl.deck)
     top = pl.deck.pop()
     if top.name == c.name and not top.is_action:
-        g._play_card(p, top, {}, free=True)
+        g._play_card(p, top, {}, free=True, from_hand=False)
     elif top.name == c.name:
-        g._play_card(p, top, {}, free=True)
+        g._play_card(p, top, {}, free=True, from_hand=False)
     else:
         pl.hand.append(top)
 

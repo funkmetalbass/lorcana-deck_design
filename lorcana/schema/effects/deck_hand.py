@@ -231,7 +231,7 @@ def _eff_reveal_top_play_or_discard(g, p, ctx, eff):
             and g.play_cost(p, card) <= pl.ink_ready:
         pl.deck.pop()
         g.emit(f"schema: reveals {card.name} and plays it")
-        g._play_card(p, card, {})
+        g._play_card(p, card, {}, from_hand=False)
         return
     pl.deck.pop()
     pl.discard.append(card)
@@ -250,7 +250,7 @@ def _eff_shuffle_reveal_play(g, p, ctx, eff):
     if _card_matches(card, eff.get("filter")):
         pl.deck.pop()
         g.emit(f"schema: reveals {card.name} and plays it free")
-        g._play_card(p, card, {}, free=True)
+        g._play_card(p, card, {}, free=True, from_hand=False)
         return
     pl.deck.pop()
     pl.deck.insert(0, card)
@@ -332,17 +332,12 @@ def _eff_each_player_draw(g, p, ctx, eff):
 @effect("self_to_deck_top")
 def _eff_self_to_deck_top(g, p, ctx, eff):
     """Put this character from play onto the top of its owner's deck
-    (Kevin - Flightless Bird). Cards underneath it go to the discard, the
-    same as any other way of leaving play."""
+    (Kevin - Flightless Bird)."""
     ch = ctx.get("char")
     if ch is None or ch.uid not in g.chars:
         return
     owner = ch.owner
-    pl = g.players[owner]
-    pl.discard.extend(ch.under)
-    pl.discard.extend(ch.boosted)
-    g.chars.pop(ch.uid, None)
-    pl.deck.append(ch.card)              # top of deck is the end of the list
+    g.leave_play(ch, "top")
     g.emit(f"schema: {ch.card.base_name}(P{owner}) returns to the top of the deck")
 
 
@@ -365,7 +360,7 @@ def _eff_reveal_and_play(g, p, ctx, eff):
         if cost <= pl.ink_ready:
             pl.deck.pop()
             g.emit(f"schema: reveals {card.name} and plays it")
-            g._play_card(p, card, {})
+            g._play_card(p, card, {}, from_hand=False)
             return
     pl.deck.pop()
     pl.discard.append(card)
@@ -457,10 +452,7 @@ def _eff_bottom_chosen(g, p, ctx, eff):
         g, p, cond=lambda gg, c: _char_matches(gg, c, eff.get("filter")))
     if tgt is None:
         return
-    g.chars.pop(tgt.uid, None)
-    g.players[tgt.owner].deck.insert(0, tgt.card)
-    for u in list(tgt.under) + list(tgt.boosted):
-        g.players[tgt.owner].discard.append(u)
+    g.leave_play(tgt, "bottom")
     g.emit(f"schema: puts {tgt.card.base_name}(P{tgt.owner}) on the bottom")
 
 
@@ -662,7 +654,7 @@ def _eff_draw2_discard_play_location(g, p, ctx, eff):
     g.emit(f"schema: discards {c.name}")
     if c.is_location and c in pl.discard:
         pl.discard.remove(c)
-        g._play_card(p, c, {}, free=True)
+        g._play_card(p, c, {}, free=True, from_hand=False)
 
 
 def _distinct_inks(g, p):
@@ -867,7 +859,7 @@ def _eff_reveal_play_exerted(g, p, ctx, eff):
         return
     c = pl.deck.pop()
     if c.is_character:
-        g._play_card(p, c, {"exerted": True}, free=True)
+        g._play_card(p, c, {"exerted": True}, free=True, from_hand=False)
     else:
         pl.deck.insert(0, c)
 
@@ -942,9 +934,9 @@ def _eff_look4_one_top(g, p, ctx, eff):
         return
     looked = [pl.deck.pop() for _ in range(n)]
     best = max(looked, key=lambda c: (c.cost <= pl.ink_total + 1, _card_value(g, p, c)))
+    looked.remove(best)                       # only this copy
     for c in looked:
-        if c is not best:
-            pl.deck.insert(0, c)
+        pl.deck.insert(0, c)
     pl.deck.append(best)
 
 
@@ -991,11 +983,8 @@ def _eff_shuffle_self_draw(g, p, ctx, eff):
     me = ctx.get("char")
     if me is None or me.uid not in g.chars:
         return
-    g.chars.pop(me.uid, None)
-    pl = g.players[p]
-    pl.deck.append(me.card)
-    pl.discard.extend(list(me.under) + list(me.boosted))
-    g.rng.shuffle(pl.deck)
+    g.leave_play(me, "deck")
+    g.rng.shuffle(g.players[p].deck)
     g.draw(p, eff.get("amount", 3))
 
 
@@ -1004,8 +993,7 @@ def _eff_item_to_hand(g, p, ctx, eff):
     """Return this item to your hand (The Magic Feather GROUNDED)."""
     src = ctx.get("source")
     if src is not None and src in g.items[p]:
-        g.items[p].remove(src)
-        g.players[p].hand.append(src.card)
+        g.leave_play(src, "hand")
 
 
 @effect("reorder_top")
@@ -1068,12 +1056,9 @@ def _reveal_top_play_free(g, p, ctx, eff):
         return
     pl.deck.pop()
     g.emit(f"schema: reveals and plays {top.name} for free")
-    g._play_card(p, top, {}, free=True)
-    if eff.get("exerted"):
-        obj = next((c for c in list(g.my_chars(p)) + list(g.items[p])
-                    if c.card is top), None)
-        if obj is not None:
-            obj.exerted = True
+    obj = g._play_card(p, top, {}, free=True, from_hand=False)
+    if eff.get("exerted") and obj is not None and not top.is_location:
+        obj.exerted = True
 
 
 @effect("shuffle_char_draw")
@@ -1087,11 +1072,8 @@ def _shuffle_char_draw(g, p, ctx, eff):
     if tgt is None:
         return
     q = tgt.owner
-    g.chars.pop(tgt.uid, None)
-    pl = g.players[q]
-    pl.deck.append(tgt.card)
-    pl.discard.extend(list(tgt.under) + list(tgt.boosted))
-    g.rng.shuffle(pl.deck)
+    g.leave_play(tgt, "deck")
+    g.rng.shuffle(g.players[q].deck)
     g.emit(f"schema: shuffles {tgt.card.base_name} into P{q}'s deck")
     g.draw(q, eff.get("amount", 2))
 
@@ -1251,8 +1233,7 @@ def _look_take_item_maybe_play(g, p, ctx, eff):
         c = max(items, key=lambda c: c.cost)
         looked.remove(c)
         if c.cost <= eff.get("play_max", 3):
-            g._play_card(p, c, {}, free=True)
-            obj = next((i for i in g.items[p] if i.card is c), None)
+            obj = g._play_card(p, c, {}, free=True, from_hand=False)
             if obj is not None:
                 obj.exerted = True
         else:
@@ -1314,7 +1295,9 @@ def _look_play_rest_discard(g, p, ctx, eff):
     looked = [pl.deck.pop() for _ in range(n)]
     pool = [c for c in looked if _card_matches(c, eff.get("filter"))]
     pick = max(pool, key=lambda c: c.cost) if pool else None
-    rest = [c for c in looked if c is not pick]
+    rest = list(looked)
+    if pick is not None:
+        rest.remove(pick)                     # only this copy
     if eff.get("rest") == "bottom":
         for c in rest:
             pl.deck.insert(0, c)
@@ -1322,7 +1305,7 @@ def _look_play_rest_discard(g, p, ctx, eff):
         pl.discard.extend(rest)
         dispatch_self_mill(g, p, rest)
     if pick is not None:
-        g._play_card(p, pick, {}, free=True)
+        g._play_card(p, pick, {}, free=True, from_hand=False)
 
 
 @effect("draw_then_bottom")
@@ -1524,9 +1507,7 @@ def _opp_bottom_own_then_draw(g, p, ctx, eff):
         pool = list(g.my_chars(q))
         if pool:
             c = min(pool, key=lambda c: (g.eff_lore(c), c.card.cost))
-            g.chars.pop(c.uid, None)
-            g.players[q].deck.insert(0, c.card)
-            g.players[q].discard.extend(list(c.under) + list(c.boosted))
+            g.leave_play(c, "bottom")
         g.draw(q, 1)
 
 
@@ -1545,7 +1526,7 @@ def _draw_discard_play_class(g, p, ctx, eff):
     g.discard_card(p, c)
     if hits and c in pl.discard:
         pl.discard.remove(c)
-        g._play_card(p, c, {}, free=True)
+        g._play_card(p, c, {}, free=True, from_hand=False)
 
 
 @effect("discard_items_lore")

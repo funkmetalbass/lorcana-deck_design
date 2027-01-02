@@ -38,8 +38,7 @@ def _eff_return_to_hand(g, p, ctx, eff):
             if pool else None
     if tgt is None:
         return
-    g.chars.pop(tgt.uid, None)
-    g.players[tgt.owner].hand.append(tgt.card)
+    g.leave_play(tgt, "hand")
     g.emit(f"schema: returns {tgt.card.base_name}(P{tgt.owner}) to hand")
     note_returned(g, tgt)
 
@@ -63,16 +62,9 @@ def _return_permanent(g, p, eff, filt, side, zones):
                       if _card_matches(l.card, filt)]
     if not cands:
         return
-    obj, kind = max(cands, key=lambda t: t[0].card.cost)
+    obj, _ = max(cands, key=lambda t: t[0].card.cost)
     owner = obj.owner
-    if kind == "char":
-        g.chars.pop(obj.uid, None)
-    elif kind == "item":
-        if obj in g.items[owner]:
-            g.items[owner].remove(obj)
-    else:
-        g.locs.pop(obj.uid, None)
-    g.players[owner].hand.append(obj.card)
+    g.leave_play(obj, "hand")
     g.emit(f"schema: returns {obj.card.base_name}(P{owner}) to hand")
     note_returned(g, obj)
     if eff.get("then_owner_draws"):
@@ -250,13 +242,9 @@ def _eff_return_self_to_hand(g, p, ctx, eff):
     src = ctx.get("source")
     if src is None:
         return
-    if src in g.items[p]:
-        g.items[p].remove(src)
-    elif getattr(src, "uid", None) in g.locs:
-        g.locs.pop(src.uid, None)
-    else:
+    if src not in g.items[p] and getattr(src, "uid", None) not in g.locs:
         return
-    g.players[p].hand.append(src.card)
+    g.leave_play(src, "hand")
     g.emit(f"schema: returns {src.card.base_name} to hand")
 
 
@@ -268,8 +256,7 @@ def _eff_return_own_exerted_for_lore(g, p, ctx, eff):
     if not pool:
         return
     tgt = min(pool, key=lambda c: (g.eff_lore(c), c.card.cost))
-    g.chars.pop(tgt.uid, None)
-    g.players[p].hand.append(tgt.card)
+    g.leave_play(tgt, "hand")
     g.emit(f"schema: returns {tgt.card.base_name} to hand")
     if eff.get("lore"):
         g.gain_lore(p, eff["lore"])
@@ -379,9 +366,7 @@ def _eff_return_two_if_cheap(g, p, ctx, eff):
     rest = [c for c in mine if c.uid != a.uid]
     b = max(rest, key=lambda c: (c.exerted, c.card.cost))
     for c in (a, b):
-        g.chars.pop(c.uid, None)
-        g.players[p].hand.append(c.card)
-        g.players[p].discard.extend(list(c.under) + list(c.boosted))
+        g.leave_play(c, "hand")
     g.emit(f"schema: returns {a.card.base_name} and {b.card.base_name} to hand")
 
 
@@ -469,9 +454,7 @@ def _eff_return_own_then(g, p, ctx, eff):
     want = eff.get("prefer_classification")
     tgt = max(pool, key=lambda c: (bool(want and has_classification(g, c, want)),
                                    c.exerted, c.card.cost))
-    g.chars.pop(tgt.uid, None)
-    g.players[p].hand.append(tgt.card)
-    g.players[p].discard.extend(list(tgt.under) + list(tgt.boosted))
+    g.leave_play(tgt, "hand")
     g.emit(f"schema: returns own {tgt.card.base_name} to hand")
     note_returned(g, tgt)
     then = eff.get("then")
@@ -585,7 +568,7 @@ def _bounce_play_cheaper(g, p, ctx, eff):
     _return_own(g, p, c)
     hand.remove(h)
     g.emit(f"schema: plays {h.name} for free")
-    g._play_card(p, h, {}, free=True)
+    g._play_card(p, h, {}, free=True, from_hand=False)
 
 
 @effect("return_item_by_strength")
@@ -600,8 +583,7 @@ def _return_item_by_strength(g, p, ctx, eff):
     if not cands:
         return
     it = max(cands, key=lambda i: i.card.cost)
-    g.items[it.owner].remove(it)
-    g.players[it.owner].hand.append(it.card)
+    g.leave_play(it, "hand")
     g.emit(f"schema: returns {it.card.base_name} to P{it.owner}'s hand")
 
 
@@ -610,9 +592,7 @@ def _return_all_opposing(g, p, ctx, eff):
     """Return all opposing characters to their players' hands (Milo Thatch -
     King of Atlantis)."""
     for c in list(g.opp_chars(p)):
-        g.chars.pop(c.uid, None)
-        g.players[c.owner].hand.append(c.card)
-        g.players[c.owner].discard.extend(list(c.under) + list(c.boosted))
+        g.leave_play(c, "hand")
         note_returned(g, c)
 
 
@@ -657,9 +637,7 @@ def _opp_return_one(g, p, ctx, eff):
         pool = list(g.my_chars(q))
         if pool:
             c = min(pool, key=lambda c: (c.card.cost, g.eff_lore(c)))
-            g.chars.pop(c.uid, None)
-            g.players[q].hand.append(c.card)
-            g.players[q].discard.extend(list(c.under) + list(c.boosted))
+            g.leave_play(c, "hand")
             note_returned(g, c)
 
 
@@ -671,9 +649,7 @@ def _bounce_discard_random(g, p, ctx, eff):
     if tgt is None:
         return
     q = tgt.owner
-    g.chars.pop(tgt.uid, None)
-    g.players[q].hand.append(tgt.card)
-    g.players[q].discard.extend(list(tgt.under) + list(tgt.boosted))
+    g.leave_play(tgt, "hand")
     note_returned(g, tgt)
     hand = g.players[q].hand
     if hand:
@@ -748,9 +724,7 @@ def _return_all_exerted(g, p, ctx, eff):
     me = _src(ctx)
     for c in list(g.chars.values()):
         if c.exerted and (me is None or c.uid != getattr(me, "uid", None)):
-            g.chars.pop(c.uid, None)
-            g.players[c.owner].hand.append(c.card)
-            g.players[c.owner].discard.extend(list(c.under) + list(c.boosted))
+            g.leave_play(c, "hand")
             note_returned(g, c)
 
 
@@ -762,8 +736,7 @@ def _return_own_item_then(g, p, ctx, eff):
     if not items:
         return
     it = min(items, key=lambda i: (not i.exerted, i.card.cost))
-    g.items[p].remove(it)
-    g.players[p].hand.append(it.card)
+    g.leave_play(it, "hand")
     if eff.get("then"):
         apply_effect(g, p, ctx, eff["then"])
 
@@ -834,6 +807,42 @@ def _eff_put_under_from_ally(g, p, ctx, eff):
     note_card_under(g, p, me)
     dispatch_card_under(g, p, me, False)
     g.check_banish(donor)              # Hydra shrinks when it loses a card
+
+
+@effect("top_under_chosen")
+def _eff_top_under_chosen(g, p, ctx, eff):
+    """Put the top card of your deck facedown under chosen character of yours
+    (Barley Lightfoot - Inspiring Paladin ADVENTURE'S CALL). Heuristic: one
+    that uses the cards under it, then the highest Lore."""
+    pl = g.players[p]
+    mine = list(g.my_chars(p))
+    if not pl.deck or not mine:
+        return
+    tgt = max(mine, key=lambda c: (
+        bool(_UNDER_PAYOFF.search(re.sub(r"\([^)]*\)", "", c.card.text))),
+        g.eff_lore(c), g.eff_strength(c)))
+    _under_pile(tgt).append(pl.deck.pop())
+    g.emit(f"schema: puts a card under {tgt.card.base_name}")
+    note_card_under(g, p, tgt)
+    dispatch_card_under(g, p, tgt, False)
+
+
+@effect("put_under_from_discard")
+def _eff_put_under_from_discard(g, p, ctx, eff):
+    """Put a matching card from your discard facedown under this character
+    (Ian Lightfoot - Giant Wizard LEARNING CURVE). The cheapest match, so the
+    better ones stay in the discard for cards that get them back."""
+    me = ctx.get("source")
+    pl = g.players[p]
+    pool = [c for c in pl.discard if _card_matches(c, eff.get("filter"))]
+    if me is None or not pool:
+        return
+    card = min(pool, key=lambda c: c.cost)
+    pl.discard.remove(card)
+    _under_pile(me).append(card)
+    g.emit(f"schema: puts {card.name} from discard under {me.card.base_name}")
+    note_card_under(g, p, me)
+    dispatch_card_under(g, p, me, False)
 
 
 @effect("put_banished_under_source")

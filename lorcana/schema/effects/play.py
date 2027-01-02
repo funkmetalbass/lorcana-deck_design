@@ -23,7 +23,7 @@ def _eff_play_from_discard(g, p, ctx, eff):
     pick = max(pool, key=lambda c: c.cost)
     pl.discard.remove(pick)
     g.emit(f"schema: plays {pick.name} from discard (free)")
-    g._play_card(p, pick, {}, free=True)
+    g._play_card(p, pick, {}, free=True, from_hand=False)
 
 
 @effect("play_from_hand_free")
@@ -61,7 +61,7 @@ def _eff_play_from_discard_then_bottom(g, p, ctx, eff):
     pick = max(pool, key=lambda c: c.cost)
     pl.discard.remove(pick)
     g.emit(f"schema: plays {pick.name} from discard (free)")
-    g._play_card(p, pick, {}, free=True)
+    g._play_card(p, pick, {}, free=True, from_hand=False)
     # actions resolve into the discard; move it to the bottom instead
     if pick in pl.discard:
         pl.discard.remove(pick)
@@ -83,7 +83,7 @@ def _eff_play_self_from_discard(g, p, ctx, eff):
     pl.discard.remove(card)
     g.emit(f"schema: plays {card.name} from discard")
     g._play_card(p, card, {"exerted": True} if eff.get("exerted") else {},
-                 free=free)
+                 free=free, from_hand=False)
 
 
 @effect("play_same_name_free")
@@ -121,7 +121,7 @@ def _eff_on_milled_play_self(g, p, ctx, eff):
         return
     pl.discard.remove(card)
     g.emit(f"schema: plays {card.name} from discard (free)")
-    g._play_card(p, card, {}, free=True)
+    g._play_card(p, card, {}, free=True, from_hand=False)
 
 
 @effect("cost_reduce_name_pair")
@@ -152,8 +152,7 @@ def _eff_play_location_free(g, p, ctx, eff):
     c, zone = max(pool, key=lambda t: (t[0].cost, t[1] == "discard"))
     if zone == "discard":
         pl.discard.remove(c)
-    g._play_card(p, c, {}, free=True)
-    loc = next((l for l in g.my_locs(p) if l.card is c), None)
+    loc = g._play_card(p, c, {}, free=True, from_hand=zone == "hand")
     if loc is None:
         return
     for uid in list(getattr(g, "singers", []) or []):
@@ -189,7 +188,7 @@ def _eff_shift_from_discard(g, p, ctx, eff):
     c, pd = best
     pl.discard.remove(c)
     g.emit(f"schema: shifts {c.name} from discard (free)")
-    g._play_card(p, c, pd, free=True)
+    g._play_card(p, c, pd, free=True, from_hand=False)
 
 
 @effect("play_char_free")
@@ -225,7 +224,7 @@ def _replay_sung_song(g, p, ctx, eff):
         return
     pl.discard.remove(song)
     g.emit(f"schema: plays {song.name} again from discard")
-    g._play_card(p, song, {}, free=True)
+    g._play_card(p, song, {}, free=True, from_hand=False)
     if song in pl.discard:
         pl.discard.remove(song)
         pl.deck.insert(0, song)
@@ -244,8 +243,7 @@ def _play_item_free_hand_or_discard(g, p, ctx, eff):
     c, zone = max(pool, key=lambda t: t[0].cost)
     if zone == "discard":
         pl.discard.remove(c)
-    g._play_card(p, c, {}, free=True)
-    obj = next((i for i in g.items[p] if i.card is c), None)
+    obj = g._play_card(p, c, {}, free=True, from_hand=zone == "hand")
     if obj is not None:
         obj.exerted = True
 
@@ -272,7 +270,7 @@ def _play_self_from_discard_exerted(g, p, ctx, eff):
     if card not in pl.discard:
         return
     pl.discard.remove(card)
-    g._play_card(p, card, {"exerted": True}, free=False) \
+    g._play_card(p, card, {"exerted": True}, from_hand=False) \
         if pl.ink_ready >= g.play_cost(p, card) else pl.discard.append(card)
 
 
@@ -289,7 +287,7 @@ def _play_from_inkwell(g, p, ctx, eff):
     pl.ink_total -= 1
     if pl.ink_well > pl.ink_total:
         pl.ink_well = pl.ink_total
-    g._play_card(p, c, {}, free=True)
+    g._play_card(p, c, {}, free=True, from_hand=False)
 
 
 @effect("each_play_char_free")
